@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer-when-downgrade">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>신상 · Best</title>
+<style>
+:root { --ink:#2f2f2f; --brand:#555555; --muted:#767676; --hair:#e3e3e3; --paper:#ffffff; --strip:#f7f7f7; --line2:#ececec; --line3:#e9e9e9; --line4:#e4e4e4; --tint:#f4f4f4; --tint2:#efefef; --faint:#a6a6a6; --faint2:#b8b8b8; }
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html, body { background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif; }
+body { max-width:720px; margin:0 auto; min-height:100vh; padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+a { color:inherit; text-decoration:none; }
+.top { position:sticky; top:0; z-index:10; background:var(--paper); border-bottom:2px solid var(--brand); }
+.brand { display:flex; flex-direction:column; align-items:center; gap:5px; padding:14px 16px 8px; text-align:center; }
+.brand img { height:26px; display:block; } .brand img.sq { height:calc(26px * var(--k)); }
+.brand .loc { font-size:12px; color:var(--muted); }
+.tabs { display:flex; padding:0 8px; }
+.tabs a { flex:1; text-align:center; padding:11px 0 12px; font-size:16px; font-weight:700; color:var(--muted); border-bottom:3px solid transparent; margin-bottom:-2px; }
+.tabs a.on { color:var(--ink); border-bottom-color:var(--brand); }
+.sub { padding:12px 14px 2px; }
+.seg { display:flex; background:var(--line4); border-radius:10px; padding:3px; }
+.seg a { flex:1; text-align:center; font-size:15px; font-weight:700; padding:9px 0; border-radius:8px; color:var(--muted); }
+.seg a.on { background:var(--brand); color:#fff; }
+.search { width:100%; border:1px solid var(--hair); background:#fff; border-radius:10px; padding:12px 14px; font-size:16px; color:var(--ink); outline:none; }
+.list { padding:6px 14px 14px; }
+.card { display:flex; align-items:center; gap:14px; background:#fff; border:1px solid var(--hair); border-radius:12px; padding:12px; margin-top:10px; }
+.card:active { background:var(--strip); }
+.th { width:72px; height:72px; border-radius:10px; flex:none; object-fit:cover; border:1px solid rgba(0,0,0,.1); background:var(--tint2); }
+.meta { flex:1; min-width:0; }
+.tag { display:inline-block; background:var(--brand); color:#fff; font-size:11px; font-weight:800; letter-spacing:1.5px; padding:1px 7px; border-radius:4px; margin-bottom:4px; }
+.nm { font-size:19px; font-weight:800; line-height:1.2; letter-spacing:-.3px; word-break:keep-all; overflow-wrap:anywhere; }
+.ds { font-size:13px; color:var(--muted); margin-top:4px; }
+.chev { color:var(--faint2); font-size:26px; flex:none; line-height:1; }
+.empty, .msg { text-align:center; color:var(--muted); font-size:15px; padding:64px 20px; line-height:1.7; }
+.msg button { margin-top:14px; border:none; background:var(--brand); color:#fff; border-radius:10px; padding:11px 22px; font-size:15px; font-weight:700; }
+.skel { height:96px; border-radius:12px; margin:10px 14px 0; background:linear-gradient(90deg,var(--line2),var(--tint),var(--line2)); background-size:200% 100%; animation:sh 1.2s infinite; }
+@keyframes sh { to { background-position:-200% 0; } }
+.dhead { position:sticky; top:0; z-index:10; background:var(--paper); border-bottom:2px solid var(--brand); display:flex; align-items:center; gap:4px; padding:6px 10px 6px 4px; }
+.dhead .back { width:44px; height:44px; display:flex; align-items:center; justify-content:center; font-size:30px; color:var(--ink); border:none; background:none; }
+.dhead .t { font-size:19px; font-weight:800; letter-spacing:-.3px; word-break:keep-all; overflow-wrap:anywhere; }
+.pages img { display:block; width:100%; height:auto; }
+.mat { display:block; width:calc(100% - 32px); margin:12px 16px 0; border-radius:12px; aspect-ratio:4/3; object-fit:cover; background:var(--tint2); }
+.pages .ph { width:100%; aspect-ratio:3/4; background:linear-gradient(90deg,var(--line2),var(--tint),var(--line2)); background-size:200% 100%; animation:sh 1.2s infinite; }
+.pages > * + * { margin-top:8px; }
+.chip { display:inline-block; font-size:11.5px; font-weight:800; border-radius:5px; padding:1px 7px; line-height:1.5; background:var(--line3); color:var(--muted); margin-top:6px; }
+.sgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:10px 14px; }
+.sw { background:#fff; border:1px solid var(--hair); border-radius:12px; overflow:hidden; }
+.sw .ph { aspect-ratio:1/1; background-size:cover; background-position:center; background-color:var(--line2); position:relative; }
+.sw .no { font-weight:800; font-size:15px; padding:6px 8px 0; word-break:keep-all; overflow-wrap:anywhere; line-height:1.25; }
+.sw .vh { display:grid; grid-template-columns:1fr 1fr; margin-top:5px; border-top:1px solid var(--hair); }
+.sw .vh .h { padding:5px 8px 0; min-width:0; }
+.sw .vh .h + .h { border-left:1px solid var(--hair); }
+.sw .vh .l { font-size:13px; font-weight:700; color:var(--ink); }
+.sw .vh .h.out .l, .sw .vh .h.low .l { color:var(--faint); }
+.sw .vh .h.out .l { text-decoration:line-through; }
+.sw .vh .chip { margin-top:3px; font-size:10px; padding:1px 4px; white-space:nowrap; letter-spacing:-.4px; }
+.sw .st { padding:3px 8px 0; }
+.sw .st .chip { margin-top:0; }
+.sw::after { content:''; display:block; height:8px; }
+.sw.out .ph, .sw.low .ph { filter:grayscale(1); opacity:.5; }
+.sw.out .no { color:var(--faint); text-decoration:line-through; }
+.sw.low .no { color:#8a8383; }
+.sw .x { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:900; color:#6b6565; font-size:16px; letter-spacing:1px; }
+.tog { display:flex; justify-content:space-between; align-items:center; padding:12px 16px 0; }
+.tog button { border:none; background:none; display:flex; gap:8px; align-items:center; font-size:14px; font-weight:700; color:var(--ink); font-family:inherit; }
+.tog .sv { width:42px; height:24px; border-radius:12px; background:#aaa; position:relative; flex:none; }
+.tog .sv::after { content:''; position:absolute; left:2px; top:2px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .15s; }
+.tog .sv.on { background:var(--brand); } .tog .sv.on::after { left:20px; }
+.ds2 { font-size:13.5px; color:var(--ink); margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fi { margin:12px 16px 0; padding:14px; border:1px solid var(--hair); border-radius:12px; background:#fff; }
+.fi .d { font-size:15px; line-height:1.65; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere; }
+.fi .tg { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:12px; }
+.fi .tg b { font-size:12px; color:var(--muted); font-weight:700; margin-right:2px; }
+.fi .tg span { font-size:13px; padding:3px 10px; border-radius:999px; background:var(--tint); color:var(--ink); }
+.fi .tg span.u { background:var(--brand); color:#fff; }
+.fi dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 8px; margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line2); }
+.fi dt { font-size:11.5px; color:var(--muted); } .fi dd { font-size:14px; font-weight:700; margin:2px 0 0; word-break:keep-all; overflow-wrap:anywhere; }
+.fi > :first-child { margin-top:0; padding-top:0; border-top:0; }
+.note { padding:8px 16px 14px; font-size:12.5px; color:var(--muted); line-height:1.6; }
+.sw.pick { outline:3px solid var(--brand); outline-offset:-1px; }
+.sw .ck { position:absolute; top:6px; right:6px; width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,.92); border:2px solid var(--hair); display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:900; color:transparent; }
+.sw.pick .ck { background:var(--brand); border-color:var(--brand); color:#fff; }
+.sgrid.rq .sw { cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.rqhint { padding:2px 16px 0; font-size:13px; color:var(--muted); }
+.rq-bar { position:fixed; left:0; right:0; bottom:calc(76px + env(safe-area-inset-bottom)); z-index:19; display:flex; justify-content:center; padding:0 14px; pointer-events:none; }
+.rq-bar button { pointer-events:auto; width:100%; max-width:692px; border:none; border-radius:14px; background:var(--ink); color:#fff; font-size:16px; font-weight:800; padding:15px 0; box-shadow:0 6px 18px rgba(0,0,0,.18); font-family:inherit; }
+.rq-btn { display:block; width:calc(100% - 32px); margin:12px 16px 0; border:1.5px solid var(--brand); background:#fff; color:var(--brand); border-radius:12px; padding:13px 0; font-size:15.5px; font-weight:800; font-family:inherit; }
+.rq-ov { position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.42); display:flex; align-items:flex-end; justify-content:center; }
+.rq-sh { width:100%; max-width:720px; max-height:92vh; overflow:auto; background:var(--paper); border-radius:18px 18px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); }
+.rq-sh h3 { margin:0; font-size:19px; font-weight:800; }
+.rq-sh .what { margin-top:6px; font-size:14px; color:var(--muted); line-height:1.5; word-break:keep-all; }
+.rq-sh label { display:block; font-size:13px; font-weight:700; color:var(--muted); margin:16px 0 6px; }
+.rq-seg { display:flex; background:var(--line4); border-radius:10px; padding:3px; }
+.rq-seg button { flex:1; border:none; background:none; border-radius:8px; padding:10px 0; font-size:15px; font-weight:700; color:var(--muted); font-family:inherit; }
+.rq-seg button.on { background:var(--brand); color:#fff; }
+.rq-sh input, .rq-sh textarea { width:100%; box-sizing:border-box; border:1px solid var(--hair); background:#fff; border-radius:10px; padding:12px; font-size:16px; color:var(--ink); font-family:inherit; outline:none; }
+.rq-sh textarea { resize:none; height:70px; }
+.rq-go { display:block; width:100%; margin-top:18px; border:none; border-radius:12px; background:var(--brand); color:#fff; font-size:16.5px; font-weight:800; padding:15px 0; font-family:inherit; }
+.rq-go:disabled { opacity:.5; }
+.rq-sub { display:block; width:100%; margin-top:8px; border:none; background:none; color:var(--muted); font-size:14.5px; padding:10px 0; font-family:inherit; }
+.rq-done { text-align:center; padding:14px 0 4px; }
+.rq-done .big { font-size:40px; }
+.rq-done b { display:block; font-size:18px; margin-top:6px; }
+.rq-done p { font-size:14px; color:var(--muted); margin:8px 0 0; line-height:1.6; }
+.rq-cols { display:flex; flex-wrap:wrap; gap:6px; max-height:220px; overflow-y:auto; }
+.rq-cols button { border:1px solid var(--hair); background:#fff; color:var(--ink); border-radius:10px; padding:9px 12px; font-size:14.5px; font-family:inherit; }
+.rq-cols button.on { background:var(--brand); border-color:var(--brand); color:#fff; font-weight:700; }
+.note .at { color:var(--ink); font-weight:700; }
+.rq-quick { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.rq-quick button { border:1px solid var(--hair); background:#fff; color:var(--ink); border-radius:999px; padding:7px 12px; font-size:13.5px; font-family:inherit; }
+.rq-cap { text-align:center; font-size:13px; color:var(--muted); margin-top:8px; line-height:1.5; }
+.rq-who { display:flex; align-items:center; gap:8px; margin-top:16px; padding:12px; border:1px solid var(--hair); border-radius:10px; background:#fff; font-size:15px; }
+.rq-who span { font-size:12.5px; color:var(--muted); font-weight:700; }
+.rq-who em { font-style:normal; color:var(--muted); font-size:14px; }
+.rq-who button { margin-left:auto; border:none; background:var(--tint); color:var(--ink); border-radius:8px; padding:6px 10px; font-size:13px; font-family:inherit; }
+.rq-err { color:#b3261e; font-size:13.5px; margin-top:10px; line-height:1.5; }
+.bar { position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--paper); border-top:1px solid var(--hair); padding:10px 14px calc(10px + env(safe-area-inset-bottom)); }
+.bar { display:flex; gap:8px; justify-content:center; }
+.bar a { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; max-width:342px; background:var(--brand); color:#fff; border-radius:12px; padding:14px 0; font-size:16px; font-weight:800; white-space:nowrap; }
+.bar a.ch { background:#fee500; color:#191919; }
+.bar small { display:block; text-align:center; font-size:12px; color:var(--muted); margin-top:6px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="bar" id="bar"></div>
+<div class="rq-bar" id="rqbar" style="display:none"></div>
+<div id="rqsheet"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const THEMES = { // [새 시스템] 거래처가 보는 화면(고객 페이지·장부 링크·카톡용 재고표 이미지) 색 세트 - 글씨가 잘 보이게 미리 맞춘 5가지
+  white: { name: '화이트', paper: '#ffffff', strip: '#f7f7f7', hair: '#e3e3e3', ink: '#2f2f2f', muted: '#767676', brand: '#555555', line2: '#ececec', line3: '#e9e9e9', line4: '#e4e4e4', tint: '#f4f4f4', tint2: '#efefef', faint: '#a6a6a6', faint2: '#b8b8b8' },
+  gray: { name: '라이트 그레이', paper: '#f1f1f1', strip: '#f8f8f8', hair: '#dadada', ink: '#333333', muted: '#777777', brand: '#555555', line2: '#e4e4e4', line3: '#e2e2e2', line4: '#dcdcdc', tint: '#ededed', tint2: '#e9e9e9', faint: '#a2a2a2', faint2: '#b4b4b4' },
+  pink: { name: '연핑크', paper: '#efeaea', strip: '#f6f2f2', hair: '#ddd5d5', ink: '#3a3636', muted: '#7d7676', brand: '#595959', line2: '#e8e2e2', line3: '#e6e1e1', line4: '#e3dcdc', tint: '#f1ecec', tint2: '#eceae4', faint: '#a39c9c', faint2: '#b5adad' },
+  beige: { name: '베이지', paper: '#f3eee6', strip: '#f9f6f0', hair: '#e0d8ca', ink: '#3a3530', muted: '#7d756a', brand: '#5d564c', line2: '#ebe4d8', line3: '#e8e1d5', line4: '#e4dccf', tint: '#f4efe7', tint2: '#eee8dd', faint: '#a59d90', faint2: '#b8b0a3' },
+  blue: { name: '블루그레이', paper: '#edf0f3', strip: '#f6f8fa', hair: '#d5dbe2', ink: '#2f3640', muted: '#6f7883', brand: '#4b5663', line2: '#e3e7ec', line3: '#e1e5ea', line4: '#dce1e7', tint: '#eef1f4', tint2: '#e8ecf0', faint: '#9aa2ac', faint2: '#aeb5be' },
+};
+function applyTheme(id) { const t = THEMES[id] || THEMES.white; const r = document.documentElement.style; for (const k of ['paper', 'strip', 'hair', 'ink', 'muted', 'brand', 'line2', 'line3', 'line4', 'tint', 'tint2', 'faint', 'faint2']) r.setProperty('--' + k, t[k]); const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', t.paper); }
+let LOGO = ''; let LOGO_AR = 0; // 로고 가로세로 비율 (옆으로 긴 로고는 그대로, 정사각형에 가까우면 크게) // [새 시스템] 가게 로고 - 가게의 공개 정보(public/brand)에서 읽음
+let BRAND = { name: '', loc: '', tel: '', kakaoUrl: '', req: true };
+async function loadBrand() { // 실패해도 페이지는 그대로 보이게
+  try { const d = await pubDocs().doc('brand').get(); if (d.exists) { const o = d.data(); BRAND = { name: String(o.name || ''), loc: String(o.loc || ''), tel: String(o.tel || ''), kakaoUrl: /^https:\/\//.test(o.kakaoUrl || '') ? o.kakaoUrl : '', req: o.req !== false }; LOGO = /^data:image\//.test(o.logo || '') ? o.logo : ''; LOGO_AR = Number(o.logoAR) || 0; const th = THEMES[o.theme] ? o.theme : 'pink'; applyTheme(th); try { localStorage.setItem('theme_' + SHOP_ID, th); } catch (e) { /* 저장 못 해도 괜찮음 */ } } } catch (e) { /* 기본값 */ }
+}
+function logoHtml() { const k = LOGO_AR > 0 && LOGO_AR < 4 ? (LOGO_AR < 1.6 ? 1.9 : (LOGO_AR < 2.6 ? 1.6 : 1.3)) : 1; return LOGO ? `<img src="${LOGO}" alt="${esc(BRAND.name)}"${k !== 1 ? ` class="sq" style="--k:${k}"` : ''}>` : `<b style="font-size:20px;letter-spacing:1px;">${esc(BRAND.name)}</b>`; }
+const cfg = { apiKey: "AIzaSyBwa4XEphHw4wVnaTJL3sqnDMi-7s1aFEc", authDomain: "yardbook-aa187.firebaseapp.com", projectId: "yardbook-aa187", appId: "1:764131860752:web:577f15b4082d3aa6868595" }; // [새 시스템] 새 Firebase 프로젝트 설정값
+const SHOP_ID = (() => { try { const v = new URLSearchParams(location.search).get('shop'); if (v && /^[a-z0-9-]{2,30}$/.test(v)) return v; } catch (e) { /* 기본 가게 */ } return 'baekya'; })(); // [새 시스템] 어느 가게 페이지인지
+// [거래처 링크] 링크 끝 to=무작위글자 → 어느 거래처에게 보낸 링크로 열렸는지 (거래처 이름은 이 페이지에 없음). 90일 동안 이 휴대폰에 기억
+let TO = '';
+(() => {
+  try {
+    const q = new URLSearchParams(location.search), t = q.get('to') || '', ok = v => /^[A-Za-z0-9]{8,16}$/.test(v);
+    if (ok(t)) { TO = t; localStorage.setItem('to_' + SHOP_ID, JSON.stringify({ t, at: Date.now() })); q.delete('to'); history.replaceState({}, '', '?' + q.toString()); }
+    else { const o = JSON.parse(localStorage.getItem('to_' + SHOP_ID) || 'null'); if (o && ok(o.t) && Date.now() - o.at < 90 * 864e5) TO = o.t; }
+  } catch (e) { /* 기억 못 해도 화면은 그대로 */ }
+})();
+function isOwnerDevice() { try { return localStorage.getItem('cpMe_' + SHOP_ID) === '1'; } catch (e) { return false; } } // 가게 앱으로 로그인한 휴대폰이면 본 기록에 안 남김
+function logView(p, i) { // 화면 열림 기록 (같은 화면은 30분에 한 번만). 실패해도 화면엔 아무 영향 없음
+  if (!db || isOwnerDevice() || !['new', 'best', 'stock'].includes(p)) return;
+  const key = p + '|' + (i || '');
+  try {
+    const m = JSON.parse(localStorage.getItem('vw_' + SHOP_ID) || '{}');
+    if (m[key] && Date.now() - m[key] < 30 * 60000) return;
+    m[key] = Date.now(); const ks = Object.keys(m); if (ks.length > 200) ks.sort((a, b) => m[a] - m[b]).slice(0, ks.length - 200).forEach(k => delete m[k]);
+    localStorage.setItem('vw_' + SHOP_ID, JSON.stringify(m));
+  } catch (e) { /* 기억 못 해도 기록은 남김 */ }
+  try { db.collection('shops').doc(SHOP_ID).collection('views').add({ at: firebase.firestore.FieldValue.serverTimestamp(), p, ...(i ? { i: String(i).slice(0, 60) } : {}), ...(TO ? { to: TO } : {}), v: 1 }).catch(() => {}); } catch (e) { /* 무시 */ }
+}
+try { const t0 = localStorage.getItem('theme_' + SHOP_ID); if (t0) applyTheme(t0); } catch (e) { /* 기억된 색 없음 */ } // 지난번에 본 이 가게 색을 먼저 칠해서 깜빡임 줄임
+function pubDocs() { return db.collection('shops').doc(SHOP_ID).collection('public'); } // [새 시스템] 가게별 공개 공간만 읽음
+const app = document.getElementById('app');
+let db = null, idx = null, loadErr = false;
+const stockOpen = () => !!(sIdx && sIdx.open === true);
+let sIdx = null, sErr = false;  // 재고 탭: 서버의 pubstock_idx (품목별 컬러 재고 상태)
+const sCache = {};             // 품목 id -> {item, mix, cols}
+let hideOut = false;           // 품절 컬러 숨기기
+const pageCache = {};      // id -> [dataUrl,...]
+const scrollMap = {};      // url -> scrollY
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
+
+function params() { const q = new URLSearchParams(location.search); return { p: ['new', 'best', 'stock'].includes(q.get('p')) ? q.get('p') : 'new', i: q.get('i') || '', s: q.get('s') || '' }; }
+function url(o) { const q = new URLSearchParams(); q.set('shop', SHOP_ID); q.set('p', o.p); if (o.s) q.set('s', o.s); if (o.i) q.set('i', o.i); return '?' + q.toString(); }
+function go(o, replace) { scrollMap[location.search] = window.scrollY; history[replace ? 'replaceState' : 'pushState']({}, '', url(o)); render(); }
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-go]'); if (!a) return;
+  e.preventDefault(); go(JSON.parse(a.getAttribute('data-go')));
+});
+window.addEventListener('popstate', render);
+
+function season() { const m = new Date().getMonth() + 1; return (m >= 3 && m <= 8) ? 'ss' : 'fw'; }
+function isRecent(d) { const m = /^(\d\d)\.(\d\d)\.(\d\d)$/.exec(d || ''); if (!m) return false; const t = new Date(2000 + +m[1], +m[2] - 1, +m[3]); return (Date.now() - t.getTime()) / 864e5 <= 7; }
+
+function head(p) {
+  const hasBest = !idx || idx.entries.some(e => /^best_/.test(e.sec)); // 올린 Best가 없으면 Best 탭을 안 보임 (빈 「준비 중」 화면 방지)
+  const tabs = [['new', '신상']]; if (hasBest || p === 'best') tabs.push(['best', 'Best']); if (stockOpen()) tabs.push(['stock', '재고']); // 재고 탭은 관리자가 공개해둔 때만
+  return `<div class="top"><div class="brand">${logoHtml()}${BRAND.loc ? `<span class="loc">${esc(BRAND.loc)}</span>` : ''}</div><div class="tabs">${tabs.map(([k, n]) => `<a href="${url({ p: k })}" data-go='${JSON.stringify({ p: k })}' class="${k === p ? 'on' : ''}">${n}</a>`).join('')}</div></div>`;
+}
+function shortDate(d) { // '26.11.28' → 올해면 '11.28', 아니면 그대로
+  const m = String(d || '').match(/^(\d{2})\.(\d{2})\.(\d{2})$/); if (!m) return String(d || '');
+  return ('20' + m[1]) === String(new Date().getFullYear()) ? `${+m[2]}.${m[3]}` : String(d);
+}
+function cardHtml(e, p, s) {
+  const th = e.thumb ? `<img class="th" src="${e.thumb}" alt="">` : `<div class="th" style="background:${esc(e.tc || '#eceae4')}"></div>`;
+  const tag = p === 'best' ? '<span class="tag">★ BEST</span>' : (p === 'new' && isRecent(e.date) ? '<span class="tag">NEW</span>' : '');
+  const sub = [e.mix, e.colors ? `컬러 ${e.colors}` : ''].filter(Boolean).join(' · ');
+  const go_ = { p, i: e.id }; if (s) go_.s = s;
+  return `<a class="card" href="${url(go_)}" data-go='${JSON.stringify(go_)}'>${th}<div class="meta">${tag}<div class="nm">${esc(e.item)}</div>${e.info && typeof e.info.desc === 'string' && e.info.desc ? `<div class="ds2">${esc(e.info.desc)}</div>` : ''}<div class="ds">${esc(sub)}${p === 'new' && e.date ? `${sub ? ' · ' : ''}${esc(shortDate(e.date))} 입고` : ''}</div></div><span class="chev">›</span></a>`;
+}
+function infoHtml(info, mix) { // 원단 소개·용도·특징·스펙 (가게에서 적은 것만, 빈 칸은 안 보임)
+  const o = (info && typeof info === 'object') ? info : {};
+  const arr = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x) : [];
+  const spec = [['혼용률', mix || o.mix], ['폭', o.w], ['중량', o.g], ['조직', o.weave], ['가공', o.fin], ['원산지', o.org]].filter(x => typeof x[1] === 'string' && x[1]);
+  const use = arr(o.use), feel = arr(o.feel);
+  let h = '';
+  if (typeof o.desc === 'string' && o.desc) h += `<div class="d">${esc(o.desc)}</div>`;
+  if (use.length) h += `<div class="tg"><b>추천 용도</b>${use.map(x => `<span class="u">${esc(x)}</span>`).join('')}</div>`;
+  if (feel.length) h += `<div class="tg"><b>특징</b>${feel.map(x => `<span>${esc(x)}</span>`).join('')}</div>`;
+  if (spec.length) h += `<dl>${spec.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+  return h ? `<div class="fi">${h}</div>` : '';
+}
+function hasInfo(info) { return !!(info && typeof info === 'object' && Object.keys(info).length); }
+function stockCard(e) {
+  const th = e.th ? `<img class="th" src="${e.th}" alt="">` : `<div class="th" style="background:#eceae4"></div>`;
+  const sub = [e.mix, e.n ? `컬러 ${e.n}` : ''].filter(Boolean).join(' · ');
+  const go_ = { p: 'stock', i: e.id };
+  return `<a class="card" href="${url(go_)}" data-go='${JSON.stringify(go_)}'>${th}<div class="meta"><div class="nm">${esc(e.item)}</div>${typeof e.dsc === 'string' && e.dsc ? `<div class="ds2">${esc(e.dsc)}</div>` : ''}<div class="ds">${esc(sub)}</div>${e.out > 0 ? `<span class="chip">품절 ${e.out}</span>` : ''}</div><span class="chev">›</span></a>`;
+}
+function stockCards(items) { return items.length ? items.map(stockCard).join('') : '<div class="empty">준비 중이에요</div>'; }
+function swGrid(o) {
+  const cols = o.cols.filter(c => !(hideOut && c.s > 0));
+  const lbl = s => s === 2 ? '품절' : '품절/샘플가능';
+  return cols.map(c => {
+    let foot;
+    if (c.v) { // 무지/기모 묶인 칸: 아래를 반반으로 나눠 각각의 상태를 바로 옆에 보여줌
+      foot = `<div class="vh">${c.v.map(x => `<div class="h${x.s === 2 ? ' out' : x.s === 1 ? ' low' : ''}"><div class="l">${esc(x.n)}</div>${x.s > 0 ? `<span class="chip">${x.s === 2 ? '품절' : '샘플가능'}</span>` : ''}</div>`).join('')}</div>`;
+    } else foot = c.s > 0 ? `<div class="st"><span class="chip">${lbl(c.s)}</span></div>` : '';
+    const nm = typeof c.d === 'string' && c.d ? c.d : c.c; // 가게가 보낸 손님용 이름 (스왓치 순번 + 컬러)
+    return `<div class="sw${c.s === 2 ? ' out' : c.s === 1 ? ' low' : ''}${rqOn() && rqSel.has(nm) ? ' pick' : ''}" data-c="${esc(nm)}"><div class="ph"${c.t ? ` style="background-image:url(${c.t})"` : ''}>${c.s === 2 ? '<div class="x">품절</div>' : ''}${rqOn() ? '<span class="ck">✓</span>' : ''}</div><div class="no">${esc(nm)}</div>${foot}</div>`;
+  }).join('') || '<div class="empty" style="grid-column:1/-1;padding:30px 0">보여줄 컬러가 없어요</div>';
+}
+function stockDetailBody(o) {
+  const nOut = o.cols.filter(c => c.s > 0).length;
+  const fi = hasInfo(o.info) ? infoHtml(o.info, o.mix) : ''; // 원단 정보가 있으면 혼용률은 그 안에 같이 보임
+  const sub = [fi ? '' : o.mix, `컬러 ${o.cols.length}`, o.date ? `${shortDate(o.date)} 입고` : ''].filter(Boolean).join(' · ');
+  return (o.p ? `<img class="mat" src="${o.p}" alt="${esc(o.item)}">` : '') + fi + `<div style="padding:10px 16px 0;font-size:13.5px;color:var(--muted)">${esc(sub)}</div>`
+    + (nOut > 0 ? `<div class="tog"><button type="button" id="hideBtn"><span>품절 컬러 숨기기</span><span class="sv${hideOut ? ' on' : ''}"></span></button><span style="font-size:12px;color:var(--muted)">품절 ${nOut}</span></div>` : '')
+    + (rqOn() ? '<div class="rqhint">컬러를 눌러 고르면 샘플감·스와치를 요청할 수 있어요. 품절 컬러는 재입고 알림을 받을 수 있어요.</div>' : '')
+    + `<div class="sgrid${rqOn() ? ' rq' : ''}" id="sgrid">${swGrid(o)}</div><div class="note">· ${stockAtTxt() ? esc(stockAtTxt()) + '이에요. ' : ''}재고는 수시로 바뀌어요.<br>· <b>정확한 수량은 채널을 통해 담당자분과 확인해주시길 바랍니다.</b></div>`;
+}
+function stockAtTxt() { // 가게 앱이 마지막으로 재고를 확인한 때 (예: "오늘 14:02 기준")
+  const t = sIdx && sIdx.at ? new Date(sIdx.at) : null; if (!t || isNaN(t)) return '';
+  const now = new Date(), hm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  const day = t.toDateString() === now.toDateString() ? '오늘' : t.toDateString() === y.toDateString() ? '어제' : (t.getMonth() + 1) + '/' + t.getDate();
+  return `재고 ${day} ${hm} 기준`;
+}
+function listView(P) {
+  if (!idx) return head(P.p) + (loadErr ? `<div class="msg">불러오지 못했어요.<br>잠시 후 다시 시도해주세요.<br><button onclick="boot()">다시 불러오기</button></div>` : '<div class="skel"></div><div class="skel"></div><div class="skel"></div>');
+  const all = idx.entries;
+  if (P.p === 'best') {
+    let s = P.s === 'fw' || P.s === 'ss' ? P.s : season();
+    const cnt = k => all.filter(e => e.sec === 'best_' + k).length;
+    if (!P.s && cnt(s) === 0 && cnt(s === 'fw' ? 'ss' : 'fw') > 0) s = s === 'fw' ? 'ss' : 'fw';
+    const list = all.filter(e => e.sec === 'best_' + s);
+    const seasons = ['fw', 'ss'].filter(k => cnt(k) > 0 || k === s);
+    return head('best') + `<div class="sub"${seasons.length < 2 ? ' style="display:none;"' : ''}><div class="seg">${seasons.map(k => `<a href="${url({ p: 'best', s: k })}" data-go='${JSON.stringify({ p: 'best', s: k })}' class="${k === s ? 'on' : ''}">${k === 'fw' ? 'F/W' : 'S/S'}</a>`).join('')}</div></div><div class="list">${list.length ? list.map(e => cardHtml(e, 'best', s)).join('') : '<div class="empty">준비 중이에요</div>'}</div>`;
+  }
+  if (P.p === 'stock') {
+    if (sErr) return head('stock') + `<div class="msg">재고를 불러오지 못했어요.<br>잠시 후 다시 시도해주세요.<br><button onclick="boot()">다시 불러오기</button></div>`;
+    if (!sIdx) return head('stock') + '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+    return head('stock') + `<div class="sub"><input class="search" id="q" type="search" placeholder="품번 검색" autocomplete="off"></div><div class="note" style="padding:10px 16px 0;">정확한 수량은 채널을 통해 담당자분과 확인해주시길 바랍니다.${stockAtTxt() ? `<br><span class="at">${esc(stockAtTxt())}</span>` : ''}</div><div class="list" id="stocklist">${stockCards(sIdx.items)}</div>`;
+  }
+  const list = all.filter(e => e.sec === 'new');
+  return head('new') + `<div class="list">${list.length ? list.map(e => cardHtml(e, 'new')).join('') : '<div class="empty">곧 신상이 올라와요</div>'}</div>`;
+}
+async function getPages(e) {
+  if (pageCache[e.id]) return pageCache[e.id];
+  const out = new Array(e.n).fill(null);
+  await Promise.all(out.map(async (_, i) => {
+    try { const d = await pubDocs().doc('pubpg_' + e.id + '_' + i).get(); if (!d.exists) { out[i] = ''; return; } const m = d.data(); let s = m.d || ''; for (let k = 1; k <= (m.c || 0); k++) { const x = await pubDocs().doc('pubpg_' + e.id + '_' + i + 'x' + k).get(); if (!x.exists) { s = ''; break; } s += x.data().d; } out[i] = s; } catch (err) { out[i] = ''; }
+  }));
+  if (out.every(Boolean)) pageCache[e.id] = out;
+  return out;
+}
+function detailView(P) {
+  const e = idx && idx.entries.find(x => x.id === P.i);
+  const back = { p: P.p }; if (P.s) back.s = P.s;
+  const bar = `<div class="dhead"><a class="back" href="${url(back)}" data-go='${JSON.stringify(back)}' aria-label="뒤로">‹</a><div class="t">${esc(e ? e.item : '')}</div></div>`;
+  if (!idx) return bar + '<div class="skel"></div>';
+  if (!e) return bar + '<div class="empty">내려간 품목이에요</div>';
+  return bar + (hasInfo(e.info) ? infoHtml(e.info, e.mix) : '') + (rqOn() ? `<button type="button" class="rq-btn" id="rqItemBtn">이 원단 샘플·문의 요청</button>` : '') + '<div style="height:12px"></div>' + `<div class="pages" id="pages">${Array.from({ length: e.n }, (_, i) => `<div class="ph" id="ph${i}"></div>`).join('')}</div>`;
+}
+async function render() {
+  const P = params();
+  if (rq) rqClose();
+  rqBar();
+  if (P.p === 'stock' && (sErr || (sIdx && !stockOpen()))) { history.replaceState({}, '', url({ p: 'new' })); return render(); } // 잠긴 재고 탭 주소로 들어오면 신상으로
+  if (P.i && P.p === 'stock') {
+    const e0 = sIdx && sIdx.items.find(x => x.id === P.i);
+    const back = { p: 'stock' };
+    app.innerHTML = `<div class="dhead"><a class="back" href="${url(back)}" data-go='${JSON.stringify(back)}' aria-label="뒤로">‹</a><div class="t">${esc(e0 ? e0.item : '')}</div></div><div id="sbody">${sIdx ? '<div class="skel"></div>' : (sErr ? '<div class="empty">불러오지 못했어요</div>' : '<div class="skel"></div>')}</div>`;
+    window.scrollTo(0, 0);
+    if (!e0) { if (sIdx) document.getElementById('sbody').innerHTML = '<div class="empty">내려간 품목이에요</div>'; return; }
+    document.title = e0.item + ' · ' + BRAND.name;
+    let o = sCache[e0.id];
+    if (!o) { try { const d = await pubDocs().doc('pubstock_' + e0.id).get(); if (d.exists) { o = JSON.parse(d.data().data || '{}'); sCache[e0.id] = o; } } catch (err) { o = null; } }
+    if (params().i !== P.i) return;
+    const body = document.getElementById('sbody'); if (!body) return;
+    if (!o || !Array.isArray(o.cols)) { body.innerHTML = '<div class="empty">불러오지 못했어요</div>'; return; }
+    if (rqItemId !== e0.id) { rqSel.clear(); rqItemId = e0.id; } rqItemName = o.item || e0.item;
+    const paint = () => { body.innerHTML = stockDetailBody(o); const hb = document.getElementById('hideBtn'); if (hb) hb.addEventListener('click', () => { hideOut = !hideOut; paint(); }); rqWire(); };
+    paint(); rqBar(); logView('stock', o.item || e0.item);
+    return;
+  }
+  if (P.i) {
+    app.innerHTML = detailView(P);
+    window.scrollTo(0, 0);
+    const e = idx && idx.entries.find(x => x.id === P.i);
+    if (e) {
+      const rb = document.getElementById('rqItemBtn'); if (rb) rb.addEventListener('click', () => rqOpen(e.item, true, e.cl));
+      document.title = e.item + ' · ' + BRAND.name; logView(P.p, e.item);
+      const pages = await getPages(e);
+      if (params().i !== P.i) return; // 그 사이 다른 화면으로 옮겼으면 그리지 않음
+      pages.forEach((d, i) => { const ph = document.getElementById('ph' + i); if (ph) ph.outerHTML = d ? `<img src="${d}" alt="${esc(e.item)} ${i + 1}">` : `<div class="empty" style="padding:30px 0">이미지를 불러오지 못했어요</div>`; });
+    }
+    return;
+  }
+  document.title = BRAND.name || '신상 · Best';
+  app.innerHTML = listView(P);
+  if (P.p === 'stock' ? (sIdx && stockOpen()) : idx) logView(P.p, '');
+  const y = scrollMap[location.search]; window.scrollTo(0, y || 0);
+  const q = document.getElementById('q');
+  if (q) q.addEventListener('input', () => {
+    const k = norm(q.value), list = ((sIdx && sIdx.items) || []).filter(e => !k || norm(e.item).includes(k));
+    document.getElementById('stocklist').innerHTML = list.length ? list.map(stockCard).join('') : '<div class="empty">검색 결과가 없어요</div>';
+  });
+}
+// ── 손님 요청 (샘플감·스와치·문의): 가게 요청함(requests)에 "추가"만. 실패하면 채널 채팅·전화로 ──
+const rqOn = () => BRAND.req !== false;
+const RQ_KIND = { sample: '샘플감', swatch: '스와치', ask: '문의', restock: '재입고 알림' };
+let rqSel = new Set(), rqItemId = '', rqItemName = '', rq = null, rqBusy = false, rqLastAt = 0;
+function rqBar() {
+  const b = document.getElementById('rqbar'); if (!b) return; const P = params();
+  const show = rqOn() && !rq && P.p === 'stock' && !!P.i && rqSel.size > 0;
+  b.style.display = show ? '' : 'none';
+  b.innerHTML = show ? `<button type="button" onclick="rqOpen(rqItemName, false)">컬러 ${rqSel.size}개 요청하기</button>` : '';
+}
+function rqWire() { // 재고 상세: 컬러 칸을 눌러 고르기
+  const g = document.getElementById('sgrid'); if (!g || !rqOn()) return;
+  g.addEventListener('click', ev => {
+    const el = ev.target.closest('.sw[data-c]'); if (!el) return;
+    const c = el.getAttribute('data-c');
+    if (rqSel.has(c)) rqSel.delete(c); else { if (rqSel.size >= 20) return; rqSel.add(c); }
+    el.classList.toggle('pick', rqSel.has(c)); rqBar();
+  });
+}
+function rqSaved() { // 한 번 적은 상호·연락처는 이 휴대폰에 기억 (다음엔 다시 안 적음)
+  try { const o = JSON.parse(localStorage.getItem('rqWho_' + SHOP_ID) || 'null'); if (o && (o.name || o.tel)) return { name: String(o.name || ''), tel: String(o.tel || '') }; } catch (e) { /* 없음 */ }
+  try { return { name: localStorage.getItem('rqName_' + SHOP_ID) || '', tel: '' }; } catch (e) { return { name: '', tel: '' }; }
+}
+function rqTelOk(t) { return String(t || '').replace(/[^0-9]/g, '').length >= 8; } // 연락받을 번호 (휴대폰·가게 번호)
+function rqTelClean(t) { return String(t || '').replace(/[^0-9+\- ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20); }
+function rqChatUrl() { const u = BRAND.kakaoUrl; return /^https:\/\/pf\.kakao\.com\/_[A-Za-z0-9]+\/?$/.test(u) ? u.replace(/\/?$/, '/chat') : u; } // 채널 홈 대신 바로 1:1 채팅
+function rqOpen(item, free, cl) {
+  if (!item) return;
+  rq = { cl: Array.isArray(cl) ? cl.filter(x => typeof x === 'string' && x).slice(0, 80) : [], pick: new Set(), item: String(item), free: !!free, kind: 'sample', qty: 1, cols: free ? '' : [...rqSel].join(', '), name: rqSaved().name, tel: rqSaved().tel, editWho: !rqTelOk(rqSaved().tel) || (!rqSaved().name && !TO), memo: '', step: 'form', err: '', failed: false };
+  if (!rq.free) { // 재고 화면: 고른 컬러 중 품절(또는 샘플만 가능)이 있으면 「재입고 알림」도 고를 수 있게, 전부 품절이면 처음부터 재입고 알림
+    const o = sCache[rqItemId], st = new Map(((o && o.cols) || []).map(c => [typeof c.d === 'string' && c.d ? c.d : c.c, c.s]));
+    const ss = [...rqSel].map(c => st.get(c) || 0);
+    rq.hasOut = ss.some(x => x > 0); if (ss.length && ss.every(x => x === 2)) rq.kind = 'restock';
+  }
+  rqPaint(); rqBar();
+}
+function rqClose() { rq = null; document.getElementById('rqsheet').innerHTML = ''; document.body.style.overflow = ''; rqBar(); }
+function rqSync() {
+  if (!rq || rq.step !== 'form') return;
+  const v = id => { const e = document.getElementById(id); return e ? e.value : null; };
+  if (v('rq-name') != null) rq.name = v('rq-name'); if (v('rq-tel') != null) rq.tel = v('rq-tel'); if (v('rq-memo') != null) rq.memo = v('rq-memo'); if (v('rq-cols') != null) rq.cols = v('rq-cols');
+}
+const RQ_QUICK = ['매장으로 올려주세요', '퀵으로 보내주세요', '택배로 보내주세요']; // 누르면 메모에 바로 들어감 (손님이 안 쳐도 되게)
+function rqQuick(i) { rqSync(); const t = RQ_QUICK[i]; if (!rq.memo.includes(t)) rq.memo = (rq.memo.trim() ? rq.memo.trim() + ', ' : '') + t; rqPaint(); }
+function rqPickCol(i) { rqSync(); if (rq.pick.has(i)) rq.pick.delete(i); else if (rq.pick.size < 20) rq.pick.add(i); rq.cols = rq.cl.filter((c, j) => rq.pick.has(j)).join(', '); rq.err = ''; rqPaint(); } // 신상·Best: 가게 컬러 목록에서 눌러서 고르기
+function rqSet(k, val) { rqSync(); rq[k] = val; rq.err = ''; rqPaint(); }
+function rqText() {
+  return `[${RQ_KIND[rq.kind]} 요청] ${rq.item}${rq.cols.trim() ? ' · ' + rq.cols.trim() : ''}${rq.kind === 'sample' ? ` · 각 ${rq.qty}야드` : ''}${rq.memo.trim() ? ' · ' + rq.memo.trim() : ''}${rq.name.trim() ? ' — ' + rq.name.trim() : ''}${rqTelClean(rq.tel) ? ' ' + rqTelClean(rq.tel) : ''}`;
+}
+function rqPaint() {
+  const el = document.getElementById('rqsheet'); if (!rq) { el.innerHTML = ''; return; }
+  document.body.style.overflow = 'hidden';
+  const tel = BRAND.tel.replace(/[^0-9]/g, '');
+  const alt = BRAND.kakaoUrl ? `<button type="button" class="rq-go" onclick="rqKakao()">카톡으로 보내기</button>` : (tel ? `<a class="rq-go" style="text-align:center;text-decoration:none" href="tel:${tel}">전화로 문의하기</a>` : '');
+  if (rq.step === 'done') {
+    el.innerHTML = `<div class="rq-ov" onclick="if(event.target===this)rqClose()"><div class="rq-sh"><div class="rq-done"><div class="big">✓</div><b>요청이 전달됐어요</b><p>${rq.kind === 'restock' ? `입고되면 ${esc(BRAND.name || '가게')}에서 연락드릴게요.` : `${esc(BRAND.name || '가게')}에서 확인 후 연락드릴게요.`}</p></div>${BRAND.kakaoUrl ? `<button type="button" class="rq-go" onclick="rqKakao()">카톡으로도 알리기</button><div class="rq-cap">누르면 요청 내용이 복사돼요. 채팅창에 붙여넣기만 하면 돼요.</div><button type="button" class="rq-sub" onclick="rqClose()">닫기</button>` : `<button type="button" class="rq-go" onclick="rqClose()">확인</button>`}</div></div>`;
+    return;
+  }
+  const memoPh = rq.kind === 'ask' ? '예: 재입고 언제 되나요? 300야드 가능할까요?' : rq.kind === 'restock' ? '예: 300야드 필요해요' : '예: 매장으로 올려주세요';
+  el.innerHTML = `<div class="rq-ov" onclick="if(event.target===this)rqClose()"><div class="rq-sh">
+    <h3>요청하기</h3>
+    <div class="what"><b style="color:var(--ink)">${esc(rq.item)}</b>${!rq.free && rq.cols ? ' · ' + esc(rq.cols) : ''}</div>
+    <label>무엇이 필요하세요?</label>
+    <div class="rq-seg">${Object.keys(RQ_KIND).filter(k => k !== 'restock' || rq.hasOut).map(k => `<button type="button" class="${rq.kind === k ? 'on' : ''}" onclick="rqSet('kind','${k}')">${RQ_KIND[k]}</button>`).join('')}</div>
+    ${rq.kind === 'sample' ? `<label>컬러당 수량</label><div class="rq-seg">${[1, 2, 3, 5].map(n => `<button type="button" class="${rq.qty === n ? 'on' : ''}" onclick="rqSet('qty',${n})">${n}야드</button>`).join('')}</div>` : ''}
+    ${rq.free && rq.cl.length ? `<label>컬러 고르기 (여러 개 가능)</label><div class="rq-cols">${rq.cl.map((c, i) => `<button type="button" class="${rq.pick.has(i) ? 'on' : ''}" onclick="rqPickCol(${i})">${esc(c)}</button>`).join('')}</div>`
+      : rq.free ? `<label>컬러 (번호나 이름)</label><input id="rq-cols" maxlength="100" placeholder="예: 3번, 5번 블랙" value="${esc(rq.cols)}">` : ''}
+    ${rq.editWho ? `<label>${TO ? '이름 (선택)' : '상호 (필수)'}</label><input id="rq-name" maxlength="30" placeholder="${TO ? '예: 디자이너 김지은' : '예: 한빛봉제, 디자이너 김지은'}" autocomplete="${TO ? 'name' : 'organization'}" value="${esc(rq.name)}">
+    <label>연락받을 번호 (필수)</label><input id="rq-tel" type="tel" inputmode="tel" maxlength="20" placeholder="예: 010-1234-5678" autocomplete="tel" value="${esc(rq.tel)}">
+    <div class="rq-cap" style="text-align:left">한 번 적으면 이 휴대폰에 기억돼요.</div>`
+    : `<div class="rq-who"><span>보내는 분</span><b>${esc(rq.name || '')}</b><em>${esc(rq.tel)}</em><button type="button" onclick="rqSet('editWho', true)">바꾸기</button></div>`}
+    <label>${rq.kind === 'ask' ? '문의 내용' : '메모 (선택)'}</label><textarea id="rq-memo" maxlength="200" placeholder="${memoPh}">${esc(rq.memo)}</textarea>
+    ${rq.kind === 'ask' || rq.kind === 'restock' ? '' : `<div class="rq-quick">${RQ_QUICK.map((t, i) => `<button type="button" onclick="rqQuick(${i})">${esc(t)}</button>`).join('')}</div>`}
+    ${rq.err ? `<div class="rq-err">${esc(rq.err)}</div>` : ''}
+    ${rq.failed ? alt : `<button type="button" class="rq-go" id="rq-go" onclick="rqSend()"${rqBusy ? ' disabled' : ''}>${rqBusy ? '보내는 중…' : '요청 보내기'}</button>`}
+    <button type="button" class="rq-sub" onclick="rqClose()">닫기</button>
+  </div></div>`;
+}
+async function rqSend() {
+  rqSync(); if (!rq || rqBusy) return;
+  const name = rq.name.replace(/\s+/g, ' ').trim().slice(0, 30);
+  if (!name && !TO) { rq.err = '상호를 적어주세요.'; rq.editWho = true; return rqPaint(); }
+  if (!rqTelOk(rq.tel)) { rq.err = '연락받을 번호를 적어주세요.'; rq.editWho = true; return rqPaint(); }
+  if (rq.free && rq.kind !== 'ask' && !rq.cols.trim()) { rq.err = rq.cl.length ? '컬러를 하나 이상 골라주세요.' : '컬러 번호나 이름을 적어주세요.'; return rqPaint(); }
+  if (Date.now() - rqLastAt < 15000) { rq.err = '방금 요청을 보냈어요. 잠시 후 다시 보내주세요.'; return rqPaint(); }
+  rqBusy = true; rq.err = ''; rqPaint();
+  const tel = rqTelClean(rq.tel);
+  const doc = { at: firebase.firestore.FieldValue.serverTimestamp(), kind: rq.kind, item: rq.item.slice(0, 60), cols: rq.cols.replace(/\s+/g, ' ').trim().slice(0, 300), qty: rq.kind === 'sample' ? rq.qty : 0, name, memo: rq.memo.trim().slice(0, 200), ...(tel ? { tel } : {}), ...(TO ? { to: TO } : {}), done: false, v: 1 };
+  try {
+    if (!db) throw new Error('nodb');
+    await db.collection('shops').doc(SHOP_ID).collection('requests').add(doc);
+    try { localStorage.setItem('rqWho_' + SHOP_ID, JSON.stringify({ name, tel })); } catch (e) { /* 기억 못 해도 괜찮음 */ }
+    rqLastAt = Date.now(); rq.step = 'done'; rq.name = name; rq.tel = tel; rq.editWho = false;
+    if (!rq.free) { rqSel.clear(); document.querySelectorAll('.sw.pick').forEach(x => x.classList.remove('pick')); }
+  } catch (e) {
+    rq.failed = true; rq.err = BRAND.kakaoUrl ? '요청을 보내지 못했어요. 아래 버튼을 누르면 내용이 복사되고 카톡 채팅이 열려요. 붙여넣기만 하면 돼요.' : '요청을 보내지 못했어요. 전화로 문의해주세요.';
+  }
+  rqBusy = false; rqPaint();
+}
+async function rqKakao() { // 채널 채팅은 글을 미리 채울 수 없어서 문구를 복사해 두고 엶
+  rqSync(); const t = rqText(); let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {
+    try { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) { ok = false; }
+  }
+  const sh = document.querySelector('.rq-sh');
+  if (sh) sh.insertAdjacentHTML('beforeend', `<div class="rq-err" style="color:var(--ink)">${ok ? '요청 문구를 복사했어요. 채팅창에 붙여넣어 주세요.' : '채팅창에 아래 문구를 보내주세요.<br>' + esc(t)}</div>`);
+  if (BRAND.kakaoUrl) setTimeout(() => { location.href = rqChatUrl(); }, ok ? 900 : 2500);
+}
+window.addEventListener('popstate', () => { if (rq) rqClose(); });
+function o_open_ok(sd) { try { return sd.exists && JSON.parse(sd.data().data || '{}').open === true; } catch (e) { return false; } }
+async function boot() {
+  loadErr = false; idx = null; sIdx = null; sErr = false; render();
+  try {
+    if (!db) { firebase.initializeApp(cfg); db = firebase.firestore(); try { await firebase.auth().signInAnonymously(); } catch (e) { /* 규칙이 열려 있으면 인증 없이도 읽힘 */ } }
+    await loadBrand();
+    { const bar = document.getElementById('bar'); const tel = BRAND.tel.replace(/[^0-9]/g, ''); bar.innerHTML = (tel ? `<a href="tel:${tel}">📞 전화하기</a>` : '') + (BRAND.kakaoUrl ? `<a class="ch" href="${esc(BRAND.kakaoUrl)}">💬 채널로 돌아가기</a>` : ''); if (!bar.innerHTML) bar.style.display = 'none'; }
+    const d = await pubDocs().doc('pubIndex').get();
+    let entries = [];
+    if (d.exists) { try { const o = JSON.parse(d.data().data || '{}'); entries = Array.isArray(o.entries) ? o.entries : []; } catch (e) { throw e; } }
+    idx = { entries };
+    try { // 재고 탭: 서버의 최신 재고 상태 (실패해도 신상/Best는 그대로 보임)
+      const sd = await pubDocs().doc('pubstock_idx').get();
+      let items = [];
+      let at = '';
+      if (sd.exists) { const o = JSON.parse(sd.data().data || '{}'); items = Array.isArray(o.items) ? o.items : []; at = [o.checkedAt, o.updatedAt].filter(x => typeof x === 'string' && !isNaN(Date.parse(x))).sort().pop() || ''; }
+      sIdx = { items: (o_open_ok(sd) ? items : []), open: o_open_ok(sd), at };
+    } catch (e) { sErr = true; }
+  } catch (e) { loadErr = true; idx = null; }
+  render();
+}
+boot();
+</script>
+</body>
+</html>

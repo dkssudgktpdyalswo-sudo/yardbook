@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>가게 관리 (운영자)</title>
+<style>
+  :root { --primary: #2c5f7c; --primary-dark: #1e4258; --danger: #c0392b; --text: #2b2b2b; --muted: #7a7a7a; --border: #e2ddd4; --bg: #f5f3ef; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--text); }
+  header { background: var(--primary); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  header h1 { margin: 0; font-size: 17px; }
+  header small { opacity: .8; font-size: 12px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 14px 12px 60px; }
+  .card { background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .btn { border: none; border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .main { background: var(--primary); color: #fff; } .sub { background: #ecebe8; color: #444; } .danger { background: #fdecea; color: var(--danger); }
+  .btn.big { width: 100%; padding: 14px; font-size: 15px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid var(--border); background: #fff; border-radius: 18px; padding: 7px 14px; font-size: 13px; font-weight: 700; color: #555; cursor: pointer; }
+  .tabs button.on { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
+  .row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  @media (max-width: 640px) { .row { flex-direction: column; align-items: stretch; } } /* 휴대폰: 정보 위 · 버튼 아래 (옆에 두면 정보 칸이 한 글자 폭으로 눌림) */
+  .info { min-width: 0; flex: 1; } .info .meta div { word-break: keep-all; overflow-wrap: break-word; } .nw { white-space: nowrap; } /* 전화번호·날짜는 중간에서 안 끊기게 */
+  .nm { font-size: 16px; font-weight: 700; }
+  .meta { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.6; word-break: break-all; }
+  .chip { display: inline-block; border-radius: 10px; padding: 2px 8px; font-size: 11.5px; font-weight: 800; margin-left: 6px; vertical-align: 2px; }
+  .chip.pending { background: #fbeee6; color: #9a5b00; } .chip.active { background: #e6f2ea; color: #1e6b3d; } .chip.suspended { background: #fdecea; color: var(--danger); }
+  .chip.prem { background: #e8eef6; color: #2c5f7c; } /* 노란색 안 씀 */
+  .acts { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+  @media (max-width: 640px) { .acts { justify-content: flex-start; padding-top: 10px; border-top: 1px solid #f0ede7; } .acts .btn { flex: 1 1 auto; } }
+  .testtog { display: block; margin: 4px auto 14px; border: none; background: none; color: var(--muted); font-size: 12.5px; text-decoration: underline; cursor: pointer; font-family: inherit; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 0; font-size: 14px; }
+  code { background: #f1efea; padding: 3px 6px; border-radius: 5px; font-size: 13px; word-break: break-all; }
+  ol { padding-left: 20px; line-height: 1.9; font-size: 14px; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; display: none; z-index: 10; }
+</style>
+</head>
+<body>
+<header><div><h1>가게 관리 (운영자)</h1><small id="who">로그인 필요</small></div><button class="btn sub" id="outBtn" style="display:none;" onclick="firebase.auth().signOut().then(() => location.reload())">로그아웃</button></header>
+<div class="wrap" id="app">
+  <div class="card"><p style="margin-top:0;">서비스 운영자(대표님) 구글 계정으로 들어오세요. 새로 가입한 가게를 승인하거나 사용을 중지할 수 있습니다.</p>
+  <button class="btn main big" onclick="login()">구글로 로그인</button></div>
+</div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const cfg = { apiKey: "AIzaSyBwa4XEphHw4wVnaTJL3sqnDMi-7s1aFEc", authDomain: "yardbook-aa187.firebaseapp.com", projectId: "yardbook-aa187", appId: "1:764131860752:web:577f15b4082d3aa6868595" };
+firebase.initializeApp(cfg);
+const db = firebase.firestore();
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = 'none', 2600); }
+const LABEL = { pending: '승인 대기', active: '사용 중', suspended: '사용 중지' };
+let SHOPS = [], FILTER = 'pending', SHOW_TEST = false;
+const isTestShop = s => /^rt-/.test(s.id); // 보안 규칙 자동 검사(rules-test.html)가 만든 시험 가게 - 평소엔 목록에서 숨김
+
+async function login() {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  try { await firebase.auth().signInWithPopup(provider); }
+  catch (e) {
+    // 휴대폰은 새 창(팝업)이 막히는 경우가 많음 → 같은 창에서 구글로 갔다가 돌아오는 방식으로 다시 시도
+    if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment' || e.code === 'auth/cancelled-popup-request')) { try { await firebase.auth().signInWithRedirect(provider); return; } catch (e2) { e = e2; } }
+    toast('로그인하지 못했습니다 (' + (e.code || e.message) + ')');
+  }
+}
+firebase.auth().onAuthStateChanged(async (user) => {
+  if (!user) return;
+  $('who').textContent = user.email || ''; $('outBtn').style.display = '';
+  let isAdmin = false;
+  try { isAdmin = (await db.collection('admins').doc(user.uid).get()).exists; } catch (e) { isAdmin = false; }
+  if (!isAdmin) { showSetup(user); return; }
+  await load();
+});
+// 처음 한 번: 이 구글 계정을 운영자로 등록하는 방법 (앱에서는 못 만들게 막아둠 → 콘솔에서 직접)
+function showSetup(user) {
+  $('app').innerHTML = `<div class="card">
+    <div class="nm">운영자 등록이 필요합니다 (처음 한 번만)</div>
+    <p class="meta">보안을 위해 운영자는 프로그램 안에서 스스로 될 수 없고, 파이어베이스 화면에서 대표님이 직접 등록해야 합니다.</p>
+    <p style="margin-bottom:4px;">내 계정 번호</p>
+    <div style="display:flex;gap:6px;align-items:center;"><code id="uid">${esc(user.uid)}</code><button class="btn sub" onclick="navigator.clipboard.writeText('${esc(user.uid)}').then(() => toast('복사 완료'))">복사</button></div>
+    <ol>
+      <li>console.firebase.google.com → <b>yardbook</b> → 왼쪽 <b>Firestore Database</b></li>
+      <li><b>+ 컬렉션 시작</b> → 컬렉션 ID: <code>admins</code></li>
+      <li>문서 ID: 위 <b>내 계정 번호</b> 붙여넣기</li>
+      <li>필드: <code>name</code> / 값: 아무 글자 (예: 대표님) → <b>저장</b></li>
+      <li>이 화면을 새로고침</li>
+    </ol></div>`;
+}
+async function load() {
+  $('app').innerHTML = '<div class="empty">불러오는 중...</div>';
+  try {
+    const snap = await db.collection('shops').get();
+    SHOPS = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    // 예전 가게는 대표 이메일이 가게 문서에 없어서 대표 계정에서 찾아옴
+    await Promise.all(SHOPS.filter(s => !s.ownerEmail && s.ownerUid).map(async s => {
+      try { const m = await db.collection('shops').doc(s.id).collection('members').doc(s.ownerUid).get(); if (m.exists) s.ownerEmail = m.data().email || ''; } catch (e) { /* 없음 */ }
+    }));
+  } catch (e) { $('app').innerHTML = `<div class="card">가게 목록을 불러오지 못했습니다 (${esc(e.code || e.message)})<br>보안 규칙을 새로 게시했는지 확인해 주세요.</div>`; return; }
+  if (!SHOPS.some(s => !isTestShop(s) && (s.status || 'active') === 'pending') && FILTER === 'pending') FILTER = 'all';
+  render();
+}
+function render() {
+  const st = s => s.status || 'active';
+  const base = SHOPS.filter(s => SHOW_TEST || !isTestShop(s)), nTest = SHOPS.filter(isTestShop).length;
+  const count = k => k === 'all' ? base.length : base.filter(s => st(s) === k).length;
+  const list = base.filter(s => FILTER === 'all' || st(s) === FILTER)
+    .sort((a, b) => (st(a) === 'pending' ? 0 : 1) - (st(b) === 'pending' ? 0 : 1) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  const tabs = [['pending', '승인 대기'], ['active', '사용 중'], ['suspended', '사용 중지'], ['all', '전체']]
+    .map(([k, l]) => `<button class="${FILTER === k ? 'on' : ''}" onclick="FILTER='${k}'; render()">${l} ${count(k)}</button>`).join('');
+  const cards = list.map(s => {
+    const k = st(s);
+    const acts = k === 'pending' ? `<button class="btn main" onclick="setStatus('${esc(s.id)}', 'active', this)">승인</button><button class="btn danger" onclick="setStatus('${esc(s.id)}', 'suspended', this)">거절</button>`
+      : k === 'active' ? `<button class="btn danger" onclick="setStatus('${esc(s.id)}', 'suspended', this)">사용 중지</button>`
+      : `<button class="btn main" onclick="setStatus('${esc(s.id)}', 'active', this)">다시 사용</button>`;
+    const prem = s.plan === 'premium';
+    const planBtn = k === 'active' ? `<button class="btn ${prem ? '' : 'main'}" onclick="setPlan('${esc(s.id)}', '${prem ? 'basic' : 'premium'}', this)">${prem ? '프리미엄 해제' : '프리미엄 적용'}</button>` : '';
+    // [데이터 보호] 장부는 가게 대표가 「고객센터 지원 접근」을 켠 동안만 볼 수 있음 (보기만, 들어간 기록이 대표에게 남음)
+    const ms = v => v && typeof v.toMillis === 'function' ? v.toMillis() : 0;
+    const supUntil = ms(s.supportUntil), closeAt = ms(s.closeAt);
+    const md = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+    const supBtn = supUntil > Date.now() ? `<a class="btn main" href="app.html#support=${esc(s.id)}" target="_blank" rel="noopener" style="text-decoration:none;">지원 보기</a>` : '';
+    const supLine = supUntil > Date.now() ? `<span style="color:#2f8a57;font-weight:700;">지원 접근 허용 중 · ${md(supUntil)}까지</span>` : '장부 열람 불가 (가게가 지원 접근을 켜지 않음)';
+    const closeLine = closeAt ? (closeAt < Date.now() ? `<br><b style="color:#c0392b;">탈퇴 · 삭제 필요</b> - 파이어베이스 콘솔에서 shops/${esc(s.id)} 를 하위 항목까지 삭제` : `<br><span style="color:#c0392b;">탈퇴 신청 · ${md(closeAt).split(' ')[0]} 삭제 예정</span>`) : '';
+    const sigBtn = k === 'active' ? `<button class="btn" onclick="setSig('${esc(s.id)}', ${s.sigDesign ? 'false' : 'true'}, this)">${s.sigDesign ? '시그니처 끄기' : '시그니처 켜기'}</button>` : '';
+    return `<div class="card"><div class="row"><div class="info">
+      <div class="nm">${esc(s.name || '(이름 없음)')}<span class="chip ${k}">${LABEL[k]}</span>${prem ? '<span class="chip prem">프리미엄</span>' : ''}${s.sigDesign ? '<span class="chip prem">시그니처</span>' : ''}${!prem && s.premiumUntil && s.premiumUntil.toMillis && s.premiumUntil.toMillis() > Date.now() ? `<span class="chip">유예 ${new Date(s.premiumUntil.toMillis()).getMonth() + 1}/${new Date(s.premiumUntil.toMillis()).getDate()}까지</span>` : ''}</div>
+      <div class="meta"><div>가게 코드 <b>${esc(s.id)}</b></div><div>대표 ${esc(s.ownerName || '')} ${esc(s.ownerEmail || '')}${s.ownerTel ? ` · <a class="nw" href="tel:${esc(String(s.ownerTel).replace(/[^0-9]/g, ''))}">${esc(s.ownerTel)}</a>` : ''}</div><div><span class="nw">신청 ${esc(String(s.createdAt || '').slice(0, 10))}</span>${s.agreedAt ? ` · <span class="nw">약관 동의 ${esc(String(s.agreedAt).slice(0, 10))}</span>` : ''}${s.statusAt ? ` · <span class="nw">상태 변경 ${esc(String(s.statusAt).slice(0, 10))}</span>` : ''}</div><div>${supLine}${closeLine}</div></div>
+    </div><div class="acts">${supBtn}${acts}${planBtn}${sigBtn}</div></div></div>`;
+  }).join('');
+  const testTog = nTest ? `<button class="testtog" onclick="SHOW_TEST=!SHOW_TEST; render()">${SHOW_TEST ? '자동 검사용 시험 가게 숨기기' : `자동 검사용 시험 가게 ${nTest}곳 보기`}</button>` : '';
+  $('app').innerHTML = `<div class="tabs">${tabs}</div>${cards || '<div class="empty">해당하는 가게가 없습니다</div>'}${testTog}
+    <p class="meta" style="text-align:center;">승인하면 그 가게 화면이 저절로 열립니다. 사용 중지해도 장부 내용은 지워지지 않습니다.<br>운영자는 가게 장부를 볼 수 없습니다. 가게 대표가 「고객센터 지원 접근」을 켠 동안만 「지원 보기」(읽기 전용)가 열리고, 들어간 기록이 대표에게 남습니다.</p>`;
+}
+// 프리미엄(홍보 탭) 켜기·끄기 - 끄는 건 한 번 더 누르게
+async function setSig(id, on, btn) { // 시그니처 디자인(홍보 이미지): 운영자가 켜 준 가게만 고를 수 있음
+  if (!on && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; const old = btn.textContent; btn.textContent = '한 번 더 누르면 끄기'; setTimeout(() => { if (btn.isConnected) { btn.dataset.sure = ''; btn.textContent = old; } }, 3000); return; }
+  btn.disabled = true;
+  try {
+    const at = new Date().toISOString();
+    await db.collection('shops').doc(id).update({ sigDesign: !!on, sigAt: at });
+    const s = SHOPS.find(x => x.id === id); if (s) { s.sigDesign = !!on; s.sigAt = at; }
+    toast(on ? '시그니처 켜기 완료' : '시그니처 끄기 완료'); render();
+  } catch (e) { btn.disabled = false; toast('바꾸지 못했습니다 (' + (e.code || e.message) + ')'); }
+}
+async function setPlan(id, plan, btn) {
+  if (plan !== 'premium' && btn.dataset.sure !== '1') {
+    btn.dataset.sure = '1'; const old = btn.textContent; btn.textContent = '한 번 더 누르면 끄기';
+    setTimeout(() => { if (btn.isConnected) { btn.dataset.sure = ''; btn.textContent = old; } }, 3000); return;
+  }
+  btn.disabled = true;
+  try {
+    const at = new Date().toISOString();
+    // 끌 때는 14일 유예: 그동안 거래처가 갖고 있는 고객 페이지 링크·요청이 그대로 됨. 켤 때는 유예 지움
+    const until = plan === 'premium' ? null : firebase.firestore.Timestamp.fromMillis(Date.now() + 14 * 864e5);
+    await db.collection('shops').doc(id).update({ plan, planAt: at, premiumUntil: plan === 'premium' ? firebase.firestore.FieldValue.delete() : until });
+    const s = SHOPS.find(x => x.id === id); if (s) { s.plan = plan; s.planAt = at; s.premiumUntil = until; }
+    toast(plan === 'premium' ? '프리미엄 적용 완료' : '프리미엄 해제 완료 · 고객 페이지 14일 유지'); render();
+  } catch (e) { btn.disabled = false; toast('바꾸지 못했습니다 (' + (e.code || e.message) + ')'); }
+}
+// 중지·거절은 실수 방지로 한 번 더 누르게
+async function setStatus(id, status, btn) {
+  if (status === 'suspended' && btn.dataset.sure !== '1') {
+    btn.dataset.sure = '1'; const old = btn.textContent; btn.textContent = '한 번 더 누르면 중지';
+    setTimeout(() => { if (btn.isConnected) { btn.dataset.sure = ''; btn.textContent = old; } }, 3000); return;
+  }
+  btn.disabled = true;
+  try {
+    await db.collection('shops').doc(id).update({ status, statusAt: new Date().toISOString() });
+    const s = SHOPS.find(x => x.id === id); if (s) { s.status = status; s.statusAt = new Date().toISOString(); }
+    toast(status === 'active' ? '승인 완료' : '사용 중지 완료'); render();
+  } catch (e) { btn.disabled = false; toast('바꾸지 못했습니다 (' + (e.code || e.message) + ')'); }
+}
+</script>
+</body>
+</html>
