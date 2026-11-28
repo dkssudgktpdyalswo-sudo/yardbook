@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>가게 관리 (운영자)</title>
+<!-- 휴대폰 홈 화면에 「야드북 운영」 앱으로 설치 (가게용 야드북 앱과 따로) -->
+<link rel="manifest" href="admin.webmanifest">
+<meta name="theme-color" content="#2c5f7c">
+<link rel="icon" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="야드북 운영">
 <style>
   :root { --primary: #2c5f7c; --primary-dark: #1e4258; --danger: #c0392b; --text: #2b2b2b; --muted: #7a7a7a; --border: #e2ddd4; --bg: #f5f3ef; }
   * { box-sizing: border-box; }
@@ -91,8 +100,12 @@ function showSetup(user) {
       <li>이 화면을 새로고침</li>
     </ol></div>`;
 }
-async function load() {
-  $('app').innerHTML = '<div class="empty">불러오는 중...</div>';
+let LOADED = false, _lastLoad = 0;
+// 휴대폰 앱으로 띄워 두고 다시 열었을 때(다른 앱 갔다 오기) 새 가입 신청이 바로 보이게 다시 불러옴
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && LOADED && Date.now() - _lastLoad > 30000) load(true); });
+async function load(quiet) {
+  _lastLoad = Date.now();
+  if (!quiet || !LOADED) $('app').innerHTML = '<div class="empty">불러오는 중...</div>';
   try {
     const snap = await db.collection('shops').get();
     SHOPS = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -102,12 +115,15 @@ async function load() {
     }));
   } catch (e) { $('app').innerHTML = `<div class="card">가게 목록을 불러오지 못했습니다 (${esc(e.code || e.message)})<br>보안 규칙을 새로 게시했는지 확인해 주세요.</div>`; return; }
   if (!SHOPS.some(s => !isTestShop(s) && (s.status || 'active') === 'pending') && FILTER === 'pending') FILTER = 'all';
-  render();
+  LOADED = true; render();
 }
 function render() {
   const st = s => s.status || 'active';
   const base = SHOPS.filter(s => SHOW_TEST || !isTestShop(s)), nTest = SHOPS.filter(isTestShop).length;
   const count = k => k === 'all' ? base.length : base.filter(s => st(s) === k).length;
+  const nPend = count('pending'); // 승인 대기 수 → 창 제목·앱 아이콘 숫자
+  document.title = nPend ? `(${nPend}) 가게 관리 (운영자)` : '가게 관리 (운영자)';
+  try { if (navigator.setAppBadge) (nPend ? navigator.setAppBadge(nPend) : navigator.clearAppBadge()).catch(() => {}); } catch (e) { /* 지원 안 함 */ }
   const list = base.filter(s => FILTER === 'all' || st(s) === FILTER)
     .sort((a, b) => (st(a) === 'pending' ? 0 : 1) - (st(b) === 'pending' ? 0 : 1) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
   const tabs = [['pending', '승인 대기'], ['active', '사용 중'], ['suspended', '사용 중지'], ['all', '전체']]
