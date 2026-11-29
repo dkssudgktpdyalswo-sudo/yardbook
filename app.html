@@ -243,6 +243,38 @@
   .wh-line em.r { color: var(--text); font-size: 16px; font-weight: 800; }
   .wh-line em.n { color: var(--primary-dark); background: #e3edf5; border-radius: 8px; padding: 3px 8px; font-size: 14px; font-weight: 800; }
   .wh-line em + em { margin-left: 6px; }
+  .wh-tabs { display: flex; background: #e3e8ee; border-radius: 12px; padding: 4px; margin: 0 0 10px; }
+  .wh-tabs button { flex: 1; border: none; background: none; border-radius: 9px; font-size: 18px; font-weight: 800; color: #5b6b78; padding: 10px 0; font-family: inherit; }
+  .wh-tabs button.on { background: #fff; color: var(--primary-dark); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .wh-tabs i { font-style: normal; background: #c0392b; color: #fff; border-radius: 10px; font-size: 13px; padding: 1px 7px; margin-left: 4px; vertical-align: 2px; }
+  .wh-note { background: #fffdf6; border: 1px solid #e6dcc4; border-radius: 12px; padding: 4px 12px 6px; background-image: repeating-linear-gradient(#fffdf6 0 43px, #e6dcc4 43px 44px); }
+  .wh-note .c { height: 44px; display: flex; align-items: center; font-size: 17px; font-weight: 800; color: var(--primary-dark); }
+  .wh-note .c small { font-size: 13px; color: #8a7a52; margin-left: 6px; font-weight: 700; }
+  .wh-note .l { width: 100%; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 0 0 10px; border: none; background: none; font-family: inherit; color: var(--text); text-align: left; font-size: 16px; }
+  .wh-note .l:active { background: rgba(30,66,88,.06); }
+  .wh-note .l .i { flex: none; font-weight: 700; max-width: 45%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wh-note .l .i small { font-weight: 500; color: #666; margin-left: 3px; font-size: 14px; }
+  .wh-note .l .n { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1d3f8f; font-weight: 600; } .wh-note .l .n b { color: #8a4b2a; } .wh-note .l .n small { color: #777; font-weight: 500; }
+  .wh-note .l .r { flex: none; font-size: 13px; color: #888; }
+  .wh-note .od { font-style: normal; background: #fdf3d8; color: #8a6a1e; border-radius: 6px; font-size: 11px; font-weight: 800; padding: 1px 5px; margin-right: 4px; }
+  .wh-old { background: #fdf3d8; color: #8a6a1e; border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+  .wh-sentbar { display: block; width: 100%; text-align: left; margin: 10px 0 6px; background: #fff; border: 1px solid #e2ddd3; border-radius: 12px; padding: 11px 14px; font-size: 15px; font-weight: 700; color: #2f6b46; font-family: inherit; }
+  .wh-hint { font-size: 13px; color: #888; margin: 8px 2px 0; text-align: center; }
+  .wh-two { display: flex; gap: 8px; margin-top: 12px; } .wh-two button { flex: 1; border-radius: 14px; font-size: 19px; font-weight: 800; padding: 16px 6px; font-family: inherit; }
+  .wh-two .a { background: var(--primary-dark); color: #fff; border: none; } .wh-two .b { background: #fff; color: var(--primary-dark); border: 2px solid #b8cad8; }
+  .wh-del { display: block; width: 100%; margin-top: 6px; border: none; background: none; color: #b04a3a; font-size: 15px; font-weight: 700; padding: 10px; font-family: inherit; }
+  .wh-ntag { display: inline-block; background: #fdf3d8; color: #8a6a1e; border-radius: 8px; padding: 2px 8px; font-size: 13px; font-weight: 800; vertical-align: 4px; }
+  .wh-alr.nt { background: #fdf3d8; color: #8a6a1e; }
+  .wh-ch small { display: block; font-size: 10px; font-weight: 800; color: #8a6a1e; line-height: 1; }
+  .wh-line em.nt { color: #8a6a1e; background: #fdf3d8; border-radius: 8px; padding: 3px 8px; font-size: 14px; font-weight: 800; }
+  .wh-dim { position: fixed; inset: 0; background: rgba(20,30,40,.4); z-index: 1200; }
+  .wh-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1201; background: #fff; border-radius: 18px 18px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0,0,0,.2); max-width: 640px; margin: 0 auto; }
+  .wh-sheet h4 { margin: 0 0 2px; font-size: 18px; } .wh-sheet p { margin: 0 0 10px; color: #1d3f8f; font-weight: 600; font-size: 16px; } .wh-sheet p b { color: #8a4b2a; } .wh-sheet p small { color: #888; font-weight: 500; font-size: 14px; }
+  .wh-sheet button { display: block; width: 100%; border: none; border-radius: 14px; font-size: 18px; font-weight: 800; padding: 15px; margin-top: 8px; font-family: inherit; }
+  .wh-sheet .a { background: var(--primary-dark); color: #fff; } .wh-sheet .b { background: #e3edf5; color: var(--primary-dark); } .wh-sheet .d { background: none; color: #b04a3a; font-size: 16px; } .wh-sheet .c { background: #f1efea; color: #555; font-size: 16px; }
+  .whqd-info { font-size: 13px; color: #8a6a1e; background: #fdf3d8; border-radius: 8px; padding: 8px 10px; margin: 0 0 8px; line-height: 1.5; }
+  .whqd-c { font-weight: 800; color: var(--primary-dark); margin: 10px 0 2px; font-size: 15px; }
+  .whqd-l { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 6px 0 6px 8px; border-bottom: 1px solid #f0ede6; font-size: 14px; }
+  .whqd-l span { color: #1d3f8f; font-weight: 600; } .whqd-l span b { color: #8a4b2a; } .whqd-l small { color: #777; font-weight: 500; } .whqd-l em { margin-left: auto; font-style: normal; font-size: 12px; color: #999; }
   .wh-cont { background: #eaf3ec; color: #2f6b46; border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; font-size: 17px; font-weight: 700; line-height: 1.5; }
   .wh-cont span { font-size: 14px; font-weight: 600; color: #4d7a5d; }
   .wh-fac { padding: 7px 16px; font-size: 14px; font-weight: 800; color: #5b6b78; background: #f7f5f1; border-top: 1px solid #efebe4; }
@@ -257,11 +289,11 @@
   .wh-lab { font-size: 15px; color: #666; margin: 12px 4px 6px; }
   .wh-cuts { display: flex; flex-wrap: wrap; gap: 8px; }
   .wh-cuts button { background: #fff; border: 2px solid var(--primary-dark); border-radius: 12px; font-size: 21px; font-weight: 800; padding: 7px 13px; color: var(--text); font-family: inherit; }
-  .wh-disp { background: #fff; border: 3px solid var(--primary-dark); border-radius: 14px; font-size: 44px; font-weight: 800; text-align: right; padding: 8px 18px; line-height: 1.2; }
-  .wh-disp small { font-size: 22px; color: #888; }
-  .wh-kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-  .wh-kp button { background: #fff; border: 1px solid #d9d4ca; border-radius: 12px; font-size: 30px; font-weight: 600; padding: 12px 0; color: var(--text); font-family: inherit; }
-  .wh-kp button.g { background: var(--b-info); color: var(--primary-dark); font-size: 19px; }
+  .wh-disp { background: #fff; border: 3px solid var(--primary-dark); border-radius: 14px; font-size: 36px; font-weight: 800; text-align: right; padding: 4px 16px; line-height: 1.2; }
+  .wh-disp small { font-size: 19px; color: #888; }
+  .wh-kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .wh-kp button { background: #fff; border: 1px solid #d9d4ca; border-radius: 10px; font-size: 25px; font-weight: 600; padding: 7px 0; min-height: 46px; color: var(--text); font-family: inherit; }
+  .wh-kp button.g { background: var(--b-info); color: var(--primary-dark); font-size: 17px; }
   .wh-kp button:active, .wh-card:active, .wh-big:active { filter: brightness(.93); }
   .wh-row { display: flex; gap: 8px; } .wh-row .wh-big { flex: 1; }
   .wh-seg { display: flex; gap: 6px; margin-bottom: 8px; } .wh-seg button { flex: 1; border: 2px solid #d9d4ca; background: #fff; color: #666; border-radius: 12px; font-size: 18px; font-weight: 700; padding: 11px 6px; font-family: inherit; }
@@ -1154,7 +1186,7 @@
   <div id="invTools" class="hidden" style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
     <button id="sortToggleBtn" onclick="toggleSortMode()" style="border:none;background:var(--b-info);color:var(--primary-dark);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;"></button>
     <button id="scBtn" onclick="showStockCheck()" style="border:none;background:var(--b-warn);color:#a15c1e;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;">재고 확인</button>
-    <button class="promo-only" onclick="switchTab('promo')" style="border:none;background:var(--b-info);color:var(--primary-dark);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;">홍보</button>
+    <button id="whInvBtn" class="hidden" onclick="whOpen()" style="border:none;background:var(--b-info);color:var(--primary-dark);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;">📦 창고 출고</button>
   </div>
   <div id="orderTools" class="hidden" style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center;">
     <button id="orderGroupToggleBtn" onclick="toggleOrderGroupMode()" style="border:none;background:var(--b-info);color:var(--primary-dark);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;"></button>
@@ -2369,7 +2401,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-11-29-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-11-29-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -2684,7 +2716,8 @@ let nextLogId = 1;
 let salesAdminUnlocked = false;
 let _whqSeenOnce = false;
 let whqItems = [], _whqUnsub = null, _whqPending = null, _whAutoTried = false;
-let _wh = { open: false, view: 'list', q: '', ctx: null, pq: '', fixing: null, entry: null, rq: '', retCust: '', exp: '', cust: '' };
+let whqDrafts = [], _whqDUnsub = null; // 창고 노트: 저장만 해 둔 것 (status 'draft') · 재고에서 「노트」로 잡힘, 매장은 미리 보기만
+let _wh = { open: false, view: 'list', q: '', ctx: null, pq: '', fixing: null, entry: null, rq: '', retCust: '', exp: '', cust: '', tab: 'order', sentOpen: false, sheet: '' };
 let salesDayFilter = monthStartStr(); // 기본은 이번 달 1일부터
 let salesDayFilterEnd = monthEndStr(); // 기본은 이번 달 말일까지 - 달력으로 하루만 고르면 그날만 보임
 let orderDayFilter = null; // 이월장부를 등록일 기준으로 볼 때 쓰는 날짜(없으면 전체)
@@ -5358,7 +5391,7 @@ const FEATURES = [
   { k: 'cutPrice', name: '절·컷 단가', desc: '같은 품번이라도 컷으로 사면 단가가 다를 때. 발주·입고에서 절/컷을 고릅니다' },
   { k: 'process', name: '가공비 (기모·워싱 등)', desc: '가공처·단가·로스율을 관리하고 컬러별로 가공비를 원가에 더합니다' },
   { k: 'payroll', name: '직원 수당', desc: '영업 담당 거래처나 가게 전체 출고량 기준으로 직원마다 수당을 계산합니다 (리포트 메뉴)' },
-  { k: 'warehouse', name: '창고 출고 화면', desc: '창고 직원이 휴대폰 숫자판으로 자른 야드를 보내면, 매장에서 출고 창이 채워진 채로 열립니다. 홈 맨 아래 「창고 출고 화면」' }
+  { k: 'warehouse', name: '창고 출고 화면', desc: '창고 직원이 휴대폰 숫자판으로 자른 야드를 보내면, 매장에서 출고 창이 채워진 채로 열립니다. 재고 탭 「📦 창고 출고」' }
 ];
 function featureOn(k) {
   const f = settings.features || {};
@@ -6809,6 +6842,7 @@ function renderToday() {
   const scAsk = scAskCount(); if (scAsk) todo.push({ k: 'scask', dot: 'var(--danger)', label: '재고 확인 요청', sub: '창고', n: scAsk, red: true, go: `showStockCheck('${scLatestAskDate() || ''}')` });
   if (money) todo.push({ k: 'pay', dot: 'var(--danger)', label: '수금 한 달 넘음', n: oldN, red: true, go: 'todayGoUnpaid()' });
   if (money) { const np = noPriceList().length; if (np) todo.push({ k: 'noprice', dot: '#c77d1a', label: '단가 미입력 출고', n: np, red: true, go: 'openNoPriceModal()' }); } // 있을 때만 줄을 보여줌
+  if (featureOn('warehouse') && whqDrafts.length) todo.unshift({ k: 'whqd', dot: '#c9a43a', label: '창고 노트 준비 중', sub: '아직 안 보냄', n: whqDrafts.length, go: 'whqDraftPreview()' });
   if (featureOn('warehouse') && whqItems.length) todo.unshift({ k: 'whq', dot: '#7a5bb0', label: '창고에서 온 출고·반품', n: whqItems.length, go: 'whqListOpen()' });
   if (money && isPremium()) todo.push({ k: 'req', dot: '#7a5bb0', label: '손님 요청', n: rqOpenCount(), go: "switchTab('promo'); promoSeg('req')" });
   L += `<div style="${card}" class="td-todo">${head('오늘 할 일')}`;
@@ -6864,7 +6898,7 @@ function renderToday() {
   } else {
     R += `<div style="${card} display:flex; align-items:center; justify-content:space-between; gap:10px;"><div style="${muted}">매출·입금·수금은 대표님과 매니저만 볼 수 있습니다</div><button onclick="unlockTodayAdmin()" style="flex:none; border:1px solid var(--border); background:#fff; color:var(--text); border-radius:8px; padding:8px 12px; font-size:13px; font-weight:700;">관리자 정보 보기</button></div>`;
   }
-  if (whAllowed()) R += `<div style="text-align:center; margin:-4px 0 14px;"><button onclick="whOpen()" style="border:none; background:var(--b-info); color:var(--primary-dark); font-size:13px; font-weight:700; border-radius:8px; padding:9px 14px;">창고 출고 화면</button></div>`;
+  // 창고 출고 화면 들어가는 곳은 재고 탭 버튼 줄 「📦 창고 출고」 (홈에서 뺌)
   const html = `${_gs}<div class="td-wrap"><div class="td-l">${L}</div><div class="td-r">${R}</div></div>`;
   list.innerHTML = html;
 }
@@ -7229,6 +7263,7 @@ function renderChips() {
   if (currentTab === 'inv') {
     tools.classList.remove('hidden');
     document.getElementById('sortToggleBtn').textContent = invSortMode === 'swatch' ? '가나다순으로 보기' : '스왓치순으로 보기';
+    const wb = document.getElementById('whInvBtn'); if (wb) wb.classList.toggle('hidden', !whAllowed());
   } else {
     tools.classList.add('hidden');
   }
@@ -12762,6 +12797,9 @@ function whAllowed() { return featureOn('warehouse') && (can('carry') || can('st
 function whqEnsure() {
   if (!useFirebase || typeof db === 'undefined' || !db || !SHOP_ID) return;
   const want = whAllowed();
+  if (want && !_whqDUnsub) {
+    try { _whqDUnsub = shopCol('whq').where('status', '==', 'draft').onSnapshot(s => { whqDrafts = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => whqAt(a) - whqAt(b)); scheduleRender(); if (_wh.open) whRender(); }, () => { whqDrafts = []; }); } catch (e) { _whqDUnsub = null; }
+  } else if (!want && _whqDUnsub) { try { _whqDUnsub(); } catch (e) {} _whqDUnsub = null; whqDrafts = []; }
   if (want && !_whqUnsub) {
     try {
       _whqUnsub = shopCol('whq').where('status', '==', 'sent').onSnapshot(s => {
@@ -12793,18 +12831,26 @@ function whqTangs(x) { return [...new Set(whqPieces(x).map(p => p.tang).filter(t
 function whqMixText(x) { const t = whqTangs(x); return t.length > 1 ? t.map(n => '탕' + n).join(' + ') + ' 섞임' : ''; }
 function whqTime(x) { const t = whqAt(x); if (!t) return '방금'; const d = new Date(t); const today = new Date().toDateString() === d.toDateString(); return `${today ? '' : `${d.getMonth() + 1}/${d.getDate()} `}${d.getHours() < 12 ? '오전' : '오후'} ${((d.getHours() + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, '0')}`; }
 function whMyUid() { try { return firebase.auth().currentUser ? firebase.auth().currentUser.uid : ''; } catch (e) { return ''; } }
-async function whqAdd(c) {
+async function whqAdd(c, mode) { // mode 'draft' = 노트에 저장만 · 기본 = 매장으로 보내기 (노트에서 고친 것도 같은 문서로)
   const ps = c.pieces.slice(0, 200);
   const data = { by: whMyUid(), name: String((ME && ME.name) || '').slice(0, 30), orderId: c.orderId == null ? null : String(c.orderId),
     customer: String(c.customer || '').slice(0, 40), item: String(c.item || '').slice(0, 60), color: String(c.color || '').slice(0, 60), unit: c.unit === '절' ? '절' : 'y',
     cuts: ps.map(p => whR2(p.v)), whole: ps.map(p => !!p.whole), rolls: ps.map(p => p.roll == null ? null : p.roll), tangs: ps.map(p => p.tang == null ? null : p.tang), from: ps.map(p => p.from == null ? null : whR2(p.from)),
     fixes: Object.entries(c.fixes).slice(0, 50).map(([r, f]) => ({ r: isNaN(+r) ? r : +r, t: f.t, s: whR2(f.s), a: whR2(f.a) })),
-    sample: !!c.sample, memo: String(c.memo || '').trim().slice(0, 60), status: 'sent', v: 2 };
+    sample: !!c.sample, memo: String(c.memo || '').trim().slice(0, 60), status: mode === 'draft' ? 'draft' : 'sent', v: 2 };
   if (c.photo) data.photo = c.photo;
   if (c.kind !== 'ret' && Array.isArray(c.orderIds) && c.orderIds.length > 1) { data.orderIds = c.orderIds.slice(0, 20).map(String); data.orderRem = (c.orderRem || []).slice(0, 20).map(v => whR2(Number(v) || 0)); data.orderId = data.orderIds[0]; }
   if (c.kind === 'ret') { data.kind = 'ret'; data.retType = c.retType === 'defect' ? 'defect' : 'return'; data.orderId = null; data.rolls = []; data.tangs = []; data.from = []; data.fixes = []; data.whole = ps.map(() => false); data.sample = false; }
-  if (!useFirebase) { whqItems.push({ id: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ...data, atMs: Date.now() }); return true; }
-  if (navigator.onLine === false) { await uiAlert('인터넷이 끊겨 있습니다.\n넣은 것은 그대로 있으니, 연결되는 곳에서 「매장으로 보내기」를 다시 눌러 주세요.'); return false; }
+  if (!useFirebase) {
+    whqDrafts = whqDrafts.filter(q => q.id !== c.draftId);
+    const row = { id: c.draftId || ('l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)), ...data, atMs: Date.now() };
+    (mode === 'draft' ? whqDrafts : whqItems).push(row); return true;
+  }
+  if (navigator.onLine === false) { await uiAlert(`인터넷이 끊겨 있습니다.\n넣은 것은 그대로 있으니, 연결되는 곳에서 「${mode === 'draft' ? '노트에 저장' : '매장으로 보내기'}」를 다시 눌러 주세요.`); return false; }
+  if (c.draftId) { // 노트에 있던 것: 같은 문서를 고쳐 저장하거나 보냄
+    try { await Promise.race([shopCol('whq').doc(c.draftId).set({ ...data, at: firebase.firestore.FieldValue.serverTimestamp() }), new Promise((_, rj) => setTimeout(() => rj(new Error('slow')), 20000))]); return true; }
+    catch (e) { await uiAlert(e && e.message === 'slow' ? '인터넷이 느려서 아직 다 못 했습니다.\n잠시 후 다시 눌러 주세요.' : (/permission|insufficient/i.test(String(e && (e.code || e.message))) ? '노트 저장이 서버에서 아직 막혀 있습니다 (보안 규칙 업데이트 필요).\n「바로 보내기」로 보내 주세요.' : '저장하지 못했습니다 · ' + errHint(e))); return false; }
+  }
   const ref = c.sendId ? shopCol('whq').doc(c.sendId) : shopCol('whq').doc(); c.sendId = ref.id; // 같은 건을 다시 눌러도 한 번만 감
   try {
     const was = await Promise.race([ref.get().then(d => d.exists), new Promise(r => setTimeout(() => r(false), 4000))]).catch(() => false);
@@ -12812,6 +12858,7 @@ async function whqAdd(c) {
     await Promise.race([ref.set({ ...data, at: firebase.firestore.FieldValue.serverTimestamp() }), new Promise((_, rj) => setTimeout(() => rj(new Error('slow')), 20000))]);
     return true;
   } catch (e) {
+    if (mode === 'draft' && e && /permission|insufficient/i.test(String(e.code || e.message || ''))) { await uiAlert('노트 저장이 서버에서 아직 막혀 있습니다 (보안 규칙 업데이트 필요).\n「바로 보내기」로 보내 주세요.'); return false; }
     if (data.orderIds && e && /permission|insufficient/i.test(String(e.code || e.message || ''))) { await uiAlert('주문 여러 건을 같이 보내는 것이 서버에서 아직 막혀 있습니다 (보안 규칙 업데이트 필요).\n위의 「○○ 주문만」 버튼을 눌러 한 건씩 보내 주세요.'); return false; }
     await uiAlert(e && e.message === 'slow' ? '인터넷이 느려서 아직 다 못 보냈습니다.\n넣은 것은 그대로 있으니 잠시 후 「매장으로 보내기」를 다시 눌러 주세요. 두 번 가지 않습니다.' : '보내지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.\n' + errHint(e));
     return false;
@@ -12829,6 +12876,17 @@ function whqOlderBlocking(q) { // 같은 절을 쓴 먼저 온 건이 남아 있
   return whqItems.find(x => x.id !== q.id && whqAt(x) < whqAt(q) && [...whqRollIds(x)].some(r => mine.has(r))) || null;
 }
 // --- 매장 쪽: 목록 · 출고 처리 창 채우기 ---
+// 매장: 창고 노트 미리 보기 (아직 안 보낸 것 · 보기만)
+function whqDraftPreview() {
+  let ov = document.getElementById('whqdModal');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'whqdModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); }
+  const ds = whqDrafts.slice().sort((a, b) => whqAt(a) - whqAt(b));
+  const groups = new Map(); ds.forEach(q => { const k = q.customer || '(거래처 없음)'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(q); });
+  ov.innerHTML = `<div class="sm-box rx-box" style="max-width:520px;"><div class="rx-top"><h3>창고 노트 미리 보기</h3><button type="button" class="rx-close" onclick="document.getElementById('whqdModal').remove()">✕</button></div>
+    <div class="whqd-info">창고에서 아직 안 보낸 것입니다 · 재고·매출에 안 들어갔고, 창고에서 보내면 「창고에서 온 출고」로 옵니다</div>
+    ${ds.length ? [...groups.entries()].map(([c, qs]) => `<div class="whqd-c">${esc(c)}</div>` + qs.map(q => { const rem = whNoteRem(q); return `<div class="whqd-l"><b>${esc(q.item)}</b> <small>${esc(q.color || '')}</small><span>${whNoteNums(q)}${rem ? ` <small>· 이월 ${rem}</small>` : ''}${q.memo ? ` <small>· ${esc(q.memo)}</small>` : ''}</span><em>${esc(q.name || '')} ${esc(whqTime(q))}</em></div>`; }).join('')).join('') : '<div class="rx-empty">창고 노트가 비어 있습니다</div>'}
+  </div>`;
+}
 function whqListOpen() {
   let ov = document.getElementById('whqModal');
   if (!ov) { ov = document.createElement('div'); ov.id = 'whqModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); }
@@ -13035,7 +13093,7 @@ async function whqAfterSave(modalId) { // 출고 창이 저장돼 닫혔으면 �
 function whOpen() {
   if (!featureOn('warehouse')) { showToast('설정 › 기능 선택에서 「창고 출고 화면」을 켜 주세요'); return; }
   if (!(can('carry') || can('stock'))) { permDeny('carry'); return; }
-  _wh = { open: true, view: 'list', q: '', ctx: null, pq: '', fixing: null, entry: null, rq: '', retCust: '', exp: '', cust: '' };
+  _wh = { open: true, view: 'list', q: '', ctx: null, pq: '', fixing: null, entry: null, rq: '', retCust: '', exp: '', cust: '', tab: 'order', sentOpen: false, sheet: '' };
   try { localStorage.setItem('whMode:' + SHOP_ID, '1'); } catch (e) {}
   whqEnsure(); whRender();
 }
@@ -13049,9 +13107,10 @@ function whRemain(o) { const r = (o.orderQty || 0) - (o.received || 0); return r
 function whStock(c, excludeId) { // 이 품번·컬러 재고 절 (매장 확인 대기 중인 창고 출고·이번에 넣은 것까지 반영)
   const rs = findInventoryRolls(c.item, c.color).filter(r => r.qty > 0.001);
   const base = new Map(rs.map(r => [String(r.id), r.qty])), pend = new Set();
-  whqItems.filter(q => q.id !== excludeId).slice().sort((a, b) => whqAt(a) - whqAt(b)).forEach(q => {
+  const pendD = new Set();
+  [...whqItems, ...whqDrafts].filter(q => q.id !== excludeId && q.id !== c.draftId).sort((a, b) => whqAt(a) - whqAt(b)).forEach(q => {
     (q.fixes || []).forEach(f => { if (base.has(String(f.r))) base.set(String(f.r), f.a); });
-    whqPieces(q).forEach(p => { const k = String(p.roll); if (p.roll != null && base.has(k)) { base.set(k, p.whole ? 0 : Math.max(0, whR2(base.get(k) - p.v))); pend.add(k); } });
+    whqPieces(q).forEach(p => { const k = String(p.roll); if (p.roll != null && base.has(k)) { base.set(k, p.whole ? 0 : Math.max(0, whR2(base.get(k) - p.v))); pend.add(k); if (q.status === 'draft') pendD.add(k); } });
   });
   return rs.map(r => {
     const k = String(r.id), b0 = whR2(base.get(k)), f = c.fixes ? c.fixes[k] : null;
@@ -13059,7 +13118,7 @@ function whStock(c, excludeId) { // 이 품번·컬러 재고 절 (매장 확인
     const out = used.some(p => p.whole) || b0 <= 0.001;
     const start = f ? f.a : b0;
     const eff = out ? 0 : Math.max(0, whR2(start - used.reduce((s, p) => s + p.v, 0)));
-    return { id: r.id, k, tang: r.tang, orig: whR2(r.qty), b0, start, eff, out, cut: !out && used.length > 0, fixed: !!f, pend: pend.has(k), wasPend: b0 <= 0.001 && pend.has(k) };
+    return { id: r.id, k, tang: r.tang, orig: whR2(r.qty), b0, start, eff, out, cut: !out && used.length > 0, fixed: !!f, pend: pend.has(k), wasPend: b0 <= 0.001 && pend.has(k), inNote: pendD.has(k) };
   });
 }
 function whStockSum(st) { const live = st.filter(s => !s.out && s.eff > 0.001); return { n: live.length, y: whR2(live.reduce((a, s) => a + s.eff, 0)), tangs: new Set(live.map(s => s.tang)).size }; }
@@ -13068,6 +13127,7 @@ function whStockSum(st) { const live = st.filter(s => !s.out && s.eff > 0.001); 
 // 같은 거래처·공장·품번·컬러·단위 주문은 한 줄 「주문 N건」 → 누르면 묶음 출고 (먼저 들어온 주문부터 채움)
 function whGroupKey(o) { return [o.customer || '', String(o.factory || '').trim(), o.item || '', o.color || '', (o.unit || 'y') === '절' ? '절' : 'y'].join('\u0001'); }
 function whOrderSort(a, b) { return String(a.date || '').localeCompare(String(b.date || '')) || (Number(a.id) || 0) - (Number(b.id) || 0); }
+function whDraftFor(o) { return whqDrafts.filter(q => String(q.orderId) === String(o.id) || (Array.isArray(q.orderIds) && q.orderIds.some(x => String(x) === String(o.id)))); }
 function whSentFor(o) { return whqItems.filter(q => String(q.orderId) === String(o.id) || (Array.isArray(q.orderIds) && q.orderIds.some(x => String(x) === String(o.id)))); }
 function whCustListHtml(list, title) {
   if (!list.length) return '';
@@ -13077,9 +13137,9 @@ function whCustListHtml(list, title) {
     .sort((a, b) => b.last.localeCompare(a.last) || a.c.localeCompare(b.c, 'ko'));
   const line = os => {
     os = os.slice().sort(whOrderSort);
-    const sent = os.some(o => whSentFor(o).length), ids = os.map(o => String(o.id));
+    const sent = os.some(o => whSentFor(o).length), nt = os.some(o => whDraftFor(o).length), ids = os.map(o => String(o.id));
     const isJ = (os[0].unit || 'y') === '절', rem = whR2(os.reduce((t, o) => t + whRemain(o), 0));
-    return `<button type="button" class="wh-line${sent ? ' sent' : ''}" data-ids="${esc(ids.join(','))}" onclick="whStartGroup(this.dataset.ids)"><b>${esc(os[0].item || '')}</b><small>${esc(os[0].color || '')}</small><em class="r">${rem.toLocaleString()}${isJ ? '절' : 'y'}</em>${os.length > 1 ? `<em class="n">주문 ${os.length}건</em>` : ''}${sent ? '<em>보냄</em>' : ''}</button>`;
+    return `<button type="button" class="wh-line${sent ? ' sent' : ''}" data-ids="${esc(ids.join(','))}" onclick="whStartGroup(this.dataset.ids)"><b>${esc(os[0].item || '')}</b><small>${esc(os[0].color || '')}</small><em class="r">${rem.toLocaleString()}${isJ ? '절' : 'y'}</em>${os.length > 1 ? `<em class="n">주문 ${os.length}건</em>` : ''}${nt ? '<em class="nt">노트</em>' : ''}${sent ? '<em>보냄</em>' : ''}</button>`;
   };
   const lines = os => { // 같은 묶음끼리 → 최근 주문 묶음이 위
     const g = new Map(); os.forEach(o => { const k = whGroupKey(o); if (!g.has(k)) g.set(k, []); g.get(k).push(o); });
@@ -13153,12 +13213,15 @@ function whRenderInner() {
   }
   const q = _wh.q.trim();
   const open = dueOpen();
+  const hd = `<div class="wh-hd"><button type="button" class="wh-back" onclick="whClose()">장부 화면 ›</button><h1>창고 출고</h1><p>${day}${ME && ME.name ? ' · ' + esc(ME.name) + '님' : ''}</p></div>`;
+  const tabs = `<div class="wh-tabs"><button type="button" class="${_wh.tab !== 'note' ? 'on' : ''}" onclick="_wh.tab='order'; whRender(); window.scrollTo(0,0)">주문</button><button type="button" class="${_wh.tab === 'note' ? 'on' : ''}" onclick="_wh.tab='note'; _wh.cust=''; whRender(); window.scrollTo(0,0)">노트${whqDrafts.length ? ` <i>${whqDrafts.length}</i>` : ''}</button></div>`;
+  if (_wh.tab === 'note') { p.innerHTML = hd + `<div class="wh-body">${tabs}${whNoteHtml()}</div>${_wh.sheet ? whNoteSheetHtml(_wh.sheet) : ''}`; return; }
   if (_wh.cust && !q) { // 방금 보낸 거래처 이어서
     const mine = open.filter(o => o.customer === _wh.cust);
     if (mine.length) {
-      const left = mine.filter(o => !whSentFor(o).length).length;
-      p.innerHTML = `<div class="wh-hd"><button type="button" class="wh-back" onclick="whClose()">장부 화면 ›</button><h1>창고 출고</h1><p>${day}${ME && ME.name ? ' · ' + esc(ME.name) + '님' : ''}</p></div>
-        <div class="wh-body"><div class="wh-cont">✓ 보냈습니다 · <b>${esc(_wh.cust)}</b> ${left ? `남은 주문 ${left}건` : '주문 다 보냄'}<br><span>같이 나간 것이 있으면 아래에서 이어서 눌러 주세요</span></div>
+      const left = mine.filter(o => !whSentFor(o).length && !whDraftFor(o).length).length;
+      p.innerHTML = `${hd}
+        <div class="wh-body">${tabs}<div class="wh-cont">✓ ${_wh.custMsg || '보냈습니다'} · <b>${esc(_wh.cust)}</b> ${left ? `남은 주문 ${left}건` : '주문 다 넣음'}<br><span>같이 나간 것이 있으면 아래에서 이어서 눌러 주세요</span></div>
         ${whCustListHtml(mine, `${esc(_wh.cust)} 진행 중 ${mine.length}건`)}
         <button type="button" class="wh-big sub" style="width:100%;margin-top:6px;" onclick="_wh.cust=''; whRender(); window.scrollTo(0,0)">다른 거래처 보기</button></div>`;
       return;
@@ -13169,18 +13232,97 @@ function whRenderInner() {
   const found = q ? open.filter(o => !due.includes(o) && matchesSearchWords(q, o.customer || '', o.item || '', o.color || '', o.factory || '')).slice(0, 60) : [];
   const me = whMyUid();
   const free = whqItems.filter(x => x.orderId == null && x.kind !== 'ret'), rets = whqItems.filter(x => x.kind === 'ret');
-  p.innerHTML = `<div class="wh-hd"><button type="button" class="wh-back" onclick="whClose()">장부 화면 ›</button><h1>창고 출고</h1><p>${day}${ME && ME.name ? ' · ' + esc(ME.name) + '님' : ''}</p></div>
-    <div class="wh-body">
+  p.innerHTML = `${hd}
+    <div class="wh-body">${tabs}
       ${due.length ? `<div class="wh-sec">오늘 · 지난 출고 예정 ${due.length}건</div>${due.map(whOrderCard).join('')}` : ''}
       <div class="wh-sec">주문 찾기</div>
       <input id="wh-q" class="wh-search" placeholder="거래처 · 품번 · 컬러" value="${escAttr(_wh.q)}" oninput="_wh.q=this.value; whRender()">
       ${q ? (whCustListHtml(found, `찾은 주문 ${found.length}건`) || '<div class="wh-empty">진행 중인 주문 중에 없습니다</div>') : whCustListHtml(open.filter(o => !due.includes(o)))}
       ${free.length ? `<div class="wh-sec">주문 없이 보낸 것 (매장 확인 대기)</div>${free.map(x => `<div class="wh-card sent"><b>${esc(x.item)} · ${esc(x.color || '')}</b><span class="s">${esc(whqCutsText(x) || (x.fixes || []).map(whqFixText).join(' · '))}</span></div>`).join('')}` : ''}
       ${rets.length ? `<div class="wh-sec">보낸 반품 (매장 확인 대기)</div>${rets.map(x => `<div class="wh-card sent"><span class="c">${esc(x.customer || '')} <i class="ret">${x.retType === 'defect' ? '불량' : '반품'}</i></span><b>${esc(x.item)} · ${esc(x.color || '')}</b><span class="s">${whqPieces(x).map(p => p.v + 'y').join(' · ')} = ${whqSum(x.cuts)}y</span></div>`).join('')}` : ''}
-      ${whqItems.some(x => x.by && x.by === me) ? `<div class="wh-sec">보낸 것 (매장 처리 전) · 고치기 · 취소</div>${whqItems.filter(x => x.by === me).map(x => `<div class="wh-mine"><span>${x.kind === 'ret' ? (x.retType === 'defect' ? '[불량] ' : '[반품] ') : ''}${esc(x.customer ? x.customer + ' · ' : '')}${esc(x.item)} ${esc(x.color || '')} · ${esc(whqTime(x))}</span><button type="button" class="ed" onclick="whEditSent('${escAttr(x.id)}')">고치기</button><button type="button" onclick="whCancelSent('${escAttr(x.id)}')">취소</button></div>`).join('')}` : ''}
+      ${whqItems.some(x => x.by && x.by === me) ? `<div class="wh-sec">보낸 것 (매장 처리 전) · 고치기 · 취소</div>${whMineHtml()}` : ''}
       <div class="wh-row"><button type="button" class="wh-big sub" onclick="_wh.view='pick'; _wh.pq=''; whRender(); setTimeout(()=>{const i=document.getElementById('wh-pq'); if(i) i.focus();},50)">주문 없이 나간 것</button><button type="button" class="wh-big ret" onclick="whRetStart()">반품 받아옴</button></div>
     </div>`;
   if (focusQ) { const i = document.getElementById('wh-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+function whMineHtml() { const me = whMyUid(); return whqItems.filter(x => x.by === me).map(x => `<div class="wh-mine"><span>${x.kind === 'ret' ? (x.retType === 'defect' ? '[불량] ' : '[반품] ') : ''}${esc(x.customer ? x.customer + ' · ' : '')}${esc(x.item)} ${esc(x.color || '')} · ${esc(whqTime(x))}</span><button type="button" class="ed" onclick="whEditSent('${escAttr(x.id)}')">고치기</button><button type="button" onclick="whCancelSent('${escAttr(x.id)}')">취소</button></div>`).join(''); }
+// ===== 창고 노트: 수기 노트처럼 저장만 해 두었다가 확정된 것부터 매장으로 =====
+// 저장한 것은 whq 문서 status 'draft' (서버) → 폰을 꺼도 남고, 다른 창고 사람·매장도 봄 (매장은 미리 보기만, 재고·매출엔 안 들어감)
+// 노트에 있는 절은 재고에서 「노트」로 잡혀 다른 줄에 또 못 씀 · 보내면 status 'sent' (기존 창고 출고와 똑같이 매장이 처리)
+function whqDayKey(x) { const t = whqAt(x); if (!t) return ''; const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+function whNoteRem(q) { // 그 주문(묶음이면 합계)의 남은 이월
+  const ids = Array.isArray(q.orderIds) && q.orderIds.length ? q.orderIds : (q.orderId != null ? [q.orderId] : []);
+  const os = ids.map(id => orders.find(o => String(o.id) === String(id))).filter(o => o && !o.done);
+  if (!os.length) return '';
+  return `${whR2(os.reduce((t, o) => t + whRemain(o), 0)).toLocaleString()}${q.unit === '절' ? '절' : 'y'}`;
+}
+function whNoteNums(q) { const c = (q.cuts || []).map(v => whR2(v)); const tot = q.unit === '절' ? `${c.length}절` : whqSum(c).toLocaleString(); return c.length ? `${c.join(' ')} = <b>${tot}</b>` : (q.photo ? '노트 사진' : (q.fixes || []).length ? '실마수만' : ''); }
+function whNoteFactory(q) { const o = q.orderId != null ? orders.find(x => String(x.id) === String(q.orderId)) : null; return o ? String(o.factory || '').trim() : ''; }
+function whNoteHtml() {
+  const me = whMyUid(), today = whqDayKey({ atMs: Date.now() });
+  const ds = whqDrafts.slice().sort((a, b) => whqAt(a) - whqAt(b));
+  const mine = ds.filter(q => q.by === me || !useFirebase);
+  const old = ds.filter(q => whqDayKey(q) && whqDayKey(q) !== today).length;
+  let body = '';
+  if (!ds.length) body = '<div class="wh-empty">노트가 비어 있습니다<br>「주문」에서 품번을 누르고 절을 넣은 뒤<br>「노트에 저장」을 눌러 주세요</div>';
+  else {
+    const groups = new Map();
+    ds.forEach(q => { const k = (q.customer || '(거래처 없음)') + '\u0001' + whNoteFactory(q); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(q); });
+    body = `<div class="wh-note">${[...groups.entries()].map(([k, qs]) => { const [cu, fa] = k.split('\u0001');
+      return `<div class="c">${esc(cu)}${fa ? `<small>${esc(fa)}</small>` : ''}</div>` + qs.map(q => { const rem = whNoteRem(q), od = whqDayKey(q) && whqDayKey(q) !== today;
+        return `<button type="button" class="l" onclick="_wh.sheet='${escAttr(q.id)}'; whRender()"><span class="i">${od ? '<em class="od">어제</em>' : ''}${esc(q.item)}<small>${esc(q.color || '')}</small></span><span class="n">${whNoteNums(q)}${q.memo ? ` <small>· ${esc(q.memo)}</small>` : ''}</span><span class="r">${q.by !== me && useFirebase ? esc(q.name || '') : rem ? '이월 ' + rem : ''}</span></button>`; }).join(''); }).join('')}</div>`;
+  }
+  const sent = whqItems.filter(x => x.by === me);
+  return `${old ? `<div class="wh-old">어제 저장하고 안 보낸 것 ${old}건 · 보낼지 지울지 정해 주세요</div>` : ''}${body}
+    ${sent.length ? `<button type="button" class="wh-sentbar" onclick="_wh.sentOpen=!_wh.sentOpen; whRender()">✓ 보낸 것 · 매장 확인 대기 ${sent.length}건 ${_wh.sentOpen ? '▾' : '▸'}</button>${_wh.sentOpen ? whMineHtml() : ''}` : ''}
+    ${mine.length ? `<button type="button" class="wh-big" onclick="whNoteSend(null)">전부 매장으로 보내기 (${mine.length})</button><div class="wh-hint">줄을 누르면 그것만 보내기 · 고치기 · 지우기</div>` : ''}`;
+}
+function whNoteSheetHtml(id) {
+  const q = whqDrafts.find(x => x.id === id); if (!q) { _wh.sheet = ''; return ''; }
+  const me = whMyUid(), mineQ = q.by === me || !useFirebase;
+  const same = whqDrafts.filter(x => (x.customer || '') === (q.customer || '') && (x.by === me || !useFirebase));
+  const rem = whNoteRem(q);
+  return `<div class="wh-dim" onclick="_wh.sheet=''; whRender()"></div><div class="wh-sheet"><h4>${esc(q.customer ? q.customer + ' · ' : '')}${esc(q.item)} ${esc(q.color || '')}</h4><p>${whNoteNums(q)}${q.unit === '절' ? '' : 'y'}${rem ? ` <small>· 이월 ${rem}</small>` : ''}${q.memo ? ` <small>· ${esc(q.memo)}</small>` : ''}</p>
+    ${mineQ ? `<button type="button" class="a" onclick="whNoteSend(['${escAttr(q.id)}'])">이것만 보내기</button><button type="button" class="b" onclick="whNoteEdit('${escAttr(q.id)}')">고치기</button>${same.length > 1 && q.customer ? `<button type="button" class="b" onclick="whNoteSend(${escAttr(JSON.stringify(same.map(x => x.id)))})">${esc(q.customer)} ${same.length}건 다 보내기</button>` : ''}<button type="button" class="d" onclick="whNoteDel('${escAttr(q.id)}')">노트에서 지우기</button>`
+      : `<div class="wh-hint" style="margin:6px 0 10px;">${esc(q.name || '다른 사람')}님 노트입니다 · 그분 폰에서 보내거나 고칠 수 있습니다</div>`}
+    <button type="button" class="c" onclick="_wh.sheet=''; whRender()">닫기</button></div>`;
+}
+function whNoteEdit(id) {
+  const q = whqDrafts.find(x => x.id === id); if (!q) return;
+  const o = q.orderId != null ? orders.find(x => String(x.id) === String(q.orderId)) : null;
+  const isJ = q.unit === '절';
+  const c = whNewCtx({ orderId: q.orderId != null ? (o ? o.id : q.orderId) : null, customer: q.customer || '', item: q.item || '', color: q.color || '', unit: isJ ? '절' : 'y', remain: o ? whRemain(o) : null, mode: isJ ? 'whole' : 'cut', sample: !!q.sample, memo: q.memo || '', memoOpen: !!q.memo, photo: q.photo || '', factory: o ? String(o.factory || '').trim() : '', draftId: q.id });
+  c.pieces = whqPieces(q).map(p => ({ ...p }));
+  (q.fixes || []).forEach(f => { c.fixes[String(f.r)] = { t: f.t, s: f.s, a: f.a }; });
+  if (Array.isArray(q.orderIds) && q.orderIds.length > 1) { const os = q.orderIds.map(id2 => orders.find(x => String(x.id) === String(id2))).filter(x => x && !x.done); if (os.length > 1) { c.group = os.map(x => String(x.id)); c.pick = 'all'; c.orderIds = os.map(x => x.id); c.orderRem = os.map(whRemain); c.remain = whR2(c.orderRem.reduce((t, v) => t + v, 0)); } }
+  _wh.ctx = c; _wh.sheet = ''; _wh.view = 'cut'; whRender(); window.scrollTo(0, 0);
+}
+async function whNoteDel(id) {
+  const q = whqDrafts.find(x => x.id === id); if (!q) return;
+  if (!(await uiConfirm(`${q.customer ? q.customer + ' · ' : ''}${q.item} ${q.color || ''}\n${(q.cuts || []).join(' ')}\n노트에서 지우시겠습니까? (매장에는 안 간 것이라 재고·매출과 무관합니다)`, { ok: '지우기', danger: true }))) return;
+  if (!useFirebase) whqDrafts = whqDrafts.filter(x => x.id !== id);
+  else { try { await shopCol('whq').doc(id).delete(); whqDrafts = whqDrafts.filter(x => x.id !== id); } catch (e) { showToast('지우지 못했습니다 · ' + errHint(e)); return; } }
+  _wh.sheet = ''; _wh.ctx = null; _wh.view = 'list'; _wh.tab = 'note'; showToast('노트에서 지웠습니다'); whRender();
+}
+async function whNoteSend(ids) { // null = 내 노트 전부
+  const me = whMyUid();
+  const list = (ids ? ids.map(id => whqDrafts.find(x => x.id === id)) : whqDrafts.filter(x => x.by === me || !useFirebase)).filter(Boolean);
+  if (!list.length) return;
+  _wh.sheet = ''; whRender();
+  const lines = list.map(q => `· ${q.customer ? q.customer + ' · ' : ''}${q.item} ${q.color || ''}  ${(q.cuts || []).join(' ')}${q.cuts && q.cuts.length ? ' = ' + (q.unit === '절' ? q.cuts.length + '절' : whqSum(q.cuts) + 'y') : ''}`);
+  if (!(await uiConfirm(`매장으로 보낼까요? (${list.length}건)\n${lines.join('\n')}`, { ok: `보내기 (${list.length}건)` }))) return;
+  if (_wh.sending) return; _wh.sending = true;
+  let ok = 0, fail = 0;
+  try {
+    for (const q of list) {
+      const upd = { status: 'sent', at: useFirebase ? firebase.firestore.FieldValue.serverTimestamp() : null };
+      if (Array.isArray(q.orderIds) && q.orderIds.length > 1) upd.orderRem = q.orderIds.map(id => { const o = orders.find(x => String(x.id) === String(id)); return o && !o.done ? whR2(whRemain(o)) : 0; }); // 보낼 때 남은 양으로 다시
+      if (!useFirebase) { whqDrafts = whqDrafts.filter(x => x.id !== q.id); whqItems.push({ ...q, ...upd, at: undefined, atMs: Date.now() }); ok++; continue; }
+      try { await Promise.race([shopCol('whq').doc(q.id).update(upd), new Promise((_, rj) => setTimeout(() => rj(new Error('slow')), 20000))]); ok++; } catch (e) { fail++; }
+    }
+  } finally { _wh.sending = false; }
+  if (fail) await uiAlert(`${ok}건 보냈고 ${fail}건은 못 보냈습니다.\n인터넷을 확인하고 노트에서 다시 보내 주세요.`); else showToast(`매장으로 보냈습니다 (${ok}건)`);
+  whRender();
 }
 async function whCancelSent(id) {
   const x = whqItems.find(q => q.id === id); if (!x) return;
@@ -13313,7 +13455,8 @@ function whRenderCut(p) {
   const sum = whqSum(c.pieces.map(x => x.v)); const n = c.pieces.length;
   const tangs = [...new Set(st.map(s => s.tang))].sort((a, b) => a - b);
   const already = c.orderId != null ? [...new Set((c.orderIds || [c.orderId]).flatMap(id => whSentFor({ id })))] : [];
-  const chip = s => `<button type="button" class="wh-ch${s.k === String(c.sel) ? ' sel' : ''}${s.out ? ' out' : ''}${s.cut ? ' cut' : ''}${s.fixed && !s.cut ? ' fixd' : ''}" onclick="whSel('${escAttr(s.k)}')">${s.out ? (s.wasPend ? s.orig : s.start) : s.eff}y</button>`;
+  const noted = c.orderId != null ? [...new Set((c.orderIds || [c.orderId]).flatMap(id => whDraftFor({ id })))].filter(x => x.id !== c.draftId) : [];
+  const chip = s => `<button type="button" class="wh-ch${s.k === String(c.sel) ? ' sel' : ''}${s.out ? ' out' : ''}${s.cut ? ' cut' : ''}${s.fixed && !s.cut ? ' fixd' : ''}" onclick="whSel('${escAttr(s.k)}')">${s.out ? (s.wasPend ? s.orig : s.start) : s.eff}y${s.out && s.inNote ? '<small>노트</small>' : ''}</button>`;
   let orderLine = '';
   if (c.orderId != null && c.remain != null && n) {
     if (c.unit === '절') orderLine = n === c.remain ? '<span class="ok">주문 다 채움 ✓</span>' : n > c.remain ? `<span class="warnt">주문보다 ${n - c.remain}절 더</span>` : `남은 주문 ${c.remain - n}절`;
@@ -13321,10 +13464,11 @@ function whRenderCut(p) {
   }
   const manualFix = Object.entries(c.fixes).filter(([k, f]) => !f.auto);
   const mixT = [...new Set(c.pieces.map(x => x.tang).filter(t => t != null))].sort((a, b) => a - b);
-  p.innerHTML = `<div class="wh-hd"><button type="button" class="wh-back" onclick="whCutBack()">‹ 뒤로</button><h1>${esc(c.item)}${c.color ? ' · ' + esc(c.color) : ''}</h1><p>${c.orderId != null ? `${esc(c.customer)}${c.factory && c.group ? ' · ' + esc(c.factory) : ''} · ${c.orderIds && c.orderIds.length > 1 ? `주문 ${c.orderIds.length}건 ` : ''}남은 ${c.orderIds && c.orderIds.length > 1 ? '' : '주문 '}${Number(c.remain).toLocaleString()}${esc(c.unit)}` : '주문 없이 나간 것'}${c.sample ? ' · 샘플' : ''}</p></div>
+  p.innerHTML = `<div class="wh-hd"><button type="button" class="wh-back" onclick="whCutBack()">‹ 뒤로</button><h1>${esc(c.item)}${c.color ? ' · ' + esc(c.color) : ''}${c.draftId ? ' <span class="wh-ntag">노트 고치기</span>' : ''}</h1><p>${c.orderId != null ? `${esc(c.customer)}${c.factory && c.group ? ' · ' + esc(c.factory) : ''} · ${c.orderIds && c.orderIds.length > 1 ? `주문 ${c.orderIds.length}건 ` : ''}남은 ${c.orderIds && c.orderIds.length > 1 ? '' : '주문 '}${Number(c.remain).toLocaleString()}${esc(c.unit)}` : '주문 없이 나간 것'}${c.sample ? ' · 샘플' : ''}</p></div>
     <div class="wh-body">
       ${whBundleHtml(c)}
       ${already.length ? `<div class="wh-alr">이미 보낸 것: ${already.map(x => esc(whqCutsText(x) || '노트 사진')).join(' / ')} (매장 확인 대기)</div>` : ''}
+      ${noted.length ? `<div class="wh-alr nt">노트에 저장된 것: ${noted.map(x => esc(whqCutsText(x) || '노트 사진')).join(' / ')}</div>` : ''}
       ${c.orderId == null ? `<input id="wh-cust" class="wh-search" placeholder="거래처 (아시면)" value="${escAttr(c.customer)}" oninput="_wh.ctx.customer=this.value">` : ''}
       <div class="wh-stk"><div class="h">재고 <span><b>${sm.n}절 · ${sm.y.toLocaleString()}y</b>${n ? ' 남음' : ''}${sm.tangs ? ` · 탕 ${sm.tangs}개` : ''}</span></div>
         ${st.length ? `<div class="wh-stk-b">${tangs.map(t => `<div class="wh-tg"><span class="n">탕${t}</span><div class="wh-chips">${st.filter(s => s.tang === t).map(chip).join('')}</div></div>`).join('')}</div>` : '<div class="wh-empty" style="padding:6px 2px;font-size:14px;">재고에 이 컬러 절이 없습니다 · 야드만 넣어 주세요</div>'}
@@ -13340,7 +13484,8 @@ function whRenderCut(p) {
       ${whPad()}
       <div class="wh-add"><button type="button" onclick="whAdd('cut')">컷팅으로 넣기</button><button type="button" onclick="whAdd('whole')">절출고로 넣기</button></div>
       ${whToolsHtml(c, true)}
-      <button type="button" class="wh-big" onclick="whSend()">매장으로 보내기</button>
+      ${c.draftId ? `<div class="wh-two"><button type="button" class="a" onclick="whNoteSave()">고친 것 저장</button><button type="button" class="b" onclick="whSend()">이것만 보내기</button></div><button type="button" class="wh-del" onclick="whNoteDel('${escAttr(c.draftId)}')">노트에서 지우기</button>`
+        : `<div class="wh-two"><button type="button" class="a" onclick="whNoteSave()">노트에 저장</button><button type="button" class="b" onclick="whSend()">바로 보내기</button></div>`}
     </div>
     ${_wh.fixing ? whFixSheet(st) : ''}${_wh.entry != null ? whEntrySheet() : ''}`;
   if (fm) { const i = document.getElementById('wh-memo'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
@@ -13398,7 +13543,7 @@ function whqPhotoView(src) {
 function whPad() { return `<div class="wh-kp">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(k => `<button type="button" onclick="whKey('${k}')">${k}</button>`).join('')}<button type="button" class="g" onclick="whKey('del')">지우기</button><button type="button" onclick="whKey('0')">0</button><button type="button" class="g" onclick="whKey('.')">.</button></div>`; }
 function whSel(k) {
   const c = _wh.ctx; const s = whStock(c).find(x => x.k === String(k)); if (!s) return;
-  if (s.out) { showToast(s.wasPend ? '이미 보낸 절입니다 (매장 확인 대기)' : '이미 절출고로 넣은 절입니다'); return; }
+  if (s.out) { showToast(s.wasPend ? (s.inNote ? '노트에 저장된 절입니다 (노트에서 지우거나 고쳐 주세요)' : '이미 보낸 절입니다 (매장 확인 대기)') : '이미 절출고로 넣은 절입니다'); return; }
   if (String(c.sel) === s.k) return; // 이미 고른 절 (다시 눌러도 그대로)
   c.sel = s.k; whRender();
 }
@@ -13439,7 +13584,8 @@ async function whCutDel(i) {
 }
 async function whCutBack() {
   const c = _wh.ctx;
-  if ((c.pieces.length || c.cur || Object.keys(c.fixes).length) && !(await uiConfirm('넣은 것을 보내지 않고 나가시겠습니까?', { ok: '나가기' }))) return;
+  if (c.draftId) { if (!(await uiConfirm('고친 것을 저장하지 않고 노트로 돌아가시겠습니까?', { ok: '돌아가기' }))) return; _wh.view = 'list'; _wh.tab = 'note'; _wh.ctx = null; _wh.fixing = null; _wh.entry = null; whRender(); return; }
+  if ((c.pieces.length || c.cur || Object.keys(c.fixes).length) && !(await uiConfirm('넣은 것을 저장하지 않고 나가시겠습니까?', { ok: '나가기' }))) return;
   _wh.view = c.kind === 'ret' ? 'retItem' : c.orderId == null ? 'pick' : 'list'; _wh.ctx = null; _wh.fixing = null; _wh.entry = null; whRender();
 }
 function whFixOpen() { const c = _wh.ctx; if (c.sel == null) return; _wh.fixing = { k: String(c.sel), cur: '' }; whRender(); }
@@ -13482,11 +13628,23 @@ async function whSend() {
   _wh.sending = true; showToast('보내는 중입니다');
   let ok = false; try { ok = await whqAdd(c); } finally { _wh.sending = false; }
   if (!ok) return;
+  whAfterSave(c, '');
+}
+async function whNoteSave() { // 노트에 저장만 (매장엔 안 감) · 확인 창 없이 바로
+  const c = _wh.ctx; if (!c || _wh.sending) return;
+  if (c.cur && parseFloat(c.cur) > 0) { showToast(`넣지 않은 숫자 ${c.cur}y가 있습니다 · 「컷팅으로 넣기 / 절출고로 넣기」를 먼저 눌러 주세요`); return; }
+  if (!c.pieces.length && !Object.keys(c.fixes).length && !c.photo) { showToast('야드를 넣거나 노트 사진을 찍어 주세요'); return; }
+  _wh.sending = true; let ok = false; try { ok = await whqAdd(c, 'draft'); } finally { _wh.sending = false; }
+  if (!ok) return;
+  whAfterSave(c, 'note');
+}
+function whAfterSave(c, how) {
+  if (c.draftId) { showToast(how === 'note' ? '노트를 고쳤습니다' : '매장으로 보냈습니다'); _wh.ctx = null; _wh.entry = null; _wh.view = 'list'; _wh.tab = 'note'; whRender(); window.scrollTo(0, 0); return; }
   const wasRet = c.kind === 'ret';
   // 같은 거래처 주문이 더 남았으면 그 거래처만 보여 줘서 이어서 출고 (다 보냈으면 처음 목록)
-  const more = !wasRet && c.customer ? dueOpen().filter(o => o.customer === c.customer && !whSentFor(o).length).length : 0;
-  _wh.cust = more ? c.customer : '';
-  showToast(more ? `매장으로 보냈습니다 · ${c.customer} 남은 주문 ${more}건` : '매장으로 보냈습니다'); _wh.ctx = null; _wh.q = ''; _wh.entry = null; _wh.view = wasRet ? 'retItem' : 'list'; whRender(); window.scrollTo(0, 0);
+  const more = !wasRet && c.customer ? dueOpen().filter(o => o.customer === c.customer && !whSentFor(o).length && !whDraftFor(o).length).length : 0;
+  _wh.cust = more ? c.customer : ''; _wh.custMsg = how === 'note' ? '노트에 저장했습니다' : '보냈습니다'; _wh.tab = 'order';
+  showToast((how === 'note' ? '노트에 저장했습니다' : '매장으로 보냈습니다') + (more ? ` · ${c.customer} 남은 주문 ${more}건` : '')); _wh.ctx = null; _wh.q = ''; _wh.entry = null; _wh.view = wasRet ? 'retItem' : 'list'; whRender(); window.scrollTo(0, 0);
 }
 // ===== 출고 예정일 (이월 건마다 거래처에게 알려 주는 날짜) =====
 // o.due = 'YYYY-MM-DD' (선택). 앱 「출고 예정」 화면·입고 안내 창에서 적음 → 거래처 장부 링크 이월 탭에 "11/30(월) 출고 예정"
