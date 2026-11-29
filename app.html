@@ -822,7 +822,13 @@
     .controls > .fab.pcv-fab { position: static; margin-left: auto; padding: 8px 14px; font-size: 13px; border-radius: 8px; box-shadow: none; flex: none; order: 9; } /* 표 보기: 「+ 입고」 같은 버튼을 검색줄 오른쪽 끝에 (목록을 안 가리게) */
     .pcv-sales-head { border-radius: 12px 12px 0 0; border-bottom: 0; overflow: visible; position: sticky; top: calc(var(--hdr-h, 122px) + var(--ctl-h, 90px)); z-index: 3; margin-top: 10px; }
     .pcv-row.pcv-s { grid-template-columns: minmax(0, 1fr) 52px 120px 110px 58px 112px 116px 244px; column-gap: 10px; font-variant-numeric: tabular-nums; }
-    .pcv-row.pcv-s:not(.pcv-head) .nm { padding-left: 14px; font-weight: 600; font-size: 13.5px; }
+    .pcv-row.pcv-s:not(.pcv-head) .nm { padding-left: 14px; font-weight: 700; font-size: 13.5px; }
+    .pcv-slot { visibility: hidden; font-size: 12px; font-weight: 700; padding: 5px 10px; } /* 「입금 처리」가 없는 줄도 버튼 자리를 맞춤 */
+    body.pcv-on #list > .group.pcv-sg { border-color: #e6e0d5 !important; }
+    body.pcv-on #list > .group.pcv-sg > .group-head { border-bottom: 1px solid #e6e0d5; }
+    body.pcv-on #list > .group.pcv-sg.z > .group-head { background: #f4f1ea; }
+    body.pcv-on #list > .group.pcv-sg > .group-head:hover { background: #f1f5f8 !important; }
+    body.pcv-on #list > .group.pcv-sg > .group-head { box-shadow: inset 3px 0 0 #d5e2ec; } /* 날짜 밑 거래처라는 표시 */
     .pcv-row.pcv-s .pct { color: var(--muted); font-size: 12px; } .pcv-row.pcv-s .pay { color: #2f6b46; }
     .pcv-sg > .group-head.pcv-s .num { color: var(--text); }
     .pcv-row.pcv-s .b { gap: 5px; }
@@ -852,7 +858,7 @@
     body.pcv-on .controls > #salesTools > #salesPickBar:empty { display: none !important; }
     body.pcv-on #list > .factory-divider.sales-day.pcv-day .arr { font-size: 12px; font-weight: 600; color: #8a96a3; white-space: nowrap; }
     body.pcv-on #list > .group.pcv-sg { margin: 0 !important; border-radius: 0; border-top: 0; box-shadow: none; }
-    body.pcv-on #list > .group.pcv-sg > .group-head { padding: 8px 14px !important; }
+    body.pcv-on #list > .group.pcv-sg > .group-head { padding: 7px 14px !important; min-height: 0; }
     body.pcv-on #list > .group.pcv-sg.open { background: #fbfaf7; }
     body.pcv-on #list > .group.pcv-sg.open > .group-head { background: #f4f8fb; }
     .pcv-rolls { border-bottom: 1px solid var(--border); background: #fbfaf7; padding: 2px 0 6px 54px; }
@@ -2526,7 +2532,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-11-29-m"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-11-29-n"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -19264,14 +19270,14 @@ function renderSales() {
         const smp = entries.filter(e => e.isSample).length, np = entries.filter(isNoPriceEntry).length, n = entries.length - smp;
         const custSupply = entries.reduce((s, e) => s + ((e.isReturn || e.isDefect) ? (e.deductAmount != null ? -returnSupplyOf(e) : 0) : (e.item !== '이월 미수금' && e.saleAmount != null ? rpRev(e) : 0)), 0);
         const cm = custSupply > 0 ? Math.round((custProfit / custSupply) * 1000) / 10 : null, hasSale = n - np > 0;
-        div.className = 'group pcv-sg' + (custOpen ? ' open' : '');
+        div.className = 'group pcv-sg' + (custOpen ? ' open' : '') + (custKeys.indexOf(k) % 2 ? ' z' : ''); // 줄마다 바탕을 번갈아 (거래처끼리 구분)
         div.innerHTML = `<div class="group-head pcv-row pcv-s" onclick="if (salesPickMode) { const c = this.querySelector('.main-flag-checkbox'); c.checked = !c.checked; c.dispatchEvent(new Event('change')); } else toggleGroup('${escAttr(custGroupKey)}')">
           <span class="nm"><input type="checkbox" class="main-flag-checkbox" data-customer="${escAttr(k)}" data-ids="${entries.map(e => e.id).join(',')}" data-start="${escAttr(entries.reduce((a, e) => a < e.date ? a : e.date, entries[0].date))}" data-end="${escAttr(entries.reduce((a, e) => a > e.date ? a : e.date, entries[0].date))}" ${isMainGroup ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleMainFlag([${entries.map(e => e.id).join(',')}], this.checked)" title="선택 인쇄에 넣기"><span title="${escAttr(k)}">${esc(k)}</span>${smp ? ` <em class="pcv-tag w">샘플 ${smp}</em>` : ''}${np ? ` <em class="pcv-tag d">단가 미입력 ${np}</em>` : ''}</span>
           <span class="r">${n > 0 ? n + '건' : ''}</span><span class="r num">${hasSale ? custTotal.toLocaleString() + '원' : '<i class="mut">-</i>'}</span><span class="r">${canSeeCost() && hasSale ? custProfit.toLocaleString() + '원' : ''}</span><span class="r pct">${canSeeCost() && cm != null ? cm + '%' : ''}</span><span class="r pay">${custDayPay.get(period + '|' + k) ? custDayPay.get(period + '|' + k).toLocaleString() + '원' : ''}</span><span class="r${custUnpaid > 0 ? ' unp' : ' mut'}">${custUnpaid > 0 ? custUnpaid.toLocaleString() + '원' : '0'}</span>
           <span class="b sales-acts" onclick="event.stopPropagation();">
               <button onclick="showCustomerLedger('${escAttr(k)}')" style="border:none;background:var(--b-info);color:#3d4f6b;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;">원장</button>
               ${(() => { const ds = new Set(entries.map(e => e.date)); return ds.size === 1 && entries.some(e => e.item !== '이월 미수금') ? dayStmtBtns(k, entries[0].date, 0) : ''; })()}
-              ${custUnpaid > 0 ? `<button onclick="recordGroupPayment([${entries.map(e => e.id).join(',')}], 0, ${custUnpaid})" class="btn-key" style="border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;">입금 처리</button>` : ''}
+              ${custUnpaid > 0 ? `<button onclick="recordGroupPayment([${entries.map(e => e.id).join(',')}], 0, ${custUnpaid})" class="btn-key" style="border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;">입금 처리</button>` : '<span class="pcv-slot">입금 처리</span>'}
               ${moreBtn([['+ 품목 추가', `openSaleAddModal(${JSON.stringify(k)})`], ['반품', `openRetX(${JSON.stringify(k)}, 'return')`], ['불량', `openRetX(${JSON.stringify(k)}, 'defect')`], ['추가금', `openRetX(${JSON.stringify(k)}, 'extra')`], ['이름 수정', `renameCustomer(${JSON.stringify(k)})`], ['선수금 받기', `prepayOpen(${JSON.stringify(k)})`]].concat(entries.some(e => getPaidAmount(e) > 0) ? [['입금 기록 전부 취소', `resetGroupPayment([${entries.map(e => e.id).join(',')}])`, 1]] : []))}
               <i class="pcv-chev">${custOpen ? '▲' : '▼'}</i>
           </span></div>`;
