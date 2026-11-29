@@ -731,6 +731,7 @@
   .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .tabs::-webkit-scrollbar { display: none; }
   .tab-btn { flex: 1 0 auto; white-space: nowrap; padding: 10px 8px; }
+  @media (max-width: 370px) { .tab-btn { padding: 10px 6px; } } /* 작은 폰: 탭 7개가 한 줄에 다 들어가게 */
 
   /* ===== 버튼 색: 기본=연한 회색 / 중요(입고 등)=연한 푸른톤 / 삭제·반품·불량=빨강 ===== */
   :root { --btn-neutral-bg: #eceff1; --btn-neutral-text: #3a3f45; --btn-key-bg: #dcebf8; --btn-key-text: #1c4f86; --btn-danger-bg: #fdecea; }
@@ -790,7 +791,7 @@
     #promoPane #cat-body > #cat-new-scope, #promoPane #cat-body > #cat-stock-scope { grid-column: 1; grid-row: 1 / span 3; }
     #promoPane #cat-body > .cat-box { grid-column: 2; grid-row: 1; margin-top: 0; }
     #promoPane #cat-body > .cat-actbar { grid-column: 2; grid-row: 2; position: sticky; top: 12px; bottom: auto; margin-top: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    #pm-share { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; align-items: start; }
+    #pm-share { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 14px; align-items: start; } /* 오른쪽 칸 카드끼리 붙게 (왼쪽 긴 카드 높이에 맞춰 벌어지지 않게) */
     #pm-share > .sh-card:first-child { grid-row: 1 / span 3; }
   }
   .carry-chip { display:inline-block; background:#efe9fb; color:#6b4fbb; border-radius:5px; padding:1px 7px; font-weight:700; font-size:12px; }
@@ -2405,7 +2406,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-11-29-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-11-29-h"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -17947,10 +17948,10 @@ function prepayOpen(customer, entryId) {
   window._pp = { customer: t_c, id: ed ? ed.id : null, method: p0 ? (p0.method || 'cash') : 'online' };
   ov.innerHTML = `<div class="sm-box rx-box"><div class="rx-top"><h3>${esc(t_c)} 선수금 ${ed ? '수정' : '받기'}</h3><button type="button" class="rx-close" onclick="document.getElementById('prepayModal').remove()">✕</button></div>
     <div class="rx-help">장부에 바로 선수금으로 잡히고, 출고하면 자동으로 차감됩니다.${credit > 0 && !ed ? ` 지금 남은 선수금 ${credit.toLocaleString()}원` : ''}</div>
-    <label class="rx-l">받은 금액 (원)</label><input id="pp-amt" inputmode="numeric" placeholder="예: 1000000" value="${p0 ? p0.amount : ''}" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+    <label class="rx-l">받은 금액 (원)</label><input id="pp-amt" style="width:100%;box-sizing:border-box;" inputmode="numeric" placeholder="예: 1000000" value="${p0 ? p0.amount : ''}" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
     <div class="rx-types" style="margin-top:8px;"><button type="button" class="rx-type${window._pp.method === 'cash' ? ' on' : ''}" onclick="_pp.method='cash'; this.parentElement.querySelectorAll('.rx-type').forEach(b=>b.classList.toggle('on', b===this))">현금</button><button type="button" class="rx-type${window._pp.method === 'online' ? ' on' : ''}" onclick="_pp.method='online'; this.parentElement.querySelectorAll('.rx-type').forEach(b=>b.classList.toggle('on', b===this))">온라인</button></div>
-    <label class="rx-l">받은 날짜</label><input id="pp-date" type="date" value="${toDateInputValue(ed ? ed.date : todayStr())}">
-    <label class="rx-l">메모 (선택)</label><input id="pp-memo" maxlength="60" placeholder="예: 베리 300y 주문분" value="${ed ? escAttr(ed.note || '') : ''}">
+    <label class="rx-l">받은 날짜</label><input id="pp-date" style="width:100%;box-sizing:border-box;" type="date" value="${toDateInputValue(ed ? ed.date : todayStr())}">
+    <label class="rx-l">메모 (선택)</label><input id="pp-memo" style="width:100%;box-sizing:border-box;" maxlength="60" placeholder="예: 베리 300y 주문분" value="${ed ? escAttr(ed.note || '') : ''}">
     <div class="rx-acts">${ed ? `<button type="button" class="ui-btn ui-btn-sub" style="color:var(--danger);" onclick="prepayDelete(${ed.id})">삭제</button>` : `<button type="button" class="ui-btn ui-btn-sub" onclick="document.getElementById('prepayModal').remove()">취소</button>`}<button type="button" class="ui-btn ui-btn-main" onclick="prepaySave()">저장</button></div></div>`;
   setTimeout(() => { const a = document.getElementById('pp-amt'); if (a) a.focus(); }, 50);
 }
