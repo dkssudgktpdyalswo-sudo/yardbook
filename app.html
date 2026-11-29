@@ -744,12 +744,7 @@
   /* 드롭다운(눌러야 나오는 팝업 메뉴)만 폭을 적당히 제한 - 이건 펼쳐지는 메뉴라 좁아도 자연스러움 */
 
   /* ---- 컴퓨터 표 보기 (넓은 화면 + 「표」를 골랐을 때만) ---- */
-  .pcv-tog { display: none; align-items: center; gap: 2px; background: rgba(255,255,255,.12); border-radius: 9px; padding: 3px; margin-right: 8px; }
-  .pcv-tog span { font-size: 11px; color: rgba(255,255,255,.7); padding: 0 6px 0 4px; }
-  .pcv-tog button { border: 0; background: transparent; color: rgba(255,255,255,.85); font: inherit; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 7px; cursor: pointer; }
-  .pcv-tog button.on { background: #fff; color: var(--primary-dark); }
   @media (min-width: 1180px) {
-    body.pcv-able .pcv-tog { display: inline-flex; }
     .pcv-split { display: grid; grid-template-columns: minmax(0, 47fr) minmax(0, 53fr); gap: 14px; align-items: start; }
     .pcv-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: auto; }
     .pcv-split > .pcv-card { position: sticky; top: calc(var(--hdr-h, 122px) + var(--ctl-h, 90px) + 10px); max-height: calc(100vh - var(--hdr-h, 122px) - var(--ctl-h, 90px) - 24px); }
@@ -775,7 +770,8 @@
     .pcv-th:hover { color: var(--primary); }
     .pcv-tag { font-style: normal; display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 9px; white-space: nowrap; }
     .pcv-tag.w { background: #fbeee6; color: #a15c1e; } .pcv-tag.c { background: #efe9fb; color: #6b4fbb; } .pcv-tag.d { background: #fdecea; color: var(--danger); }
-    .pcv-inv .pcv-left .pcv-row { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.45fr) 50px 34px 34px 72px 52px; column-gap: 8px; }
+    .pcv-inv .pcv-left .pcv-row { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.3fr) 50px 34px 82px 72px 52px; column-gap: 8px; }
+    .pcv-left .pcv-nd { display: inline; margin-left: 4px; }
     .pcv-dh { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px 10px; }
     .pcv-dh .t { flex: 1; min-width: 0; } .pcv-dh h3 { margin: 0; font-size: 19px; } .pcv-dh h3 small { font-size: 12px; font-weight: 400; color: var(--muted); }
     .pcv-dh .b { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
@@ -784,17 +780,15 @@
     .pcv-btn.s { padding: 4px 10px; font-size: 12px; } .pcv-btn.g { background: var(--b-ok); color: #2f6b46; }
     .pcv-facts { display: flex; border-top: 1px solid #f0ece5; border-bottom: 1px solid var(--border); }
     .pcv-facts > div { flex: 1; padding: 9px 16px; border-right: 1px solid #f0ece5; min-width: 0; } .pcv-facts > div:last-child { border-right: 0; }
-    .pcv-facts span { display: block; font-size: 11.5px; color: var(--muted); } .pcv-facts b { font-size: 16px; } .pcv-facts b.w { color: #a15c1e; }
+    .pcv-facts span { display: block; font-size: 11.5px; color: var(--muted); } .pcv-facts b { font-size: 15px; white-space: nowrap; } .pcv-facts b.w { color: #a15c1e; }
     .pcv-right .season-tog { padding: 8px 16px 0; }
-    .pcv-row.pcv-c { grid-template-columns: 40px minmax(112px, 1.35fr) 26px 60px minmax(0, 1.15fr) minmax(0, 1.25fr) 106px; column-gap: 8px; cursor: pointer; }
+    .pcv-row.pcv-c { grid-template-columns: 40px minmax(0, 1.5fr) 58px 64px minmax(0, 1.4fr) 106px; column-gap: 10px; cursor: pointer; }
+    .pcv-nd { display: block; font-size: 11px; font-weight: 600; color: #5f6b7a; white-space: nowrap; }
     .pcv-row.pcv-c.pcv-head { cursor: default; }
     .pcv-row.pcv-c:not(.pcv-head):hover { background: #faf8f4; }
     .pcv-row.pcv-c.open { background: #f4f8fb; }
     .pcv-row.pcv-c.cc-empty { opacity: .55; }
     .pcv-row .swatch-num, .pcv-row .swatch-nums { margin: 0; }
-    .pcv-qs { display: flex; flex-wrap: wrap; gap: 3px; }
-    .pcv-qs i { font-style: normal; font-size: 12px; background: #f3f1ec; border-radius: 5px; padding: 1px 5px; font-variant-numeric: tabular-nums; }
-    .pcv-qs i.more { background: none; color: var(--muted); }
     .pcv-notes { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; line-height: 1.35; }
     .pcv-notes .inv-cost-line { margin: 0; }
     .pcv-pend { color: #2f6b46; font-weight: 600; font-size: 11.5px; }
@@ -825,6 +819,26 @@
     body.pcv-on #list > .pcv-row.pcv-cr + div:not(.pcv-row) { margin: 0 !important; border-radius: 0 !important; border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid #f0ece5; }
     .pcv-head > span, .pcv-head > .pcv-th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .controls > .fab.pcv-fab { position: static; margin-left: auto; padding: 8px 14px; font-size: 13px; border-radius: 8px; box-shadow: none; flex: none; order: 9; } /* 표 보기: 「+ 입고」 같은 버튼을 검색줄 오른쪽 끝에 (목록을 안 가리게) */
+    .pcv-sales-head { border-radius: 12px 12px 0 0; border-bottom: 0; overflow: visible; position: sticky; top: calc(var(--hdr-h, 122px) + var(--ctl-h, 90px)); z-index: 3; margin-top: 10px; }
+    .pcv-row.pcv-s { grid-template-columns: minmax(0, 1.5fr) 50px 116px 104px 56px 112px 372px; column-gap: 10px; }
+    .pcv-row.pcv-s .b { gap: 5px; }
+    .pcv-row.pcv-s .unp { color: var(--danger); font-weight: 700; }
+    .pcv-row.pcv-s .nm { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pcv-row.pcv-s .nm input { width: 16px; height: 16px; margin: 0; flex: none; cursor: pointer; }
+    body.pcv-on #list > .factory-divider.sales-day.pcv-day { display: grid; grid-template-columns: minmax(0, 1.5fr) 50px 116px 104px 56px 112px 372px; column-gap: 10px; align-items: center; margin: 0; border-radius: 0; background: #eef3f7 !important; color: var(--primary-dark); font-size: 13px; font-weight: 800; padding: 9px 14px; border: 1px solid var(--border); border-top: 0; }
+    body.pcv-on #list > .factory-divider.sales-day.pcv-day > .r { text-align: right; } body.pcv-on #list > .factory-divider.sales-day.pcv-day { letter-spacing: 0; }
+    body.pcv-on .controls > #search + #chipRow:empty { display: none; }
+    body.pcv-on .controls > #salesTools { flex: 1 1 0 !important; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+    body.pcv-on .controls > #salesTools > div:first-child { margin-bottom: 0 !important; }
+    body.pcv-on .controls > #salesTools > .sv-tb { margin: 0 0 0 auto; }
+    body.pcv-on .controls > #salesTools > #salesPickBar { flex: 1 1 100%; margin-top: 0 !important; }
+    body.pcv-on .controls > #salesTools > #salesPickBar:empty { display: none !important; }
+    body.pcv-on #list > .factory-divider.sales-day.pcv-day .pay, body.pcv-on #list > .factory-divider.sales-day.pcv-day .arr { font-size: 12px; font-weight: 600; color: #4a6d84; white-space: nowrap; }
+    body.pcv-on #list > .factory-divider.sales-day.pcv-day:not(.open) { background: #f7f9fb !important; }
+    body.pcv-on #list > .group.pcv-sg { margin: 0 !important; border-radius: 0; border-top: 0; box-shadow: none; }
+    body.pcv-on #list > .group.pcv-sg > .group-head { padding: 8px 14px !important; }
+    body.pcv-on #list > .group.pcv-sg.open { background: #fbfaf7; }
+    body.pcv-on #list > .group.pcv-sg.open > .group-head { background: #f4f8fb; }
     .pcv-rolls { border-bottom: 1px solid var(--border); background: #fbfaf7; padding: 2px 0 6px 54px; }
     body.pcv-on #list > .low-stock-wrap, body.pcv-on #list > [data-lowstock] { margin-bottom: 10px; }
   }
@@ -883,6 +897,7 @@
     #pm-share { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 14px; align-items: start; } /* 오른쪽 칸 카드끼리 붙게 (왼쪽 긴 카드 높이에 맞춰 벌어지지 않게) */
     #pm-share > .sh-card:first-child { grid-row: 1 / span 3; }
   }
+  .nandan-l { color: #5f6b7a; font-weight: 700; }
   .carry-chip { display:inline-block; background:#efe9fb; color:#6b4fbb; border-radius:5px; padding:1px 7px; font-weight:700; font-size:12px; }
 .fx-today { margin-left: 8px; font-size: 12px; color: var(--muted); background: rgba(0,0,0,.04); border-radius: 10px; padding: 2px 8px; cursor: pointer; white-space: nowrap; }
 .fx-today.warn { color: #a15c1e; background: #fde9d4; font-weight: 600; }
@@ -1254,7 +1269,7 @@
 </div>
 
 <header>
-  <div class="hdr-top"><h1 id="page-title">재고</h1><div class="hdr-right"><span id="saveState" class="ss" role="status" aria-live="polite"></span><div id="pcvTog" class="pcv-tog" title="컴퓨터 화면에서만 바뀝니다 (이 컴퓨터에서만 기억)"><span>보기</span><button type="button" data-v="card" onclick="pcvSet('card')">카드</button><button type="button" data-v="table" onclick="pcvSet('table')">표</button></div><div id="acctBar"></div></div></div>
+  <div class="hdr-top"><h1 id="page-title">재고</h1><div class="hdr-right"><span id="saveState" class="ss" role="status" aria-live="polite"></span><div id="acctBar"></div></div></div>
   <div class="stats" id="stats">불러오는 중...</div>
   <div class="tabs">
     <button class="tab-btn active" id="tab-today" onclick="switchTab('today')">홈</button>
@@ -2495,7 +2510,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-11-29-j"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-11-29-k"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7710,7 +7725,7 @@ function renderInv() {
   const defectiveQty = rolls.reduce((s, r) => s + (r.defective ? r.qty : 0), 0);
   const items = new Set(rolls.map(r => r.item)).size;
   const realRollCount = rolls.filter(r => r.qty > 0).length; // 재고가 0인 자리표시 롤은 "진짜 롤"로 안 세야 정확함
-  document.getElementById('stats').innerHTML = `<span>품번 ${items}종</span><span>총 ${realRollCount}절</span><span>총 마수 ${totalQty.toLocaleString()}y</span>${defectiveQty > 0 ? `<span style="color:#ffb3a7;">불량 ${defectiveQty.toLocaleString()}y</span>` : ''}`;
+  document.getElementById('stats').innerHTML = `<span>품번 ${items}종</span><span>총 ${jeolNandanText(rolls)}</span><span>총 마수 ${totalQty.toLocaleString()}y</span>${defectiveQty > 0 ? `<span style="color:#ffb3a7;">불량 ${defectiveQty.toLocaleString()}y</span>` : ''}`;
   renderChips();
 
   let groups = buildGroups(); // 컬러 단위 (cat,item,color,rolls[])
@@ -7845,7 +7860,7 @@ function renderInv() {
           ${invSwNumHtml(sw, hasSpring, seasonView)}
           <div class="info">
             <div class="name">${esc(g.color)}${sw && sw.chinaCode ? ` <span style="font-size:11px; color:var(--muted); font-weight:400;">(중국품번 ${esc(sw.chinaCode)})</span>` : ''}</div>
-            <div class="sub">${total > 0 ? `${normalRolls.length}절` : '재고 없음'}${carry ? ` · <span class="carry-chip">이월 ${fmtCarry(carry)}</span>` : ''}${defectiveTotal > 0 ? ` · <span style="color:var(--danger);font-weight:700;">불량 ${defectiveTotal.toLocaleString()}y</span>` : ''}</div>
+            <div class="sub">${total > 0 ? jeolNandanText(normalRolls) : '재고 없음'}${carry ? ` · <span class="carry-chip">이월 ${fmtCarry(carry)}</span>` : ''}${defectiveTotal > 0 ? ` · <span style="color:var(--danger);font-weight:700;">불량 ${defectiveTotal.toLocaleString()}y</span>` : ''}</div>
             ${pend.list.length > 0 ? `<div style="font-size:11px; color:#2f6b46; font-weight:600; margin-top:1px; line-height:1.35; word-break:keep-all; overflow-wrap:anywhere;">${fmtPending(pend)}</div>` : ''}
             ${canSeeCost() && normalRolls.length ? (() => { const c = invCostRange(normalRolls, g.item, g.color); return c ? `<div class="inv-cost-line${c.stdOnly ? ' std' : ''}${c.low ? ' warn' : ''}">${esc(invCostText(c))}</div>` : ''; })() : ''}
             <div style="margin-top:4px; display:flex; gap:4px; flex-wrap:wrap; align-items:center;">
@@ -7867,17 +7882,17 @@ function renderInv() {
   }
 }
 
-// ---------- 컴퓨터 표 보기 (넓은 화면에서만 · 기기마다 따로 기억 · 처음엔 카드 보기) ----------
-// 재고·이월장부(거래처별)·원가를 「왼쪽 목록 표 + 오른쪽 상세」나 칸 제목이 있는 표로 보여 줌. 휴대폰 화면은 그대로.
+// ---------- 컴퓨터 표 보기 (넓은 화면이면 항상 · 좁은 화면·휴대폰은 카드) ----------
+// 재고·이월장부(거래처별)는 「왼쪽 목록 표 + 오른쪽 상세」, 원가·매출은 칸 제목이 있는 표. 휴대폰 화면은 그대로.
 // 버튼·창은 카드 보기와 같은 함수를 그대로 부름 (보이는 모양만 다름)
-let PCV = (() => { try { return localStorage.getItem('yb_pcview') === 'table' ? 'table' : 'card'; } catch (e) { return 'card'; } })();
-const PCV_TABS = ['inv', 'order', 'cost'];
+let PCV = 'table'; // 'card'로 바꾸면 컴퓨터도 카드 (검사·문제 생겼을 때 되돌리기용)
+const PCV_TABS = ['inv', 'order', 'cost', 'sales'];
 const _pcvSel = { inv: null, order: null };
 const _pcvSort = { inv: { k: 'name', d: 1 }, order: { k: 'remain', d: -1 }, cost: { k: 'name', d: 1 } };
 function pcvWide() { return window.innerWidth >= 1180; }
-function pcvAble(tab) { tab = tab || currentTab; if (!PCV_TABS.includes(tab)) return false; if (tab === 'inv' && inventorySpecialView) return false; if (tab === 'order' && (orderGroupMode !== 'customer' || orderStatusFilter === 'done')) return false; return true; }
+function pcvAble(tab) { tab = tab || currentTab; if (!PCV_TABS.includes(tab)) return false; if (tab === 'inv' && inventorySpecialView) return false; if (tab === 'order' && (orderGroupMode !== 'customer' || orderStatusFilter === 'done')) return false; if (tab === 'sales' && salesSpecialView) return false; return true; }
 function pcvOn(tab) { return PCV === 'table' && pcvWide() && pcvAble(tab); }
-function pcvSet(v) { PCV = v === 'table' ? 'table' : 'card'; try { localStorage.setItem('yb_pcview', PCV); } catch (e) {} render(); }
+function pcvSet(v) { PCV = v === 'card' ? 'card' : 'table'; render(); }
 function pcvPick(tab, key) { _pcvSel[tab] = key; render(); requestAnimationFrame(() => { const d = document.querySelector('.pcv-right'); if (d) d.scrollTop = 0; }); }
 function pcvSortBy(tab, k) { const st = _pcvSort[tab]; if (st.k === k) st.d = -st.d; else { st.k = k; st.d = k === 'name' ? 1 : -1; } render(); }
 function pcvTh(tab, k, label, right) { const st = _pcvSort[tab], on = st.k === k; return `<button type="button" class="pcv-th${right ? ' r' : ''}${on ? ' on' : ''}" onclick="pcvSortBy('${tab}','${k}')">${esc(label)}${on ? (st.d > 0 ? ' ▲' : ' ▼') : ''}</button>`; }
@@ -7889,7 +7904,6 @@ function pcvSyncChrome() { // 머리의 「카드 | 표」 버튼과 body 표시
   const able = pcvAble() && document.body.classList.contains('lg-list');
   document.body.classList.toggle('pcv-able', able);
   document.body.classList.toggle('pcv-on', able && pcvOn());
-  document.querySelectorAll('#pcvTog button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === PCV));
   const fab = document.getElementById('fabAdd'), ctl = document.querySelector('.controls'), on = document.body.classList.contains('pcv-on');
   if (fab && ctl) { if (on && fab.parentNode !== ctl) { ctl.appendChild(fab); fab.classList.add('pcv-fab'); } else if (!on && fab.parentNode === ctl) { document.body.appendChild(fab); fab.classList.remove('pcv-fab'); } } // 표 보기에서는 검색줄 오른쪽 끝으로 옮김 (같은 버튼 그대로)
 }
@@ -7911,24 +7925,25 @@ function invPcvRender(list, itemGroups, x) {
   for (const a of getLowStockAlerts()) { lowByItem.set(normalizeNameForMatch(a.item), (lowByItem.get(normalizeNameForMatch(a.item)) || 0) + 1); lowColor.add(normalizeNameForMatch(a.item) + '|' + normalizeNameForMatch(a.color)); }
   const rows = itemGroups.map(ig => {
     const nk = normalizeNameForMatch(ig.item), good = ig.colors.flatMap(g => g.rolls.filter(r => !r.defective && r.qty > 0));
-    return { ig, ik: 'item:' + ig.cat + '|' + ig.item, qty: Math.round(ig.colors.reduce((s, g) => s + g.rolls.reduce((s2, r) => s2 + (r.defective ? 0 : r.qty), 0), 0) * 100) / 100, jeol: good.length, colors: ig.colors.length, sp: storePriceEntry(ig.item).base, mix: x.mixMap.get(nk) || '', low: lowByItem.get(nk) || 0, carry: x.carryIdx.byItem.get(nk) || null };
+    const jn = jeolNandan(good);
+    return { ig, ik: 'item:' + ig.cat + '|' + ig.item, nan: jn.n, qty: Math.round(ig.colors.reduce((s, g) => s + g.rolls.reduce((s2, r) => s2 + (r.defective ? 0 : r.qty), 0), 0) * 100) / 100, jeol: jn.j, colors: ig.colors.length, sp: storePriceEntry(ig.item).base, mix: x.mixMap.get(nk) || '', low: lowByItem.get(nk) || 0, carry: x.carryIdx.byItem.get(nk) || null };
   });
   const sorted = pcvSortRows(rows, _pcvSort.inv, r => r.ig.item);
   const sel = sorted.find(r => r.ik === _pcvSel.inv) || sorted[0];
   _pcvSel.inv = sel.ik;
   const wrap = document.createElement('div'); wrap.className = 'pcv-split pcv-inv';
-  wrap.innerHTML = `<div class="pcv-left pcv-card"><div class="pcv-row pcv-head">${pcvTh('inv', 'name', '품번')}<span>혼용률</span>${pcvTh('inv', 'sp', '매장가', 1)}${pcvTh('inv', 'colors', '컬러', 1)}${pcvTh('inv', 'jeol', '절', 1)}${pcvTh('inv', 'qty', '재고', 1)}<span></span></div>${sorted.map(r => {
+  wrap.innerHTML = `<div class="pcv-left pcv-card"><div class="pcv-row pcv-head">${pcvTh('inv', 'name', '품번')}<span>혼용률</span>${pcvTh('inv', 'sp', '매장가', 1)}${pcvTh('inv', 'colors', '컬러', 1)}${pcvTh('inv', 'jeol', '절 · 난단', 1)}${pcvTh('inv', 'qty', '재고', 1)}<span></span></div>${sorted.map(r => {
     const china = findItemChinaCode(r.ig.cat, r.ig.item);
-    return `<div class="pcv-row${r === sel ? ' sel' : ''}" data-k="${escAttr(r.ik)}" onclick="pcvPick('inv', this.dataset.k)"><span class="nm">${esc(r.ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</span><span class="mut ell" title="${escAttr(r.mix)}">${esc(r.mix)}</span><span class="r">${r.sp != null ? r.sp.toLocaleString() : '<i class="mut">-</i>'}</span><span class="r">${r.colors}</span><span class="r">${r.jeol}</span><span class="r num">${r.qty.toLocaleString()}y</span><span class="r">${r.low ? `<em class="pcv-tag w" title="재고 부족 컬러 ${r.low}개">부족 ${r.low}</em>` : r.carry ? '<em class="pcv-tag c" title="이월 남음">이월</em>' : ''}</span></div>`;
+    return `<div class="pcv-row${r === sel ? ' sel' : ''}" data-k="${escAttr(r.ik)}" onclick="pcvPick('inv', this.dataset.k)"><span class="nm">${esc(r.ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</span><span class="mut ell" title="${escAttr(r.mix)}">${esc(r.mix)}</span><span class="r">${r.sp != null ? r.sp.toLocaleString() : '<i class="mut">-</i>'}</span><span class="r">${r.colors}</span><span class="r">${r.jeol}${r.nan ? `<small class="pcv-nd">난단 ${r.nan}</small>` : ''}</span><span class="r num">${r.qty.toLocaleString()}y</span><span class="r">${r.low ? `<em class="pcv-tag w" title="재고 부족 컬러 ${r.low}개">부족 ${r.low}</em>` : r.carry ? '<em class="pcv-tag c" title="이월 남음">이월</em>' : ''}</span></div>`;
   }).join('')}</div><div class="pcv-right pcv-card"></div>`;
   list.appendChild(wrap);
   const det = wrap.querySelector('.pcv-right'), ig = sel.ig, ik = sel.ik;
   const { hasSpring, seasonView, viewColors } = invSeasonColors(ig, ik);
   const china = findItemChinaCode(ig.cat, ig.item);
   det.innerHTML = `<div class="pcv-dh"><div class="t"><h3>${esc(ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</h3><div class="mut">${esc(sel.mix ? '혼용률 ' + sel.mix : '')}${!catIsAuto(ig.item, ig.cat) ? `${sel.mix ? ' · ' : ''}분류 ${esc(ig.cat)}` : ''}</div></div><div class="b">${moreBtn([['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}<button type="button" class="pcv-btn k" onclick="openRollAddModalFor(${escAttr(JSON.stringify(ig.item))}, '')">+ 입고</button></div></div>
-    <div class="pcv-facts"><div><span>재고</span><b>${sel.qty.toLocaleString()}y</b></div><div><span>절 · 컬러</span><b>${sel.jeol}절 · ${sel.colors}종</b></div><div><span>매장가</span><b>${storePriceViewHtml(ig.item).replace(/<[^>]+>/g, '').trim().replace(/^매장 /, '') || '-'}</b></div><div><span>이월 남음</span><b>${sel.carry ? fmtCarry(sel.carry) : '-'}</b></div>${sel.low ? `<div><span>재고 부족</span><b class="w">${sel.low}컬러</b></div>` : ''}</div>
+    <div class="pcv-facts"><div><span>재고</span><b>${sel.qty.toLocaleString()}y</b></div><div><span>절 · 난단</span><b>${sel.jeol}절${sel.nan ? ` · 난단 ${sel.nan}` : ''}</b></div><div><span>컬러</span><b>${sel.colors}종</b></div><div><span>매장가</span><b>${storePriceViewHtml(ig.item).replace(/<[^>]+>/g, '').trim().replace(/^매장 /, '') || '-'}</b></div><div><span>이월 남음</span><b>${sel.carry ? fmtCarry(sel.carry) : '-'}</b></div>${sel.low ? `<div><span>재고 부족</span><b class="w">${sel.low}컬러</b></div>` : ''}</div>
     ${hasSpring ? `<div class="season-tog">${['전체', 'S/S', 'F/W'].map(v => `<span class="chip${(seasonView || '전체') === v ? ' active' : ''}" onclick="setSeasonView('${escAttr(ik)}','${v}')">${v}</span>`).join('')}<span class="season-legend"><i style="background:#2f8f6b"></i>S/S 번호<i style="background:var(--primary)"></i>F/W 번호</span></div>` : ''}
-    <div class="pcv-row pcv-head pcv-c"><span>번호</span><span>컬러</span><span class="r">절</span><span class="r">재고</span><span>절별 마수 (y)</span><span>이월 · 발주 · 메모</span><span></span></div>`;
+    <div class="pcv-row pcv-head pcv-c"><span>번호</span><span>컬러</span><span class="r">절 · 난단</span><span class="r">재고</span><span>이월 · 발주 · 원가</span><span></span></div>`;
   if (!viewColors.length) det.insertAdjacentHTML('beforeend', `<div class="empty">${seasonView ? `${seasonView} 번호가 있는 컬러가 없습니다` : '컬러가 없습니다'}</div>`);
   for (const g of viewColors) {
     const normalRolls = g.rolls.filter(r => !r.defective && r.qty > 0), total = normalRolls.reduce((s, r) => s + r.qty, 0);
@@ -7937,14 +7952,14 @@ function invPcvRender(list, itemGroups, x) {
     const carry = x.carryIdx.byColor.get(normalizeNameForMatch(g.item) + '|' + normalizeNameForMatch(g.color)) || null;
     const pend = g._pend || x.pendingOfColor(g.item, g.color);
     const isLow = lowColor.has(normalizeNameForMatch(g.item) + '|' + normalizeNameForMatch(g.color));
-    const ordered = g.rolls.filter(r => !r.defective && r.qty > 0).slice().sort((a, b) => (a.tang - b.tang) || 0);
+    const jn = jeolNandan(normalRolls);
     const cost = canSeeCost() && normalRolls.length ? invCostRange(normalRolls, g.item, g.color) : null;
     const notes = [carry ? `<span class="carry-chip">이월 ${fmtCarry(carry)}</span>` : '', isLow ? '<em class="pcv-tag w">부족</em>' : '', defectiveTotal > 0 ? `<span style="color:var(--danger);font-weight:700;">불량 ${defectiveTotal.toLocaleString()}y</span>` : '', pend.list.length ? `<span class="pcv-pend">${x.fmtPending(pend)}</span>` : '', cost ? `<span class="inv-cost-line${cost.stdOnly ? ' std' : ''}${cost.low ? ' warn' : ''}">${esc(invCostText(cost))}</span>` : ''].filter(Boolean).join(' ');
     const row = document.createElement('div');
     row.className = 'pcv-row pcv-c' + (isOpen ? ' open' : '') + (total <= 0 && defectiveTotal <= 0 && !pend.list.length ? ' cc-empty' : '');
     row.onclick = () => toggleGroup(ck);
     row.title = isOpen ? '누르면 접힙니다' : '누르면 절별로 펼쳐집니다';
-    row.innerHTML = `<span>${invSwNumHtml(sw, hasSpring, seasonView)}</span><span class="nm">${esc(g.color)}${sw && sw.chinaCode ? ` <small>(중국품번 ${esc(sw.chinaCode)})</small>` : ''}</span><span class="r">${normalRolls.length || '-'}</span><span class="r num">${total > 0 ? total.toLocaleString() + 'y' : '<i class="mut">없음</i>'}</span><span class="pcv-qs">${ordered.slice(0, 14).map(r => `<i>${r.qty}</i>`).join('')}${ordered.length > 14 ? `<i class="more">+${ordered.length - 14}</i>` : ''}</span><span class="pcv-notes">${notes}</span><span class="b"><button class="btn-key pcv-btn s" onclick="event.stopPropagation(); openRollAddModalFor('${escAttr(g.item)}', '${escAttr(g.color)}')">입고</button>${moreBtn([['스왓치·중국품번 수정', `openSwatchEditModal(${JSON.stringify(g.cat)}, ${JSON.stringify(g.item)}, ${JSON.stringify(g.color)})`], ['컬러 전체 삭제', `deleteAllRollsForColor(${JSON.stringify(g.item)}, ${JSON.stringify(g.color)})`, 1]])}<i class="pcv-chev">${isOpen ? '▲' : '▼'}</i></span>`;
+    row.innerHTML = `<span>${invSwNumHtml(sw, hasSpring, seasonView)}</span><span class="nm">${esc(g.color)}${sw && sw.chinaCode ? ` <small>(중국품번 ${esc(sw.chinaCode)})</small>` : ''}</span><span class="r">${jn.j || (jn.n ? '' : '-')}${jn.n ? `<small class="pcv-nd">난단 ${jn.n}</small>` : ''}</span><span class="r num">${total > 0 ? total.toLocaleString() + 'y' : '<i class="mut">없음</i>'}</span><span class="pcv-notes">${notes}</span><span class="b"><button class="btn-key pcv-btn s" onclick="event.stopPropagation(); openRollAddModalFor('${escAttr(g.item)}', '${escAttr(g.color)}')">입고</button>${moreBtn([['스왓치·중국품번 수정', `openSwatchEditModal(${JSON.stringify(g.cat)}, ${JSON.stringify(g.item)}, ${JSON.stringify(g.color)})`], ['컬러 전체 삭제', `deleteAllRollsForColor(${JSON.stringify(g.item)}, ${JSON.stringify(g.color)})`, 1]])}<i class="pcv-chev">${isOpen ? '▲' : '▼'}</i></span>`;
     det.appendChild(row);
     if (isOpen) { const rd = document.createElement('div'); rd.className = 'rolls open pcv-rolls'; rd.onclick = e => e.stopPropagation(); invFillRolls(rd, g, carry); det.appendChild(rd); }
   }
@@ -7985,6 +8000,10 @@ function orderPcvRender(list2) { // 이월장부 컴퓨터 표 보기: 왼쪽 �
     }
   }
 }
+function nandanY() { const n = Number(settings && settings.nandanY); return n > 0 ? n : 30; } // 이 마수(y) 미만으로 남은 절은 「난단」으로 표시 (보이는 이름만 - 재고·출고 계산은 그대로)
+function isNandan(r) { return !!r && !r.defective && r.qty > 0 && r.qty < nandanY(); }
+function jeolNandan(rs) { let j = 0, n = 0; for (const r of rs) { if (r.defective || !(r.qty > 0)) continue; if (r.qty < nandanY()) n++; else j++; } return { j, n }; }
+function jeolNandanText(rs) { const { j, n } = jeolNandan(rs); return [j ? `${j}절` : '', n ? `난단 ${n}` : ''].filter(Boolean).join(' · ') || '0절'; } // "5절 · 난단 2"
 function invSeasonColors(ig, ik) { // 품목 안 컬러 순서 (S/S·F/W 보기면 그 책 번호 순서, 기모 같은 가공 컬러는 무지 바로 뒤)
   const hasSpring = itemHasSpring(ig.item);
   const seasonView = hasSpring ? (invSeasonView[ik] || null) : null; // null = 전체
@@ -8061,7 +8080,7 @@ function invFillRolls(rollsDiv, g, carry) { // 펼친 컬러 안의 탕·절 줄
               rr.innerHTML = `
                 <div style="display:flex; align-items:center; gap:8px;">
                   <input type="checkbox" class="roll-bulk-checkbox" data-roll-id="${r.id}" style="width:auto; margin:0;" onclick="event.stopPropagation();">
-                  <div>절 <span class="yd">${r.qty}y</span>${r.inDate ? `<span style="font-size:11px;color:var(--muted);margin-left:6px;">${esc(r.inDate)} 입고</span>` : ''}${r.rollNote ? `<div style="margin-top:3px;display:inline-block;background:#e8f0fb;color:var(--primary-dark);font-weight:600;border-radius:5px;padding:2px 7px;font-size:12px;">${esc(r.rollNote)}</div>` : ''}${(canSeeCost() && r.costPerY != null && !isTangCostUniform(tangRolls)) ? `<div class="inv-cost">이 절 ${Math.round(r.costPerY).toLocaleString()}원</div>` : ''}</div>
+                  <div>${isNandan(r) ? '<span class="nandan-l" title="' + nandanY() + 'y 미만으로 남은 절">난단</span>' : '절'} <span class="yd">${r.qty}y</span>${r.inDate ? `<span style="font-size:11px;color:var(--muted);margin-left:6px;">${esc(r.inDate)} 입고</span>` : ''}${r.rollNote ? `<div style="margin-top:3px;display:inline-block;background:#e8f0fb;color:var(--primary-dark);font-weight:600;border-radius:5px;padding:2px 7px;font-size:12px;">${esc(r.rollNote)}</div>` : ''}${(canSeeCost() && r.costPerY != null && !isTangCostUniform(tangRolls)) ? `<div class="inv-cost">이 절 ${Math.round(r.costPerY).toLocaleString()}원</div>` : ''}</div>
                 </div>
                 <div class="btns">
                   <button class="btn-out" onclick="event.stopPropagation(); openOutModal(${r.id})">빼기</button>
@@ -19163,6 +19182,8 @@ function renderSales() {
       <div class="st-rest" style="display:flex;gap:10px;border-top:1px solid var(--border);padding-top:8px;">${canSeeCost() ? cell('순이익', tProfit.toLocaleString() + '원', tMargin != null ? `마진율 ${tMargin}%` : '') : ''}${cell('입금', (tCash + tOnline).toLocaleString() + '원', `현금 ${tCash.toLocaleString()} · 온라인 ${tOnline.toLocaleString()}`)}</div></div>`;
     list.appendChild(tot);
   }
+  const pcvS = pcvOn('sales'); // 컴퓨터 표 보기: 칸 제목 + 날짜 합계 줄(옅게) + 거래처 줄을 같은 칸에 맞춤
+  if (pcvS && periods.length) list.insertAdjacentHTML('beforeend', `<div class="pcv-card pcv-sales-head"><div class="pcv-row pcv-head pcv-s"><span>거래처</span><span class="r">건수</span><span class="r">매출</span><span class="r">${canSeeCost() ? '순이익' : ''}</span><span class="r">${canSeeCost() ? '이익률' : ''}</span><span class="r" title="그 거래처의 지금 미수금 전체 (이 날짜만이 아님)">미수금</span><span></span></div></div>`);
 
   for (const period of periods) {
     const periodEntries = byPeriod.get(period);
@@ -19183,6 +19204,7 @@ function renderSales() {
     if (!(salesPickMode || periods.length === 1 || searchTerm.trim())) { banner.style.cursor = 'pointer'; banner.onclick = () => salesDayToggle(period, dayOpen); banner.dataset.arrow = dayOpen ? '▲' : '▼'; }
     const _dw = (() => { const m = String(period).match(/^(\d{2})\.(\d{2})\.(\d{2})$/); if (!m) return ''; const d = new Date(2000 + +m[1], +m[2] - 1, +m[3]); return '일월화수목금토'[d.getDay()]; })();
     const _dl = /^\d{2}\.\d{2}\.\d{2}$/.test(String(period)) ? `${String(period).slice(3).replace('.', '/')}${_dw ? `(${_dw})` : ''}` : label;
+    if (pcvS) { banner.classList.add('pcv-day'); banner.style.background = ''; banner.innerHTML = `<span class="d">${esc(_dl)}</span><span class="r">${periodEntries.length}건</span><span class="r">${periodSales.toLocaleString()}원</span><span class="r">${canSeeCost() ? periodProfit.toLocaleString() + '원' : ''}</span><span class="r">${canSeeCost() && periodMargin != null ? periodMargin + '%' : ''}</span><span class="r pay">${(cashTotal > 0 || onlineTotal > 0) ? `입금 ${(cashTotal + onlineTotal).toLocaleString()}원` : ''}</span><span class="r arr">${banner.dataset.arrow ? (dayOpen ? '접기 ▲' : '펼치기 ▼') : ''}</span>`; delete banner.dataset.arrow; } else
     banner.innerHTML = `<div>${esc(_dl)} · 매출 ${periodSales.toLocaleString()}원 · ${periodEntries.length}건</div><div class="sd-sub">${canSeeCost() ? `순이익 ${periodProfit.toLocaleString()}원${periodMargin != null ? ` (${periodMargin}%)` : ''}` : ''}${(cashTotal > 0 || onlineTotal > 0) ? `${canSeeCost() ? ' · ' : ''}입금 ${(cashTotal + onlineTotal).toLocaleString()}원` : ''}</div>`;
     list.appendChild(banner);
     if (!dayOpen) continue; // 접힌 날짜는 합계 줄만
@@ -19218,6 +19240,23 @@ function renderSales() {
 
       const div = document.createElement('div');
       div.className = 'group';
+      if (pcvS) { // 컴퓨터 표 보기: 같은 버튼을 칸에 맞춰서
+        const smp = entries.filter(e => e.isSample).length, np = entries.filter(isNoPriceEntry).length, n = entries.length - smp;
+        const custSupply = entries.reduce((s, e) => s + ((e.isReturn || e.isDefect) ? (e.deductAmount != null ? -returnSupplyOf(e) : 0) : (e.item !== '이월 미수금' && e.saleAmount != null ? rpRev(e) : 0)), 0);
+        const cm = custSupply > 0 ? Math.round((custProfit / custSupply) * 1000) / 10 : null, hasSale = n - np > 0;
+        div.className = 'group pcv-sg' + (custOpen ? ' open' : '');
+        div.innerHTML = `<div class="group-head pcv-row pcv-s" onclick="toggleGroup('${escAttr(custGroupKey)}')">
+          <span class="nm"><input type="checkbox" class="main-flag-checkbox" data-customer="${escAttr(k)}" data-ids="${entries.map(e => e.id).join(',')}" data-start="${escAttr(entries.reduce((a, e) => a < e.date ? a : e.date, entries[0].date))}" data-end="${escAttr(entries.reduce((a, e) => a > e.date ? a : e.date, entries[0].date))}" ${isMainGroup ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleMainFlag([${entries.map(e => e.id).join(',')}], this.checked)" title="선택 인쇄에 넣기"><span>${esc(k)}</span>${smp ? ` <em class="pcv-tag w">샘플 ${smp}</em>` : ''}${np ? ` <em class="pcv-tag d">단가 미입력 ${np}</em>` : ''}</span>
+          <span class="r">${n > 0 ? n + '건' : ''}</span><span class="r num">${hasSale ? custTotal.toLocaleString() + '원' : '<i class="mut">-</i>'}</span><span class="r">${canSeeCost() && hasSale ? custProfit.toLocaleString() + '원' : ''}</span><span class="r mut">${canSeeCost() && cm != null ? cm + '%' : ''}</span><span class="r${custUnpaid > 0 ? ' unp' : ' mut'}">${custUnpaid > 0 ? custUnpaid.toLocaleString() + '원' : '0'}</span>
+          <span class="b sales-acts" onclick="event.stopPropagation();">
+              <button onclick="showCustomerLedger('${escAttr(k)}')" style="border:none;background:var(--b-info);color:#3d4f6b;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;">원장</button>
+              ${(() => { const ds = new Set(entries.map(e => e.date)); return ds.size === 1 && entries.some(e => e.item !== '이월 미수금') ? dayStmtBtns(k, entries[0].date, 0) : ''; })()}
+              ${moreBtn([['+ 품목 추가', `openSaleAddModal(${JSON.stringify(k)})`], ['반품', `openRetX(${JSON.stringify(k)}, 'return')`], ['불량', `openRetX(${JSON.stringify(k)}, 'defect')`], ['추가금', `openRetX(${JSON.stringify(k)}, 'extra')`]], '추가·반품', 1)}
+              ${custUnpaid > 0 ? `<button onclick="recordGroupPayment([${entries.map(e => e.id).join(',')}], 0, ${custUnpaid})" class="btn-key" style="border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;">입금 처리</button>` : ''}
+              ${moreBtn([['이름 수정', `renameCustomer(${JSON.stringify(k)})`], ['선수금 받기', `prepayOpen(${JSON.stringify(k)})`]].concat(entries.some(e => getPaidAmount(e) > 0) ? [['입금 기록 전부 취소', `resetGroupPayment([${entries.map(e => e.id).join(',')}])`, 1]] : []))}
+              <i class="pcv-chev">${custOpen ? '▲' : '▼'}</i>
+          </span></div>`;
+      } else
       div.innerHTML = `
         <div class="group-head" onclick="toggleGroup('${escAttr(custGroupKey)}')">
           <div class="info">
