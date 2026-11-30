@@ -2658,7 +2658,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-11-30-l"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-11-30-m"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -8139,13 +8139,13 @@ function orderPcvRender(list2) { // 이월장부 컴퓨터 표 보기: 왼쪽 �
   const byFactory = new Map();
   for (const o of items) { const fkey = o.factory || '(연락처 미입력)'; if (!byFactory.has(fkey)) byFactory.set(fkey, []); byFactory.get(fkey).push(o); }
   for (const [fkey, fItems] of byFactory) {
-    const notDoneIds = fItems.filter(o => !o.done).map(o => o.id), allIds = fItems.map(o => o.id), withFee = fItems.find(o => o.pendingFee);
+    const notDoneIds = fItems.filter(o => !o.done).map(o => o.id), allIds = fItems.map(o => o.id), withFee = fItems.find(o => o.pendingFee), withSFee = fItems.find(o => o.sampleFee);
     det.insertAdjacentHTML('beforeend', `<div class="pcv-fh">${notDoneIds.length > 0 ? `<label><input type="checkbox" class="preship-group-check" data-ids="${notDoneIds.join(',')}" onchange="this.dataset.ids.split(',').forEach(id => { const cb = document.querySelector('.preship-item-check[data-id=\\'' + id + '\\']'); if (cb) cb.checked = this.checked; })"> <b>${esc(fkey)}</b> <span class="mut">${byFactory.size > 1 ? '이 공장 ' : ''}전체 선택</span></label>` : `<b>${esc(fkey)}</b>`}
-      <span class="sp"></span>${withFee ? `<span style="color:#a15c1e;font-weight:600;">보류된 추가금 ${withFee.pendingFee.amount.toLocaleString()}원 <span onclick="event.stopPropagation();editPendingFee(${withFee.id})" style="text-decoration:underline;cursor:pointer;">수정</span></span>` : ''}
+      <span class="sp"></span>${withSFee && !withFee ? `<span style="color:#6b4fbb;font-weight:600;">샘플 추가금 ${withSFee.sampleFee.amount.toLocaleString()}원 (샘플 내역서)</span>` : ''}${withFee ? `<span style="color:${fItems.every(o => o.isSample) ? '#6b4fbb' : '#a15c1e'};font-weight:600;">${fItems.every(o => o.isSample) ? '샘플 추가금' : '보류된 추가금'} ${withFee.pendingFee.amount.toLocaleString()}원 <span onclick="event.stopPropagation();editPendingFee(${withFee.id})" style="text-decoration:underline;cursor:pointer;">수정</span></span>` : ''}
       <button type="button" class="pcv-btn s g" onclick="openOrderAddModal('${noCust ? '' : escAttr(cust)}', '${fkey === '(연락처 미입력)' ? '' : escAttr(fkey)}')">+ 추가</button>${moreBtn([[`공장/연락처 일괄수정 (${allIds.length}건)`, `renameFactoryForOrders(${JSON.stringify(fkey)}, [${allIds.join(',')}])`], ...(notDoneIds.length ? [['추가금 (이 공장건 전체)', `openReturnForFactoryGroup(${JSON.stringify(cust)}, [${notDoneIds.join(',')}])`]] : [])])}</div>`);
     for (const o of fItems) {
       const s0 = orderStatus(o), remain = remOf(o), u = o.unit || 'y', wd = getWeekdayKorean(o.date);
-      det.insertAdjacentHTML('beforeend', `<div class="pcv-row pcv-o${o.done ? ' done' : ''}"><span>${!o.done && !o.isSample ? `<input type="checkbox" class="preship-item-check" data-id="${o.id}" title="선수금 명세서에 포함">` : ''}</span><span class="mut" title="${escH((o.date || '') + (wd ? `(${wd})` : ''))}">${esc(o.date || '')}</span><span class="nm ell" title="${escH(o.item)}">${esc(o.item)}${o.isSample ? ' <em class="pcv-tag w">샘플</em>' : ''}</span><span class="ell" title="${escH(o.color || '')}">${esc(o.color || '')}</span><span class="r">${o.orderQty ? `${o.orderQty.toLocaleString()}${u}` : '-'}</span><span class="r">${(o.received || 0).toLocaleString()}${u}</span><span class="r num"${remain > 0 ? ' style="color:var(--danger)"' : ''}>${remain > 0 ? `${remain.toLocaleString()}${u}` : (o.orderQty ? '완료' : '-')}</span><span><span class="order-status ${statusClass(s0)}">${statusLabel(s0)}</span></span><span class="pcv-notes one"${o.note ? ` title="${escH(o.note)}"` : ''}>${dueTagHtml(o)}${o.note ? `<span class="pcv-onote">${esc(o.note)}</span>` : ''}</span><span class="b">${!o.done ? `<button class="btn-receive pcv-btn s i" onclick="openOrderReceiveModal(${o.id})">출고</button>` : `<button class="btn-out pcv-btn s" onclick="reopenOrder(${o.id})">다시 열기</button>`}<button class="btn-out pcv-btn s" onclick="openOrderEditModal(${o.id})">수정</button>${moreBtn([['삭제', `deleteOrder(${o.id})`, 1]])}</span></div>`);
+      det.insertAdjacentHTML('beforeend', `<div class="pcv-row pcv-o${o.done ? ' done' : ''}"><span>${!o.done && !o.isSample ? `<input type="checkbox" class="preship-item-check" data-id="${o.id}" title="선수금 명세서에 포함">` : ''}</span><span class="mut" title="${escH((o.date || '') + (wd ? `(${wd})` : ''))}">${esc(o.date || '')}</span><span class="nm ell" title="${escH(o.item)}">${esc(o.item)}${o.isSample ? ' <em class="pcv-tag w">샘플</em>' : ''}</span><span class="ell" title="${escH(o.color || '')}">${esc(o.color || '')}</span><span class="r">${o.orderQty ? `${o.orderQty.toLocaleString()}${u}` : '-'}</span><span class="r">${(o.received || 0).toLocaleString()}${u}</span><span class="r num"${remain > 0 ? ' style="color:var(--danger)"' : ''}>${remain > 0 ? `${remain.toLocaleString()}${u}` : (o.orderQty ? '완료' : '-')}</span><span><span class="order-status ${statusClass(s0)}">${statusLabel(s0)}</span></span><span class="pcv-notes one"${o.note ? ` title="${escH(o.note)}"` : ''}>${dueTagHtml(o)}${o.note ? `<span class="pcv-onote">${esc(o.note)}</span>` : ''}</span><span class="b">${!o.done ? `<button class="btn-receive pcv-btn s i" onclick="openOrderReceiveModal(${o.id})">출고</button>` : `<button class="btn-out pcv-btn s" onclick="reopenOrder(${o.id})">다시 열기</button>`}<button class="btn-out pcv-btn s" onclick="openOrderEditModal(${o.id})">수정</button>${moreBtn([...(o.isSample ? [['샘플 내역서 (이 건)', `openSampleStmtFor(${o.id})`]] : []), ['삭제', `deleteOrder(${o.id})`, 1]])}</span></div>`);
     }
   }
 }
@@ -10226,6 +10226,7 @@ function renderOrderCard(o, showItemAsTitle) {
       ${!o.done ? `<button class="btn-receive" onclick="openOrderReceiveModal(${o.id})">출고</button>` : ''}
       <button class="btn-out" onclick="openOrderEditModal(${o.id})">수정</button>
       ${o.done ? `<button class="btn-out" onclick="reopenOrder(${o.id})">다시 열기</button>` : ''}
+      ${o.isSample ? `<button class="btn-out" style="color:#6b4fbb;" onclick="openSampleStmtFor(${o.id})">샘플 내역서</button>` : ''}
       <button class="btn-del" onclick="deleteOrder(${o.id})">삭제</button>
     </div>
   `;
@@ -21060,7 +21061,7 @@ function renderCustomerBuckets(list2) {
           <button onclick="openOrderAddModal('${cust === '(거래처 미입력)' ? '' : escAttr(cust)}', '${fkey === '(연락처 미입력)' ? '' : escAttr(fkey)}')" style="border:none;background:var(--b-ok);color:#2f6b46;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;">+ 추가</button>
           <button onclick="renameFactoryForOrders('${escAttr(fkey)}', [${allIdsInGroup.join(',')}])" style="border:none;background:var(--b-sub);color:#555;border-radius:6px;padding:2px 8px;font-size:11px;">공장/연락처 일괄수정 (${allIdsInGroup.length}건)</button>
           ${notDoneIds.length > 0 ? `<button onclick="openReturnForFactoryGroup('${escAttr(cust)}', [${notDoneIds.join(',')}])" style="border:none;background:var(--b-warn);color:#a15c1e;border-radius:6px;padding:2px 8px;font-size:11px;">추가금 (이 공장건 전체)</button>` : ''}
-          ${(() => { const withFee = fItems.find(o => o.pendingFee); return withFee ? `<span style="color:#a15c1e;font-weight:600;">보류된 추가금 ${withFee.pendingFee.amount.toLocaleString()}원 <span onclick="event.stopPropagation();editPendingFee(${withFee.id})" style="text-decoration:underline;cursor:pointer;">수정</span></span>` : ''; })()}
+          ${(() => { const withFee = fItems.find(o => o.pendingFee), sf = fItems.find(o => o.sampleFee), smp = fItems.every(o => o.isSample); if (!withFee && sf) return `<span style="color:#6b4fbb;font-weight:600;">샘플 추가금 ${sf.sampleFee.amount.toLocaleString()}원 (샘플 내역서)</span>`; return withFee ? `<span style="color:${smp ? '#6b4fbb' : '#a15c1e'};font-weight:600;">${smp ? '샘플 추가금' : '보류된 추가금'} ${withFee.pendingFee.amount.toLocaleString()}원 <span onclick="event.stopPropagation();editPendingFee(${withFee.id})" style="text-decoration:underline;cursor:pointer;">수정</span></span>` : ''; })()}
         `;
         inner.appendChild(factoryHead);
         for (const o of fItems) {
@@ -22241,13 +22242,14 @@ async function confirmOrderReceiveInner(o) {
 
   // 이 발주(같은 그룹)에 보류해둔 추가금이 있으면, 첫 출고 시점에 같이 매출로 반영
   let feeMsg = '';
-  const releaseResult = releasePendingFeeForOrder(o);
+  const releaseResult = releasePendingFeeForOrder(o, isSampleMode);
   if (releaseResult.fee) {
     await persistShipmentLog();
     await persistOrders();
     feeMsg = ` · 보류돼있던 추가금 ${releaseResult.fee.amount.toLocaleString()}원도 같이 매출로 잡혔습니다`;
   } else if (releaseResult.cleared) {
     await persistOrders();
+    if (releaseResult.sampleFee) feeMsg = ` · 추가금 ${releaseResult.sampleFee.amount.toLocaleString()}원은 매출이 아니라 샘플 내역서에 같이 나갑니다`;
   }
 
   closeOrderReceiveModal(); render();
@@ -22462,11 +22464,16 @@ function openDefectReturnForCustomer(customer, type) {
   document.getElementById('returnModalTitle').textContent = '반품/불량/추가금 등록';
   document.getElementById('returnModal').classList.add('open');
 }
-function releasePendingFeeForOrder(o) {
+function releasePendingFeeForOrder(o, sampleMode) {
   // 체크(있는지 확인)와 지우기를 그 사이에 await 하나도 없이 바로 붙여서 처리함
   // (연타나 겹친 클릭으로 같은 보류 추가금이 두 번 매출로 잡히는 걸 막기 위함)
   if (!o.pendingFee) return { fee: null, cleared: false };
   const fee = o.pendingFee;
+  if (o.isSample || sampleMode) { // 샘플 주문의 추가금은 매출이 아니라 샘플 내역서에만 같이 (샘플 추가금으로 남겨 둠)
+    const grp = o.linkGroupId ? orders.filter(x => x.linkGroupId === o.linkGroupId && (x.isSample || x === o)) : [o];
+    for (const x of grp) { if (x.pendingFee) { x.sampleFee = x.pendingFee; delete x.pendingFee; } }
+    return { fee: null, cleared: true, sampleFee: fee };
+  }
   if (o.linkGroupId) {
     for (const other of orders) { if (other.linkGroupId === o.linkGroupId) delete other.pendingFee; }
   } else {
@@ -22999,7 +23006,7 @@ async function confirmReturnInner() {
       await persistOrders();
       closeReturnModal();
       render();
-      showToast(`추가금 ${amount.toLocaleString()}원을 선택한 주문(${targetOrders.length}건)에 보류해뒀습니다 (출고할 때 같이 매출로 잡힙니다)`);
+      showToast(targetOrders.every(o => o.isSample) ? `추가금 ${amount.toLocaleString()}원을 샘플 주문에 걸었습니다 (매출이 아니라 샘플 내역서에 같이 나갑니다)` : `추가금 ${amount.toLocaleString()}원을 선택한 주문(${targetOrders.length}건)에 보류해뒀습니다 (출고할 때 같이 매출로 잡힙니다)`);
       return;
     }
 
@@ -23214,7 +23221,7 @@ async function deleteOrder(id) {
     if (otherOrdersWithSameLink.length === 0) {
       if (linkedFeeEntry) {
         deleteLinkedFee = (await uiConfirm(`이 주문이랑 같이 등록했던 추가금(${(linkedFeeEntry.saleAmount || 0).toLocaleString()}원${linkedFeeEntry.note ? ` - ${linkedFeeEntry.note}` : ''})도 같이 삭제하시겠습니까?`, { ok: '추가금도 삭제', cancel: '추가금은 남기기', noBackdrop: true }));
-      } else if (target.pendingFee) {
+      } else if (target.pendingFee && !target.isSample) {
         keepPendingFeeAsStandalone = (await uiConfirm(`이 주문에 보류해뒀던 추가금(${target.pendingFee.amount.toLocaleString()}원${target.pendingFee.note ? ` - ${target.pendingFee.note}` : ''})이 있습니다.\n주문은 삭제하고 추가금은 매출로 남겨두시겠습니까?`, { ok: '추가금은 매출로 남기기', cancel: '추가금도 같이 삭제', danger: false, noBackdrop: true }));
       }
     }
@@ -23258,6 +23265,14 @@ function openSampleStmt() {
   renderSampleStmt();
   document.getElementById('sampleStmtModal').classList.add('open');
 }
+function openSampleStmtFor(id) { // 이월장부의 샘플 주문 한 건만 바로 (거래처·탭·체크를 그 건으로 맞춰서 열기)
+  const o = orders.find(x => x.id === id); if (!o || !o.isSample) return;
+  openSampleStmt();
+  document.getElementById('sps-customer').value = String(o.customer || '').trim();
+  spsTab = o.done ? 'done' : 'wait'; spsOff.clear(); spsOn.clear();
+  for (const r of spsRows()) { if (r.o.id === id) { if (o.done) spsOn.add(id); } else if (!r.o.done) spsOff.add(r.o.id); }
+  renderSampleStmt();
+}
 let spsRenderedCust = null;
 function spsCustChanged() { if ((document.getElementById('sps-customer').value || '').trim() !== spsRenderedCust) renderSampleStmt(); }
 function closeSampleStmt() { document.getElementById('sampleStmtModal').classList.remove('open'); }
@@ -23282,7 +23297,7 @@ function spsPriceOf(o) { // 이 화면에서 고친 값 > 전에 인쇄한 단�
   if (Number(o.samplePrice) > 0) return Number(o.samplePrice);
   return getStorePrice(o.item, o.color);
 }
-function spsAmount(r) { const p = spsPriceOf(r.o); return p > 0 ? Math.round(r.yards * p) : null; }
+function spsAmount(r) { if (r.fee) return Math.round(Number(r.fee.amount) || 0); const p = spsPriceOf(r.o); return p > 0 ? Math.round(r.yards * p) : null; }
 function spsIsOn(r) { return r.o.done ? spsOn.has(r.o.id) : !spsOff.has(r.o.id); }
 function spsMD(d) { const p = String(d || '').split('.').map(x => x.trim()); return p.length >= 3 ? `${p[1]}/${p[2]}` : String(d || ''); }
 function spsNum(v) { return String(Math.round(v * 100) / 100); }
@@ -23342,7 +23357,7 @@ function renderSampleStmt() {
       const qtyLabel = r.unit === '절' ? `${spsNum(r.qty)}절 ≈ ${spsNum(r.yards)}y` : `${spsNum(r.qty)}y`;
       html += `<div style="display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--border);">
         <input type="checkbox" ${spsIsOn(r) ? 'checked' : ''} onchange="spsToggle(${o.id}, this.checked)" style="width:18px;height:18px;flex:none;margin:0;padding:0;">
-        <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(o.item)} <span style="font-weight:500;">${esc(o.color || '')}</span></div><div style="font-size:11px;color:var(--muted);">${qtyLabel} · ${esc(spsMD(r.date))}${spsTab === 'done' ? ' 출고' : ''}</div></div>
+        <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(o.item)} <span style="font-weight:500;">${esc(o.color || '')}</span></div><div style="font-size:11px;color:var(--muted);">${qtyLabel} · ${esc(spsMD(r.date))}${spsTab === 'done' ? ' 출고' : ''}${spsFeeOf(o) ? ` · <span style="color:#6b4fbb;font-weight:700;">+ 추가금 ${Number(spsFeeOf(o).amount).toLocaleString()}원${spsFeeOf(o).note ? ' ' + esc(spsFeeOf(o).note) : ''}</span>` : ''}</div></div>
         <input id="sps-price-${o.id}" type="text" inputmode="decimal" placeholder="단가" value="${p > 0 ? p.toLocaleString() : ''}" oninput="spsSetPrice(${o.id}, this.value, false)" onchange="spsSetPrice(${o.id}, this.value, true)" style="width:64px;text-align:right;padding:5px 6px;font-size:13px;${p > 0 ? '' : 'border-color:#e08a7a;background:#fff3f0;'}">
         <div id="sps-amt-${o.id}" style="width:62px;text-align:right;font-size:13px;font-weight:700;"></div>
       </div>`;
@@ -23362,6 +23377,7 @@ function spsRefreshAmounts() {
     n++; yards += r.yards;
     if (amt != null) total += amt; else missing++;
   }
+  for (const [, rs] of spsGroupByCustomer(rows.filter(spsIsOn))) for (const f of rs.filter(x => x.fee)) total += spsAmount(f); // 샘플 추가금도 합계에
   const withTax = document.getElementById('sps-tax').checked;
   let tax = 0;
   if (withTax) for (const sl of spsGroupSlips(spsGroupByCustomer(rows.filter(spsIsOn)))) tax += Math.round(spsSlipSupply(sl) * 0.1); // 칸(장)별로 세액을 계산하니까 인쇄물과 같은 값
@@ -23385,9 +23401,16 @@ function spsGroupSlips(rowsByCustomer) { // 거래처별로 줄을 나눠 칸(sl
   }
   return slips;
 }
+function spsFeeOf(o) { return o && (o.sampleFee || (o.isSample ? o.pendingFee : null)) || null; } // 샘플 주문에 붙은 추가금 (출고 전이면 보류 중인 것)
+function spsFeeRows(rows) { // 고른 샘플 줄들에 붙은 추가금 (같은 추가금을 여러 주문에 같이 걸었으면 한 번만)
+  const seen = new Set(), out = [];
+  for (const r of rows) { if (r.fee) continue; const f = spsFeeOf(r.o); if (!f || !(Number(f.amount) > 0)) continue; const k = f.feeRegId || (r.o.linkGroupId ? r.o.linkGroupId + '|' + f.amount : 'o' + r.o.id); if (seen.has(k)) continue; seen.add(k); out.push({ fee: f, o: r.o, date: r.date, yards: 0, qty: 0, unit: '' }); }
+  return out;
+}
 function spsGroupByCustomer(rows) {
   const byCust = new Map();
   for (const r of rows) { const c = String(r.o.customer || '').trim() || '(거래처 미입력)'; if (!byCust.has(c)) byCust.set(c, []); byCust.get(c).push(r); }
+  for (const [c, rs] of byCust) byCust.set(c, rs.concat(spsFeeRows(rs))); // 거래처마다 추가금 줄을 맨 아래에
   return byCust;
 }
 function spsSlipSupply(slip) { let t = 0; for (const r of slip.rows) { const a = spsAmount(r); if (a != null) t += a; } return t; }
@@ -23399,6 +23422,7 @@ function spsSlipHtml(slip, today, withTax) {
   let yards = 0, total = 0;
   const trs = [];
   for (const r of rows) {
+    if (r.fee) { const a = spsAmount(r); total += a; trs.push(`<tr><td class="c">${esc(spsMD(r.date))}</td><td colspan="2"><span class="ell">추가금${r.fee.note ? ' - ' + esc(r.fee.note) : ''}</span></td><td class="r"></td><td class="r"></td><td class="r">${a.toLocaleString()}</td></tr>`); continue; }
     const p = spsPriceOf(r.o), amt = spsAmount(r);
     yards += r.yards; if (amt != null) total += amt;
     trs.push(`<tr><td class="c">${esc(spsMD(r.date))}</td><td><span class="ell">${esc(r.o.item)}</span></td><td><span class="ell">${esc(r.o.color || '')}</span></td><td class="r">${spsNum(r.yards)}y</td><td class="r">${p > 0 ? p.toLocaleString() : ''}</td><td class="r">${amt != null ? amt.toLocaleString() : ''}</td></tr>`);
@@ -23422,7 +23446,7 @@ function spsSlipHtml(slip, today, withTax) {
     <div class="tot"><span>샘플 가액 합계${withTax ? ' <span style="font-weight:400;font-size:7.4px;">(세액 포함)</span>' : ''}</span><span class="v">${totalText}</span></div>
     <table class="t"><thead><tr><th style="width:11%">월/일</th><th style="width:16%">품목</th><th style="width:22%">컬러</th><th style="width:14%">수량</th><th style="width:15%">단가</th><th>금액</th></tr></thead><tbody>${trs.join('')}</tbody></table>
     <div class="sum">
-      <div class="row"><div class="cell"><span>수량 합계</span><b>${spsNum(yards)}y (${rows.length}건)</b></div><div class="cell"><span>${withTax ? '공급가액' : '샘플 가액'}</span><b>${total.toLocaleString()}</b></div></div>
+      <div class="row"><div class="cell"><span>수량 합계</span><b>${spsNum(yards)}y (${rows.filter(r => !r.fee).length}건)</b></div><div class="cell"><span>${withTax ? '공급가액' : '샘플 가액'}</span><b>${total.toLocaleString()}</b></div></div>
       ${withTax ? `<div class="row"><div class="cell"><span>세액(10%)</span><b>${tax.toLocaleString()}</b></div><div class="cell"><span>합계</span><b>${grand.toLocaleString()}</b></div></div>` : ''}
       <div class="row"><div class="cell" style="flex:2;justify-content:flex-end;gap:8px"><span>인수자 :</span><span style="width:70px;border-bottom:1px solid #888"></span><span>(인)</span></div></div>
     </div>
