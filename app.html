@@ -2636,7 +2636,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-11-30-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-11-30-h"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -8170,6 +8170,7 @@ function invFillRolls(rollsDiv, g, carry) { // 펼친 컬러 안의 탕·절 줄
       } else {
         const byTang = new Map();
         for (const r of g.rolls) {
+          if (!r.defective && !(r.qty > 0)) continue; // 0y가 된 절(반품 기록 삭제·예전 자리표시 등)은 안 보임 → 「탕2 · 0y / 절 0y」 줄이 안 생김
           if (!byTang.has(r.tang)) byTang.set(r.tang, []);
           byTang.get(r.tang).push(r);
         }
@@ -10513,6 +10514,7 @@ async function confirmLogEdit() {
       if (qty > 0) { newBreakdown.push({ tang, qty: Math.round(qty * 100) / 100, rollId: null, manualCostPerY }); newTotal += qty; }
     });
     if (newTotal <= 0) { showToast('수량을 확인해 주세요'); return; }
+    await cleanupZeroRollsFor(e.item, resolveInventoryColor(e.item, e.color));
     await persistRolls();
     if (breakdownSig(newBreakdown) !== breakdownSig(e.deductBreakdown)) delete e.fcost; // 어느 탕에서 나갔는지 실제로 바꾼 경우만 원가를 다시 정함 (안 건드렸으면 고정된 원가 그대로)
     enrichBreakdown(newBreakdown, e.deductBreakdown);
@@ -11091,6 +11093,7 @@ async function confirmSaleEditInner(keepOpen) {
       enrichBreakdown(newBreakdown, entry.deductBreakdown);
       entry.deductBreakdown = newBreakdown;
       entry.invDeductedAmount = newBreakdown.filter(b => b.rollId != null).reduce((s, b) => s + b.qty, 0);
+      await cleanupZeroRollsFor(entry.item, resolveInventoryColor(entry.item, entry.color));
       await persistRolls();
     }
   }
@@ -15499,11 +15502,12 @@ async function deleteReturnDefectEntry(id) {
     const qty = Math.abs(e.yardsShipped || e.amount || 0);
     if (e.returnRollId != null) {
       const roll = rolls.find(r => r.id === e.returnRollId);
-      if (roll) roll.qty = Math.round(Math.max(0, roll.qty - qty) * 100) / 100;
+      if (roll) { roll.qty = Math.round(Math.max(0, roll.qty - qty) * 100) / 100; await cleanupDepletedRolls(roll.item, roll.color, [roll.id]); } // 0y가 되면 그 절은 지움 (「절 0y」로 남지 않게)
     } else {
       // 예전 기록이라 롤 정보가 없으면, 같은 품목/컬러 탕1에서 최대한 빼봄
       const resolvedColor = resolveInventoryColor(e.item, e.color);
-      await deductFromInventory(e.item, resolvedColor, qty, 1);
+      const r1 = await deductFromInventory(e.item, resolvedColor, qty, 1);
+      await cleanupDepletedRolls(e.item, resolvedColor, (r1.breakdown || []).map(b => b.rollId).filter(x => x != null));
     }
     await persistRolls();
   }
@@ -15660,6 +15664,7 @@ async function confirmReturnDefectEdit() {
     if (String(oldItem).trim() !== newItem || String(oldColor).trim() !== newColor) {
       compactTangsForItemColor(oldItem, oldColor);
     }
+    await cleanupZeroRollsFor(oldItem, resolveInventoryColor(oldItem, oldColor)); await cleanupZeroRollsFor(newItem, resolveInventoryColor(newItem, newColor));
     await persistRolls();
   }
 
@@ -21596,6 +21601,11 @@ async function cleanupKimoInheritedOrders() {
   }
   if (changed) await persistSwatchInfo();
   return changed;
+}
+async function cleanupZeroRollsFor(item, color) { // 이 품번·컬러에서 0y가 된 절은 지움 (출고 고치기·반품 고치기 뒤)
+  const t_item = String(resolveInventoryItem(item)).trim(), t_color = String(color).trim();
+  const ids = rolls.filter(r => String(r.item).trim() === t_item && String(r.color).trim() === t_color && !r.defective && !(r.qty > 0)).map(r => r.id);
+  if (ids.length) await cleanupDepletedRolls(t_item, t_color, ids);
 }
 async function cleanupDepletedRolls(item, color, touchedRollIds) {
   // 이번 거래로 재고 0이 된 롤들은 완전히 삭제함 (0y로 남겨두면 직원들이 헷갈리니까)
