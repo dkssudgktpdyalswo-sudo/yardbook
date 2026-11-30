@@ -22764,7 +22764,7 @@ function rxRender() {
   }
   box.innerHTML = `<div class="rx-top"><h3>${esc(_rx.customer)}</h3><button type="button" class="rx-close" onclick="rxClose()" aria-label="닫기">✕</button></div>
     ${_rx.whqNote ? '' : `<div class="rx-tabs">${tabs}</div>`}
-    ${_rx.whqNote || ''}<div class="rx-help">${help}</div>
+    ${_rx.whqNote || ''}<div class="rx-help">${t === 'extra' && _rx.extra.sampleOn ? '샘플에 붙인 추가금은 미수금에 더하지 않고, 샘플 내역서에 「추가금」 줄로 같이 나갑니다.' : help}</div>
     <label class="rx-l">날짜</label><input class="rx-in" type="date" value="${esc(_rx.date)}" max="${esc(rxYmd(todayStr()))}" onchange="_rx.date=this.value; rxSummary()">
     ${body}
     <div class="rx-sum" id="rx-sum"></div>
