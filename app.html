@@ -271,6 +271,12 @@
   .wh-ntag { display: inline-block; background: #fdf3d8; color: #8a6a1e; border-radius: 8px; padding: 2px 8px; font-size: 13px; font-weight: 800; vertical-align: 4px; }
   .wh-alr.nt { background: #fdf3d8; color: #8a6a1e; }
   .wh-ch small { display: block; font-size: 10px; font-weight: 800; color: #8a6a1e; line-height: 1; }
+  .wh-toprow { margin: 0 0 10px; }
+  .wh-bag { background: #fff6f1; border: 1.5px solid #e8b89c; border-radius: 14px; padding: 10px 12px; margin: 0 0 12px; }
+  .wh-bag-h { font-weight: 800; color: #9a3f12; margin-bottom: 4px; font-size: 15px; }
+  .wh-bag-r { display: flex; align-items: center; gap: 6px; padding: 7px 0; border-bottom: 1px solid #f1dccf; font-size: 15px; } .wh-bag-r:last-of-type { border-bottom: 0; }
+  .wh-bag-r span { flex: 1; min-width: 0; } .wh-bag-r button { border: 0; background: #fff; border: 1px solid #e3cbbd; border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 13px; }
+  .wh-bag-r i.ret { font-style: normal; font-size: 12px; font-weight: 800; color: #9a3f12; background: #fde5d8; border-radius: 6px; padding: 1px 6px; }
   .wh-line em.smp { color: #6b4fbb; background: #f1ecfb; border-radius: 8px; padding: 3px 8px; font-size: 14px; font-weight: 800; }
   .wh-line em.nt { color: #8a6a1e; background: #fdf3d8; border-radius: 8px; padding: 3px 8px; font-size: 14px; font-weight: 800; }
   .wh-dim { position: fixed; inset: 0; background: rgba(20,30,40,.4); z-index: 1200; }
@@ -2641,7 +2647,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-11-30-i"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-11-30-j"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -13784,6 +13790,7 @@ function whRenderInner() {
   const free = whqItems.filter(x => x.orderId == null && x.kind !== 'ret'), rets = whqItems.filter(x => x.kind === 'ret');
   htmlKeepInput(p, `${hd}
     <div class="wh-body">${tabs}
+      <div class="wh-row wh-toprow"><button type="button" class="wh-big sub" onclick="_wh.view='pick'; _wh.pq=''; whRender(); setTimeout(()=>{const i=document.getElementById('wh-pq'); if(i) i.focus();},50)">주문 없이 나간 것</button><button type="button" class="wh-big ret" onclick="whRetStart()">반품 받아옴${_whRetBag && _whRetBag.items.length ? ` (담은 것 ${_whRetBag.items.length})` : ''}</button></div>
       ${due.length ? `<div class="wh-sec">오늘 · 지난 출고 예정 ${due.length}건</div>${due.map(whOrderCard).join('')}` : ''}
       <div class="wh-sec">주문 찾기</div>
       <input id="wh-q" class="wh-search" placeholder="거래처 · 품번 · 컬러" value="${escH(_wh.q)}" oninput="_wh.q=this.value; whRender()">
@@ -13791,7 +13798,6 @@ function whRenderInner() {
       ${free.length ? `<div class="wh-sec">주문 없이 보낸 것 (매장 확인 대기)</div>${free.map(x => `<div class="wh-card sent"><b>${esc(x.item)} · ${esc(x.color || '')}</b><span class="s">${esc(whqCutsText(x) || (x.fixes || []).map(whqFixText).join(' · '))}</span></div>`).join('')}` : ''}
       ${rets.length ? `<div class="wh-sec">보낸 반품 (매장 확인 대기)</div>${rets.map(x => `<div class="wh-card sent"><span class="c">${esc(x.customer || '')} <i class="ret">${x.retType === 'defect' ? '불량' : '반품'}</i></span><b>${esc(x.item)} · ${esc(x.color || '')}</b><span class="s">${whqPieces(x).map(p => p.v + 'y').join(' · ')} = ${whqSum(x.cuts)}y</span></div>`).join('')}` : ''}
       ${whqItems.some(x => x.by && x.by === me) ? `<div class="wh-sec">보낸 것 (매장 처리 전) · 고치기 · 취소</div>${whMineHtml()}` : ''}
-      <div class="wh-row"><button type="button" class="wh-big sub" onclick="_wh.view='pick'; _wh.pq=''; whRender(); setTimeout(()=>{const i=document.getElementById('wh-pq'); if(i) i.focus();},50)">주문 없이 나간 것</button><button type="button" class="wh-big ret" onclick="whRetStart()">반품 받아옴</button></div>
     </div>`);
   if (focusQ) refocusEnd('wh-q');
 }
@@ -13892,7 +13898,49 @@ function whRetItemsOf(cust) { // 그 거래처에 나간 품번·컬러 (최근 
   for (const e of shipmentLog) { if (e.customer !== cust || !e.item || e.item === '이월' || e.isReturn || e.isDefect || e.isFee || e.isPrepay) continue; const k = e.item + '\u0001' + (e.color || ''); const d = parseKDate(e.date); const t = d ? d.getTime() : 0; const v = m.get(k) || { item: e.item, color: e.color || '', t: 0, date: '', y: 0 }; if (t >= v.t) { v.t = t; v.date = e.date; v.y = Number(e.yardsShipped || e.amount) || 0; } m.set(k, v); }
   return [...m.values()].sort((a, b) => b.t - a.t);
 }
-function whRetPick(cust) { _wh.retCust = cust; _wh.view = 'retItem'; _wh.pq = ''; whRender(); }
+async function whRetPick(cust) {
+  if (_whRetBag && _whRetBag.items.length && _whRetBag.cust !== cust) {
+    if (!(await uiConfirm(`${_whRetBag.cust} 반품 ${_whRetBag.items.length}건을 담아 두고 아직 안 보냈습니다.\n보내지 않고 ${cust}(으)로 바꾸시겠습니까? (담은 것은 지워집니다)`, { ok: '바꾸기' }))) return;
+    _whRetBag = null;
+  }
+  _wh.retCust = cust; _wh.view = 'retItem'; _wh.pq = ''; whRender();
+}
+// 반품 받아옴: 품번마다 「담기」 → 담은 것을 「매장으로 한 번에 보내기」 (보내면 품번마다 한 건씩 가고, 매장에서는 하나만 눌러도 반품 창 하나로 한 번에)
+let _whRetBag = null; // { cust, items: [ctx] } · 창고 화면을 닫았다 열어도 남음
+function whRetBagHtml() {
+  const B = _whRetBag; if (!B || !B.items.length || B.cust !== _wh.retCust) return '';
+  return `<div class="wh-bag"><div class="wh-bag-h">담은 반품 ${B.items.length}건</div>${B.items.map((c, i) => `<div class="wh-bag-r"><span><i class="ret">${c.retType === 'defect' ? '불량' : '반품'}</i> <b>${esc(c.item)}</b> ${esc(c.color || '')} · ${c.pieces.length ? c.pieces.map(x => x.v).join('+') + 'y' : '사진'}${c.memo && c.memo.trim() ? ` · ${esc(c.memo.trim())}` : ''}</span><button type="button" onclick="whRetBagEdit(${i})">고치기</button><button type="button" onclick="whRetBagDel(${i})">빼기</button></div>`).join('')}
+    <button type="button" class="wh-big" style="width:100%;margin-top:8px;" onclick="whRetBagSend()">매장으로 한 번에 보내기 (${B.items.length}건)</button></div>`;
+}
+function whRetBagAdd() {
+  const c = _wh.ctx; if (!c) return;
+  if (c.cur && parseFloat(c.cur) > 0) { showToast(`넣지 않은 숫자 ${c.cur}y가 있습니다 · 「넣기」를 먼저 눌러 주세요`); return; }
+  if (!c.pieces.length && !c.photo) { showToast('야드를 넣거나 노트 사진을 찍어 주세요'); return; }
+  if (!_whRetBag || _whRetBag.cust !== c.customer) _whRetBag = { cust: c.customer, items: [] };
+  const copy = JSON.parse(JSON.stringify({ ...c, hist: [] })); const idx = c.bagIdx; delete copy.bagIdx;
+  if (idx != null && _whRetBag.items[idx]) _whRetBag.items[idx] = copy; else _whRetBag.items.push(copy);
+  _wh.retCust = c.customer; _wh.ctx = null; _wh.entry = null; _wh.view = 'retItem'; _wh.pq = '';
+  showToast(`담았습니다 · ${_whRetBag.items.length}건 · 다른 품번도 담거나 위 「매장으로 한 번에 보내기」`); whRender(); window.scrollTo(0, 0);
+}
+function whRetBagEdit(i) { const B = _whRetBag; if (!B || !B.items[i]) return; _wh.ctx = { ...JSON.parse(JSON.stringify(B.items[i])), bagIdx: i, hist: [] }; _wh.view = 'cut'; _wh.entry = null; whRender(); }
+async function whRetBagDel(i) { const B = _whRetBag; if (!B || !B.items[i]) return; if (!(await uiConfirm(`${B.items[i].item} ${B.items[i].color || ''}을(를) 담은 목록에서 뺄까요?`, { ok: '빼기' }))) return; B.items.splice(i, 1); whRender(); }
+async function whRetLeave() {
+  if (_whRetBag && _whRetBag.items.length && _whRetBag.cust === _wh.retCust && !(await uiConfirm(`담은 반품 ${_whRetBag.items.length}건을 아직 안 보냈습니다.\n그대로 두고 나가면 다시 이 거래처를 눌렀을 때 남아 있습니다.`, { ok: '나가기' }))) return;
+  whRetStart();
+}
+async function whRetBagSend() {
+  const B = _whRetBag; if (!B || !B.items.length || _wh.sending) return;
+  const lines = B.items.map(c => `· ${c.retType === 'defect' ? '[불량] ' : ''}${c.item} ${c.color || ''} ${c.pieces.length ? c.pieces.map(x => x.v).join('+') + 'y' : '(사진)'}`);
+  if (!(await uiConfirm(`${B.cust} 반품 ${B.items.length}건\n${lines.join('\n')}\n매장으로 보내시겠습니까?`, { ok: '보내기' }))) return;
+  _wh.sending = true; showToast('보내는 중입니다');
+  let sent = 0;
+  try {
+    while (B.items.length) { const c = B.items[0]; const ok = await whqAdd(c); if (!ok) break; B.items.shift(); sent++; } // 보낸 것만 목록에서 빠짐 (끊기면 남은 것만 다시)
+  } finally { _wh.sending = false; }
+  if (B.items.length) { showToast(`${sent}건 보냈고 ${B.items.length}건이 남았습니다 · 다시 눌러 주세요`); whRender(); return; }
+  _whRetBag = null; _wh.view = 'list'; _wh.retCust = ''; _wh.tab = 'order';
+  showToast(`${B.cust} 반품 ${sent}건을 매장으로 보냈습니다`); whRender(); window.scrollTo(0, 0);
+}
 function whRetItem(item, color) { _wh.ctx = whNewCtx({ kind: 'ret', retType: 'return', customer: _wh.retCust || '', item, color }); _wh.view = 'cut'; _wh.fixing = null; _wh.entry = null; whRender(); }
 function whRenderRetLists(p) {
   if (_wh.view === 'retCust') {
@@ -13913,8 +13961,8 @@ function whRenderRetLists(p) {
       const more = []; const g = new Map(); for (const r of rolls) { const k = r.item + '\u0001' + r.color; if (!seen.has(k) && !g.has(k)) g.set(k, { item: r.item, color: r.color, sub: '다른 품번' }); }
       list = [...list, ...g.values()].filter(x => matchesSearchWords(pq, x.item, x.color));
     }
-    htmlKeepInput(p, `<div class="wh-hd"><button type="button" class="wh-back" onclick="whRetStart()">‹ 뒤로</button><h1>${esc(cust)} 반품</h1><p>돌아온 품번 · 컬러를 눌러 주세요</p></div>
-      <div class="wh-body"><input id="wh-pq" class="wh-search" placeholder="품번 · 컬러 찾기 (다른 품번도)" value="${escH(_wh.pq || '')}" oninput="_wh.pq=this.value; whRender()">
+    htmlKeepInput(p, `<div class="wh-hd"><button type="button" class="wh-back" onclick="whRetLeave()">‹ 뒤로</button><h1>${esc(cust)} 반품</h1><p>돌아온 품번을 눌러 담아 주세요</p></div>
+      <div class="wh-body">${whRetBagHtml()}<input id="wh-pq" class="wh-search" placeholder="품번 · 컬러 찾기 (다른 품번도)" value="${escH(_wh.pq || '')}" oninput="_wh.pq=this.value; whRender()">
       ${pq ? '' : '<div class="wh-sec">이 거래처에 나간 것 (최근 순)</div>'}
       ${list.slice(0, 40).map(x => `<button type="button" class="wh-card" onclick="whRetItem('${escAttr(x.item)}','${escAttr(x.color)}')"><b>${esc(x.item)}${x.color ? ' · ' + esc(x.color) : ''}</b><span class="st">${esc(x.sub || '')}</span></button>`).join('') || '<div class="wh-empty">이 거래처에 나간 기록이 없습니다<br>위 칸에서 품번을 찾아 주세요</div>'}</div>`);
     if (pq) refocusEnd('wh-pq');
@@ -14058,7 +14106,8 @@ function whRenderRet(p) {
       ${whPad()}
       <div class="wh-add"><button type="button" onclick="whAdd('cut')">넣기</button></div>
       ${whToolsHtml(c, false)}
-      <button type="button" class="wh-big" onclick="whSend()">매장으로 보내기</button>
+      <button type="button" class="wh-big" onclick="whRetBagAdd()">${c.bagIdx != null ? '고친 것 담기' : '반품 목록에 담기'}</button>
+      <div class="wh-calc" style="text-align:center;">담고 나서 다른 품번도 담은 다음, 한 번에 매장으로 보냅니다</div>
     </div>${_wh.entry != null ? whEntrySheet() : ''}`;
   if (fm) { const i = document.getElementById('wh-memo'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 }
@@ -14146,7 +14195,8 @@ async function whCutDel(i) {
 async function whCutBack() {
   const c = _wh.ctx;
   if (c.draftId) { if (!(await uiConfirm('고친 것을 저장하지 않고 노트로 돌아가시겠습니까?', { ok: '돌아가기' }))) return; _wh.view = 'list'; _wh.tab = 'note'; _wh.ctx = null; _wh.fixing = null; _wh.entry = null; whRender(); return; }
-  if ((c.pieces.length || c.cur || Object.keys(c.fixes).length) && !(await uiConfirm('넣은 것을 저장하지 않고 나가시겠습니까?', { ok: '나가기' }))) return;
+  if (c.bagIdx != null) { _wh.view = 'retItem'; _wh.ctx = null; _wh.entry = null; whRender(); return; } // 담은 것 고치다 뒤로 → 담은 그대로
+  if ((c.pieces.length || c.cur || Object.keys(c.fixes).length) && !(await uiConfirm(c.kind === 'ret' ? '담지 않고 나가시겠습니까?' : '넣은 것을 저장하지 않고 나가시겠습니까?', { ok: '나가기' }))) return;
   _wh.view = c.kind === 'ret' ? 'retItem' : c.orderId == null ? 'pick' : 'list'; _wh.ctx = null; _wh.fixing = null; _wh.entry = null; whRender();
 }
 function whFixOpen() { const c = _wh.ctx; if (c.sel == null) return; _wh.fixing = { k: String(c.sel), cur: '' }; whRender(); }
