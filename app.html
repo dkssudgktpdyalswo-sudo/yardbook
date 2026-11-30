@@ -780,7 +780,7 @@
     .pcv-btn.s { padding: 4px 10px; font-size: 12px; } .pcv-btn.g { background: var(--b-ok); color: #2f6b46; }
     .pcv-facts { display: flex; border-top: 1px solid #f0ece5; border-bottom: 1px solid var(--border); }
     .pcv-facts > div { flex: 1; padding: 9px 16px; border-right: 1px solid #f0ece5; min-width: 0; } .pcv-facts > div:last-child { border-right: 0; }
-    .pcv-facts span { display: block; font-size: 11.5px; color: var(--muted); } .pcv-facts b { font-size: 15px; white-space: nowrap; } .pcv-facts b.w { color: #a15c1e; }
+    .pcv-facts span { display: block; font-size: 11.5px; color: var(--muted); } .pcv-facts b { font-size: 15px; display: block; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.3; } .pcv-facts b.sp { font-size: 13.5px; } .pcv-facts b .nb { display: inline-block; font: inherit; color: inherit; } /* 칸이 좁으면 줄바꿈 (옆 칸과 겹치지 않게) */ .pcv-facts b.w { color: #a15c1e; }
     .pcv-right .season-tog { padding: 8px 16px 0; }
     .pcv-row.pcv-c { grid-template-columns: 40px minmax(0, 1.5fr) 58px 64px minmax(0, 1.4fr) 106px; column-gap: 10px; cursor: pointer; }
     .pcv-nd { display: block; font-size: 11px; font-weight: 600; color: #5f6b7a; white-space: nowrap; }
@@ -2532,7 +2532,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-11-29-n"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-11-30-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -6370,14 +6370,14 @@ function clRender() {
     rows.push(`<div class="cl-item"><div class="cl-h"><b>${esc(nm(it))}</b> <span class="cl-role">${esc(ROLE_LABEL[it.role] || '')}</span><span class="cl-tm">${tm}</span></div>${ls.map(l => `<div class="cl-l"><span class="cl-tag">${esc(CL_DOC_LABEL[l.d] || '')}</span>${esc(l.t)}</div>`).join('')}${it.n > (it.lines || []).length ? `<div class="cl-l" style="color:var(--muted);">외 ${it.n - it.lines.length}건</div>` : ''}${clItemActs(it, undone)}</div>`);
   }
   const focus = document.activeElement && document.activeElement.id === 'cl-q';
-  ov.innerHTML = `<div class="sm-box rx-box" style="max-width:640px;"><div class="rx-top"><h3>변경 기록</h3><button type="button" class="rx-close" onclick="document.getElementById('changeLogModal').remove()">✕</button></div>
+  htmlKeepInput(ov, `<div class="sm-box rx-box" style="max-width:640px;"><div class="rx-top"><h3>변경 기록</h3><button type="button" class="rx-close" onclick="document.getElementById('changeLogModal').remove()">✕</button></div>
     <div class="rx-help">누가 언제 무엇을 바꿨는지 자동으로 남습니다. 기록은 고치거나 지울 수 없습니다. 「되돌리기」는 그 작업 하나만 거꾸로 돌립니다.</div>
     <div style="display:flex;gap:6px;margin-top:8px;"><select class="rx-in" style="flex:1;" onchange="_clView.who=this.value; clRender()"><option value="">모든 사람</option>${whos.map(w => `<option ${w === v.who ? 'selected' : ''}>${esc(w)}</option>`).join('')}</select><select class="rx-in" style="flex:1;" onchange="_clView.kind=this.value; clRender()">${kinds.map(([k, l]) => `<option value="${k}" ${k === v.kind ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <input id="cl-q" class="rx-in" style="margin-top:6px;" placeholder="거래처·품번 검색" value="${esc(v.q)}" oninput="_clView.q=this.value; clRender()">
     <div class="cl-list">${rows.join('') || (v.loading ? '' : `<div class="rx-empty">${esc(v.err || '기록이 없습니다')}</div>`)}</div>
     ${v.loading ? '<div class="rx-empty">불러오는 중…</div>' : (!v.done ? `<button type="button" class="ui-btn ui-btn-sub" style="width:100%;margin-top:8px;" onclick="clLoadMore()">더 보기</button>` : '')}
-  </div>`;
-  if (focus) { const el = document.getElementById('cl-q'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  </div>`);
+  if (focus) refocusEnd('cl-q');
 }
 
 // ── 자세히 · 되돌리기 ──
@@ -7963,7 +7963,7 @@ function invPcvRender(list, itemGroups, x) {
   const { hasSpring, seasonView, viewColors } = invSeasonColors(ig, ik);
   const china = findItemChinaCode(ig.cat, ig.item);
   det.innerHTML = `<div class="pcv-dh"><div class="t"><h3>${esc(ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</h3><div class="mut">${esc(sel.mix ? '혼용률 ' + sel.mix : '')}${!catIsAuto(ig.item, ig.cat) ? `${sel.mix ? ' · ' : ''}분류 ${esc(ig.cat)}` : ''}</div></div><div class="b">${moreBtn([['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}<button type="button" class="pcv-btn k" onclick="openRollAddModalFor(${escAttr(JSON.stringify(ig.item))}, '')">+ 입고</button></div></div>
-    <div class="pcv-facts"><div><span>재고</span><b>${sel.qty.toLocaleString()}y</b></div><div><span>절 · 난단</span><b>${sel.jeol}절${sel.nan ? ` · 난단 ${sel.nan}` : ''}</b></div><div><span>컬러</span><b>${sel.colors}종</b></div><div><span>매장가</span><b>${storePriceViewHtml(ig.item).replace(/<[^>]+>/g, '').trim().replace(/^매장 /, '') || '-'}</b></div><div><span>이월 남음</span><b>${sel.carry ? fmtCarry(sel.carry) : '-'}</b></div>${sel.low ? `<div><span>재고 부족</span><b class="w">${sel.low}컬러</b></div>` : ''}</div>
+    <div class="pcv-facts"><div><span>재고</span><b>${sel.qty.toLocaleString()}y</b></div><div><span>절 · 난단</span><b>${sel.jeol}절${sel.nan ? `<span class="nb"> · 난단&nbsp;${sel.nan}</span>` : ''}</b></div><div><span>컬러</span><b>${sel.colors}종</b></div><div><span>매장가</span><b class="sp">${esc(storePriceViewHtml(ig.item).replace(/<[^>]+>/g, '').trim().replace(/^매장 /, '')).split(' · ').join('<br>') || '-'}</b></div><div><span>이월 남음</span><b>${sel.carry ? fmtCarry(sel.carry) : '-'}</b></div>${sel.low ? `<div><span>재고 부족</span><b class="w">${sel.low}컬러</b></div>` : ''}</div>
     ${hasSpring ? `<div class="season-tog">${['전체', 'S/S', 'F/W'].map(v => `<span class="chip${(seasonView || '전체') === v ? ' active' : ''}" onclick="setSeasonView('${escAttr(ik)}','${v}')">${v}</span>`).join('')}<span class="season-legend"><i style="background:#2f8f6b"></i>S/S 번호<i style="background:var(--primary)"></i>F/W 번호</span></div>` : ''}
     <div class="pcv-row pcv-head pcv-c"><span>번호</span><span>컬러</span><span class="r">절 · 난단</span><span class="r">재고</span><span>이월 · 발주 · 원가</span><span></span></div>`;
   if (!viewColors.length) det.insertAdjacentHTML('beforeend', `<div class="empty">${seasonView ? `${seasonView} 번호가 있는 컬러가 없습니다` : '컬러가 없습니다'}</div>`);
@@ -13484,6 +13484,30 @@ function whOrderCard(o) {
   const short = (o.unit || 'y') === '절' ? sm.n < whRemain(o) : sm.y + 0.001 < whRemain(o);
   return `<button type="button" class="wh-card${sent.length ? ' sent' : ''}" onclick="whStart('${escAttr(String(o.id))}')"><span class="c">${esc(o.customer || '')}${st === 'late' ? ' <i class="late">예정일 지남</i>' : st === 'today' ? ' <i>오늘</i>' : ''}${o.isSample ? ' <i class="smp">샘플</i>' : ''}</span><b>${esc(o.item || '')}${o.color ? ' · ' + esc(o.color) : ''}</b><span class="q">남은 주문 ${whRemain(o).toLocaleString()}${esc(o.unit || 'y')} · 재고 ${sm.n}절${short ? ' <i class="late">재고 부족</i>' : ''}</span>${sent.map(x => `<span class="s">보냄 · ${esc(whqCutsText(x) || '노트 사진')} <i>매장 확인 대기</i></span>`).join('')}</button>`;
 }
+// 입력 중인 칸(검색 등)은 그대로 두고 둘레만 새로 그림 - 칸을 새로 만들면 한글 조합이 끊겨 「ㅇㅓㄴㄷ」처럼 자모가 풀려 쳐짐
+// html: 문자열 또는 이미 그려 둔 상자(그 안의 노드를 옮김 - 붙여 둔 클릭 처리도 그대로)
+function htmlKeepInput(root, html) {
+  const ae = document.activeElement;
+  const keep = ae && ae.id && root && root.contains(ae) && ae !== root && /^(INPUT|TEXTAREA)$/.test(ae.tagName) ? ae : null;
+  const full = () => { if (typeof html === 'string') root.innerHTML = html; else { root.innerHTML = ''; while (html.firstChild) root.appendChild(html.firstChild); } };
+  if (!keep) { full(); return; }
+  let tpl = html; if (typeof html === 'string') { tpl = document.createElement('div'); tpl.innerHTML = html; }
+  const nk = tpl.querySelector('[id="' + keep.id.replace(/["\\]/g, '\\$&') + '"]');
+  if (!nk || nk.tagName !== keep.tagName) { full(); return; }
+  const path = []; for (let n = nk; n && n !== tpl; n = n.parentNode) path.unshift(n);
+  const olds = []; let op = root; // 먼저 짝을 다 찾고(못 찾으면 통째로 그림) 그다음 바꿈
+  for (const nn of path) { const oc = nn === nk ? keep : [...op.children].find(c => c.contains(keep)); if (!oc || oc.tagName !== nn.tagName) { full(); return; } olds.push(oc); op = oc; }
+  let oldP = root, newP = tpl;
+  path.forEach((nn, k) => {
+    const oc = olds[k], kids = [...newP.childNodes], i = kids.indexOf(nn);
+    [...oldP.childNodes].forEach(c => { if (c !== oc) c.remove(); });
+    kids.slice(0, i).forEach(c => oldP.insertBefore(c, oc));
+    kids.slice(i + 1).forEach(c => oldP.appendChild(c));
+    if (nn !== nk) { [...oc.attributes].forEach(a => { if (!nn.hasAttribute(a.name)) oc.removeAttribute(a.name); }); [...nn.attributes].forEach(a => { if (oc.getAttribute(a.name) !== a.value) oc.setAttribute(a.name, a.value); }); }
+    oldP = oc; newP = nn;
+  });
+}
+function refocusEnd(id) { const i = document.getElementById(id); if (!i || document.activeElement === i) return; i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } // 이미 입력 중이면 건드리지 않음 (조합 중 커서를 옮기면 글자가 끊김)
 function whRender() { // 다시 그려도(다른 기기 저장 등) 적고 있던 칸·커서 유지
   const ae = document.activeElement, pane = document.getElementById('wh-pane');
   const keep = ae && ae.id && pane && pane.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName) ? { id: ae.id, s: ae.selectionStart, e: ae.selectionEnd } : null;
@@ -13506,25 +13530,25 @@ function whRenderInner() {
     let list = [...seen.entries()].map(([k, y]) => { const [item, color] = k.split('\u0001'); return { item, color, y }; });
     if (pq) list = list.filter(x => matchesSearchWords(pq, x.item, x.color));
     list.sort((a, b) => a.item.localeCompare(b.item, 'ko') || a.color.localeCompare(b.color, 'ko'));
-    p.innerHTML = `<div class="wh-hd"><button type="button" class="wh-back" onclick="_wh.view='list'; whRender()">‹ 뒤로</button><h1>주문 없이 나간 것</h1><p>품번이나 컬러를 찾아 눌러 주세요 · 실마수만 고칠 때도 여기서 합니다</p></div>
+    htmlKeepInput(p, `<div class="wh-hd"><button type="button" class="wh-back" onclick="_wh.view='list'; whRender()">‹ 뒤로</button><h1>주문 없이 나간 것</h1><p>품번이나 컬러를 찾아 눌러 주세요 · 실마수만 고칠 때도 여기서 합니다</p></div>
       <div class="wh-body"><input id="wh-pq" class="wh-search" placeholder="품번 · 컬러 찾기" value="${escAttr(_wh.pq)}" oninput="_wh.pq=this.value; whRender()">
-      ${pq ? list.slice(0, 40).map(x => `<button type="button" class="wh-card" onclick="whStartFree('${escAttr(x.item)}','${escAttr(x.color)}')"><b>${esc(x.item)} · ${esc(x.color)}</b><span class="q">재고 ${x.y.toLocaleString()}y</span></button>`).join('') || '<div class="wh-empty">찾는 원단이 없습니다</div>' : '<div class="wh-empty">위 칸에 품번이나 컬러를 적어 주세요</div>'}</div>`;
-    if (focusP) { const i = document.getElementById('wh-pq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+      ${pq ? list.slice(0, 40).map(x => `<button type="button" class="wh-card" onclick="whStartFree('${escAttr(x.item)}','${escAttr(x.color)}')"><b>${esc(x.item)} · ${esc(x.color)}</b><span class="q">재고 ${x.y.toLocaleString()}y</span></button>`).join('') || '<div class="wh-empty">찾는 원단이 없습니다</div>' : '<div class="wh-empty">위 칸에 품번이나 컬러를 적어 주세요</div>'}</div>`);
+    if (focusP) refocusEnd('wh-pq');
     return;
   }
   const q = _wh.q.trim();
   const open = dueOpen();
   const hd = `<div class="wh-hd"><button type="button" class="wh-back" onclick="whClose()">장부 화면 ›</button><h1>창고 출고</h1><p>${day}${ME && ME.name ? ' · ' + esc(ME.name) + '님' : ''}</p></div>`;
   const tabs = `<div class="wh-tabs"><button type="button" class="${_wh.tab !== 'note' ? 'on' : ''}" onclick="_wh.tab='order'; whRender(); window.scrollTo(0,0)">주문</button><button type="button" class="${_wh.tab === 'note' ? 'on' : ''}" onclick="_wh.tab='note'; _wh.cust=''; whRender(); window.scrollTo(0,0)">노트${whqDrafts.length ? ` <i>${whqDrafts.length}</i>` : ''}</button></div>`;
-  if (_wh.tab === 'note') { p.innerHTML = hd + `<div class="wh-body">${tabs}${whNoteHtml()}</div>${_wh.sheet ? whNoteSheetHtml(_wh.sheet) : ''}`; return; }
+  if (_wh.tab === 'note') { htmlKeepInput(p, hd + `<div class="wh-body">${tabs}${whNoteHtml()}</div>${_wh.sheet ? whNoteSheetHtml(_wh.sheet) : ''}`); return; }
   if (_wh.cust && !q) { // 방금 보낸 거래처 이어서
     const mine = open.filter(o => o.customer === _wh.cust);
     if (mine.length) {
       const left = mine.filter(o => !whSentFor(o).length && !whDraftFor(o).length).length;
-      p.innerHTML = `${hd}
+      htmlKeepInput(p, `${hd}
         <div class="wh-body">${tabs}<div class="wh-cont">✓ ${_wh.custMsg || '보냈습니다'} · <b>${esc(_wh.cust)}</b> ${left ? `남은 주문 ${left}건` : '주문 다 넣음'}<br><span>같이 나간 것이 있으면 아래에서 이어서 눌러 주세요</span></div>
         ${whCustListHtml(mine, `${esc(_wh.cust)} 진행 중 ${mine.length}건`)}
-        <button type="button" class="wh-big sub" style="width:100%;margin-top:6px;" onclick="_wh.cust=''; whRender(); window.scrollTo(0,0)">다른 거래처 보기</button></div>`;
+        <button type="button" class="wh-big sub" style="width:100%;margin-top:6px;" onclick="_wh.cust=''; whRender(); window.scrollTo(0,0)">다른 거래처 보기</button></div>`);
       return;
     }
     _wh.cust = '';
@@ -13533,7 +13557,7 @@ function whRenderInner() {
   const found = q ? open.filter(o => !due.includes(o) && matchesSearchWords(q, o.customer || '', o.item || '', o.color || '', o.factory || '')).slice(0, 60) : [];
   const me = whMyUid();
   const free = whqItems.filter(x => x.orderId == null && x.kind !== 'ret'), rets = whqItems.filter(x => x.kind === 'ret');
-  p.innerHTML = `${hd}
+  htmlKeepInput(p, `${hd}
     <div class="wh-body">${tabs}
       ${due.length ? `<div class="wh-sec">오늘 · 지난 출고 예정 ${due.length}건</div>${due.map(whOrderCard).join('')}` : ''}
       <div class="wh-sec">주문 찾기</div>
@@ -13543,8 +13567,8 @@ function whRenderInner() {
       ${rets.length ? `<div class="wh-sec">보낸 반품 (매장 확인 대기)</div>${rets.map(x => `<div class="wh-card sent"><span class="c">${esc(x.customer || '')} <i class="ret">${x.retType === 'defect' ? '불량' : '반품'}</i></span><b>${esc(x.item)} · ${esc(x.color || '')}</b><span class="s">${whqPieces(x).map(p => p.v + 'y').join(' · ')} = ${whqSum(x.cuts)}y</span></div>`).join('')}` : ''}
       ${whqItems.some(x => x.by && x.by === me) ? `<div class="wh-sec">보낸 것 (매장 처리 전) · 고치기 · 취소</div>${whMineHtml()}` : ''}
       <div class="wh-row"><button type="button" class="wh-big sub" onclick="_wh.view='pick'; _wh.pq=''; whRender(); setTimeout(()=>{const i=document.getElementById('wh-pq'); if(i) i.focus();},50)">주문 없이 나간 것</button><button type="button" class="wh-big ret" onclick="whRetStart()">반품 받아옴</button></div>
-    </div>`;
-  if (focusQ) { const i = document.getElementById('wh-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+    </div>`);
+  if (focusQ) refocusEnd('wh-q');
 }
 function whMineHtml() { const me = whMyUid(); return whqItems.filter(x => x.by === me).map(x => `<div class="wh-mine"><span>${x.kind === 'ret' ? (x.retType === 'defect' ? '[불량] ' : '[반품] ') : ''}${esc(x.customer ? x.customer + ' · ' : '')}${esc(x.item)} ${esc(x.color || '')} · ${esc(whqTime(x))}</span><button type="button" class="ed" onclick="whEditSent('${escAttr(x.id)}')">고치기</button><button type="button" onclick="whCancelSent('${escAttr(x.id)}')">취소</button></div>`).join(''); }
 // ===== 창고 노트: 수기 노트처럼 저장만 해 두었다가 확정된 것부터 매장으로 =====
@@ -13648,10 +13672,10 @@ function whRenderRetLists(p) {
   if (_wh.view === 'retCust') {
     const rq = (_wh.rq || '').trim(); const recent = whRetRecentCustomers();
     const list = rq ? [...new Set([...recent, ...customerList])].filter(c => matchesSearchWords(rq, c)).slice(0, 40) : recent.slice(0, 30);
-    p.innerHTML = `<div class="wh-hd"><button type="button" class="wh-back" onclick="_wh.view='list'; whRender()">‹ 뒤로</button><h1>반품 받아옴</h1><p>반품한 거래처를 눌러 주세요</p></div>
+    htmlKeepInput(p, `<div class="wh-hd"><button type="button" class="wh-back" onclick="_wh.view='list'; whRender()">‹ 뒤로</button><h1>반품 받아옴</h1><p>반품한 거래처를 눌러 주세요</p></div>
       <div class="wh-body"><input id="wh-rq" class="wh-search" placeholder="거래처 찾기" value="${escAttr(_wh.rq || '')}" oninput="_wh.rq=this.value; whRender()">
       ${rq ? '' : '<div class="wh-sec">최근에 출고한 거래처</div>'}
-      ${list.map(c => `<button type="button" class="wh-card" onclick="whRetPick('${escAttr(c)}')"><b>${esc(c)}</b></button>`).join('') || '<div class="wh-empty">찾는 거래처가 없습니다</div>'}</div>`;
+      ${list.map(c => `<button type="button" class="wh-card" onclick="whRetPick('${escAttr(c)}')"><b>${esc(c)}</b></button>`).join('') || '<div class="wh-empty">찾는 거래처가 없습니다</div>'}</div>`);
     const i = document.getElementById('wh-rq'); if (document.activeElement !== i && rq) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
     return true;
   }
@@ -13663,11 +13687,11 @@ function whRenderRetLists(p) {
       const more = []; const g = new Map(); for (const r of rolls) { const k = r.item + '\u0001' + r.color; if (!seen.has(k) && !g.has(k)) g.set(k, { item: r.item, color: r.color, sub: '다른 품번' }); }
       list = [...list, ...g.values()].filter(x => matchesSearchWords(pq, x.item, x.color));
     }
-    p.innerHTML = `<div class="wh-hd"><button type="button" class="wh-back" onclick="whRetStart()">‹ 뒤로</button><h1>${esc(cust)} 반품</h1><p>돌아온 품번 · 컬러를 눌러 주세요</p></div>
+    htmlKeepInput(p, `<div class="wh-hd"><button type="button" class="wh-back" onclick="whRetStart()">‹ 뒤로</button><h1>${esc(cust)} 반품</h1><p>돌아온 품번 · 컬러를 눌러 주세요</p></div>
       <div class="wh-body"><input id="wh-pq" class="wh-search" placeholder="품번 · 컬러 찾기 (다른 품번도)" value="${escAttr(_wh.pq || '')}" oninput="_wh.pq=this.value; whRender()">
       ${pq ? '' : '<div class="wh-sec">이 거래처에 나간 것 (최근 순)</div>'}
-      ${list.slice(0, 40).map(x => `<button type="button" class="wh-card" onclick="whRetItem('${escAttr(x.item)}','${escAttr(x.color)}')"><b>${esc(x.item)}${x.color ? ' · ' + esc(x.color) : ''}</b><span class="st">${esc(x.sub || '')}</span></button>`).join('') || '<div class="wh-empty">이 거래처에 나간 기록이 없습니다<br>위 칸에서 품번을 찾아 주세요</div>'}</div>`;
-    const i = document.getElementById('wh-pq'); if (pq) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+      ${list.slice(0, 40).map(x => `<button type="button" class="wh-card" onclick="whRetItem('${escAttr(x.item)}','${escAttr(x.color)}')"><b>${esc(x.item)}${x.color ? ' · ' + esc(x.color) : ''}</b><span class="st">${esc(x.sub || '')}</span></button>`).join('') || '<div class="wh-empty">이 거래처에 나간 기록이 없습니다<br>위 칸에서 품번을 찾아 주세요</div>'}</div>`);
+    if (pq) refocusEnd('wh-pq');
     return true;
   }
   return false;
@@ -14005,11 +14029,11 @@ function dueRender() {
   };
   const tab = (f, lb, c, cls) => `<button type="button" class="${_du.f === f ? 'on' : ''} ${cls || ''}" onclick="_du.f='${f}'; dueRender()">${lb}${c != null ? ' ' + c : ''}</button>`;
   const qf = document.activeElement && document.activeElement.id === 'du-q';
-  box.innerHTML = `<div class="du-seg">${tab('none', '미정', n.none)}${tab('soon', '예정', n.today + n.tomorrow + n.set)}${tab('late', '지남', n.late, n.late ? 'late' : '')}${tab('all', '전체')}</div>
+  htmlKeepInput(box, `<div class="du-seg">${tab('none', '미정', n.none)}${tab('soon', '예정', n.today + n.tomorrow + n.set)}${tab('late', '지남', n.late, n.late ? 'late' : '')}${tab('all', '전체')}</div>
     <input id="du-q" class="rx-in" placeholder="거래처·품목 검색" value="${esc(_du.q)}" oninput="_du.q=this.value; dueRender()" autocomplete="off">
     <div class="du-help">날짜를 누르면 바로 저장되고, 거래처 장부 링크의 「진행사항」에 「출고 예정」으로 보입니다. 출고가 끝나면 자동으로 사라집니다.</div>
-    ${groups.length ? groups.slice(0, 80).map(g => `<div class="du-g"><div class="c">${esc(g.c)}<small>이월 ${g.os.length}건</small></div>${g.os.map(item).join('')}</div>`).join('') : `<div class="rx-empty">${k ? '검색 결과가 없습니다' : _du.f === 'none' ? '날짜를 안 정한 이월이 없습니다' : _du.f === 'late' ? '지난 예정일이 없습니다' : '해당하는 이월이 없습니다'}</div>`}`;
-  if (qf) { const q = document.getElementById('du-q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+    ${groups.length ? groups.slice(0, 80).map(g => `<div class="du-g"><div class="c">${esc(g.c)}<small>이월 ${g.os.length}건</small></div>${g.os.map(item).join('')}</div>`).join('') : `<div class="rx-empty">${k ? '검색 결과가 없습니다' : _du.f === 'none' ? '날짜를 안 정한 이월이 없습니다' : _du.f === 'late' ? '지난 예정일이 없습니다' : '해당하는 이월이 없습니다'}</div>`}`);
+  if (qf) refocusEnd('du-q');
 }
 async function dueApply(list, v) { // list: 주문들, v: 'YYYY-MM-DD' 또는 '' (지우기). 실패하면 되돌림
   const prev = list.map(o => [o, o.due]);
@@ -14201,15 +14225,15 @@ function llmRender() {
   const nNo = shClients().filter(c => !L[c]).length;
   const chip = (f, t) => `<button type="button" class="${_llm.f === f ? 'on' : ''}" onclick="_llm.f='${f}'; llmRender()">${t}</button>`;
   const focus = document.activeElement && document.activeElement.id === 'llm-q';
-  ov.innerHTML = `<div class="sm-box rx-box" style="max-width:520px;"><div class="rx-top"><h3>장부 링크 관리</h3><button type="button" class="rx-close" onclick="document.getElementById('llmModal').remove()">✕</button></div>
+  htmlKeepInput(ov, `<div class="sm-box rx-box" style="max-width:520px;"><div class="rx-top"><h3>장부 링크 관리</h3><button type="button" class="rx-close" onclick="document.getElementById('llmModal').remove()">✕</button></div>
     <p class="llm-help">장부 링크를 만들어 둔 거래처 ${all.length}곳입니다. 이름을 누르면 비밀번호·다시 만들기·끄기를 할 수 있습니다. 오래 거래가 없는 곳은 링크를 꺼 두는 게 안전합니다.</p>
     <div class="sh-grp">${chip('all', `전체 ${all.length}`)}${chip('stale', `거래 없음 ${nStale}`)}${nOld ? chip('legacy', `예전 방식 ${nOld}`) : ''}</div>
     <input id="llm-q" class="rx-in" placeholder="거래처 찾기" value="${esc(_llm.q)}" oninput="_llm.q=this.value; llmRender()" style="margin:6px 0 4px;">
     ${rows.map(row).join('') || `<div class="rx-empty">${all.length ? '해당하는 거래처가 없습니다' : '아직 장부 링크를 만든 거래처가 없습니다'}</div>`}
     <button type="button" class="rx-link" onclick="_llm.none=!_llm.none; llmRender()">링크 없는 거래처 ${nNo}곳 ${_llm.none ? '▲' : '▼'}</button>
     ${_llm.none ? (noLink.slice(0, 80).map(c => `<div class="llm-row"><span class="llm-main"><b>${esc(c)}</b></span><button type="button" class="cat-mini gray" data-c="${esc(c)}" onclick="llmEdit(this.dataset.c)">만들기</button></div>`).join('') || '<div class="rx-empty">없습니다</div>') : ''}
-  </div>`;
-  if (focus) { const i = document.getElementById('llm-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+  </div>`);
+  if (focus) refocusEnd('llm-q');
 }
 function llmEdit(c) { const ov = document.getElementById('llmModal'); if (ov) ov.remove(); _llm.back = true; openLedgerLinkModal(c); }
 async function llmCopy(c) { if (!ledgerLinks()[c]) return; if (await shCopyText(ledgerMsgText(c))) showToast(`${c} 장부 링크 문구를 복사했습니다`); }
@@ -16612,10 +16636,13 @@ function renderExpenseView() {
     </div></div>`;
   list.appendChild(wrap);
 }
-function expSearchRender() { // 검색 칸 입력 중에는 칸을 다시 그리지 않음 (글자가 끊기지 않게)
-  const el = document.getElementById('exSearch'); const pos = el ? el.selectionStart : 0;
-  renderExpenseView();
-  const n = document.getElementById('exSearch'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }
+function expSearchRender() { // 검색 칸 입력 중에는 칸을 다시 만들지 않고 둘레만 바꿈 (한글 조합이 끊기지 않게)
+  const live = document.getElementById('list'), ae = document.activeElement;
+  if (!(live && ae && ae.id === 'exSearch' && live.contains(ae))) { renderExpenseView(); return; }
+  const tmp = document.createElement('div'); tmp.style.display = 'none';
+  live.id = 'list__live'; tmp.id = 'list'; live.parentNode.insertBefore(tmp, live);
+  try { renderExpenseView(); } finally { tmp.id = ''; live.id = 'list'; }
+  htmlKeepInput(live, tmp); tmp.remove();
 }
 function expCalendarHtml() {
   const y = expenseViewYear, m = expenseViewMonth, mk = expMonthKey();
