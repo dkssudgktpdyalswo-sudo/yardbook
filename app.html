@@ -271,6 +271,7 @@
   .wh-ntag { display: inline-block; background: #fdf3d8; color: #8a6a1e; border-radius: 8px; padding: 2px 8px; font-size: 13px; font-weight: 800; vertical-align: 4px; }
   .wh-alr.nt { background: #fdf3d8; color: #8a6a1e; }
   .wh-ch small { display: block; font-size: 10px; font-weight: 800; color: #8a6a1e; line-height: 1; }
+  .wh-line em.smp { color: #6b4fbb; background: #f1ecfb; border-radius: 8px; padding: 3px 8px; font-size: 14px; font-weight: 800; }
   .wh-line em.nt { color: #8a6a1e; background: #fdf3d8; border-radius: 8px; padding: 3px 8px; font-size: 14px; font-weight: 800; }
   .wh-dim { position: fixed; inset: 0; background: rgba(20,30,40,.4); z-index: 1200; }
   .wh-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1201; background: #fff; border-radius: 18px 18px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0,0,0,.2); max-width: 640px; margin: 0 auto; }
@@ -466,6 +467,7 @@
   .rx-seg button.on { border-color: var(--primary); color: var(--primary); background: #eef5fa; }
   .rx-tabs button.on { background: #fff; color: var(--primary-dark); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
   .rx-help { font-size: 12.5px; color: var(--muted); margin: 8px 2px 0; line-height: 1.5; }
+  .rx-wh { font-size: 13px; background: #efe9f7; color: #4e3a78; border-radius: 8px; padding: 8px 10px; margin: 10px 0 0; font-weight: 600; line-height: 1.55; } .rx-wh small { font-weight: 500; }
   .rx-l { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 5px; font-weight: 600; }
   .rx-in { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; font-family: inherit; min-width: 0; }
   .rx-list { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; max-height: 340px; overflow-y: auto; }
@@ -2429,6 +2431,9 @@
     </div>
     <label>판매단가</label>
     <input id="sale-edit-price" type="number" step="1">
+    <label id="sale-edit-sample-wrap" style="display:flex;align-items:center;gap:6px;font-size:13px;color:#6b4fbb;margin-top:4px;">
+      <input type="checkbox" id="sale-edit-sample" style="width:auto;" onchange="saleSampleToggle()"> 샘플 제공 (매출 0원 · 재고에서는 빠지고 원가는 지출로)
+    </label>
     <div id="sale-edit-cost-wrap" class="hidden">
       <label>이 매출 원가 (원/y)</label>
       <input id="sale-edit-cost" type="number" step="0.01" placeholder="비우면 지금 원가표 기준으로 다시 계산">
@@ -2636,7 +2641,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-11-30-h"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-11-30-i"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -10818,6 +10823,7 @@ function openSaleEditModal(logId) {
   document.getElementById('sale-edit-color').value = entry.color || '';
   document.getElementById('sale-edit-yards').value = entry.yardsShipped + (entry.defectYards || 0);
   document.getElementById('sale-edit-skipinv-wrap').classList.add('hidden');
+  document.getElementById('sale-edit-sample-wrap').classList.add('hidden'); document.getElementById('sale-edit-sample').checked = false; saleSampleToggle();
   document.getElementById('sale-edit-foot').textContent = '여기서 고쳐도 재고는 바뀌지 않습니다 (단가·금액 정정용). 삭제하면 이월장부와 재고가 원래대로 돌아갑니다.';
   populateSaleEditBreakdown(entry);
   document.getElementById('sale-edit-price').value = entry.unitPrice || '';
@@ -10891,6 +10897,19 @@ function applySaleCostCalc() {
   document.getElementById('sale-edit-cost-calc').classList.add('hidden');
   showToast(`원가 칸에 ${r.total.toLocaleString()}원을 채웠습니다 · 저장해야 반영됩니다`);
 }
+async function saleSampleExpense(customer, item, color, yards) {
+  let costPerY = getCostPerYard(item, color);
+  if (costPerY == null && yards > 0) { const c = await openQuickCostModal(`"${item} ${color}"은 원가표에 등록 안 돼있습니다.\n샘플 지출로 기록할 원가를 입력해 주세요.`); if (c != null) costPerY = c; }
+  if (costPerY == null || !(yards > 0)) return;
+  const amt = Math.round(costPerY * yards); if (!(amt > 0)) return;
+  expenses.push({ id: nextExpenseId++, date: todayStr(), title: `샘플 제공 - ${item} ${color}`, amount: amt, note: `${yards}y · ${customer}`, type: 'expense', method: 'sample' });
+  await persistExpenses();
+}
+function saleSampleToggle() { // 새 매출 「샘플 제공」: 단가 칸은 안 씀
+  const on = document.getElementById('sale-edit-sample').checked, pr = document.getElementById('sale-edit-price');
+  pr.disabled = on; pr.placeholder = on ? '샘플이라 0원' : '';
+  if (on) pr.value = '';
+}
 function openSaleAddModal(customer) {
   _whqPending = null; _whqRollPlan = null; document.querySelectorAll('#wh-note').forEach(n => n.remove());
   pendingSaleEditId = null;
@@ -10906,6 +10925,7 @@ function openSaleAddModal(customer) {
   document.getElementById('sale-edit-yards').value = '';
   document.getElementById('sale-edit-skip-inventory').checked = false;
   document.getElementById('sale-edit-skipinv-wrap').classList.remove('hidden');
+  document.getElementById('sale-edit-sample-wrap').classList.remove('hidden'); document.getElementById('sale-edit-sample').checked = false; saleSampleToggle();
   document.getElementById('sale-edit-foot').textContent = '저장하면 재고에서 자동으로 빠집니다.';
   document.getElementById('sale-edit-breakdown-wrap').classList.add('hidden');
   document.getElementById('sale-edit-breakdown-list').innerHTML = '';
@@ -10965,7 +10985,8 @@ async function confirmSaleEditInner(keepOpen) {
   if (!customer) { showToast('거래처를 확인해 주세요'); return; }
   if (!item) { showToast('품목을 확인해 주세요'); return; }
   if (!yardsRaw || yardsRaw <= 0) { showToast('출고 수량을 확인해 주세요'); return; }
-  if (!priceRaw || priceRaw <= 0) { showToast('판매단가를 확인해 주세요'); return; }
+  const isSampleSale = isNew && document.getElementById('sale-edit-sample').checked;
+  if (!isSampleSale && (!priceRaw || priceRaw <= 0)) { showToast('판매단가를 확인해 주세요'); return; }
   if (!isNew && !document.getElementById('sale-edit-breakdown-wrap').classList.contains('hidden')) {
     const over = findOverTangInput('.sale-edit-tang-qty');
     if (over) { showToast(`탕${over.tang}은 최대 ${over.max}y까지만 뺄 수 있습니다 (재고보다 많이 입력됐습니다)`); return; }
@@ -10984,10 +11005,10 @@ async function confirmSaleEditInner(keepOpen) {
     }
   }
 
-  const supplyAmount = Math.round(priceRaw * yardsRaw);
-  const taxAmount = taxIncluded ? Math.round(supplyAmount * 0.1) : 0;
-  const discount = (discountRaw && discountRaw > 0) ? discountRaw : 0;
-  const extraAmount = (extraRaw && extraRaw > 0) ? extraRaw : 0;
+  const supplyAmount = isSampleSale ? 0 : Math.round(priceRaw * yardsRaw);
+  const taxAmount = !isSampleSale && taxIncluded ? Math.round(supplyAmount * 0.1) : 0;
+  const discount = !isSampleSale && (discountRaw && discountRaw > 0) ? discountRaw : 0;
+  const extraAmount = !isSampleSale && (extraRaw && extraRaw > 0) ? extraRaw : 0;
   const saleAmount = supplyAmount + taxAmount + extraAmount;
 
   if (isNew) {
@@ -11000,13 +11021,15 @@ async function confirmSaleEditInner(keepOpen) {
       id: genUniqueId(), date: dateVal, orderId: null,
       customer, factory: '', item, color: resolvedColor,
       amount: yardsRaw, unit: 'y', yardsShipped: yardsRaw, remainAfter: 0, isFullCompletion: true,
-      unitPrice: priceRaw, supplyAmount, taxAmount, saleAmount, paidAmount: 0, taxIncluded,
+      unitPrice: isSampleSale ? null : priceRaw, supplyAmount, taxAmount, saleAmount, paidAmount: 0, taxIncluded: isSampleSale ? false : taxIncluded,
       discount, discountReason: discount > 0 ? discountReason : '',
       extraAmount, extraReason: extraAmount > 0 ? extraReason : '',
-      note: noteVal || '수동 추가', invDeductedAmount: inv.ok ? yardsRaw : 0, deductBreakdown: inv.breakdown || null,
+      note: noteVal || (isSampleSale ? '샘플' : '수동 추가'), invDeductedAmount: inv.ok ? yardsRaw : 0, deductBreakdown: inv.breakdown || null,
+      ...(isSampleSale ? { isSample: true } : {}),
       rateSnapshot: { rate: settings.rate, yard: settings.yard, ship: settings.ship, fx: { ...(settings.fx || {}) } }
     });
-    await rememberPrice(customer, item, color, priceRaw);
+    if (isSampleSale) await saleSampleExpense(customer, item, resolvedColor, yardsRaw); // 이월 출고의 「샘플 제공」과 같게 원가를 지출로
+    else await rememberPrice(customer, item, color, priceRaw);
     if (!customerList.some(c => String(c).trim() === customer)) {
       customerList.push(customer);
       await persistCustomerList();
@@ -11022,6 +11045,7 @@ async function confirmSaleEditInner(keepOpen) {
       document.getElementById('sale-edit-breakdown-list').innerHTML = '';
       document.getElementById('sale-edit-new-tang-list').innerHTML = '';
       document.getElementById('sale-edit-price').value = '';
+      document.getElementById('sale-edit-sample').checked = false; saleSampleToggle();
       document.getElementById('sale-edit-note').value = '';
       document.getElementById('sale-edit-tax').checked = false;
       document.getElementById('sale-edit-discount').value = '';
@@ -13434,10 +13458,35 @@ function whqNext(cust) {
     else whqListOpen();
   }, 400);
 }
+// 창고에서 「반품(불량) 받아옴」으로 올린 같은 거래처 건을 새 반품 창 하나에 다 넣음 → 「반품 등록」 한 번으로 끝 (그 건들은 처리됨)
+function whqRetBatch(q) {
+  const cust = String(q.customer || '').trim(), type = q.retType === 'defect' ? 'defect' : 'return';
+  const qs = whqItems.filter(x => x.kind === 'ret' && (x.retType === 'defect' ? 'defect' : 'return') === type && String(x.customer || '').trim() === cust).sort((a, b) => whqAt(a) - whqAt(b));
+  switchTab('sales'); openRetX(cust, type); if (!_rx) return;
+  _rx.whqIds = qs.map(x => x.id);
+  const all = rxShipments(cust), used = new Map(), memos = [];
+  const sameIC = (e, x) => resolveInventoryItem(e.item) === resolveInventoryItem(x.item) && String(resolveInventoryColor(e.item, e.color)).trim() === String(resolveInventoryColor(x.item, x.color)).trim();
+  for (const x of qs) {
+    const qty = whqSum(x.cuts);
+    if (x.memo) memos.push(x.memo);
+    const e = qty > 0 ? all.find(e => sameIC(e, x) && Math.round(((e.yardsShipped || 0) - rxReturnedOf(e.id) - (used.get(e.id) || 0)) * 100) / 100 >= qty - 0.001) : null; // 최근 출고부터, 돌려받을 수 있는 양이 남은 건
+    if (e) { used.set(e.id, Math.round(((used.get(e.id) || 0) + qty) * 100) / 100); _rx.picks.set(e.id, { qty: String(used.get(e.id)) }); }
+    else { const pr = findRememberedPrice(cust, String(x.item || '').trim(), String(x.color || '').trim()); _rx.manual.push({ item: x.item || '', color: x.color || '', qty: qty > 0 ? String(qty) : '', price: pr != null ? String(pr) : '' }); }
+  }
+  if (memos.length) _rx.note = [...new Set(memos)].join(' · ').slice(0, 60);
+  _rx.whqNote = `<div class="rx-wh">창고에서 받아온 ${type === 'defect' ? '불량' : '반품'} <b>${qs.length}건</b>을 한 번에 넣었습니다 · ${esc(q.name || '창고')} ${esc(whqTime(q))}<br>${qs.map(x => `${esc(x.item || '')} ${esc(x.color || '')} ${x.cuts.length ? whqPieces(x).map(p => p.v).join('+') + 'y' : '(야드 없음)'}`).join(' · ')}<br><small>출고 기록과 맞는 건은 위 목록에서 체크돼 있고, 못 찾은 건은 아래 「직접 입력」에 있습니다. 확인하고 저장하면 창고 건도 다 처리됩니다.</small></div>`;
+  rxRender();
+}
+async function whqRetDone(rx) { // 새 반품 창 저장 끝 → 같이 넣은 창고 반품 건 처리 표시
+  if (!rx || !rx.whqIds || !rx.whqIds.length) return;
+  for (const id of rx.whqIds) await whqMark(id, 'done');
+  render(); whqNext(rx.customer);
+}
 async function whqProcess(id) {
   let q = whqItems.find(x => x.id === id); if (!q) return;
   if (q.kind === 'ret') { // 반품·불량 받아옴 → 반품/불량 등록 창
     if (!can('sales') || !salesAdminUnlocked) { showToast('반품·불량은 거래처 잔액이 바뀌어서 대표님·매니저가 처리해 주세요'); return; }
+    if (String(q.customer || '').trim()) { whqRetBatch(q); return; } // 거래처가 있으면: 같은 거래처 창고 반품(또는 불량)을 한 창에서 한 번에
     switchTab('sales'); openDefectReturnForCustomer(q.customer || '', q.retType === 'defect' ? 'defect' : 'return'); _whqPending = id;
     const row = document.querySelector('#ret-multi-rows .ret-row');
     if (row) {
@@ -13497,6 +13546,7 @@ async function whqProcess(id) {
     document.getElementById('sale-edit-yards').value = tot || '';
     document.getElementById('sale-edit-desc').insertAdjacentHTML('afterend', whqNoteHtml(q) + FQ.html);
     const memo = [q.sample ? '샘플' : '', q.memo || ''].filter(Boolean).join(' · '); if (memo) document.getElementById('sale-edit-note').value = memo;
+    if (q.sample) { document.getElementById('sale-edit-sample').checked = true; saleSampleToggle(); } // 창고에서 「샘플」로 보낸 건 → 매출 0원 샘플로
     _whqRollPlan = { item: q.item, color: q.color, total: tot, plan: [...plan.entries()].map(([k, v]) => ({ rollId: k, v })) };
   }
 }
@@ -13601,7 +13651,7 @@ function whStockSum(st) { const live = st.filter(s => !s.out && s.eff > 0.001); 
 // 이월장부에서 진행 중인 주문을 전부 보여줌 (출고 예정일을 안 적는 가게가 많아서 예정일만 보이면 비어 보임)
 // 거래처별로 묶고(최근 주문한 거래처가 위), 공장(배송지)이 적혀 있으면 공장별로 나눔 (1곳이어도 표시) · 줄마다 남은 이월 수량
 // 같은 거래처·공장·품번·컬러·단위 주문은 한 줄 「주문 N건」 → 누르면 묶음 출고 (먼저 들어온 주문부터 채움)
-function whGroupKey(o) { return [o.customer || '', String(o.factory || '').trim(), o.item || '', o.color || '', (o.unit || 'y') === '절' ? '절' : 'y'].join('\u0001'); }
+function whGroupKey(o) { return [o.customer || '', String(o.factory || '').trim(), o.item || '', o.color || '', (o.unit || 'y') === '절' ? '절' : 'y', o.isSample ? 's' : ''].join('\u0001'); } // 샘플 주문은 보통 주문과 안 묶음
 function whOrderSort(a, b) { return String(a.date || '').localeCompare(String(b.date || '')) || (Number(a.id) || 0) - (Number(b.id) || 0); }
 function whDraftFor(o) { return whqDrafts.filter(q => String(q.orderId) === String(o.id) || (Array.isArray(q.orderIds) && q.orderIds.some(x => String(x) === String(o.id)))); }
 function whSentFor(o) { return whqItems.filter(q => String(q.orderId) === String(o.id) || (Array.isArray(q.orderIds) && q.orderIds.some(x => String(x) === String(o.id)))); }
@@ -13615,7 +13665,7 @@ function whCustListHtml(list, title) {
     os = os.slice().sort(whOrderSort);
     const sent = os.some(o => whSentFor(o).length), nt = os.some(o => whDraftFor(o).length), ids = os.map(o => String(o.id));
     const isJ = (os[0].unit || 'y') === '절', rem = whR2(os.reduce((t, o) => t + whRemain(o), 0));
-    return `<button type="button" class="wh-line${sent ? ' sent' : ''}" data-ids="${esc(ids.join(','))}" onclick="whStartGroup(this.dataset.ids)"><b>${esc(os[0].item || '')}</b><small>${esc(os[0].color || '')}</small><em class="r">${rem.toLocaleString()}${isJ ? '절' : 'y'}</em>${os.length > 1 ? `<em class="n">주문 ${os.length}건</em>` : ''}${nt ? '<em class="nt">노트</em>' : ''}${sent ? '<em>보냄</em>' : ''}</button>`;
+    return `<button type="button" class="wh-line${sent ? ' sent' : ''}" data-ids="${esc(ids.join(','))}" onclick="whStartGroup(this.dataset.ids)"><b>${esc(os[0].item || '')}</b><small>${esc(os[0].color || '')}</small><em class="r">${rem.toLocaleString()}${isJ ? '절' : 'y'}</em>${os[0].isSample ? '<em class="smp">샘플</em>' : ''}${os.length > 1 ? `<em class="n">주문 ${os.length}건</em>` : ''}${nt ? '<em class="nt">노트</em>' : ''}${sent ? '<em>보냄</em>' : ''}</button>`;
   };
   const lines = os => { // 같은 묶음끼리 → 최근 주문 묶음이 위
     const g = new Map(); os.forEach(o => { const k = whGroupKey(o); if (!g.has(k)) g.set(k, []); g.get(k).push(o); });
@@ -13712,7 +13762,7 @@ function whRenderInner() {
     return;
   }
   const q = _wh.q.trim();
-  const open = dueOpen();
+  const open = whOpenOrders();
   const hd = `<div class="wh-hd"><button type="button" class="wh-back" onclick="whClose()">장부 화면 ›</button><h1>창고 출고</h1><p>${day}${ME && ME.name ? ' · ' + esc(ME.name) + '님' : ''}</p></div>`;
   const tabs = `<div class="wh-tabs"><button type="button" class="${_wh.tab !== 'note' ? 'on' : ''}" onclick="_wh.tab='order'; whRender(); window.scrollTo(0,0)">주문</button><button type="button" class="${_wh.tab === 'note' ? 'on' : ''}" onclick="_wh.tab='note'; _wh.cust=''; whRender(); window.scrollTo(0,0)">노트${whqDrafts.length ? ` <i>${whqDrafts.length}</i>` : ''}</button></div>`;
   if (_wh.tab === 'note') { htmlKeepInput(p, hd + `<div class="wh-body">${tabs}${whNoteHtml()}</div>${_wh.sheet ? whNoteSheetHtml(_wh.sheet) : ''}`); return; }
@@ -14153,7 +14203,7 @@ function whAfterSave(c, how) {
   if (c.draftId) { showToast(how === 'note' ? '노트를 고쳤습니다' : '매장으로 보냈습니다'); _wh.ctx = null; _wh.entry = null; _wh.view = 'list'; _wh.tab = 'note'; whRender(); window.scrollTo(0, 0); return; }
   const wasRet = c.kind === 'ret';
   // 같은 거래처 주문이 더 남았으면 그 거래처만 보여 줘서 이어서 출고 (다 보냈으면 처음 목록)
-  const more = !wasRet && c.customer ? dueOpen().filter(o => o.customer === c.customer && !whSentFor(o).length && !whDraftFor(o).length).length : 0;
+  const more = !wasRet && c.customer ? whOpenOrders().filter(o => o.customer === c.customer && !whSentFor(o).length && !whDraftFor(o).length).length : 0;
   _wh.cust = more ? c.customer : ''; _wh.custMsg = how === 'note' ? '노트에 저장했습니다' : '보냈습니다'; _wh.tab = 'order';
   showToast((how === 'note' ? '노트에 저장했습니다' : '매장으로 보냈습니다') + (more ? ` · ${c.customer} 남은 주문 ${more}건` : '')); _wh.ctx = null; _wh.q = ''; _wh.entry = null; _wh.view = wasRet ? 'retItem' : 'list'; whRender(); window.scrollTo(0, 0);
 }
@@ -14166,6 +14216,7 @@ function dueKey(off) { const d = new Date(); d.setDate(d.getDate() + (off || 0))
 function dueLabel(v) { if (!dueValid(v)) return ''; const [y, m, d] = v.split('-').map(Number); return `${m}/${d}(${['일', '월', '화', '수', '목', '금', '토'][new Date(y, m - 1, d).getDay()]})`; }
 function dueState(o) { if (!o || o.done || !dueValid(o.due)) return 'none'; const t = dueKey(0); return o.due < t ? 'late' : o.due === t ? 'today' : o.due === dueKey(1) ? 'tomorrow' : 'set'; }
 function dueOpen() { return orders.filter(o => o && !o.done && !o.isSample); }
+function whOpenOrders() { return orders.filter(o => o && !o.done); } // 창고 출고 목록: 샘플 주문도 (절에서 잘라 주는 일이 많음)
 function dueCounts() { const n = { today: 0, tomorrow: 0, late: 0, none: 0, set: 0 }; for (const o of dueOpen()) n[dueState(o)]++; return n; }
 function dueTagHtml(o) {
   const st = dueState(o); if (st === 'none') return '';
@@ -22431,8 +22482,8 @@ function rxRender() {
       <div class="rx-note">${mixed ? '고른 출고 건마다 부가세가 달라서 건마다 출고 때와 같게 뺍니다' : (_rx.taxTouched ? '' : '출고 때와 같게 자동으로 맞췄습니다')}</div>` : ''}`;
   }
   box.innerHTML = `<div class="rx-top"><h3>${esc(_rx.customer)}</h3><button type="button" class="rx-close" onclick="rxClose()" aria-label="닫기">✕</button></div>
-    <div class="rx-tabs">${tabs}</div>
-    <div class="rx-help">${help}</div>
+    ${_rx.whqNote ? '' : `<div class="rx-tabs">${tabs}</div>`}
+    ${_rx.whqNote || ''}<div class="rx-help">${help}</div>
     <label class="rx-l">날짜</label><input class="rx-in" type="date" value="${esc(_rx.date)}" max="${esc(rxYmd(todayStr()))}" onchange="_rx.date=this.value; rxSummary()">
     ${body}
     <div class="rx-sum" id="rx-sum"></div>
@@ -22558,7 +22609,7 @@ async function rxSave() {
     }
     if (rx.type === 'defect' && rx.dmode === 'amount' && canSeeSales()) {
       const total = await rxSaveDefectAmount(rx, date);
-      if (total) { rxClose(); showToast(`불량 차감 완료 · 미수금 −${total.toLocaleString()}원`); }
+      if (total) { rxClose(); showToast(`불량 차감 완료 · 미수금 −${total.toLocaleString()}원`); await whqRetDone(rx); }
       return;
     }
     const { lines, errs } = rxLines();
@@ -22584,7 +22635,7 @@ async function rxSave() {
       if (document.getElementById('returnModal').classList.contains('open')) { document.getElementById('returnModal').classList.remove('open'); showToast('저장하지 못한 항목이 있습니다. 다시 확인해 주세요'); return; }
       n += g.length;
     }
-    rxClose();
+    rxClose(); await whqRetDone(rx);
     const total = lines.reduce((s, l) => s + (l.price ? Math.round(l.price * l.qty) + (l.tax ? Math.round(Math.round(l.price * l.qty) * 0.1) : 0) : 0), 0);
     showToast(`${rx.type === 'defect' ? '불량' : '반품'} ${n}건 등록 완료${canSeeSales() && total ? ` · 미수금 −${total.toLocaleString()}원` : ''}`);
   } finally {
