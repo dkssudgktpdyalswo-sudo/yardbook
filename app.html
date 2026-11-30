@@ -790,7 +790,7 @@
   .po-u { display: inline-flex; border: 1px solid #d9d4ca; border-radius: 7px; overflow: hidden; flex: none; }
   .po-u button { border: 0; background: #fff; padding: 5px 9px; font: inherit; font-size: 12px; font-weight: 700; color: #777; cursor: pointer; } .po-u button.on { background: var(--primary); color: #fff; }
   .po-more { border: 1px solid #d9d4ca; background: #fff; border-radius: 7px; padding: 4px 8px; cursor: pointer; font-weight: 700; color: #777; } .po-more.set { border-color: var(--primary); color: var(--primary); }
-  .po-row .chips, .po-row .brk { display: none; } .po-row .pv .pi { display: block; }
+  .po-row .pv .pi { display: block; }
   .po-opt { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; padding: 6px 8px 8px 52px; background: #fafaf7; border-bottom: 1px solid #f0ece5; font-size: 12.5px; }
   .po-opt label { display: flex; gap: 5px; align-items: center; } .po-opt input[type=checkbox] { width: auto; margin: 0; }
   .po-opt input:not([type]) { width: 240px; margin: 0; padding: 5px 8px; border-radius: 7px; font-size: 12.5px; }
@@ -823,10 +823,7 @@
     .po-row .st, .po-row .cv, .po-row .pv { text-align: left; font-size: 12px; } .po-row .z { display: none; }
     .po-row .st::before { content: '재고 '; color: var(--muted); } .po-row .cv::before { content: '이월 '; color: var(--muted); } .po-row .pv::before { content: '오는 중 '; color: var(--muted); }
     .po-row .pv .pi { display: inline; } .po-row .pv .pi + .pi::before { content: ' · '; color: var(--muted); }
-    .po-row .brk { display: block; flex: 1 1 100%; height: 0; order: 4; }
-    .po-row .chips { display: flex; gap: 4px; flex: 1 1 0; min-width: 0; order: 5; }
-    .po-row .chips button { border: 0; background: #f1efea; border-radius: 8px; padding: 8px 0; flex: 1; min-width: 0; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; } .po-row .chips button.on { background: var(--primary); color: #fff; }
-    .po-row .q { order: 6; flex: none; } .po-n { width: 54px; padding: 6px; } .po-u button { padding: 6px 7px; }
+    .po-row .q { margin-left: auto; flex: none; } .po-n { width: 72px; padding: 6px; }
     .po-opt { padding-left: 8px; } .po-opt input:not([type]) { width: 100%; }
     .po-bar { flex-wrap: wrap; } .po-bar .s { flex: 1 1 100%; } .po-bar .sp { display: none; } .po-bar .po-btn { flex: 1; }
   }
@@ -2618,7 +2615,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-11-30-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-11-30-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -15275,6 +15272,7 @@ function renderCustomerLedgerView() {
     <div class="sv-acts">
       <button type="button" class="sv-act main btn-key" onclick="if(ledgerCustomer) payCustomerUnpaid(ledgerCustomer)">입금</button>
       <button type="button" class="sv-act" onclick="if(ledgerCustomer) prepayOpen(ledgerCustomer)">선수금 받기</button>
+      ${(() => { const u = ledgerCustomer ? withFullArchiveMerged(() => getCustomerTrueUnpaid(ledgerCustomer)) : 0; return u > 0 ? `<button type="button" class="sv-act" onclick="if(ledgerCustomer) ledgerClearBalance(ledgerCustomer)" title="남은 잔액을 공제로 정리해서 0원으로 (입금으로는 안 잡힘)">잔액 정리</button>` : ''; })()}
       ${outMenuBtn('명세서', [['고른 줄 인쇄', 'printCurrentLedgerStatement()'], ['이 기간 인쇄', 'printLedgerPeriod()'], ['이 기간 ' + kakaoLbl(), "printLedgerPeriod('share')"]], '').replace('style=""', 'class="sv-act"')}
     </div>
     <div class="selall" style="margin:2px 0 10px;">
@@ -15827,7 +15825,7 @@ function buildCustomerLedgerEvents(t_c) {
       events.push({ id: e.id, date: e.date, type: '매출', desc: isCarry ? '이월 미수금' : (e.isFee ? `추가금${e.note ? ` - ${e.note}` : ''}` : `${e.item} ${e.color || ''}`), detail, amount: e.saleAmount, isCarry, note: isCarry || e.isFee ? '' : (e.note || ''),
         qtyText: (isCarry || e.isFee) ? '' : `${isJeolUnit ? (e.yardsShipped || '') : (e.yardsShipped || e.amount)}${(isJeolUnit && !e.yardsShipped) ? '' : (isJeolUnit ? 'y' : (e.unit || 'y'))}`, jeolCount: (isJeolUnit && !isCarry && !e.isFee) ? e.amount : null, unitPrice: (isCarry || e.isFee) ? null : (e.unitPrice || null), priceMissing: !(isCarry || e.isFee) && !e.unitPrice });
       if (e.discount > 0) {
-        events.push({ id: e.id, date: e.discountDate || e.date, type: '공제', desc: '공제처리', detail: '', amount: -e.discount, note: e.discountReason || '' });
+        events.push({ id: e.id, date: e.discountDate || e.date, type: '공제', desc: '공제처리', detail: e.discountReason || '', amount: -e.discount, note: e.discountReason || '', discLabel: `${e.date} ${isCarry ? '이월 미수금' : (e.isFee ? '추가금' : `${e.item} ${e.color || ''}`)}` });
       }
     }
     (e.payments || []).forEach((p, idx) => {
@@ -15852,7 +15850,19 @@ function buildCustomerLedgerEvents(t_c) {
     m.refs.push({ entryId: ev.entryId, paymentIdx: ev.paymentIdx });
     if (m.refs.length > 1) m.desc = m.desc.replace(/\(\d+건\)$/, '') + ` (${m.refs.length}건)`;
   }
-  const merged = [...otherEvents, ...mergedPaymentEvents.values()];
+  // 같은 날 같은 사유로 여러 건에 나눠 들어간 공제(「잔액 정리」·완불 등)도 한 줄로 (「공제처리 (4건)」 · 사유는 밑에)
+  const discGroups = new Map(), rest = [];
+  for (const ev of otherEvents) {
+    if (ev.type !== '공제') { rest.push(ev); continue; }
+    const k = ev.date + '|' + (ev.note || '');
+    if (!discGroups.has(k)) discGroups.set(k, []);
+    discGroups.get(k).push(ev);
+  }
+  for (const g of discGroups.values()) {
+    if (g.length === 1) { rest.push(g[0]); continue; }
+    rest.push({ id: null, date: g[0].date, type: '공제', desc: `공제처리 (${g.length}건)`, detail: g[0].note || '', amount: Math.round(g.reduce((t, x) => t + x.amount, 0) * 100) / 100, note: g[0].note || '', discIds: g.map(x => ({ id: x.id, label: x.discLabel, amount: x.amount })) });
+  }
+  const merged = [...rest, ...mergedPaymentEvents.values()];
   merged.sort((a, b) => String(a.date).localeCompare(String(b.date)));
   return merged;
 }
@@ -16045,13 +16055,13 @@ async function renderCustomerLedgerTable() {
   const rowsHtml = rowsInRange.map(ev => {
     const running = ev._balance; // 화면에 보여줄 줄만 골랐을 뿐, 잔액 자체는 전체 흐름 기준 그대로 씀
     const color = (ev.type === '매출' || ev.type === '공제') ? '#c0392b' : (ev.type === '입금' ? '#1a56db' : '#a15c1e');
-    const clickable = ev.id != null || (ev.refs && ev.refs.length > 0);
+    const clickable = ev.id != null || (ev.refs && ev.refs.length > 0) || !!ev.discIds;
     let clickHandler = '';
     if (ev.type === '매출') clickHandler = ev.isCarry ? `editCarryoverBalance('${escAttr(customer)}', ${ev.id})` : `openSaleEditModal(${ev.id})`;
     else if (ev.type === '입금') clickHandler = `editMergedPaymentGroup('${escJsonAttr(ev.refs)}')`;
-    else if (ev.type === '공제') clickHandler = `editDiscountEntry(${ev.id})`;
+    else if (ev.type === '공제') clickHandler = ev.discIds ? 'event.stopPropagation(); openMoreMenu(this)' : `editDiscountEntry(${ev.id})`;
     else clickHandler = `openReturnDefectEditModal(${ev.id})`;
-    const clickAttr = clickable ? `onclick="${clickHandler}" style="cursor:pointer;"` : '';
+    const clickAttr = clickable ? `onclick="${clickHandler}" style="cursor:pointer;"${ev.discIds ? ` data-menu="${escJsonAttr(ev.discIds.map(x => [`${x.label} · ${Math.abs(x.amount).toLocaleString()}원 공제 고치기`, `editDiscountEntry(${x.id})`]))}"` : ''}` : '';
     const printable = ev.id != null || (ev.type === '입금' && ev.refs && ev.refs.length > 0); // 매출/반품/불량/입금 모두 체크로 인쇄 포함 여부 선택
     const checkboxHtml = ev.id != null
       ? `<input type="checkbox" class="ledger-print-check" data-entry-id="${ev.id}" checked style="width:auto;">`
@@ -18404,6 +18414,29 @@ async function prepayCloseRest(customer, amt) { // 남은 금액을 공제(완�
   if (await persistShipmentLog() === false) { shipmentLog = before; render(); return; }
   render(); showToast(`${t_c} · 완불 처리했습니다`);
 }
+async function ledgerClearBalance(customer) { // 원장 「잔액 정리」: 남은 잔액을 공제로 정리해서 0원으로 (입금으로는 안 잡힘 · 원장·명세서에 「공제 · 사유」 한 줄로 남음)
+  const t_c = String(customer || '').trim(); if (!t_c) return;
+  const unpaid = Math.round(withFullArchiveMerged(() => getCustomerTrueUnpaid(t_c)) * 100) / 100;
+  if (!(unpaid > 0)) { showToast(unpaid < 0 ? '받을 돈이 아니라 선수금(마이너스 잔액)이 남아 있습니다' : '정리할 잔액이 없습니다'); return; }
+  const live = shipmentLog.filter(e => String(e.customer || '').trim() === t_c && e.saleAmount != null && getRemaining(e) > 0).sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.id - b.id);
+  const liveSum = Math.round(live.reduce((t, e) => t + getRemaining(e), 0) * 100) / 100;
+  if (liveSum + 0.01 < unpaid) { showToast('보관함으로 넘어간 매출에 남은 금액이 있어서 여기서는 정리할 수 없습니다. 「입금」에서 완불로 처리해 주세요'); return; }
+  const why = await uiPrompt(`${t_c} · 남은 잔액 ${unpaid.toLocaleString()}원을 정리해서 0원으로 만듭니다.\n입금으로는 잡히지 않고, 원장·명세서에 「공제」 한 줄로 남습니다.\n\n사유 (원장·명세서에 보임)`, '잔액 정리', { title: '잔액 정리', ok: '0원으로 정리' });
+  if (why == null) return;
+  const reason = String(why).trim() || '잔액 정리', today = todayStr();
+  const before = live.map(e => ({ e, discount: e.discount, discountDate: e.discountDate, discountReason: e.discountReason }));
+  let left = unpaid;
+  for (const e of live) {
+    if (left <= 0.001) break;
+    const d = Math.min(Math.round(getRemaining(e) * 100) / 100, left); if (!(d > 0)) continue;
+    e.discount = Math.round(((Number(e.discount) || 0) + d) * 100) / 100;
+    e.discountDate = today;
+    e.discountReason = e.discountReason && !String(e.discountReason).includes(reason) ? `${e.discountReason} / ${reason}` : reason;
+    left = Math.round((left - d) * 100) / 100;
+  }
+  if (await persistShipmentLog() === false) { for (const b of before) { b.e.discount = b.discount; b.e.discountDate = b.discountDate; b.e.discountReason = b.discountReason; if (b.discount == null) delete b.e.discount; if (b.discountDate == null) delete b.e.discountDate; if (b.discountReason == null) delete b.e.discountReason; } render(); return; }
+  render(); showToast(`${t_c} · ${unpaid.toLocaleString()}원 정리 · 잔액 0원`);
+}
 function payCustomerUnpaid(customer) {
   const entryIds = shipmentLog
     .filter(e => e.customer && String(e.customer).trim() === String(customer).trim() && e.saleAmount != null && getRemaining(e) > 0)
@@ -19978,7 +20011,6 @@ function poRowHtml(it, row, i) {
     <span class="r pv${row.pend.length ? ' on' : ' z'}">${pend}</span>
     <span class="r mut s30">${row.ship30 ? row.ship30.toLocaleString() + 'y' : '-'}</span>
     <span class="q"><input id="po-n-${i}" class="po-n" inputmode="decimal" autocomplete="off" value="${l && l.n > 0 ? l.n : ''}" oninput="poSetN(${escJsonAttr(k)}, this.value)" onkeydown="poQtyKey(event, ${i})"><span class="po-u"><button type="button" class="${u === 'y' ? 'on' : ''}" onclick="poSetU(${escJsonAttr(k)}, 'y')">y</button><button type="button" class="${u === '절' ? 'on' : ''}" onclick="poSetU(${escJsonAttr(k)}, '절')">절</button></span><button type="button" class="po-more${l && (l.urgent || l.cut || l.note) ? ' set' : ''}" title="급송 · 컷 단가 · 비고" onclick="_po.open = _po.open === ${escJsonAttr(k)} ? null : ${escJsonAttr(k)}; poRenderRight()">⋯</button></span>
-    <span class="brk"></span><span class="chips">${[1, 2, 3, 4].map(n => `<button type="button" class="${l && l.u === '절' && l.n === n ? 'on' : ''}" onclick="poChip(${escJsonAttr(k)}, ${n}, ${i})">${n}절</button>`).join('')}</span>
   </div>${open ? `<div class="po-opt"><label><input type="checkbox" ${l && l.urgent ? 'checked' : ''} onchange="poSetOpt(${escJsonAttr(k)}, 'urgent', this.checked)"> 급송(항공)</label>${featureOn('cutPrice') && costs.some(c => Number(c.priceCut) > 0) ? `<label><input type="checkbox" ${l && l.cut ? 'checked' : ''} onchange="poSetOpt(${escJsonAttr(k)}, 'cut', this.checked)"> 컷 단가로 사는 건</label>` : ''}<input placeholder="비고 (선택)" value="${escH((l && l.note) || '')}" oninput="poSetOpt(${escJsonAttr(k)}, 'note', this.value)"></div>` : ''}`;
 }
 function poRightHtml() {
@@ -20031,9 +20063,8 @@ function poQKey(e) {
 }
 function poBasket(item) { if (!_po.basket.has(item)) { const it = _po.idx.get(item); _po.basket.set(item, { chinaCode: it && it.codes[0] || '', lines: new Map() }); } return _po.basket.get(item); }
 function poLine(k) { const i = k.indexOf('|'); const item = k.slice(0, i), color = k.slice(i + 1); const b = poBasket(item); if (!b.lines.has(color)) b.lines.set(color, { n: 0, u: _po.unit[k] || poLastUnit(item), urgent: false, cut: false, note: '' }); return b.lines.get(color); }
-function poSetN(k, v) { const l = poLine(k); l.n = poNum(v); const row = [...document.querySelectorAll('#po-right .po-row[data-k]')].find(r => r.dataset.k === k); if (row) { row.classList.toggle('has', l.n > 0); row.querySelectorAll('.chips button').forEach((b, j) => b.classList.toggle('on', l.u === '절' && l.n === j + 1)); } poRenderBar(); poRenderLeft(); }
+function poSetN(k, v) { const l = poLine(k); l.n = poNum(v); const row = [...document.querySelectorAll('#po-right .po-row[data-k]')].find(r => r.dataset.k === k); if (row) { row.classList.toggle('has', l.n > 0); } poRenderBar(); poRenderLeft(); }
 function poSetU(k, u) { _po.unit[k] = u; poLine(k).u = u; poRenderRight(); poRenderBar(); }
-function poChip(k, n, i) { const l = poLine(k); const same = l.u === '절' && l.n === n; l.u = '절'; _po.unit[k] = '절'; l.n = same ? 0 : n; poRenderRight(); poRenderBar(); poRenderLeft(); }
 function poSetOpt(k, f, v) { poLine(k)[f] = v; poRenderBar(); }
 function poDel(item, color) { const b = _po.basket.get(item); if (b) b.lines.delete(color); poRenderRight(); poRenderBar(); poRenderLeft(); }
 function poFindRows() { const it = _po.sel && _po.idx.get(_po.sel); return it ? poSortedColors(it) : []; }
