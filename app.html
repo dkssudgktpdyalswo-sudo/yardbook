@@ -484,6 +484,7 @@
   .proc-rr.hd { font-size: 11.5px; color: var(--muted); font-weight: 700; } .proc-rr.hd span:not(:first-child) { text-align: right; }
   .proc-rr label { display: flex; gap: 6px; align-items: center; } .proc-rr label input { width: auto; margin: 0; } .proc-rr small { color: var(--muted); font-size: 11.5px; }
   .proc-rr .rx-in { margin: 0; text-align: right; padding: 7px 9px; } .proc-rr .c { text-align: right; font-weight: 700; color: var(--primary-dark); font-size: 13px; } .proc-rr .w { color: var(--muted); font-size: 12.5px; text-align: right; } .proc-rr.off { opacity: .7; }
+  .rx-smp { background: #f4f0fc; border: 1.5px solid #cbbdf0; border-radius: 10px; padding: 8px 10px; margin-top: 10px; } .rx-smp .rx-in { margin-top: 6px; }
   .rx-wh { font-size: 13px; background: #efe9f7; color: #4e3a78; border-radius: 8px; padding: 8px 10px; margin: 10px 0 0; font-weight: 600; line-height: 1.55; } .rx-wh small { font-weight: 500; }
   .rx-l { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 5px; font-weight: 600; }
   .rx-in { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; font-family: inherit; min-width: 0; }
@@ -919,7 +920,8 @@
     .cn-qbar { display: flex; align-items: center; gap: 8px; margin: 0 14px 10px; padding: 9px 12px; border-radius: 10px; background: var(--b-info); color: var(--primary-dark); font-size: 13px; }
     .cn-qbar .sp { flex: 1; }
     .pcv-btn:disabled { opacity: .45; cursor: default; }
-    .pcv-row.pcv-o { grid-template-columns: 18px 56px minmax(56px, .8fr) minmax(90px, 1.25fr) 52px 52px 58px 58px minmax(80px, 1.15fr) 122px; column-gap: 8px; font-size: 12.5px; }
+    .pcv-row.pcv-o { grid-template-columns: 18px 56px minmax(56px, .8fr) minmax(90px, 1.25fr) 110px minmax(80px, 1.4fr) 122px; column-gap: 8px; font-size: 12.5px; }
+    .pcv-row.pcv-o > span:nth-child(6) { padding-left: 16px; } .pcv-rem b { color: var(--danger); font-size: 14px; } .pcv-rem small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 1px; }
     .pcv-notes.one { flex-wrap: nowrap; overflow: hidden; } .pcv-notes.one > * { flex: none; } .pcv-notes.one > .pcv-onote { flex: 1 1 auto; min-width: 0; }
     .pcv-row.pcv-o.done { opacity: .6; }
     .pcv-row.pcv-o input[type=checkbox], .pcv-fh input[type=checkbox] { width: auto; margin: 0; }
@@ -2658,7 +2660,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-11-30-m"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-11-30-n"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -8135,7 +8137,7 @@ function orderPcvRender(list2) { // 이월장부 컴퓨터 표 보기: 왼쪽 �
   list.appendChild(wrap);
   const det = wrap.querySelector('.pcv-right'), cust = sel.cust, items = sortOrdersForDisplay(sel.items), noCust = cust === '(거래처 미입력)';
   det.innerHTML = `<div class="pcv-dh"><div class="t"><h3>${esc(cust)}</h3><div class="mut">전체 ${items.length}건 · 진행중 ${sel.cnt}건${sel.remainLabel ? ` · ${sel.remainLabel} 남음` : ''}</div></div><div class="b">${moreBtn([...(noCust ? [] : [['반품·불량', `openRetX(${JSON.stringify(cust)}, 'return')`]]), ['선수금 명세서 (선택한 주문)', `printPreShipmentSelected(${JSON.stringify(cust)})`]])}<button type="button" class="pcv-btn g" onclick="openOrderAddModal('${noCust ? '' : escAttr(cust)}')">+ 주문</button>${sel.cnt > 0 ? `<button type="button" class="pcv-btn k" onclick="openCustomerShipList('${escAttr(cust)}')">출고 처리</button>` : ''}</div></div>
-    <div class="pcv-row pcv-head pcv-o"><span></span><span>등록일</span><span>품번</span><span>컬러</span><span class="r">주문</span><span class="r">처리</span><span class="r">남음</span><span>상태</span><span>예정일 · 메모</span><span></span></div>`;
+    <div class="pcv-row pcv-head pcv-o"><span></span><span>등록일</span><span>품번</span><span>컬러</span><span class="r">이월</span><span>예정일 · 메모</span><span></span></div>`;
   const byFactory = new Map();
   for (const o of items) { const fkey = o.factory || '(연락처 미입력)'; if (!byFactory.has(fkey)) byFactory.set(fkey, []); byFactory.get(fkey).push(o); }
   for (const [fkey, fItems] of byFactory) {
@@ -8145,7 +8147,7 @@ function orderPcvRender(list2) { // 이월장부 컴퓨터 표 보기: 왼쪽 �
       <button type="button" class="pcv-btn s g" onclick="openOrderAddModal('${noCust ? '' : escAttr(cust)}', '${fkey === '(연락처 미입력)' ? '' : escAttr(fkey)}')">+ 추가</button>${moreBtn([[`공장/연락처 일괄수정 (${allIds.length}건)`, `renameFactoryForOrders(${JSON.stringify(fkey)}, [${allIds.join(',')}])`], ...(notDoneIds.length ? [['추가금 (이 공장건 전체)', `openReturnForFactoryGroup(${JSON.stringify(cust)}, [${notDoneIds.join(',')}])`]] : [])])}</div>`);
     for (const o of fItems) {
       const s0 = orderStatus(o), remain = remOf(o), u = o.unit || 'y', wd = getWeekdayKorean(o.date);
-      det.insertAdjacentHTML('beforeend', `<div class="pcv-row pcv-o${o.done ? ' done' : ''}"><span>${!o.done && !o.isSample ? `<input type="checkbox" class="preship-item-check" data-id="${o.id}" title="선수금 명세서에 포함">` : ''}</span><span class="mut" title="${escH((o.date || '') + (wd ? `(${wd})` : ''))}">${esc(o.date || '')}</span><span class="nm ell" title="${escH(o.item)}">${esc(o.item)}${o.isSample ? ' <em class="pcv-tag w">샘플</em>' : ''}</span><span class="ell" title="${escH(o.color || '')}">${esc(o.color || '')}</span><span class="r">${o.orderQty ? `${o.orderQty.toLocaleString()}${u}` : '-'}</span><span class="r">${(o.received || 0).toLocaleString()}${u}</span><span class="r num"${remain > 0 ? ' style="color:var(--danger)"' : ''}>${remain > 0 ? `${remain.toLocaleString()}${u}` : (o.orderQty ? '완료' : '-')}</span><span><span class="order-status ${statusClass(s0)}">${statusLabel(s0)}</span></span><span class="pcv-notes one"${o.note ? ` title="${escH(o.note)}"` : ''}>${dueTagHtml(o)}${o.note ? `<span class="pcv-onote">${esc(o.note)}</span>` : ''}</span><span class="b">${!o.done ? `<button class="btn-receive pcv-btn s i" onclick="openOrderReceiveModal(${o.id})">출고</button>` : `<button class="btn-out pcv-btn s" onclick="reopenOrder(${o.id})">다시 열기</button>`}<button class="btn-out pcv-btn s" onclick="openOrderEditModal(${o.id})">수정</button>${moreBtn([...(o.isSample ? [['샘플 내역서 (이 건)', `openSampleStmtFor(${o.id})`]] : []), ['삭제', `deleteOrder(${o.id})`, 1]])}</span></div>`);
+      det.insertAdjacentHTML('beforeend', `<div class="pcv-row pcv-o${o.done ? ' done' : ''}"><span>${!o.done && !o.isSample ? `<input type="checkbox" class="preship-item-check" data-id="${o.id}" title="선수금 명세서에 포함">` : ''}</span><span class="mut" title="${escH((o.date || '') + (wd ? `(${wd})` : ''))}">${esc(o.date || '')}</span><span class="nm ell" title="${escH(o.item)}">${o.isSample ? '<em class="pcv-tag w">샘플</em> ' : ''}${esc(o.item)}</span><span class="ell" title="${escH(o.color || '')}">${esc(o.color || '')}</span><span class="r num pcv-rem"${o.received > 0 && o.orderQty ? ` title="${escH(`주문 ${o.orderQty.toLocaleString()}${u} 중 ${(o.received || 0).toLocaleString()}${u} 나감`)}"` : ''}>${o.done ? '<span class="mut">완료</span>' : remain > 0 ? `<b>${remain.toLocaleString()}${u}</b>${o.received > 0 ? `<small>${o.orderQty ? `${o.orderQty.toLocaleString()} 중 ${(o.received || 0).toLocaleString()} 나감` : `${(o.received || 0).toLocaleString()} 나감`}</small>` : ''}` : (o.orderQty ? '<span class="mut">다 나감</span>' : '-')}</span><span class="pcv-notes one"${o.note ? ` title="${escH(o.note)}"` : ''}>${dueTagHtml(o)}${o.note ? `<span class="pcv-onote">${esc(o.note)}</span>` : ''}</span><span class="b">${!o.done ? `<button class="btn-receive pcv-btn s i" onclick="openOrderReceiveModal(${o.id})">출고</button>` : `<button class="btn-out pcv-btn s" onclick="reopenOrder(${o.id})">다시 열기</button>`}<button class="btn-out pcv-btn s" onclick="openOrderEditModal(${o.id})">수정</button>${moreBtn([...(o.isSample ? [['샘플 추가금 (퀵비 등)', `openRetX(${JSON.stringify(o.customer || '')}, 'extra', { sampleFor: ${o.id} })`], ['샘플 내역서 (이 건)', `openSampleStmtFor(${o.id})`]] : []), ['삭제', `deleteOrder(${o.id})`, 1]])}</span></div>`);
     }
   }
 }
@@ -10151,7 +10153,7 @@ function orderStatus(o) {
   return 'wait';
 }
 function statusLabel(s) {
-  return { wait: '대기', partial: '부분입고', received_full: '입고완료(출고대기)', done: '완료' }[s] || s;
+  return { wait: '대기', partial: '일부 출고', received_full: '다 나감', done: '완료' }[s] || s;
 }
 function statusClass(s) {
   return { wait: 'status-wait', partial: 'status-partial', received_full: 'status-done', done: 'status-done' }[s] || '';
@@ -10217,7 +10219,7 @@ function renderOrderCard(o, showItemAsTitle) {
     </div>
     <div class="order-progress">
       ${remain > 0
-        ? `<span style="color:var(--danger);font-weight:700;">이월 ${remain}${o.unit || 'y'}</span><span style="color:var(--muted);font-size:12px;"> (주문 ${o.orderQty}${o.unit || 'y'} 중 ${o.received}${o.unit || 'y'} 처리)</span>`
+        ? `<span style="color:var(--danger);font-weight:700;">이월 ${remain}${o.unit || 'y'}</span>${o.received > 0 ? `<span style="color:var(--muted);font-size:12px;"> (주문 ${o.orderQty}${o.unit || 'y'} 중 ${o.received}${o.unit || 'y'} 나감)</span>` : ''}`
         : (o.orderQty ? `주문 ${o.orderQty}${o.unit || 'y'} 전량 처리완료` : `처리 ${o.received}${o.unit || 'y'}`)}
     </div>
     ${dueTagHtml(o)}
@@ -10226,7 +10228,7 @@ function renderOrderCard(o, showItemAsTitle) {
       ${!o.done ? `<button class="btn-receive" onclick="openOrderReceiveModal(${o.id})">출고</button>` : ''}
       <button class="btn-out" onclick="openOrderEditModal(${o.id})">수정</button>
       ${o.done ? `<button class="btn-out" onclick="reopenOrder(${o.id})">다시 열기</button>` : ''}
-      ${o.isSample ? `<button class="btn-out" style="color:#6b4fbb;" onclick="openSampleStmtFor(${o.id})">샘플 내역서</button>` : ''}
+      ${o.isSample ? `<button class="btn-out" style="color:#6b4fbb;" onclick="openRetX(${escJsonAttr(o.customer || '')}, 'extra', { sampleFor: ${o.id} })">샘플 추가금</button><button class="btn-out" style="color:#6b4fbb;" onclick="openSampleStmtFor(${o.id})">샘플 내역서</button>` : ''}
       <button class="btn-del" onclick="deleteOrder(${o.id})">삭제</button>
     </div>
   `;
@@ -22663,6 +22665,11 @@ function rxFind(id) { return shipmentLog.find(x => x.id === id) || (shipmentLogA
 function rxReturnedOf(entryId) { // 이 출고 건에서 이미 반품·불량으로 뺀 양 (새 창으로 등록한 것만 정확히 앎)
   return shipmentLog.reduce((s, e) => s + ((e.isReturn || e.isDefect) && e.fromSaleId === entryId ? -(e.yardsShipped || 0) : 0), 0);
 }
+function rxSampleOrders(customer) { // 추가금을 붙일 수 있는 샘플 주문: 진행 중 + 최근 30일 안에 끝난 것 (최근 순)
+  const t = String(customer || '').trim(), cut = Date.now() - 30 * 864e5;
+  return orders.filter(o => o && o.isSample && String(o.customer || '').trim() === t && (!o.done || ((parseKDate(o.doneDate || o.date) || new Date(0)).getTime() >= cut)))
+    .sort((a, b) => (a.done - b.done) || String(b.date || '').localeCompare(String(a.date || '')));
+}
 function openRetX(customer, type, opts) {
   opts = opts || {};
   customer = String(customer || '').trim();
@@ -22670,6 +22677,10 @@ function openRetX(customer, type, opts) {
   _rx = { customer, type: ['return', 'defect', 'extra'].includes(type) ? type : 'return', date: rxYmd(todayStr()), picks: new Map(), manual: [], dmode: 'yard', amt: { pick: null, amount: '', taxTouched: false, tax: false },
     taxTouched: false, tax: false, note: '', showAll: false, extra: { amount: '', note: '', factory: '', tax: false, more: false } };
   if (opts.preselect != null) { const e = rxFind(opts.preselect); if (e) _rx.picks.set(e.id, { qty: '' }); }
+  { // 추가금: 이 거래처에 샘플 주문이 있으면 샘플에 붙일 수 있게 (진행 중 주문이 다 샘플이거나, 샘플 줄에서 열었으면 처음부터 켜 둠)
+    const sm = rxSampleOrders(customer), open = orders.filter(o => o && !o.done && String(o.customer || '').trim() === customer);
+    if (sm.length) { _rx.extra.sampleId = opts.sampleFor != null ? opts.sampleFor : sm[0].id; _rx.extra.sampleOn = opts.sampleFor != null || (open.length > 0 && open.every(o => o.isSample)); }
+  }
   let ov = document.getElementById('retxModal');
   if (!ov) { ov = document.createElement('div'); ov.id = 'retxModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); }
   ov.innerHTML = '<div class="sm-box rx-box"></div>';
@@ -22709,8 +22720,10 @@ function rxRender() {
       <div class="rx-l" style="margin-top:12px;">어느 원단 불량인지 (선택)</div>
       <div class="rx-list">${rows || '<div class="rx-empty">최근 출고 기록이 없습니다</div>'}</div>`;
   } else if (t === 'extra') {
-    const x = _rx.extra;
-    body = `<label class="rx-l">금액 (원)</label><input class="rx-in" id="rx-ex-amt" type="number" inputmode="numeric" placeholder="예: 30000" value="${esc(x.amount)}" oninput="_rx.extra.amount=this.value; rxSummary()">
+    const x = _rx.extra; const sm = rxSampleOrders(_rx.customer);
+    const smpHtml = sm.length ? `<div class="rx-smp"><label class="rx-chk" style="margin-top:0;"><input type="checkbox" ${x.sampleOn ? 'checked' : ''} onchange="_rx.extra.sampleOn=this.checked; rxRender()"> <b>샘플 추가금</b> (매출 아님 · 샘플 내역서에 같이 나감)</label>
+      ${x.sampleOn ? `<select class="rx-in" onchange="_rx.extra.sampleId=Number(this.value)">${sm.map(o => `<option value="${o.id}" ${o.id === x.sampleId ? 'selected' : ''}>${esc(o.date || '')} · ${esc(o.item)} ${esc(o.color || '')} · ${o.orderQty || ''}${o.unit || 'y'}${o.done ? ' (출고 끝)' : ''}</option>`).join('')}</select>` : ''}</div>` : '';
+    body = smpHtml + `<label class="rx-l">금액 (원)</label><input class="rx-in" id="rx-ex-amt" type="number" inputmode="numeric" placeholder="예: 30000" value="${esc(x.amount)}" oninput="_rx.extra.amount=this.value; rxSummary()">
       <label class="rx-l">사유</label><input class="rx-in" id="rx-ex-note" placeholder="예: 퀵비, 급송비" value="${esc(x.note)}" oninput="_rx.extra.note=this.value">
       <label class="rx-chk"><input type="checkbox" ${x.tax ? 'checked' : ''} onchange="_rx.extra.tax=this.checked; rxSummary()"> 부가세 10% 더해서 청구</label>
       ${x.more ? `<label class="rx-l">공장·연락처 (선택)</label><input class="rx-in" placeholder="어느 건 때문인지 헷갈릴 때만" value="${esc(x.factory)}" oninput="_rx.extra.factory=this.value">` : `<button type="button" class="rx-link" onclick="_rx.extra.more=true; rxRender()">+ 공장·연락처 적기</button>`}`;
@@ -22802,7 +22815,8 @@ function rxSummary() {
   if (t === 'extra') {
     const a = parseFloat(_rx.extra.amount); const tax = _rx.extra.tax && a > 0 ? Math.round(a * 0.1) : 0;
     sum.innerHTML = a > 0 ? `미수금 <b class="plus">+${(a + tax).toLocaleString()}원</b>${tax ? ` <small>(부가세 ${tax.toLocaleString()}원 포함)</small>` : ''}` : '<small>금액을 적어 주세요</small>';
-    btn.textContent = '추가금 청구'; btn.disabled = !(a > 0) || !dateOk; return;
+    if (_rx.extra.sampleOn) sum.innerHTML = a > 0 ? `샘플 추가금 <b>${(a + tax).toLocaleString()}원</b> <small>매출·미수금은 그대로 · 샘플 내역서에 같이</small>` : '<small>금액을 적어 주세요</small>';
+    btn.textContent = _rx.extra.sampleOn ? '샘플에 붙이기' : '추가금 청구'; btn.disabled = !(a > 0) || !dateOk; return;
   }
   if (t === 'defect' && _rx.dmode === 'amount' && money) {
     const r = rxAmtCalc();
@@ -22862,6 +22876,17 @@ async function rxSave() {
     // 예전 창(숨겨진 채로)의 칸을 채워서, 검증된 저장 계산을 그대로 돌림
     pendingReturnOrderId = null; pendingReturnLinkGroupId = null; pendingReturnSaleEntryId = null; pendingExtraOrderCandidates = []; pendingExtraOrderAutoSelected = false;
     document.getElementById('ret-customer').value = rx.customer;
+    if (rx.type === 'extra' && rx.extra.sampleOn && rx.extra.sampleId != null) { // 샘플 추가금: 매출로 안 잡고 그 샘플 주문에 붙임
+      const o = orders.find(x => x.id === rx.extra.sampleId); const a = Math.round(parseFloat(rx.extra.amount));
+      if (!o || !(a > 0)) return;
+      const fee = { amount: a, note: String(rx.extra.note || '').trim(), factory: rx.extra.factory || '', taxIncluded: !!rx.extra.tax, feeRegId: 'feereg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) };
+      const prevP = o.pendingFee, prevS = o.sampleFee;
+      if (o.done) { o.sampleFee = prevS ? { ...fee, amount: prevS.amount + a, note: [prevS.note, fee.note].filter(Boolean).join(', ') } : fee; }
+      else { o.pendingFee = prevP ? { ...prevP, amount: prevP.amount + a, note: [prevP.note, fee.note].filter(Boolean).join(', ') } : fee; }
+      if ((await persistOrders()) === false) { if (prevP === undefined) delete o.pendingFee; else o.pendingFee = prevP; if (prevS === undefined) delete o.sampleFee; else o.sampleFee = prevS; showToast('저장하지 못했습니다'); return; }
+      rxClose(); render(); showToast(`샘플 추가금 ${a.toLocaleString()}원 · ${o.item} ${o.color || ''} 샘플에 붙였습니다 (매출 아님 · 샘플 내역서에 같이)`);
+      return;
+    }
     if (rx.type === 'extra') {
       document.querySelector('input[name="ret-type"][value="extra"]').checked = true; onReturnTypeChange();
       document.getElementById('ret-extra-amount').value = String(parseFloat(rx.extra.amount));
