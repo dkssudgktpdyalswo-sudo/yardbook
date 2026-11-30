@@ -879,6 +879,24 @@
     .pcv-chev { font-style: normal; font-size: 11px; color: var(--muted); width: 14px; text-align: center; }
     .pcv-ord .pcv-left .pcv-row { grid-template-columns: minmax(0, 1.5fr) 40px minmax(0, 1.1fr) 58px; column-gap: 8px; }
     .pcv-ord { grid-template-columns: minmax(0, 28fr) minmax(0, 72fr); }
+    /* 발주 탭 표 보기 */
+    .pcv-cn { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; align-items: start; }
+    .pcv-cn > .cn-side { position: sticky; top: calc(var(--hdr-h, 122px) + var(--ctl-h, 90px) + 10px); max-height: calc(100vh - var(--hdr-h, 122px) - var(--ctl-h, 90px) - 24px); padding: 8px; }
+    .cn-sh { font-size: 11.5px; font-weight: 700; color: var(--muted); margin: 4px 6px 6px; }
+    .cn-d { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: none; border-radius: 8px; padding: 9px 10px; font: inherit; font-size: 13.5px; cursor: pointer; text-align: left; color: var(--text); }
+    .cn-d span { margin-left: auto; color: var(--muted); font-size: 12px; } .cn-d:hover { background: #faf8f4; }
+    .cn-d.sel { background: var(--primary-dark); color: #fff; } .cn-d.sel span { color: #d5e3ec; } .cn-d.sel .pcv-tag.d { background: #fff; }
+    .cn-d.all { border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; margin-top: 6px; padding-top: 11px; }
+    .pcv-row.cn-r { grid-template-columns: 18px minmax(0, 1.4fr) 78px 84px 84px 132px minmax(0, 1fr) 58px; column-gap: 10px; cursor: pointer; }
+    .pcv-row.cn-r.pcv-head { cursor: default; } .pcv-row.cn-r.z { background: #fcfbf8; } .pcv-row.cn-r:not(.pcv-head):hover { background: #f4f8fb; }
+    .pcv-row.cn-r input[type=checkbox], .pcv-row.cn-g input[type=checkbox] { width: auto; margin: 0; }
+    .pcv-row.cn-g { grid-template-columns: 18px minmax(0, 1fr) auto; background: #eef3f6; border-bottom-color: #dde6ec; }
+    .pcv-row.cn-g .mut { font-weight: 600; color: #4a5a66; }
+    .cn-late { color: var(--danger); font-weight: 700; } .cn-late small { font-weight: 500; }
+    .cn-memo { font-style: normal; background: #fbeee6; color: #a15c1e; border-radius: 5px; padding: 2px 7px; font-size: 12px; font-weight: 700; }
+    .cn-qbar { display: flex; align-items: center; gap: 8px; margin: 0 14px 10px; padding: 9px 12px; border-radius: 10px; background: var(--b-info); color: var(--primary-dark); font-size: 13px; }
+    .cn-qbar .sp { flex: 1; }
+    .pcv-btn:disabled { opacity: .45; cursor: default; }
     .pcv-row.pcv-o { grid-template-columns: 18px 56px minmax(56px, .8fr) minmax(90px, 1.25fr) 52px 52px 58px 58px minmax(80px, 1.15fr) 122px; column-gap: 8px; font-size: 12.5px; }
     .pcv-notes.one { flex-wrap: nowrap; overflow: hidden; } .pcv-notes.one > * { flex: none; } .pcv-notes.one > .pcv-onote { flex: 1 1 auto; min-width: 0; }
     .pcv-row.pcv-o.done { opacity: .6; }
@@ -2615,7 +2633,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-11-30-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-11-30-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7992,11 +8010,11 @@ function renderInv() {
 // 재고·이월장부(거래처별)는 「왼쪽 목록 표 + 오른쪽 상세」, 원가·매출은 칸 제목이 있는 표. 휴대폰 화면은 그대로.
 // 버튼·창은 카드 보기와 같은 함수를 그대로 부름 (보이는 모양만 다름)
 let PCV = 'table'; // 'card'로 바꾸면 컴퓨터도 카드 (검사·문제 생겼을 때 되돌리기용)
-const PCV_TABS = ['inv', 'order', 'cost', 'sales'];
+const PCV_TABS = ['inv', 'order', 'cost', 'sales', 'china'];
 const _pcvSel = { inv: null, order: null };
 const _pcvSort = { inv: { k: 'name', d: 1 }, order: { k: 'remain', d: -1 }, cost: { k: 'name', d: 1 } };
 function pcvWide() { return window.innerWidth >= 1180; }
-function pcvAble(tab) { tab = tab || currentTab; if (!PCV_TABS.includes(tab)) return false; if (tab === 'inv' && inventorySpecialView) return false; if (tab === 'order' && (orderGroupMode !== 'customer' || orderStatusFilter === 'done')) return false; if (tab === 'sales' && salesSpecialView) return false; return true; }
+function pcvAble(tab) { tab = tab || currentTab; if (!PCV_TABS.includes(tab)) return false; if (tab === 'china' && (chinaOrderGroupMode !== 'arrival' || chinaOrderFilter !== 'waiting' || !chinaOrders.some(o => o.status !== 'received'))) return false; if (tab === 'inv' && inventorySpecialView) return false; if (tab === 'order' && (orderGroupMode !== 'customer' || orderStatusFilter === 'done')) return false; if (tab === 'sales' && salesSpecialView) return false; return true; }
 function pcvOn(tab) { return PCV === 'table' && pcvWide() && pcvAble(tab); }
 function pcvSet(v) { PCV = v === 'card' ? 'card' : 'table'; render(); }
 function pcvPick(tab, key) { _pcvSel[tab] = key; render(); requestAnimationFrame(() => { const d = document.querySelector('.pcv-right'); if (d) d.scrollTop = 0; }); }
@@ -9474,7 +9492,7 @@ function askForm(title, fields, opts) { // 앱 안의 입력창. fields: [{label
     fields.forEach((f, i) => {
       if (f.label) { const l = document.createElement('label'); l.textContent = f.label; wrap.appendChild(l); }
       const inp = document.createElement('input');
-      inp.type = f.type === 'password' ? 'password' : 'text';
+      inp.type = f.type === 'password' ? 'password' : f.type === 'date' ? 'date' : 'text';
       if (f.numeric) inp.inputMode = 'decimal';
       inp.autocomplete = 'off';
       inp.value = f.value == null ? '' : String(f.value);
@@ -19631,6 +19649,7 @@ function renderChinaOrders() {
   }
   if (chinaOrderFilter !== 'all') filtered = filtered.filter(o => o.status === chinaOrderFilter);
 
+  setTimeout(cnQTick, 0); // 「선택한 것 입고 처리」 차례 이어 가기
   if (filtered.length === 0) {
     if (chinaOrders.length === 0 && !searchTerm.trim()) { list.insertAdjacentHTML('beforeend', emptyGuideHtml('china')); return; }
     const empty = document.createElement('div');
@@ -19644,7 +19663,95 @@ function renderChinaOrders() {
     renderChinaOrdersByItem(filtered);
     return;
   }
+  if (pcvOn('china')) { chinaPcvRender(filtered, t); return; } // 컴퓨터 표 보기
   renderChinaOrdersByArrival(filtered, t);
+}
+// ===== 발주 탭 컴퓨터 표 보기: 왼쪽 도착 예정일 · 오른쪽 품번별 표 (체크 → 차례로 입고 / 도착일 한 번에 바꾸기) =====
+const _cnSel = new Set(); // 체크한 발주 id
+let _cnQ = null; // { ids, i } 차례로 입고 중
+function cnArrivalOf(o) { return o.arrivalDate || arrivalBySupplier(supplierOfOrder(o), o.date) || '미정'; }
+function cnLateDays(a) { const m = String(a).match(/^(\d{2})\.(\d{1,2})\.(\d{1,2})$/); if (!m) return 0; const d = new Date(2000 + +m[1], +m[2] - 1, +m[3]); const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((t - d) / 864e5); }
+function cnQtySum(os) { const m = {}; for (const o of os) { const x = String(o.qty || '').match(/^\s*([\d.,]+)\s*(.*)$/); if (!x) continue; const u = x[2].trim() || 'y'; m[u] = Math.round(((m[u] || 0) + parseFloat(x[1].replace(/,/g, ''))) * 100) / 100; } return Object.entries(m).map(([u, v]) => `${v.toLocaleString()}${u}`).join(' · '); }
+function cnPickDate(k) { chinaOrderSelectedArrivalDate = k; _cnSel.clear(); render(); }
+function chinaPcvRender(filtered, t) {
+  const list = document.getElementById('list');
+  const waiting = filtered.filter(o => o.status !== 'received');
+  const live = new Set(chinaOrders.filter(o => o.status !== 'received').map(o => o.id)); for (const id of [..._cnSel]) if (!live.has(id)) _cnSel.delete(id);
+  const groups = new Map(); for (const o of waiting) { const a = cnArrivalOf(o); if (!groups.has(a)) groups.set(a, []); groups.get(a).push(o); }
+  const dates = [...groups.keys()].sort((a, b) => (a === '미정') - (b === '미정') || a.localeCompare(b));
+  let sel = t ? '*' : chinaOrderSelectedArrivalDate;
+  if (sel !== '*' && !groups.has(sel)) sel = dates[0] || '*';
+  if (!t) chinaOrderSelectedArrivalDate = sel;
+  const lab = a => a === '미정' ? '도착일 미정' : formatChinaArrivalLabel(a);
+  const side = dates.map(a => { const late = a !== '미정' && cnLateDays(a) > 0; return `<button type="button" class="cn-d${a === sel ? ' sel' : ''}" onclick="cnPickDate('${a}')"><b>${esc(lab(a))}</b>${late ? '<i class="pcv-tag d">지남</i>' : ''}<span>${groups.get(a).length}건</span></button>`; }).join('')
+    + `<button type="button" class="cn-d all${sel === '*' ? ' sel' : ''}" onclick="cnPickDate('*')"><b>${t ? '찾은 발주' : '대기 전체'}</b><span>${waiting.length}건</span></button>`;
+  const rows = sel === '*' ? waiting : (groups.get(sel) || []);
+  const byItem = new Map(); for (const o of rows.slice().sort((a, b) => String(a.item).localeCompare(String(b.item), 'ko') || cnArrivalOf(a).localeCompare(cnArrivalOf(b)) || a.id - b.id)) { const k = o.item || '(품명 미정)'; if (!byItem.has(k)) byItem.set(k, []); byItem.get(k).push(o); }
+  const multiSup = getSuppliers().length > 1;
+  const lateN = sel !== '*' && sel !== '미정' ? cnLateDays(sel) : 0;
+  const head = sel === '*' ? (t ? `찾은 발주 · ${rows.length}건` : `대기 전체 · ${rows.length}건`) : `${lab(sel)} 도착 예정`;
+  let body = '';
+  for (const [item, os] of byItem) {
+    const codes = [...new Set(os.map(o => o.chinaCode).filter(Boolean))].join(' · ');
+    body += `<div class="pcv-row cn-g"><span><input type="checkbox" class="cn-gck" data-ids="${os.map(o => o.id).join(',')}" onchange="cnSelMany(this.dataset.ids, this.checked)"></span><span class="nm">${esc(item)}${codes ? ` <small>${esc(codes)}</small>` : ''}</span><span class="mut">${os.length}컬러 · ${esc(cnQtySum(os))}</span></div>`;
+    os.forEach((o, j) => {
+      const a = cnArrivalOf(o), ld = a === '미정' ? 0 : cnLateDays(a), sup = multiSup && supplierOfOrder(o) ? supplierOfOrder(o).name : '';
+      body += `<div class="pcv-row cn-r${j % 2 ? ' z' : ''}" onclick="openChinaOrderEditModal(${o.id})" title="누르면 발주 수정"><span onclick="event.stopPropagation()"><input type="checkbox" class="cn-ck" data-id="${o.id}" ${_cnSel.has(o.id) ? 'checked' : ''} onchange="cnSelOne(${o.id}, this.checked)"></span>`
+        + `<span class="nm">${esc(o.color || '')}${o.urgent ? ' <i class="pcv-tag d">급송</i>' : ''}${o.priceForm === 'cut' ? ' <i class="pcv-tag w">컷</i>' : ''}</span>`
+        + `<span class="r num">${esc(o.qty || '')}</span><span class="mut">${esc(o.chinaCode || '')}</span><span class="mut">${esc(o.date || '')}${sup ? `<br>${esc(sup)}` : ''}</span>`
+        + `<span class="${ld > 0 ? 'cn-late' : ''}">${esc(lab(a))}${ld > 0 ? ` <small>${ld}일 지남</small>` : ''}</span>`
+        + `<span>${o.note ? `<i class="cn-memo">${esc(o.note)}</i>` : ''}</span>`
+        + `<span class="r"><button type="button" class="pcv-btn s" onclick="event.stopPropagation(); openChinaReceiveModal(${o.id})">입고</button></span></div>`;
+    });
+  }
+  const q = _cnQ && _cnQ.ids[_cnQ.i] != null ? chinaOrders.find(o => o.id === _cnQ.ids[_cnQ.i]) : null;
+  const qBar = _cnQ ? `<div class="cn-qbar"><b>차례로 입고 ${Math.min(_cnQ.i + 1, _cnQ.ids.length)}/${_cnQ.ids.length}</b>${q ? `<span>${esc(q.item || '')} ${esc(q.color || '')} · ${esc(q.qty || '')}</span>` : ''}<span class="sp"></span><button type="button" class="pcv-btn s k" onclick="cnQOpen()">입고 창 열기</button><button type="button" class="pcv-btn s" onclick="cnQSkip()">건너뛰기</button><button type="button" class="pcv-btn s" onclick="cnQStop()">그만</button></div>` : '';
+  const wrap = document.createElement('div'); wrap.className = 'pcv-cn';
+  wrap.innerHTML = `<div class="pcv-card cn-side"><div class="cn-sh">도착 예정일</div>${side}</div>
+    <div class="pcv-card cn-main"><div class="pcv-dh"><div class="t"><h3>${esc(head)}</h3><div class="mut">${sel === '*' ? '' : `${rows.length}건 · `}품번 ${byItem.size}개${lateN > 0 ? ` · <b style="color:var(--danger);">${lateN}일 지남</b>` : ''}</div></div><div class="b"><span class="mut" id="cn-selc"></span><button type="button" class="pcv-btn k" id="cn-recv" onclick="cnRecvStart()">선택한 것 입고 처리</button><button type="button" class="pcv-btn" id="cn-date" onclick="cnSetArrival()">도착일 바꾸기</button></div></div>${qBar}
+    <div class="pcv-row cn-r pcv-head"><span><input type="checkbox" id="cn-all" onchange="cnSelMany([...document.querySelectorAll('.cn-ck')].map(x => x.dataset.id).join(','), this.checked)"></span><span>컬러</span><span class="r">수량</span><span>중국품번</span><span>발주일</span><span>도착 예정</span><span>메모</span><span></span></div>${body || '<div class="empty">발주 기록이 없습니다</div>'}</div>`;
+  list.appendChild(wrap);
+  cnSelSync();
+}
+function cnSelOne(id, on) { if (on) _cnSel.add(id); else _cnSel.delete(id); cnSelSync(); }
+function cnSelMany(ids, on) { String(ids || '').split(',').filter(Boolean).forEach(x => { const id = Number(x); if (on) _cnSel.add(id); else _cnSel.delete(id); }); document.querySelectorAll('.cn-ck').forEach(c => { c.checked = _cnSel.has(Number(c.dataset.id)); }); cnSelSync(); }
+function cnSelSync() { // 머리 숫자·버튼·묶음 체크 표시만 바꿈 (표는 다시 안 그림)
+  const vis = [...document.querySelectorAll('.cn-ck')].map(c => Number(c.dataset.id)), n = vis.filter(id => _cnSel.has(id)).length;
+  const c = document.getElementById('cn-selc'); if (c) c.textContent = n ? `선택 ${n}건` : '체크해서 고르기';
+  for (const id of ['cn-recv', 'cn-date']) { const b = document.getElementById(id); if (b) b.disabled = !n; }
+  const all = document.getElementById('cn-all'); if (all) { all.checked = vis.length > 0 && n === vis.length; all.indeterminate = n > 0 && n < vis.length; }
+  document.querySelectorAll('.cn-gck').forEach(g => { const ids = g.dataset.ids.split(',').map(Number), k = ids.filter(id => _cnSel.has(id)).length; g.checked = k === ids.length; g.indeterminate = k > 0 && k < ids.length; });
+}
+function cnSelectedIds() { return [...document.querySelectorAll('.cn-ck')].map(c => Number(c.dataset.id)).filter(id => _cnSel.has(id)); } // 화면 순서대로
+function cnRecvStart() {
+  const ids = cnSelectedIds(); if (!ids.length) { showToast('입고할 발주를 체크해 주세요'); return; }
+  _cnQ = { ids, i: 0 }; render(); cnQOpen();
+}
+function cnQOpen() { if (!_cnQ) return; const id = _cnQ.ids[_cnQ.i]; if (id == null) { cnQStop(); return; } openChinaReceiveModal(id); }
+function cnQSkip() { if (!_cnQ) return; _cnQ.i++; if (_cnQ.i >= _cnQ.ids.length) { cnQStop(); return; } render(); cnQOpen(); }
+function cnQStop(done) { const n = _cnQ ? _cnQ.ids.filter(id => { const o = chinaOrders.find(x => x.id === id); return !o || o.status === 'received'; }).length : 0; _cnQ = null; render(); if (done) showToast(`선택한 발주 ${n}건 입고 처리를 마쳤습니다`); }
+function cnQTick() { // 입고가 끝나면(그 발주가 입고완료가 되면) 다음 건 입고 창을 자동으로 엶. 창을 그냥 닫았으면 위 띠에서 「입고 창 열기」·「건너뛰기」
+  if (!_cnQ || document.querySelector('.modal-overlay.open, .ui-dlg-ov')) return;
+  const cur = chinaOrders.find(o => o.id === _cnQ.ids[_cnQ.i]);
+  if (cur && cur.status !== 'received') return;
+  _cnSel.delete(_cnQ.ids[_cnQ.i]);
+  _cnQ.i++;
+  while (_cnQ.i < _cnQ.ids.length) { const o = chinaOrders.find(x => x.id === _cnQ.ids[_cnQ.i]); if (o && o.status !== 'received') break; _cnQ.i++; }
+  if (_cnQ.i >= _cnQ.ids.length) { cnQStop(true); return; }
+  render(); setTimeout(() => { if (_cnQ && currentTab === 'china' && !document.querySelector('.modal-overlay.open, .ui-dlg-ov')) cnQOpen(); }, 250);
+}
+async function cnSetArrival() {
+  const ids = cnSelectedIds(); if (!ids.length) { showToast('도착일을 바꿀 발주를 체크해 주세요'); return; }
+  const os = ids.map(id => chinaOrders.find(o => o.id === id)).filter(Boolean);
+  const cur = cnArrivalOf(os[0]);
+  const r = await askForm('도착일 바꾸기', [{ label: `선택한 ${os.length}건의 도착 예정일`, type: 'date', value: cur === '미정' ? '' : toDateInputValue(cur) }], { okText: '바꾸기' });
+  if (!r) return;
+  const v = fromDateInputValue(String(r[0] || '').trim()); if (!/^\d{2}\.\d{2}\.\d{2}$/.test(v)) { showToast('날짜를 골라 주세요'); return; }
+  const before = os.map(o => [o, o.arrivalDate]);
+  os.forEach(o => { o.arrivalDate = v; });
+  let ok = false; try { ok = await persistChinaOrders(); } catch (e) { ok = false; }
+  if (ok === false) { before.forEach(([o, a]) => { if (a === undefined) delete o.arrivalDate; else o.arrivalDate = a; }); showToast('저장하지 못했습니다 (인터넷 연결을 확인해 주세요)'); render(); return; }
+  chinaOrderSelectedArrivalDate = v; _cnSel.clear(); render(); showToast(`${os.length}건 도착일을 ${formatChinaArrivalLabel(v)}로 바꿨습니다`);
 }
 function renderChinaOrdersByArrival(filtered, t) {
   const list = document.getElementById('list');
