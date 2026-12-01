@@ -507,6 +507,13 @@
   .proc-rr { display: grid; grid-template-columns: minmax(0, 1fr) 90px 86px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid #f1ede6; font-size: 14px; }
   .proc-rr.hd { font-size: 11.5px; color: var(--muted); font-weight: 700; } .proc-rr.hd span:not(:first-child) { text-align: right; }
   .proc-rr label { display: flex; gap: 6px; align-items: center; } .proc-rr label input { width: auto; margin: 0; } .proc-rr small { color: var(--muted); font-size: 11.5px; }
+  .wl-day { display: flex; gap: 6px; align-items: center; margin: 0 0 8px; } .wl-day input { flex: 1; margin: 0; } .wl-day button { flex: none; border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 8px 12px; font-size: 13px; } .wl-day button:disabled { opacity: .35; } .wl-day .td { background: var(--btn-key-bg); color: var(--btn-key-text); border-color: transparent; font-weight: 700; }
+  .wl-sum { font-size: 13px; background: #f4f1ea; border-radius: 8px; padding: 8px 10px; margin: 8px 0 4px; }
+  .wl-l { padding: 8px 0 8px 10px; border-bottom: 1px solid #f1ede6; } .wl-l.void { opacity: .5; } .wl-l.void .wl-a b { text-decoration: line-through; }
+  .wl-a { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 14px; } .wl-a small { color: var(--muted); } .wl-n { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .wl-k { font-style: normal; font-size: 11px; font-weight: 700; color: #a15c1e; background: #fbeee6; border-radius: 5px; padding: 1px 5px; } .wl-k.smp { color: #6b4fa0; background: #efe9f7; }
+  .wl-x { font-size: 12px; color: #4e3a78; margin-top: 2px; } .wl-m { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .wl-st { font-weight: 700; } .wl-st.ok { color: #2f6b46; } .wl-st.wt { color: #b26a00; } .wl-st.vd { color: var(--muted); }
   .proc-all { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); margin: 10px 0 2px; } .proc-all .rx-in { width: 96px; margin: 0; padding: 6px 8px; text-align: right; }
   .proc-rr .rx-in { margin: 0; text-align: right; padding: 7px 9px; } .proc-rr .pr-cost { font-weight: 700; color: var(--primary-dark); font-size: 13px; padding: 7px 6px; } .proc-rr .pr-cost.set { background: #fff7e6; border-color: #e0b469; } .proc-rr .c { text-align: right; font-weight: 700; color: var(--primary-dark); font-size: 13px; } .proc-rr .w { color: var(--muted); font-size: 12.5px; text-align: right; } .proc-rr.off { opacity: .7; }
   .rx-smp { background: #f4f0fc; border: 1.5px solid #cbbdf0; border-radius: 10px; padding: 8px 10px; margin-top: 10px; } .rx-smp .rx-in { margin-top: 6px; }
@@ -1499,7 +1506,7 @@
       <button type="button" onclick="showCustomerLedger()">거래처 원장</button>
       <button type="button" onclick="showUnpaidSummary()">수금</button>
       <button type="button" onclick="showReportHub()">리포트</button>
-      <button type="button" class="more" data-menu="[[&quot;#기록 보기&quot;],[&quot;지출·입금 내역&quot;,&quot;openExpenseModal()&quot;],[&quot;샘플 내역서&quot;,&quot;openSampleStmt()&quot;],[&quot;장부 링크 관리&quot;,&quot;llmOpen()&quot;],[&quot;#등록&quot;],[&quot;+ 새 매출&quot;,&quot;openSaleAddModal('')&quot;],[&quot;+ 반품·불량&quot;,&quot;openCustomerPicker('__retx__')&quot;],[&quot;+ 거래처 추가&quot;,&quot;addCustomerName()&quot;]]" onclick="event.stopPropagation(); openMoreMenu(this)">더보기 ▾</button>
+      <button type="button" class="more" data-menu="[[&quot;#기록 보기&quot;],[&quot;지출·입금 내역&quot;,&quot;openExpenseModal()&quot;],[&quot;샘플 내역서&quot;,&quot;openSampleStmt()&quot;],[&quot;창고 노트 기록&quot;,&quot;whLogOpen()&quot;],[&quot;장부 링크 관리&quot;,&quot;llmOpen()&quot;],[&quot;#등록&quot;],[&quot;+ 새 매출&quot;,&quot;openSaleAddModal('')&quot;],[&quot;+ 반품·불량&quot;,&quot;openCustomerPicker('__retx__')&quot;],[&quot;+ 거래처 추가&quot;,&quot;addCustomerName()&quot;]]" onclick="event.stopPropagation(); openMoreMenu(this)">더보기 ▾</button>
     </div>
     <div id="salesPickBar" style="display:flex; gap:10px; align-items:center; font-size:11px; color:var(--muted); margin-top:8px;"></div>
   </div>
@@ -2686,7 +2693,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-01-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-01-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -8771,7 +8778,7 @@ function addColorBlock(colorVal) {
       <div class="f-block-cost-hint" style="font-size:11.5px; color:var(--muted); margin-top:3px;">이 컬러의 모든 절에 들어갑니다. 해외 원단은 비워 두면 운임 정산까지 자동 반영됩니다.</div></div>
     <div class="frr-head"><label style="font-size:12px; margin:0;">절별 마수 <span style="font-weight:400;color:var(--muted);">· 같은 탕이면 탕 번호 그대로</span></label><span class="f-block-sum"></span></div>
     <div class="f-block-rolls"></div>
-    <div class="frr-bulk"><button type="button" onclick="addRollRowToBlock(this).querySelector('.f-roll-qty').focus()" class="frr-add">+ 절 추가</button><input type="text" class="f-block-bulk" placeholder="여러 절 한 번에: 52 48 55" onkeydown="if(event.key==='Enter'){event.preventDefault(); rollBulkAdd(this)}"><button type="button" onclick="rollBulkAdd(this.previousElementSibling)">넣기</button></div>
+    <div class="frr-bulk"><button type="button" onclick="addRollRowToBlock(this).querySelector('.f-roll-qty').focus()" class="frr-add">+ 절 추가</button><input type="text" class="f-block-bulk" placeholder="여러 절 한 번에: 52 48 55" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault(); rollBulkAdd(this)}"><button type="button" onclick="rollBulkAdd(this.previousElementSibling)">넣기</button></div>
   `;
   listEl.appendChild(block);
   syncBlockFormWraps();
@@ -9011,7 +9018,7 @@ function rollRowTags(row) { // ⋯ 안에 넣은 것을 접어 둬도 보이게 
 }
 function rollBulkAdd(inp) { // 「52 48 55」 → 절 3개 (빈 줄부터 채움)
   const block = rollBlockOf(inp); if (!block) return;
-  const toks = String(inp.value || '').split(/[\s,\/+·]+/).filter(Boolean);
+  const toks = String(inp.value || '').replace(/[\uFF10-\uFF19]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[yY야드]/g, ' ').split(/[\s,\/+·\u00a0\u3000]+/).filter(Boolean); // 전각 숫자·「y」·특수 공백도
   const nums = toks.map(t => parseFloat(t)).filter(v => !isNaN(v) && v > 0);
   if (!toks.length) { inp.focus(); return; }
   if (nums.length !== toks.length) { showToast('숫자만 띄어서 적어 주세요 (예: 52 48 55)'); return; }
@@ -13585,7 +13592,7 @@ async function whqAdd(c, mode) { // mode 'draft' = 노트에 저장만 · 기본
 }
 async function whqMark(id, status) {
   const x = whqItems.find(q => q.id === id); if (!x) return;
-  if (!useFirebase) { whqItems = whqItems.filter(q => q.id !== id); return; }
+  if (!useFirebase) { _whqLocalLog.push({ ...x, status, doneAtMs: Date.now(), doneName: String((ME && ME.name) || '').slice(0, 30) }); whqItems = whqItems.filter(q => q.id !== id); return; }
   try { await shopCol('whq').doc(id).update({ status, doneAt: firebase.firestore.FieldValue.serverTimestamp(), doneBy: whMyUid(), doneName: String((ME && ME.name) || '').slice(0, 30) }); whqItems = whqItems.filter(q => q.id !== id); }
   catch (e) { showToast('창고 출고 표시를 바꾸지 못했습니다 · ' + errHint(e)); }
 }
@@ -13595,6 +13602,80 @@ function whqOlderBlocking(q) { // 같은 절을 쓴 먼저 온 건이 남아 있
   return whqItems.find(x => x.id !== q.id && whqAt(x) < whqAt(q) && [...whqRollIds(x)].some(r => mine.has(r))) || null;
 }
 // --- 매장 쪽: 목록 · 출고 처리 창 채우기 ---
+// ===== 창고 노트 기록: 그날 창고에서 보낸 것(매장 처리 끝난 것·대기·지운 것)을 날짜별로 다시 보기 · 인쇄 (수기 노트 넘겨 보듯) =====
+let _whLog = { ymd: '', rows: null, err: '', photos: false, seq: 0 }, _whqLocalLog = [];
+function whLogMs(v) { return v && v.toMillis ? v.toMillis() : (typeof v === 'number' ? v : 0); }
+function whLogHM(ms) { if (!ms) return ''; const d = new Date(ms); return `${d.getHours() < 12 ? '오전' : '오후'} ${((d.getHours() + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, '0')}`; }
+function whLogYmdShift(ymd, n) { const [y, m, d] = ymd.split('-').map(Number); const t = new Date(y, m - 1, d + n); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; }
+function whLogLabel(ymd) { const [y, m, d] = ymd.split('-').map(Number); const t = new Date(y, m - 1, d); return `${y}.${m}.${d} (${'일월화수목금토'[t.getDay()]})`; }
+async function whLogFetch(ymd) {
+  const [y, m, d] = ymd.split('-').map(Number), s = new Date(y, m - 1, d), e = new Date(y, m - 1, d + 1);
+  let list;
+  if (!useFirebase) list = [...whqItems, ..._whqLocalLog].filter(q => { const t = whqAt(q); return t >= +s && t < +e; });
+  else { const snap = await shopCol('whq').where('at', '>=', s).where('at', '<', e).get(); list = snap.docs.map(x => ({ id: x.id, ...x.data() })); }
+  const seen = new Set();
+  return list.filter(q => q.status !== 'draft' && !seen.has(q.id) && seen.add(q.id)).sort((a, b) => whqAt(a) - whqAt(b));
+}
+async function whLogOpen(ymd) {
+  _whLog.ymd = ymd || _whLog.ymd || rxYmd(todayStr()); _whLog.rows = null; _whLog.err = '';
+  let ov = document.getElementById('whLogModal');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'whLogModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); }
+  whLogRender();
+  const my = ++_whLog.seq;
+  try { const rows = await whLogFetch(_whLog.ymd); if (my !== _whLog.seq) return; _whLog.rows = rows; }
+  catch (e) { if (my !== _whLog.seq) return; _whLog.err = '불러오지 못했습니다 · ' + errHint(e); }
+  whLogRender();
+}
+function whLogStatus(q) {
+  const who = q.doneName ? esc(q.doneName) + ' ' : '', t = whLogHM(whLogMs(q.doneAt) || q.doneAtMs);
+  if (q.status === 'done') return `<span class="wl-st ok">매장 처리 ${who}${t}</span>`;
+  if (q.status === 'void') return `<span class="wl-st vd">지움 ${who}${t}</span>`;
+  return '<span class="wl-st wt">매장 처리 대기</span>';
+}
+function whLogLineHtml(q, i) {
+  const fx = q.fixes || [], tag = q.kind === 'ret' ? `<em class="wl-k">${q.retType === 'defect' ? '불량' : '반품'} 받아옴</em> ` : (q.sample ? '<em class="wl-k smp">샘플</em> ' : '');
+  const nums = (q.cuts || []).length === 1 && q.unit !== '절' ? `<b>${whR2(q.cuts[0]).toLocaleString()}</b>` : whNoteNums(q);
+  return `<div class="wl-l${q.status === 'void' ? ' void' : ''}"><div class="wl-a"><b>${tag}${esc(q.item || '')}</b> <small>${esc(q.color || '')}</small><span class="wl-n">${nums ? nums + (q.unit === '절' || !(q.cuts || []).length ? '' : 'y') : ''}${(q.cuts || []).length > 1 && q.unit !== '절' ? ` <small>(${q.cuts.length}절)</small>` : ''}</span></div>
+    ${fx.length ? `<div class="wl-x">실마수 다름: ${fx.map(whqFixText).map(esc).join(' · ')}</div>` : ''}${q.memo ? `<div class="wl-x">메모: ${esc(q.memo)}</div>` : ''}
+    ${q.photo ? `<div class="whq-ph" onclick="whqPhotoView(_whLog.rows[${i}].photo)"><img src="${q.photo}" alt="노트 사진"><span>노트 사진 · 누르면 크게</span></div>` : ''}
+    <div class="wl-m">창고 ${esc(q.name || '')} ${whLogHM(whqAt(q))} · ${whLogStatus(q)}</div></div>`;
+}
+function whLogGroups(rows) { const g = new Map(); rows.forEach((q, i) => { const k = q.customer || (q.kind === 'ret' ? '(거래처 없음)' : '주문 없이 나간 것'); if (!g.has(k)) g.set(k, []); g.get(k).push([q, i]); }); return g; }
+function whLogSummary(rows) {
+  const live = rows.filter(q => q.status !== 'void'), out = live.filter(q => q.kind !== 'ret'), ret = live.filter(q => q.kind === 'ret');
+  const y = whR2(out.filter(q => q.unit !== '절').reduce((t, q) => t + whqSum(q.cuts), 0)), jeol = out.filter(q => q.unit === '절').reduce((t, q) => t + (q.cuts || []).length, 0);
+  const wait = live.filter(q => q.status === 'sent').length;
+  return `출고 <b>${out.length}건</b>${y ? ` · ${y.toLocaleString()}y` : ''}${jeol ? ` · ${jeol}절` : ''}${ret.length ? ` · 반품·불량 ${ret.length}건` : ''}${wait ? ` · <span style="color:#b26a00;">매장 처리 대기 ${wait}건</span>` : ''}`;
+}
+function whLogRender() {
+  const ov = document.getElementById('whLogModal'); if (!ov) return;
+  const L = _whLog, today = rxYmd(todayStr());
+  let body;
+  if (L.err) body = `<div class="rx-empty">${esc(L.err)}</div>`;
+  else if (!L.rows) body = '<div class="rx-empty">불러오는 중...</div>';
+  else if (!L.rows.length) body = '<div class="rx-empty">이날 창고에서 보낸 노트가 없습니다</div>';
+  else body = `<div class="wl-sum">${whLogSummary(L.rows)}</div>` + [...whLogGroups(L.rows).entries()].map(([c, qs]) => `<div class="whqd-c">${esc(c)}</div>` + qs.map(([q, i]) => whLogLineHtml(q, i)).join('')).join('');
+  ov.innerHTML = `<div class="sm-box rx-box" style="max-width:560px;"><div class="rx-top"><h3>창고 노트 기록</h3><button type="button" class="rx-close" onclick="document.getElementById('whLogModal').remove()" aria-label="닫기">✕</button></div>
+    <div class="wl-day"><button type="button" onclick="whLogOpen(whLogYmdShift(_whLog.ymd, -1))" aria-label="전날">◀</button><input type="date" value="${escH(L.ymd)}" max="${escH(today)}" onchange="if (this.value) whLogOpen(this.value)"><button type="button" onclick="whLogOpen(whLogYmdShift(_whLog.ymd, 1))" ${L.ymd >= today ? 'disabled' : ''} aria-label="다음 날">▶</button>${L.ymd !== today ? `<button type="button" class="td" onclick="whLogOpen('${today}')">오늘</button>` : ''}</div>
+    <div class="whqd-info">창고에서 매장으로 보낸 노트입니다 (보낸 시각 기준). 매장에서 처리한 것 · 대기 중인 것 · 지운 것이 다 남습니다.</div>
+    ${body}
+    <div class="rx-acts" style="align-items:center;">${L.rows && L.rows.some(q => q.photo) ? `<label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-right:auto;"><input type="checkbox" ${L.photos ? 'checked' : ''} onchange="_whLog.photos=this.checked" style="width:auto;margin:0;"> 노트 사진도 인쇄</label>` : ''}<button type="button" class="ui-btn ui-btn-sub" onclick="document.getElementById('whLogModal').remove()">닫기</button><button type="button" class="ui-btn ui-btn-main" onclick="whLogPrint()" ${L.rows && L.rows.length ? '' : 'disabled'}>인쇄</button></div></div>`;
+}
+function whLogPrint() {
+  const L = _whLog; if (!L.rows || !L.rows.length) return;
+  const shop = shopDisplayName();
+  const st = q => q.status === 'done' ? `처리 ${esc(q.doneName || '')} ${whLogHM(whLogMs(q.doneAt) || q.doneAtMs)}` : q.status === 'void' ? '지움' : '대기';
+  const rows = [...whLogGroups(L.rows).entries()].map(([c, qs]) => qs.map(([q], k) => `<tr${q.status === 'void' ? ' style="color:#999;text-decoration:line-through;"' : ''}>
+      <td>${k ? '' : esc(c)}</td><td>${q.kind === 'ret' ? `[${q.retType === 'defect' ? '불량' : '반품'}] ` : q.sample ? '[샘플] ' : ''}${esc(q.item || '')} ${esc(q.color || '')}</td>
+      <td>${(q.cuts || []).map(v => whR2(v)).join(' ')}</td><td style="text-align:right;white-space:nowrap;">${(q.cuts || []).length ? (q.unit === '절' ? q.cuts.length + '절' : whqSum(q.cuts).toLocaleString() + 'y') : (q.photo ? '사진' : '')}</td>
+      <td>${[...(q.fixes || []).map(f => '실마수 ' + whqFixText(f)), q.memo || ''].filter(Boolean).map(esc).join('<br>')}</td><td style="white-space:nowrap;">${esc(q.name || '')} ${whLogHM(whqAt(q))}</td><td style="white-space:nowrap;">${st(q)}</td></tr>
+      ${L.photos && q.photo ? `<tr><td></td><td colspan="6"><img src="${q.photo}" style="max-width:60%;max-height:300px;margin:4px 0;"></td></tr>` : ''}`).join('')).join('');
+  const html = `<div style="font-family:'Pretendard',sans-serif;padding:18px 22px;color:#111;"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px;"><div style="font-size:20px;font-weight:800;">창고 출고 노트 · ${esc(whLogLabel(L.ymd))}</div><div style="font-size:12px;">${esc(shop)}</div></div>
+    <div style="font-size:12.5px;margin-bottom:8px;">${whLogSummary(L.rows).replace(/<[^>]+>/g, '')}</div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;" class="wl-pt"><thead><tr style="background:#eee;"><th>거래처</th><th>품번 · 컬러</th><th>절별 야드</th><th>합계</th><th>메모</th><th>창고</th><th>매장</th></tr></thead><tbody>${rows}</tbody></table>
+    <style>.wl-pt th,.wl-pt td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top;}</style></div>`;
+  deliverStatementHtml(html);
+}
 // 매장: 창고 노트 미리 보기 (아직 안 보낸 것 · 보기만)
 function whqDraftPreview() {
   let ov = document.getElementById('whqdModal');
@@ -14081,7 +14162,8 @@ function whNoteHtml() {
   const sent = whqItems.filter(x => x.by === me);
   return `${old ? `<div class="wh-old">어제 저장하고 안 보낸 것 ${old}건 · 보낼지 지울지 정해 주세요</div>` : ''}${body}
     ${sent.length ? `<button type="button" class="wh-sentbar" onclick="_wh.sentOpen=!_wh.sentOpen; whRender()">✓ 보낸 것 · 매장 확인 대기 ${sent.length}건 ${_wh.sentOpen ? '▾' : '▸'}</button>${_wh.sentOpen ? whMineHtml() : ''}` : ''}
-    ${mine.length ? `<button type="button" class="wh-big" onclick="whNoteSend(null)">전부 매장으로 보내기 (${mine.length})</button><div class="wh-hint">줄을 누르면 그것만 보내기 · 고치기 · 지우기</div>` : ''}`;
+    ${mine.length ? `<button type="button" class="wh-big" onclick="whNoteSend(null)">전부 매장으로 보내기 (${mine.length})</button><div class="wh-hint">줄을 누르면 그것만 보내기 · 고치기 · 지우기</div>` : ''}
+    <button type="button" class="wh-sentbar" style="margin-top:14px;" onclick="whLogOpen()">지난 노트 보기 (날짜별 · 인쇄)</button>`;
 }
 function whNoteSheetHtml(id) {
   const q = whqDrafts.find(x => x.id === id); if (!q) { _wh.sheet = ''; return ''; }
