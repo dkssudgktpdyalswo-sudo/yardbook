@@ -2660,7 +2660,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-11-30-n"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-01-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -6971,13 +6971,13 @@ function getTodayMoney() {
 function getTodayCollectList() {
   // 관리자 전용 - 미수금이 남은 거래처를 "마지막 입금이 오래된 순"으로. 정리(보관함)된 기록까지 합쳐서 계산함
   return withFullArchiveMerged(() => {
-    const lastPay = new Map(), lastSale = new Map(), names = new Set();
+    const lastPay = new Map(), lastSale = new Map(), names = new Set(), payBy = new Map();
     for (const e of shipmentLog) {
       if (!e.customer || e.isSample) continue;
       const c = String(e.customer).trim();
       names.add(c);
       if (e.saleAmount != null && e.item !== '이월 미수금' && !e.isReturn && !e.isDefect && !(lastSale.get(c) >= e.date)) lastSale.set(c, e.date);
-      for (const p of (e.payments || [])) if (!(lastPay.get(c) >= p.date)) lastPay.set(c, p.date);
+      for (const p of (e.payments || [])) if (Number(p.amount) > 0) { const k2 = c + '|' + p.date; payBy.set(k2, (payBy.get(k2) || 0) + Number(p.amount)); if (!(lastPay.get(c) >= p.date)) lastPay.set(c, p.date); }
     }
     const now = new Date();
     const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -6988,7 +6988,7 @@ function getTodayCollectList() {
       const unpaid = _ub.get(c) || 0;
       if (unpaid <= 0) continue;
       const lp = lastPay.get(c) || null;
-      rows.push({ customer: c, unpaid, noPay: !lp, days: daysSince(lp || lastSale.get(c)) });
+      rows.push({ customer: c, unpaid, noPay: !lp, days: daysSince(lp || lastSale.get(c)), lastAmt: lp ? Math.round(payBy.get(c + '|' + lp) || 0) : 0 });
     }
     rows.sort((a, b) => (b.days == null ? -1 : b.days) - (a.days == null ? -1 : a.days) || b.unpaid - a.unpaid);
     return rows;
@@ -7168,7 +7168,7 @@ function renderToday() {
     if (collect.length === 0) R += `<div style="${muted} padding:4px 0;">미수금이 남은 거래처가 없습니다</div>`;
     for (const r of collect.slice(0, 3)) {
       const dcolor = r.days != null && r.days >= 30 ? 'var(--danger)' : (r.days != null && r.days >= 14 ? '#a15c1e' : 'var(--muted)');
-      const dtext = r.days == null ? '' : (r.noPay ? `입금 기록 없음 · 마지막 거래 ${r.days}일 전` : `마지막 입금 ${r.days}일 전`);
+      const dtext = r.days == null ? '' : (r.noPay ? `입금 기록 없음 · 마지막 거래 ${r.days}일 전` : `마지막 입금 ${r.days}일 전 · ${r.lastAmt.toLocaleString()}원`);
       R += row(`<div onclick="todayGoLedger('${escAttr(r.customer)}')" style="min-width:0; cursor:pointer;"><div style="font-size:14px; font-weight:600;">${esc(r.customer)}</div><div style="font-size:12px; color:${dcolor};">${dtext}</div></div>`,
         `<div onclick="todayGoLedger('${escAttr(r.customer)}')" style="flex:none; font-size:15px; font-weight:800; cursor:pointer;">${Math.round(r.unpaid).toLocaleString()}원</div>`);
     }
@@ -16311,6 +16311,7 @@ async function confirmCustomerNoteModal() {
 function renderCustomerProfileSummary(t_c) {
   const wrap = document.getElementById('ledger-profile-wrap');
   if (!wrap) return;
+  ensureShipmentLogArchivedCacheLoaded(); // 다 받아서 보관함으로 간 기록의 입금도 마지막 입금일·금액에 들어가게 (불러오면 다시 그려짐)
 
   let totalSale = 0;
   let lastPaymentDate = null;
@@ -16340,8 +16341,20 @@ function renderCustomerProfileSummary(t_c) {
       st.count += 1;
     }
     for (const p of (e.payments || [])) {
+      if (!(Number(p.amount) > 0)) continue; // 실제로 받은 돈만 (0원·되돌림 기록은 입금일로 안 봄)
       if (!lastPaymentDate || String(p.date) > String(lastPaymentDate)) lastPaymentDate = p.date;
       paymentsByDate.set(p.date, Math.round(((paymentsByDate.get(p.date) || 0) + p.amount) * 100) / 100);
+    }
+  }
+  { // 보관함으로 넘어간(다 받은) 기록에 붙은 입금도 마지막 입금일에 넣음 (이게 빠지면 예전 날짜가 나왔음)
+    const live = new Set(shipmentLog.map(e => e.id));
+    for (const e of shipmentLogArchivedCache) {
+      if (live.has(e.id) || String(e.customer || '').trim() !== t_c || e.isSample) continue;
+      for (const p of (e.payments || [])) {
+        if (!(Number(p.amount) > 0)) continue;
+        if (!lastPaymentDate || String(p.date) > String(lastPaymentDate)) lastPaymentDate = p.date;
+        paymentsByDate.set(p.date, Math.round(((paymentsByDate.get(p.date) || 0) + p.amount) * 100) / 100);
+      }
     }
   }
   const lastPaymentAmount = lastPaymentDate ? (paymentsByDate.get(lastPaymentDate) || 0) : 0;
@@ -16378,7 +16391,7 @@ function renderCustomerProfileSummary(t_c) {
             : `<div style="font-size:11px; color:var(--muted);">현재 미수금</div><div style="font-size:15px; font-weight:700; margin-top:2px; color:${unpaid > 0 ? 'var(--danger)' : 'inherit'};">${unpaid.toLocaleString()}원</div>`; })()}
         </div>
         <div style="background:#fff; padding:10px 12px;">
-          <div style="font-size:11px; color:var(--muted);">마지막 결제일</div>
+          <div style="font-size:11px; color:var(--muted);">마지막 입금일</div>
           <div style="font-size:15px; font-weight:700; margin-top:2px;">${lastPaymentDate ? `${esc(lastPaymentDate)} <span style="font-size:11px; font-weight:600; color:var(--muted);">(${daysSincePayment}일 전)</span>` : '-'}</div>
           ${lastPaymentDate ? `<div style="font-size:11px; color:var(--muted); margin-top:1px;">${lastPaymentAmount.toLocaleString()}원 입금</div>` : ''}
         </div>
@@ -19244,8 +19257,8 @@ function collectUnpaidData() {
     for (const e of shipmentLog) {
       for (const p of (e.payments || [])) if (String(p.date).slice(0, 5) === mk) monthIn += Number(p.amount) || 0;
       const k = String(e.customer || '').trim(); if (!k || !((ub.get(k) || 0) > 0)) continue;
-      let r = per.get(k); if (!r) per.set(k, r = { sales: [], lastPay: null, lastSale: null });
-      for (const p of (e.payments || [])) if (p.amount > 0 && (!r.lastPay || String(p.date) > r.lastPay)) r.lastPay = String(p.date);
+      let r = per.get(k); if (!r) per.set(k, r = { sales: [], lastPay: null, lastSale: null, payBy: new Map() });
+      for (const p of (e.payments || [])) if (p.amount > 0) { const pd = String(p.date); r.payBy.set(pd, (r.payBy.get(pd) || 0) + Number(p.amount)); if (!r.lastPay || pd > r.lastPay) r.lastPay = pd; } // 한 번 받은 돈이 여러 출고에 나뉘어 들어가도 그날 합계로
       if (e.saleAmount != null && !e.isReturn && !e.isDefect && !e.isPrepay && !e.isSample) {
         const due = (e.saleAmount || 0) - (e.discount || 0);
         if (due > 0) r.sales.push({ d: String(e.date), a: due });
@@ -19265,7 +19278,11 @@ function collectUnpaidData() {
         bk[bucketOf(age)] += take; left -= take; oldest = age;
       }
       if (left > 0.001) bk[oldest == null ? 3 : bucketOf(oldest)] += left;
-      out.push({ customer: k, unpaid: u, carryoverId: liveCarry.has(k) ? liveCarry.get(k) : null, oldest, lastPay: r.lastPay, lastSale: r.lastSale, bk });
+      // 「얼마나 오래됐나」는 마지막 입금일 기준 (입금이 한 번도 없으면 가장 오래 안 받은 출고일부터)
+      const lpD = r.lastPay ? parseKDate(r.lastPay) : null;
+      const payDays = lpD ? Math.max(0, Math.round((today - lpD) / 86400000)) : oldest;
+      const pbk = [0, 0, 0, 0]; pbk[payDays == null ? 3 : bucketOf(payDays)] = u;
+      out.push({ customer: k, unpaid: u, carryoverId: liveCarry.has(k) ? liveCarry.get(k) : null, oldest: payDays, saleAge: oldest, noPay: !lpD, lastPay: r.lastPay, lastPayAmt: r.lastPay && r.payBy ? Math.round(r.payBy.get(r.lastPay) || 0) : 0, lastSale: r.lastSale, bk: pbk });
     }
     return out;
   });
@@ -19290,15 +19307,15 @@ function renderUnpaidSummaryList() {
   const n90 = rows.filter(r => r.bk[3] > 0.5).length;
   if (collectSort === '90' && n90 === 0) collectSort = 'amt';
   if (topEl) topEl.innerHTML = `<div class="sv-kpi k2"><div><small>총 미수금 · ${rows.length}곳</small><b style="color:var(--danger);">${svN(total)}원</b></div><div><small>이번 달 입금</small><b>${svN(monthIn)}원</b></div></div>
-    ${total > 0 ? `<div class="sv-age"><div class="h">미수금이 얼마나 오래됐나 <span>· 출고일 기준</span></div><div class="bar">${B.map((v, i) => v > 0.5 ? `<i style="flex:${v};background:${cols[i]};"></i>` : '').join('')}</div><div class="lg">${B.map((v, i) => `<span><i style="background:${cols[i]};"></i>${names[i]}<b>${svMan(v)}</b></span>`).join('')}</div></div>` : ''}
-    <div class="sv-chips"><button type="button" class="${collectSort === 'amt' ? 'on' : ''}" onclick="collectSort='amt'; renderUnpaidSummaryList()">금액 큰 순</button><button type="button" class="${collectSort === 'old' ? 'on' : ''}" onclick="collectSort='old'; renderUnpaidSummaryList()">오래된 순</button>${n90 ? `<button type="button" class="${collectSort === '90' ? 'on' : ''}" onclick="collectSort='90'; renderUnpaidSummaryList()">90일 넘은 곳 ${n90}</button>` : ''}</div>`;
+    ${total > 0 ? `<div class="sv-age"><div class="h">입금이 얼마나 끊겼나 <span>· 마지막 입금일 기준</span></div><div class="bar">${B.map((v, i) => v > 0.5 ? `<i style="flex:${v};background:${cols[i]};"></i>` : '').join('')}</div><div class="lg">${B.map((v, i) => `<span><i style="background:${cols[i]};"></i>${names[i]}<b>${svMan(v)}</b></span>`).join('')}</div></div>` : ''}
+    <div class="sv-chips"><button type="button" class="${collectSort === 'amt' ? 'on' : ''}" onclick="collectSort='amt'; renderUnpaidSummaryList()">금액 큰 순</button><button type="button" class="${collectSort === 'old' ? 'on' : ''}" onclick="collectSort='old'; renderUnpaidSummaryList()">입금 오래된 순</button>${n90 ? `<button type="button" class="${collectSort === '90' ? 'on' : ''}" onclick="collectSort='90'; renderUnpaidSummaryList()">입금 90일 넘은 곳 ${n90}</button>` : ''}</div>`;
   let shown = rows.filter(r => svMatch(r.customer, collectSearch));
   if (collectSort === '90') shown = shown.filter(r => r.bk[3] > 0.5);
   shown.sort(collectSort === 'amt' ? (a, b) => b.unpaid - a.unpaid : (a, b) => (b.oldest || 0) - (a.oldest || 0) || b.unpaid - a.unpaid);
-  const pill = r => r.oldest == null || r.oldest <= 30 ? '' : `<span class="sv-pill ${r.oldest > 90 ? 'r' : 'o'}">${r.oldest}일 지남</span>`;
+  const pill = r => r.oldest == null || r.oldest <= 30 ? '' : `<span class="sv-pill ${r.oldest > 90 ? 'r' : 'o'}">${r.noPay ? `입금 없이 ${r.oldest}일` : `입금 ${r.oldest}일 전`}</span>`;
   const rowHtml = r => {
     const menu = [['원장 보기', `showCustomerLedger(${JSON.stringify(r.customer)})`], ['선수금 받기', `prepayOpen(${JSON.stringify(r.customer)})`], ['미수금 직접 수정', `editCarryoverBalance(${JSON.stringify(r.customer)}, ${r.carryoverId != null ? r.carryoverId : 'null'})`]];
-    return `<div class="sv-row"><div class="n" onclick="showCustomerLedger(${svA(r.customer)})"><b>${esc(r.customer)}</b>${pill(r)}<small>${r.lastPay ? `입금 ${svD(r.lastPay)}` : '입금 기록 없음'}${r.lastSale ? ` · 출고 ${svD(r.lastSale)}` : ''}</small></div>
+    return `<div class="sv-row"><div class="n" onclick="showCustomerLedger(${svA(r.customer)})"><b>${esc(r.customer)}</b>${pill(r)}<small><span style="white-space:nowrap">${r.lastPay ? `마지막 입금 ${svD(r.lastPay)} · ${svN(r.lastPayAmt)}원` : '입금 기록 없음'}</span>${r.lastSale ? ` · <span style="white-space:nowrap">출고 ${svD(r.lastSale)}</span>` : ''}</small></div>
       <span class="v" style="color:var(--danger);">${svN(r.unpaid)}</span><button type="button" class="sv-btn btn-key" onclick="payCustomerUnpaid(${svA(r.customer)})">입금</button>${moreBtn(menu)}</div>`;
   };
   const memoHtml = `<div class="sv-card"><div class="sv-row" style="cursor:pointer;" onclick="collectMemoOpen=!collectMemoOpen; renderUnpaidSummaryList()"><div class="n"><b style="font-size:14px;">거래처 메모 ${depositMemos.length}건</b><small>선수금·약속 같은 메모 (거래처 원장에도 보입니다)</small></div><span style="color:var(--muted);">${collectMemoOpen ? '접기 ▴' : '펼치기 ▾'}</span></div>
