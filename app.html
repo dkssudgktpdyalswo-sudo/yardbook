@@ -2693,7 +2693,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-01-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-01-h"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -9016,17 +9016,18 @@ function rollRowTags(row) { // ⋯ 안에 넣은 것을 접어 둬도 보이게 
   if (row.querySelector('.f-roll-defective').checked) xs.push('불량' + (v('.f-roll-reason').trim() ? ': ' + v('.f-roll-reason').trim() : ''));
   t.innerHTML = row.querySelector('.f-roll-more').classList.contains('hidden') ? xs.map(x => `<span>${esc(x)}</span>`).join('') : '';
 }
-function rollBulkAdd(inp) { // 「52 48 55」 → 절 3개 (빈 줄부터 채움)
-  const block = rollBlockOf(inp); if (!block) return;
+function rollBulkAdd(inp, quiet) { // 「52 48 55」 → 절 3개 (빈 줄부터 채움) · quiet = 「입고 등록」 때 넣기 안 누른 것 자동으로
+  const block = rollBlockOf(inp); if (!block) return false;
   const toks = String(inp.value || '').replace(/[\uFF10-\uFF19]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[yY야드]/g, ' ').split(/[\s,\/+·\u00a0\u3000]+/).filter(Boolean); // 전각 숫자·「y」·특수 공백도
   const nums = toks.map(t => parseFloat(t)).filter(v => !isNaN(v) && v > 0);
-  if (!toks.length) { inp.focus(); return; }
-  if (nums.length !== toks.length) { showToast('숫자만 띄어서 적어 주세요 (예: 52 48 55)'); return; }
+  if (!toks.length) { if (!quiet) inp.focus(); return true; }
+  if (nums.length !== toks.length) { showToast('「여러 절 한 번에」 칸에는 숫자만 띄어서 적어 주세요 (예: 52 48 55)'); inp.focus(); return false; }
   const list = block.querySelector('.f-block-rolls');
   const empties = [...list.querySelectorAll('.f-roll-row')].filter(r => r.querySelector('.f-roll-qty').value.trim() === '');
   for (const q of nums) { const r = empties.shift(); if (r) r.querySelector('.f-roll-qty').value = q; else addRollRowToBlock(list, q); }
   inp.value = ''; rollBlockSum(list);
-  showToast(`${nums.length}절을 넣었습니다`);
+  if (!quiet) showToast(`${nums.length}절을 넣었습니다`);
+  return true;
 }
 function autoDeriveCat(item) {
   const existing = rolls.find(r => String(r.item).trim() === String(item).trim());
@@ -9039,6 +9040,7 @@ function autoDeriveCat(item) {
   return CHOSUNG_LIST.includes(cho) ? cho : first;
 }
 async function saveAdd() {
+  for (const inp of document.querySelectorAll('#f-color-blocks .f-block-bulk')) if (String(inp.value || '').trim() && !rollBulkAdd(inp, true)) return; // 「여러 절 한 번에」에 적고 「넣기」 안 누른 채 등록해도 그 절들 넣음
   const item = document.getElementById('f-item').value.trim();
   if (!item) { showToast('품번을 확인해 주세요'); return; }
   const inDate = fromDateInputValue(document.getElementById('f-date').value) || todayStr();
