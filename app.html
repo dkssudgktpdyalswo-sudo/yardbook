@@ -2662,7 +2662,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-01-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-01-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7311,16 +7311,13 @@ function showColorSuggestions(colorInputEl, itemInputIdOrEl) {
   const colorsFromRolls = rolls.filter(r => String(r.item).trim() === itemVal).map(r => String(r.color).trim());
   const colorsFromSwatch = swatchInfo.filter(s => String(s.item).trim() === itemVal && swHasInfo(s) && s.color != null).map(s => String(s.color).trim());
   const colors = Array.from(new Set([...colorsFromRolls, ...colorsFromSwatch].filter(Boolean))); // 재고에 직접 등록된 컬러(재고 롤 + 스왓치 카드)만 후보로 나옴. 매출/발주/중국발주에 임의로 적은 컬러는 안 나옴. 재고가 0이어도 스왓치 카드가 있으면 계속 나옴
+  const prim = itemSwPrim(itemVal); // 재고 화면과 같은 순서 (S/S 번호 컬러가 많은 품목은 S/S 번호순)
+  const swOfC = (c) => swatchInfo.find(s => String(s.item).trim() === itemVal && s.color != null && String(s.color).trim() === c && (s.order != null || s.orderSpring != null));
   const orderOf = (color) => {
-    const sw = swatchInfo.find(s => String(s.item).trim() === itemVal && s.color != null && String(s.color).trim() === color && s.order != null);
-    if (sw) return sw.order;
+    const o = swBookOrder(swOfC(color), prim);
+    if (o !== Infinity) return o;
     const base = splitKimoColorName(color);
-    if (base != null) {
-      const baseSw = swatchInfo.find(s => String(s.item).trim() === itemVal && s.color != null && String(s.color).trim() === base && s.order != null);
-      if (baseSw) return baseSw.order + 0.5; // 무지 바로 다음에 오도록
-    }
-    const spSw = swatchInfo.find(s => String(s.item).trim() === itemVal && s.color != null && String(s.color).trim() === color && s.orderSpring != null);
-    if (spSw) return 1e6 + spSw.orderSpring; // F/W 번호 없이 S/S 번호만 있는 컬러는 F/W 컬러들 뒤에 S/S 번호순
+    if (base != null) { const bo = swBookOrder(swOfC(base), prim); if (bo !== Infinity) return bo + 0.5; } // 무지 바로 다음에 오도록
     return Infinity;
   };
   colors.sort((a, b) => {
@@ -7522,6 +7519,11 @@ function shiftSwatchBook(item, fld, order, exceptColor) { // 같은 품목 안�
   for (const s of toShift) s[fld] = s[fld] + 1;
   return true;
 }
+function swBookOrder(sw, prim) { // 컬러 순서 번호: 그 품목의 주 책(prim: 'order'=F/W, 'orderSpring'=S/S) 번호 → 없으면 다른 책 번호(주 책 컬러들 뒤) → 없으면 맨 뒤
+  if (!sw) return Infinity; const sec = prim === 'order' ? 'orderSpring' : 'order';
+  return sw[prim] != null ? sw[prim] : (sw[sec] != null ? 1e6 + sw[sec] : Infinity);
+}
+function itemSwPrim(item) { return itemSwSeasonDefault(item) === 'ss' ? 'orderSpring' : 'order'; } // S/S 번호 컬러가 더 많은 품목은 S/S 순서가 기본
 function itemHasSpring(item) { const t = String(item).trim(); return swatchInfo.some(s => String(s.item).trim() === t && s.color != null && s.orderSpring != null); }
 let invSeasonView = {}; // 품목별 보기 상태: {품목키: 'S/S' | 'F/W'} (없으면 전체). 저장은 안 함
 
@@ -7925,17 +7927,17 @@ function renderInv() {
   });
   for (const ig of itemGroups) {
     if (invSortMode === 'swatch') {
+      const prim = itemSwPrim(ig.item); // 전체 보기: 주 책(S/S가 많으면 S/S) 번호순, 다른 책 번호만 있는 컬러는 그 뒤
       const orderOf = (colorName) => {
         const c = ig.colors.find(x => x.color === colorName);
-        return c && c._swatch && c._swatch.order != null ? c._swatch.order : null;
+        return swBookOrder(c && c._swatch, prim);
       };
       const sortInfo = (g) => {
         const kimoBase = splitKimoColorName(g.color);
         const isKimo = kimoBase != null;
-        const baseColor = isKimo ? kimoBase : g.color;
-        let order = g._swatch && g._swatch.order != null ? g._swatch.order : null;
-        if (order == null && isKimo) order = orderOf(baseColor);
-        return { order: order != null ? order : Infinity, isKimo: isKimo ? 1 : 0 };
+        let order = swBookOrder(g._swatch, prim);
+        if (order === Infinity && isKimo) order = orderOf(kimoBase);
+        return { order, isKimo: isKimo ? 1 : 0 };
       };
       ig.colors.sort((a, b) => {
         const ai = sortInfo(a), bi = sortInfo(b);
@@ -9869,13 +9871,10 @@ function renderCost() {
           const kimoBase = splitKimoColorName(colorName);
           const isKimo = kimoBase != null;
           const baseColor = isKimo ? kimoBase : colorName;
-          const swExact = findSwatchFor(c.cat, c.item, colorName);
-          let order = swExact ? swExact.order : null;
-          if (order == null && isKimo) {
-            const swBase = findSwatchFor(c.cat, c.item, baseColor);
-            order = swBase ? swBase.order : null;
-          }
-          return { order: order != null ? order : Infinity, isKimo: isKimo ? 1 : 0 };
+          const prim = itemSwPrim(c.item); // 재고 화면과 같은 순서 (S/S 번호 컬러가 많은 품목은 S/S 번호순)
+          let order = swBookOrder(findSwatchFor(c.cat, c.item, colorName), prim);
+          if (order === Infinity && isKimo) order = swBookOrder(findSwatchFor(c.cat, c.item, baseColor), prim);
+          return { order, isKimo: isKimo ? 1 : 0 };
         };
         const ai = sortInfo(a), bi = sortInfo(b);
         if (ai.order !== bi.order) return ai.order - bi.order;
@@ -12390,12 +12389,13 @@ function catalogUniverse() { // 품목(분류+품목) 단위 목록: [{cat,item,
   }
   const items = [];
   for (const colors of byItem.values()) {
-    const orderOfColor = (name) => { const c = colors.find(x => x.color === name); return c && c.sw && c.sw.order != null ? c.sw.order : null; };
-    const key = (e) => { // 재고 탭과 같은 순서: 스왓치 번호 순, 기모 같은 가공 컬러는 무지 바로 뒤
+    const prim = itemSwPrim(colors[0].item);
+    const orderOfColor = (name) => { const c = colors.find(x => x.color === name); return swBookOrder(c && c.sw, prim); };
+    const key = (e) => { // 재고 탭과 같은 순서: 스왓치 번호 순(S/S 번호가 많은 품목은 S/S 순), 기모 같은 가공 컬러는 무지 바로 뒤
       const kb = splitKimoColorName(e.color);
-      let o = e.sw && e.sw.order != null ? e.sw.order : null;
-      if (o == null && kb != null) o = orderOfColor(kb);
-      return { o: o != null ? o : Infinity, k: kb != null ? 1 : 0 };
+      let o = swBookOrder(e.sw, prim);
+      if (o === Infinity && kb != null) o = orderOfColor(kb);
+      return { o, k: kb != null ? 1 : 0 };
     };
     colors.sort((a, b) => { const x = key(a), y = key(b); if (x.o !== y.o) return x.o - y.o; if (x.k !== y.k) return x.k - y.k; return a.color.localeCompare(b.color, 'ko'); });
     items.push({ cat: colors[0].cat, item: colors[0].item, colors, mix: fiGet(colors[0].item).mix || mixMap.get(normalizeNameForMatch(colors[0].item)) || '' }); // 혼용률: 홍보에서 적은 값 > 원가표 값
@@ -20480,7 +20480,8 @@ function poIndex() { // 화면을 여는 순간의 재고·이월·오는 중·3
   return items;
 }
 function poSortedColors(it) {
-  return [...it.colors.values()].sort((a, b) => { const ao = a.sw && a.sw.order != null ? a.sw.order : Infinity, bo = b.sw && b.sw.order != null ? b.sw.order : Infinity; if (ao !== bo) return ao - bo; const an = poColorNo(a.color), bn = poColorNo(b.color); if (an != null && bn != null && +an !== +bn) return +an - +bn; if ((an != null) !== (bn != null)) return an != null ? -1 : 1; return a.color.localeCompare(b.color, 'ko'); });
+  const anySw = [...it.colors.values()].find(r => r.sw); const prim = anySw ? itemSwPrim(anySw.sw.item) : 'order'; // 재고 화면과 같은 순서 (S/S 번호 컬러가 많은 품목은 S/S 번호순)
+  return [...it.colors.values()].sort((a, b) => { const ao = swBookOrder(a.sw, prim), bo = swBookOrder(b.sw, prim); if (ao !== bo) return ao - bo; const an = poColorNo(a.color), bn = poColorNo(b.color); if (an != null && bn != null && +an !== +bn) return +an - +bn; if ((an != null) !== (bn != null)) return an != null ? -1 : 1; return a.color.localeCompare(b.color, 'ko'); });
 }
 function poLastUnit(item) { // 그 품번을 지난번에 무슨 단위로 시켰는지 (없으면 절)
   const last = chinaOrders.filter(o => String(o.item).trim() === item && parseChinaQtyForAutoMatch(o.qty)).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.id - a.id))[0];
