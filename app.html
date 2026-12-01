@@ -403,6 +403,29 @@
   .sv-card > .sv-row:first-child, .sv-card > .rp-ct + .sv-row { border-top: none; }
   .sv-row .n { flex: 1; min-width: 0; cursor: pointer; }
   .sv-row .n b { font-size: 15px; font-weight: 600; }
+  #ledger-table-wrap .lg-day td { padding: 8px 6px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; }
+  #ledger-table-wrap .lg-day td.lg-c { padding: 9px 4px; } #ledger-table-wrap .lg-dt { white-space: nowrap; }
+  #ledger-table-wrap .lg-n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } #ledger-table-wrap .lg-b { font-weight: 600; }
+  .lg-ln { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; line-height: 1.45; } .lg-ln + .lg-ln { border-top: 1px dashed #ece7de; padding-top: 3px; margin-top: 2px; }
+  .lg-ln.ck { cursor: pointer; } .lg-ln.ck:hover .lg-d { text-decoration: underline; text-decoration-color: #c9c2b5; }
+  .lg-ln small { color: var(--muted); font-size: 11px; } .lg-a { font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lg-pay { font-size: 10px; color: #2f6b46; text-decoration: underline; cursor: pointer; }
+  .lg-d { flex: 1; min-width: 0; } .lg-ln.in .lg-d { color: #1a56db; } .lg-a { color: var(--muted); }
+  @media (max-width: 640px) { /* 휴대폰: 날짜 줄 = 날짜 · 잔액, 밑에 건별 내용, 맨 밑에 그날 매출·입금 합계 */
+    #ledger-table-wrap table, #ledger-table-wrap thead, #ledger-table-wrap tbody, #ledger-table-wrap tfoot { display: block; }
+    #ledger-table-wrap thead tr { display: flex; align-items: center; gap: 6px; } #ledger-table-wrap thead th:not(:first-child) { display: none; }
+    #ledger-table-wrap thead tr::after { content: '날짜별 · 건을 누르면 수정'; font-size: 12px; color: var(--muted); }
+    #ledger-table-wrap tbody tr:not(.lg-day), #ledger-table-wrap tfoot tr { display: flex; justify-content: space-between; }
+    #ledger-table-wrap tr.lg-day { display: grid; grid-template-columns: 26px 1fr auto auto; grid-template-areas: "c dt dt b" "c tx tx tx" "c . s p"; border-bottom: 1px solid var(--border); padding: 6px 0; }
+    #ledger-table-wrap tr.lg-day > td { border: 0; padding: 2px 4px; }
+    #ledger-table-wrap .lg-c { grid-area: c; } #ledger-table-wrap .lg-dt { grid-area: dt; font-weight: 700; } #ledger-table-wrap .lg-tx { grid-area: tx; }
+    #ledger-table-wrap .lg-s { grid-area: s; font-size: 12px; } #ledger-table-wrap .lg-p { grid-area: p; font-size: 12px; } #ledger-table-wrap .lg-b { grid-area: b; }
+    #ledger-table-wrap .lg-s:not(:empty)::before { content: '매출 '; color: var(--muted); font-weight: 400; }
+    #ledger-table-wrap .lg-p:not(:empty)::before { content: '입금 '; color: var(--muted); font-weight: 400; }
+    #ledger-table-wrap .lg-b::before { content: '잔액 '; color: var(--muted); font-weight: 400; font-size: 12px; }
+    #ledger-table-wrap .lg-s:empty, #ledger-table-wrap .lg-p:empty { display: none; }
+    #ledger-table-wrap tr.lg-day:has(.lg-p:empty) .lg-s { grid-column: 3 / 5; }
+  }
   .sv-row .n small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
   .sv-row .n small.sv-lp { font-size: 11px; } .sv-lp-in { color: var(--btn-key-text); font-weight: 600; white-space: nowrap; }
   .sv-row .v { font-weight: 800; white-space: nowrap; font-size: 14.5px; }
@@ -2662,7 +2685,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-01-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-01-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -15698,8 +15721,8 @@ function renderCustomerLedgerView() {
       ${outMenuBtn('명세서', [['고른 줄 인쇄', 'printCurrentLedgerStatement()'], ['이 기간 인쇄', 'printLedgerPeriod()'], ['이 기간 ' + kakaoLbl(), "printLedgerPeriod('share')"]], '').replace('style=""', 'class="sv-act"')}
     </div>
     <div class="selall" style="margin:2px 0 10px;">
-      <button type="button" onclick="document.querySelectorAll('.ledger-print-check').forEach(cb=>cb.checked=true)">전체 선택</button>
-      <button type="button" onclick="document.querySelectorAll('.ledger-print-check').forEach(cb=>cb.checked=false)">전체 해제</button>
+      <button type="button" onclick="document.querySelectorAll('.ledger-print-check, .ledger-day-check').forEach(cb=>cb.checked=true)">전체 선택</button>
+      <button type="button" onclick="document.querySelectorAll('.ledger-print-check, .ledger-day-check').forEach(cb=>cb.checked=false)">전체 해제</button>
       <label class="cnt" style="display:flex;align-items:center;gap:4px;"><input type="checkbox" id="ledger-print-add-tax" style="width:auto;"> 부가세 포함해서 인쇄</label>
     </div>`;
   list.appendChild(controls);
@@ -16489,8 +16512,8 @@ async function renderCustomerLedgerTable() {
   }
 
   const _ledgerCover = creditCoverFor(t_c); // 선수금으로 덮인 매출엔 「입금」 안 보임
-  const rowsHtml = rowsInRange.map(ev => {
-    const running = ev._balance; // 화면에 보여줄 줄만 골랐을 뿐, 잔액 자체는 전체 흐름 기준 그대로 씀
+  // 날짜별로 한 줄: 그날 매출(추가금·공제·반품·불량 포함) 합계 · 입금 합계 · 그날 끝 잔액. 건별 내용은 줄 안에 작게 (누르면 그 건 수정)
+  const lineHtml = (ev, many) => {
     const color = (ev.type === '매출' || ev.type === '공제') ? '#c0392b' : (ev.type === '입금' ? '#1a56db' : '#a15c1e');
     const clickable = ev.id != null || (ev.refs && ev.refs.length > 0) || !!ev.discIds;
     let clickHandler = '';
@@ -16498,18 +16521,28 @@ async function renderCustomerLedgerTable() {
     else if (ev.type === '입금') clickHandler = `editMergedPaymentGroup('${escJsonAttr(ev.refs)}')`;
     else if (ev.type === '공제') clickHandler = ev.discIds ? 'event.stopPropagation(); openMoreMenu(this)' : `editDiscountEntry(${ev.id})`;
     else clickHandler = `openReturnDefectEditModal(${ev.id})`;
-    const clickAttr = clickable ? `onclick="${clickHandler}" style="cursor:pointer;"${ev.discIds ? ` data-menu="${escJsonAttr(ev.discIds.map(x => [`${x.label} · ${Math.abs(x.amount).toLocaleString()}원 공제 고치기`, `editDiscountEntry(${x.id})`]))}"` : ''}` : '';
-    const printable = ev.id != null || (ev.type === '입금' && ev.refs && ev.refs.length > 0); // 매출/반품/불량/입금 모두 체크로 인쇄 포함 여부 선택
-    const checkboxHtml = ev.id != null
-      ? `<input type="checkbox" class="ledger-print-check" data-entry-id="${ev.id}" checked style="width:auto;">`
-      : (printable ? `<input type="checkbox" class="ledger-print-check" data-refs="${escJsonAttr(ev.refs)}" checked style="width:auto;">` : '');
-    return `<tr ${clickAttr}>
-      <td style="padding:8px 4px; border-bottom:1px solid var(--border);" onclick="event.stopPropagation();">${checkboxHtml}</td>
-      <td style="padding:8px 6px; border-bottom:1px solid var(--border); font-size:13px;">${esc(ev.date)}</td>
-      <td style="padding:8px 6px; border-bottom:1px solid var(--border); font-size:13px; color:${color}; font-weight:600;">${esc(ev.type)}</td>
-      <td style="padding:8px 6px; border-bottom:1px solid var(--border); font-size:13px;">${esc(ev.desc)}${ev.detail ? `<div style="font-size:11px; color:var(--muted); margin-top:2px;">${esc(ev.detail)}</div>` : ''}${clickable ? ' <span style="font-size:10px;color:var(--primary-dark);text-decoration:underline;">수정</span>' : ''}${(ev.type === '매출' && ev.id != null && getEntryRemainingSafe(ev.id) > (_ledgerCover.get(ev.id) || 0) + 0.001) ? ` <span onclick="event.stopPropagation(); recordPayment(${ev.id})" style="font-size:10px;color:#2f6b46;text-decoration:underline;cursor:pointer;">입금</span>` : ''}</td>
-      <td style="padding:8px 6px; border-bottom:1px solid var(--border); font-size:13px; text-align:right; color:${color};">${ev.amount < 0 ? '-' : ''}${Math.abs(ev.amount).toLocaleString()}</td>
-      <td style="padding:8px 6px; border-bottom:1px solid var(--border); font-size:13px; text-align:right; font-weight:600;${running < 0 ? ' color:#1a56db;' : ''}">${running.toLocaleString()}</td>
+    const clickAttr = clickable ? ` onclick="${clickHandler}"${ev.discIds ? ` data-menu="${escJsonAttr(ev.discIds.map(x => [`${x.label} · ${Math.abs(x.amount).toLocaleString()}원 공제 고치기`, `editDiscountEntry(${x.id})`]))}"` : ''}` : '';
+    const tag = (ev.type === '매출' || ev.type === '입금') ? '' : `<b style="color:${color};">${esc(ev.type)}</b> `;
+    const payBtn = (ev.type === '매출' && ev.id != null && getEntryRemainingSafe(ev.id) > (_ledgerCover.get(ev.id) || 0) + 0.001) ? ` <span onclick="event.stopPropagation(); recordPayment(${ev.id})" class="lg-pay">입금</span>` : '';
+    return `<div class="lg-ln${clickable ? ' ck' : ''}${ev.type === '입금' ? ' in' : ''}"${clickAttr}><span class="lg-d">${tag}${esc(ev.type === '입금' || ev.type === '공제' ? ev.desc.replace(/^공제처리/, '공제') : ev.desc)}${ev.detail && ev.type !== '공제' ? ` <small>${esc(ev.detail)}</small>` : (ev.type === '공제' && ev.detail ? ` <small>${esc(ev.detail)}</small>` : '')}${payBtn}</span>${many ? `<span class="lg-a">${ev.amount < 0 ? '-' : ''}${Math.abs(ev.amount).toLocaleString()}</span>` : ''}</div>`;
+  };
+  const dayGroups = [];
+  for (const ev of rowsInRange) { const g = dayGroups[dayGroups.length - 1]; if (g && g.date === ev.date) g.evs.push(ev); else dayGroups.push({ date: ev.date, evs: [ev] }); }
+  const r2 = n => Math.round(n * 100) / 100;
+  const rowsHtml = dayGroups.map(g => {
+    const sale = g.evs.filter(ev => ev.type !== '입금'), pay = g.evs.filter(ev => ev.type === '입금');
+    const saleSum = r2(sale.reduce((t, ev) => t + ev.amount, 0)), paySum = r2(-pay.reduce((t, ev) => t + ev.amount, 0));
+    const running = g.evs[g.evs.length - 1]._balance; // 그날 마지막 잔액 (전체 흐름 기준)
+    const many = g.evs.length > 1;
+    const seenId = new Set();
+    const checks = g.evs.filter(ev => ev.id == null || (!seenId.has(ev.id) && seenId.add(ev.id))).map(ev => ev.id != null ? `<input type="checkbox" class="ledger-print-check" data-entry-id="${ev.id}" checked hidden>` : (ev.type === '입금' && ev.refs && ev.refs.length ? `<input type="checkbox" class="ledger-print-check" data-refs="${escJsonAttr(ev.refs)}" checked hidden>` : '')).join('');
+    return `<tr class="lg-day">
+      <td class="lg-c" onclick="event.stopPropagation();">${checks ? `<input type="checkbox" class="ledger-day-check" checked onchange="this.parentNode.querySelectorAll('.ledger-print-check').forEach(cb => cb.checked = this.checked)" style="width:auto;">${checks}` : ''}</td>
+      <td class="lg-dt">${esc(g.date)}</td>
+      <td class="lg-tx">${g.evs.map(ev => lineHtml(ev, many)).join('')}</td>
+      <td class="lg-n lg-s" style="color:${saleSum < 0 ? '#a15c1e' : '#c0392b'};">${sale.length ? `${saleSum < 0 ? '-' : ''}${Math.abs(saleSum).toLocaleString()}` : ''}</td>
+      <td class="lg-n lg-p" style="color:#1a56db;">${pay.length ? paySum.toLocaleString() : ''}</td>
+      <td class="lg-n lg-b"${running < 0 ? ' style="color:#1a56db;"' : ''}>${running.toLocaleString()}</td>
     </tr>`;
   }).join('');
   const endBalance = rowsInRange.length > 0 ? rowsInRange[rowsInRange.length - 1]._balance : openingBalance; // 화면에 보이는 마지막 줄 기준 잔액
@@ -16518,11 +16551,11 @@ async function renderCustomerLedgerTable() {
     <table style="width:100%; border-collapse:collapse;">
       <thead>
         <tr style="background:#f1eee7;">
-          <th style="padding:8px 4px; font-size:13px; text-align:center;"><input type="checkbox" checked onchange="document.querySelectorAll('.ledger-print-check').forEach(cb=>cb.checked=this.checked)" style="width:auto;"></th>
+          <th style="padding:8px 4px; font-size:13px; text-align:center;"><input type="checkbox" checked onchange="document.querySelectorAll('.ledger-print-check, .ledger-day-check').forEach(cb=>cb.checked=this.checked)" style="width:auto;"></th>
           <th style="padding:8px 6px; font-size:13px; text-align:left;">날짜</th>
-          <th style="padding:8px 6px; font-size:13px; text-align:left;">구분</th>
           <th style="padding:8px 6px; font-size:13px; text-align:left;">내용</th>
-          <th style="padding:8px 6px; font-size:13px; text-align:right;">금액</th>
+          <th style="padding:8px 6px; font-size:13px; text-align:right;">매출</th>
+          <th style="padding:8px 6px; font-size:13px; text-align:right;">입금</th>
           <th style="padding:8px 6px; font-size:13px; text-align:right;">잔액</th>
         </tr>
       </thead>
