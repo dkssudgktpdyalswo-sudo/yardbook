@@ -896,6 +896,7 @@
     .pcv-row.pcv-c.open { background: #f4f8fb; }
     .pcv-row.pcv-c.cc-empty { opacity: .55; }
     .pcv-row .swatch-num, .pcv-row .swatch-nums { margin: 0; }
+    .pcv-row .swatch-nums.two { flex-direction: column; gap: 2px; } .pcv-row .swatch-nums.two .swatch-num { width: 26px; height: 26px; font-size: 11px; }
     .pcv-notes { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; line-height: 1.35; }
     .pcv-notes .inv-cost-line { margin: 0; }
     .pcv-pend { color: #2f6b46; font-weight: 600; font-size: 11.5px; }
@@ -2661,7 +2662,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-01-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-01-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7335,8 +7336,8 @@ function showColorSuggestions(colorInputEl, itemInputIdOrEl) {
   for (const c of colors) {
     const sw = swatchInfo.find(s => String(s.item).trim() === itemVal && s.color != null && String(s.color).trim() === c);
     if (hasSpring) { // S/S 번호가 있는 품목: 재고 화면처럼 S/S(파랑)·F/W(밤색) 번호를 같이 보여줌, 없는 쪽은 '-'
-      const ss = sw && sw.orderSpring != null ? dot(sw.orderSpring, '#2f8f6b', '#fff') : dot('-', '#e2ddd4', 'var(--muted)');
-      const fw = sw && sw.order != null ? dot(sw.order, 'var(--primary)', '#fff') : dot('-', '#e2ddd4', 'var(--muted)');
+      const ss = sw && sw.orderSpring != null ? dot(sw.orderSpring, '#2f8f6b', '#fff') : '';
+      const fw = sw && sw.order != null ? dot(sw.order, 'var(--primary)', '#fff') : (ss ? '' : dot('-', '#e2ddd4', 'var(--muted)'));
       labelHtmlMap[c] = `<span style="display:inline-flex;border-radius:9px;overflow:hidden;margin-right:7px;vertical-align:middle;">${ss}${fw}</span>`; // 반반: 왼쪽 S/S(초록) · 오른쪽 F/W(파랑)
     } else if (sw && sw.order != null) labelMap[c] = sw.order;
   }
@@ -8169,10 +8170,11 @@ function invSeasonColors(ig, ik) { // 품목 안 컬러 순서 (S/S·F/W 보기�
   }
   return { hasSpring, seasonView, viewColors };
 }
-function invSwNumHtml(sw, hasSpring, seasonView) { // 컬러 앞 스왓치 번호 (S/S·F/W 두 가지 번호가 있는 품목은 두 칸)
-  return hasSpring
-    ? `<div class="swatch-nums">${seasonView !== 'F/W' ? (sw && sw.orderSpring != null ? `<div class="swatch-num swatch-num-ss" title="S/S 스왓치 ${sw.orderSpring}번">${sw.orderSpring}</div>` : `<div class="swatch-num swatch-num-empty">-</div>`) : ''}${seasonView !== 'S/S' ? (sw && sw.order != null ? `<div class="swatch-num swatch-num-fall" title="F/W 스왓치 ${sw.order}번">${sw.order}</div>` : `<div class="swatch-num swatch-num-empty">-</div>`) : ''}</div>`
-    : (sw && sw.order != null ? `<div class="swatch-num">${sw.order}</div>` : `<div class="swatch-num swatch-num-empty">-</div>`);
+function invSwNumHtml(sw, hasSpring, seasonView) { // 컬러 앞 스왓치 번호: 있는 번호만 (S/S 초록 · F/W 파랑). 둘 다 있으면 두 개, 하나도 없으면 「-」 하나
+  if (!hasSpring) return sw && sw.order != null ? `<div class="swatch-num">${sw.order}</div>` : `<div class="swatch-num swatch-num-empty">-</div>`;
+  const ss = seasonView !== 'F/W' && sw && sw.orderSpring != null ? `<div class="swatch-num swatch-num-ss" title="S/S 스왓치 ${sw.orderSpring}번">${sw.orderSpring}</div>` : '';
+  const fw = seasonView !== 'S/S' && sw && sw.order != null ? `<div class="swatch-num swatch-num-fall" title="F/W 스왓치 ${sw.order}번">${sw.order}</div>` : '';
+  return `<div class="swatch-nums${ss && fw ? ' two' : ''}">${ss}${fw || (ss ? '' : '<div class="swatch-num swatch-num-empty">-</div>')}</div>`;
 }
 // ===== 가공 보내기 (기모·워싱 등): 재고 절을 지우지 않고 「가공 중」으로 옮겼다가, 돌아오면 「가공 입고」로 절마다 실마수를 넣어 새 컬러(품번)로 =====
 // settings.procs: [{ id, cat, item, color, toItem, toColor, procId, procName, fee(원/y, 보낸 마수 기준), lossPct, vendor, sentDate, rolls:[보낸 절 그대로], back:[], status:'out'|'done'|'cancel', by }]
@@ -8707,6 +8709,12 @@ function blockCostHint(el) {
   const std = item && color ? getCostPerYard(item.trim(), color) : null;
   h.textContent = `모든 절 y당 ${Math.round(v).toLocaleString()}원${std != null ? ` (원가표 ${Math.round(std).toLocaleString()}원)` : ''} · 이 원가로 넣은 절은 운임 정산에서 빠집니다`;
 }
+function itemSwSeasonDefault(item) { // 새 컬러 스왓치 순번 기본 책: 그 품목에 S/S 번호 컬러가 F/W 번호 컬러보다 많으면 S/S
+  const t = String(item || '').trim(); if (!t) return 'fw';
+  let ss = 0, fw = 0; for (const x of swatchInfo) if (String(x.item).trim() === t && x.color != null) { if (x.orderSpring != null) ss++; if (x.order != null) fw++; }
+  return ss > fw ? 'ss' : 'fw';
+}
+function blockSwSeasonDefault(el) { const sel = el.closest('.f-color-block').querySelector('.f-block-swseason'); if (sel && !sel.dataset.touched) sel.value = itemSwSeasonDefault((document.getElementById('f-item') || {}).value); }
 function addColorBlock(colorVal) {
   colorBlockSeq++;
   const listEl = document.getElementById('f-color-blocks');
@@ -8722,7 +8730,7 @@ function addColorBlock(colorVal) {
     <div class="f-block-stock-info hidden" style="font-size:12px; color:var(--primary-dark); background:#eef3f8; border-radius:8px; padding:6px 8px; margin-top:6px;"></div>
     <div class="row2" style="margin-top:6px;">
       <div><label style="font-size:12px;">중국품번 (선택)</label><input type="text" class="f-block-chinacode" placeholder="예: A-1234"></div>
-      <div><label style="font-size:12px;">스왓치 순번 (선택)</label><input type="number" min="1" class="f-block-swatch" placeholder="예: 8"></div>
+      <div><label style="font-size:12px;">스왓치 순번 (선택)</label><div style="display:flex; gap:6px;"><select class="f-block-swseason" style="flex:none; width:74px;" onchange="this.dataset.touched='1'"><option value="fw">F/W</option><option value="ss">S/S</option></select><input type="number" min="1" class="f-block-swatch" placeholder="예: 8" style="flex:1; min-width:0;" onfocus="blockSwSeasonDefault(this)" oninput="blockSwSeasonDefault(this)"></div></div>
     </div>
     <div class="f-block-form-wrap" style="display:none; margin-top:6px;"><label style="font-size:12px;">단가</label><select class="f-block-form"><option value="">발주대로 (발주 없으면 절 단가)</option><option value="roll">절 단가</option><option value="cut">컷 단가</option></select></div>
     <div class="cost-ui" style="margin-top:6px;"><label style="font-size:12px;">입고 원가 (원/y)</label>
@@ -9088,15 +9096,11 @@ async function saveAdd() {
       let sw = findExactSwatch(cat, item, color);
       if (swatchRaw !== '') {
         const order = parseInt(swatchRaw);
-        const conflict = swatchInfo.some(s => String(s.item).trim() === String(item).trim() && s.order === order && String(s.color).trim() !== String(color).trim());
-        if (conflict) {
-          const t_item = String(item).trim();
-          const toShift = swatchInfo.filter(s => String(s.item).trim() === t_item && s.order != null && s.order >= order && String(s.color).trim() !== String(color).trim());
-          toShift.sort((a, b) => b.order - a.order);
-          for (const s of toShift) s.order = s.order + 1;
-        }
+        const seaEl = block.querySelector('.f-block-swseason');
+        const fld = (seaEl && seaEl.dataset.touched ? seaEl.value : itemSwSeasonDefault(item)) === 'ss' ? 'orderSpring' : 'order'; // S/S 책 번호 / F/W 책 번호
+        shiftSwatchBook(item, fld, order, color); // 같은 책 안에서 겹치면 뒤 번호들 한 칸씩 밀기 (다른 책은 안 건드림)
         if (!sw) { sw = { id: nextSwatchId++, cat, item, color, order: null, chinaCode: null }; swatchInfo.push(sw); }
-        sw.order = order;
+        sw[fld] = order;
       }
       if (chinaRaw !== '') {
         if (!sw) { sw = { id: nextSwatchId++, cat, item, color, order: null, chinaCode: null }; swatchInfo.push(sw); }
