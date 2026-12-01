@@ -405,7 +405,7 @@
   .sv-row .n b { font-size: 15px; font-weight: 600; }
   #ledger-table-wrap .lg-day td { padding: 8px 6px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; }
   #ledger-table-wrap .lg-day td.lg-c { padding: 9px 4px; } #ledger-table-wrap .lg-dt { white-space: nowrap; }
-  #ledger-table-wrap .lg-n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } #ledger-table-wrap .lg-b { font-weight: 600; }
+  #ledger-table-wrap .lg-n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; vertical-align: bottom !important; } /* 그날 합계·잔액은 그날 마지막 건 높이에 */ #ledger-table-wrap .lg-b { font-weight: 600; }
   .lg-ln { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; line-height: 1.45; } .lg-ln + .lg-ln { border-top: 1px dashed #ece7de; padding-top: 3px; margin-top: 2px; }
   .lg-ln.ck { cursor: pointer; } .lg-ln.ck:hover .lg-d { text-decoration: underline; text-decoration-color: #c9c2b5; }
   .lg-ln small { color: var(--muted); font-size: 11px; } .lg-a { font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -416,7 +416,7 @@
     #ledger-table-wrap thead tr { display: flex; align-items: center; gap: 6px; } #ledger-table-wrap thead th:not(:first-child) { display: none; }
     #ledger-table-wrap thead tr::after { content: '날짜별 · 건을 누르면 수정'; font-size: 12px; color: var(--muted); }
     #ledger-table-wrap tbody tr:not(.lg-day), #ledger-table-wrap tfoot tr { display: flex; justify-content: space-between; }
-    #ledger-table-wrap tr.lg-day { display: grid; grid-template-columns: 26px 1fr auto auto; grid-template-areas: "c dt dt b" "c tx tx tx" "c . s p"; border-bottom: 1px solid var(--border); padding: 6px 0; }
+    #ledger-table-wrap tr.lg-day { display: grid; grid-template-columns: 26px 1fr auto auto; grid-template-areas: "c dt dt dt" "c tx tx tx" "c s p b"; border-bottom: 1px solid var(--border); padding: 6px 0; }
     #ledger-table-wrap tr.lg-day > td { border: 0; padding: 2px 4px; }
     #ledger-table-wrap .lg-c { grid-area: c; } #ledger-table-wrap .lg-dt { grid-area: dt; font-weight: 700; } #ledger-table-wrap .lg-tx { grid-area: tx; }
     #ledger-table-wrap .lg-s { grid-area: s; font-size: 12px; } #ledger-table-wrap .lg-p { grid-area: p; font-size: 12px; } #ledger-table-wrap .lg-b { grid-area: b; }
@@ -424,7 +424,7 @@
     #ledger-table-wrap .lg-p:not(:empty)::before { content: '입금 '; color: var(--muted); font-weight: 400; }
     #ledger-table-wrap .lg-b::before { content: '잔액 '; color: var(--muted); font-weight: 400; font-size: 12px; }
     #ledger-table-wrap .lg-s:empty, #ledger-table-wrap .lg-p:empty { display: none; }
-    #ledger-table-wrap tr.lg-day:has(.lg-p:empty) .lg-s { grid-column: 3 / 5; }
+    #ledger-table-wrap tr.lg-day > td.lg-s, #ledger-table-wrap tr.lg-day > td.lg-p, #ledger-table-wrap tr.lg-day > td.lg-b { padding-top: 5px; }
   }
   .sv-row .n small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
   .sv-row .n small.sv-lp { font-size: 11px; } .sv-lp-in { color: var(--btn-key-text); font-weight: 600; white-space: nowrap; }
@@ -504,10 +504,11 @@
   .proc-chip { color: var(--primary-dark); background: #e6eef4; border-radius: 6px; padding: 1px 6px; font-weight: 700; font-size: 12px; }
   .proc-stat { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .proc-lh { font-weight: 800; margin: 12px 2px -2px; font-size: 14px; } .proc-done { font-size: 12.5px; color: var(--muted); padding: 4px 2px; }
-  .proc-rr { display: grid; grid-template-columns: minmax(0, 1fr) 96px 78px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid #f1ede6; font-size: 14px; }
+  .proc-rr { display: grid; grid-template-columns: minmax(0, 1fr) 90px 86px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid #f1ede6; font-size: 14px; }
   .proc-rr.hd { font-size: 11.5px; color: var(--muted); font-weight: 700; } .proc-rr.hd span:not(:first-child) { text-align: right; }
   .proc-rr label { display: flex; gap: 6px; align-items: center; } .proc-rr label input { width: auto; margin: 0; } .proc-rr small { color: var(--muted); font-size: 11.5px; }
-  .proc-rr .rx-in { margin: 0; text-align: right; padding: 7px 9px; } .proc-rr .c { text-align: right; font-weight: 700; color: var(--primary-dark); font-size: 13px; } .proc-rr .w { color: var(--muted); font-size: 12.5px; text-align: right; } .proc-rr.off { opacity: .7; }
+  .proc-all { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); margin: 10px 0 2px; } .proc-all .rx-in { width: 96px; margin: 0; padding: 6px 8px; text-align: right; }
+  .proc-rr .rx-in { margin: 0; text-align: right; padding: 7px 9px; } .proc-rr .pr-cost { font-weight: 700; color: var(--primary-dark); font-size: 13px; padding: 7px 6px; } .proc-rr .pr-cost.set { background: #fff7e6; border-color: #e0b469; } .proc-rr .c { text-align: right; font-weight: 700; color: var(--primary-dark); font-size: 13px; } .proc-rr .w { color: var(--muted); font-size: 12.5px; text-align: right; } .proc-rr.off { opacity: .7; }
   .rx-smp { background: #f4f0fc; border: 1.5px solid #cbbdf0; border-radius: 10px; padding: 8px 10px; margin-top: 10px; } .rx-smp .rx-in { margin-top: 6px; }
   .rx-wh { font-size: 13px; background: #efe9f7; color: #4e3a78; border-radius: 8px; padding: 8px 10px; margin: 10px 0 0; font-weight: 600; line-height: 1.55; } .rx-wh small { font-weight: 500; }
   .rx-l { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 5px; font-weight: 600; }
@@ -2685,7 +2686,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-01-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-01-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -8315,21 +8316,28 @@ function procRecvRender() {
   const money = canSeeCost();
   const rows = b.rolls.map((r, i) => { const R = _pr.rows[i]; const q = parseFloat(R.qty); const c = R.on && money ? procCostOf(b, r, _pr.fee, q) : null;
     return `<div class="proc-rr${R.on ? '' : ' off'}"><label><input type="checkbox" ${R.on ? 'checked' : ''} onchange="_pr.rows[${i}].on=this.checked; procRecvRender()"> 탕${r.tang} · ${r.qty}y${r.inDate ? ` <small>${esc(String(r.inDate).slice(3))} 입고</small>` : ''}</label>
-      ${R.on ? `<input class="rx-in" type="number" step="0.1" inputmode="decimal" value="${escH(R.qty)}" oninput="_pr.rows[${i}].qty=this.value; procRecvSum()"><span class="c" id="pr-c-${i}">${c != null ? Math.round(c).toLocaleString() + '원' : (money ? '<small>원가표 없음</small>' : '')}</span>` : '<span class="w">아직 안 옴</span><span></span>'}</div>`; }).join('');
+      ${R.on ? `<input class="rx-in" type="number" step="0.1" inputmode="decimal" value="${escH(R.qty)}" oninput="_pr.rows[${i}].qty=this.value; procRecvSum()">${money ? `<input class="rx-in pr-cost${R.cost != null ? ' set' : ''}" id="pr-c-${i}" type="number" step="1" inputmode="numeric" value="${escH(R.cost != null ? R.cost : (c != null ? Math.round(c) : ''))}" placeholder="원가" title="원가 (원/y) · 고치면 이 값으로 들어갑니다" oninput="procRecvCost(${i}, this.value)">` : '<span></span>'}` : '<span class="w">아직 안 옴</span><span></span>'}</div>`; }).join('');
   box.innerHTML = `<div class="rx-top"><h3>가공 입고 · ${esc(b.color)} → ${String(b.toItem) !== String(b.item) ? esc(b.toItem) + ' ' : ''}${esc(b.toColor)}</h3><button type="button" class="rx-close" onclick="procClose()" aria-label="닫기">✕</button></div>
     <div class="rx-help">${esc(b.item)} · ${esc(b.procName)}${b.vendor ? ' · ' + esc(b.vendor) : ''} · ${esc(scDateLabel(b.sentDate))} 보냄 · 돌아온 실마수를 절마다 넣어 주세요 (로스 ${b.lossPct || 0}%로 미리 채움)</div>
     <label class="rx-l">받은 날</label><input class="rx-in" type="date" value="${escH(_pr.date)}" max="${escH(rxYmd(todayStr()))}" onchange="_pr.date=this.value">
     ${money ? (procTargetCost(b) != null ? `<div class="rx-note" style="margin-left:0;margin-top:10px;">원가표 「${esc(b.toColor)}」 원가 <b>${Math.round(procTargetCost(b)).toLocaleString()}원/y</b> 기준 · 로스 ${b.lossPct || 0}%대로 오면 그대로, 더 줄면 그만큼 올라갑니다</div>`
       : `<label class="rx-l">가공비 (원/y · 보낸 원단 기준)</label><input class="rx-in" type="number" step="1" value="${escH(_pr.fee != null ? _pr.fee : '')}" placeholder="모르면 비움" oninput="_pr.fee=this.value===''?null:parseFloat(this.value); procRecvSum()"><div class="rx-note" style="margin-left:0;">원가표에 「${esc(b.toColor)}」 원가가 없어서 (원래 원가 + 가공비) × 보낸 마수 ÷ 돌아온 마수로 계산합니다</div>`) : ''}
+    ${money ? `<div class="proc-all">모든 절 같은 원가로 <input class="rx-in" type="number" step="1" inputmode="numeric" placeholder="원/y" oninput="procRecvCostAll(this.value)"></div><div class="proc-all" style="margin-top:0;"><small>절마다 원가 칸을 직접 고쳐도 됩니다(노란색). 비우면 자동 계산으로 돌아갑니다.</small></div>` : ''}
     <div class="proc-rr hd"><span>보낸 절</span><span>돌아온 실마수</span><span>${money ? '원가/y' : ''}</span></div>${rows}
     <div class="rx-sum" id="pr-sum"></div>
     <div class="rx-acts"><button type="button" class="ui-btn ui-btn-sub" onclick="procClose()">닫기</button><button type="button" class="ui-btn ui-btn-main" id="pr-save" onclick="procRecv()">가공 입고</button></div>`;
   procRecvSum();
 }
+function procRecvCost(i, v) { // 가공 입고 원가 직접 고치기: 비우면 다시 자동 계산
+  const R = _pr && _pr.rows[i]; if (!R) return;
+  const n = parseFloat(v); R.cost = v === '' || !(n >= 0) ? null : Math.round(n * 100) / 100;
+  const el = document.getElementById('pr-c-' + i); if (el) el.classList.toggle('set', R.cost != null);
+}
+function procRecvCostAll(v) { if (!_pr) return; _pr.rows.forEach((R, i) => { if (!R.on) return; procRecvCost(i, v); const el = document.getElementById('pr-c-' + i); if (el && v !== '') el.value = v; }); if (v === '') { _pr.rows.forEach(R => { R.cost = null; }); procRecvSum(); } }
 function procRecvSum() {
   const b = procList().find(x => x.id === (_pr && _pr.id)); const el = document.getElementById('pr-sum'); if (!b || !el) return;
   let sent = 0, back = 0, n = 0, bad = 0;
-  b.rolls.forEach((r, i) => { const R = _pr.rows[i]; if (!R.on) return; const q = parseFloat(R.qty); n++; sent += r.qty; if (q > 0) back += q; else bad++; const c = document.getElementById('pr-c-' + i); if (c && canSeeCost()) { const v = procCostOf(b, r, _pr.fee, q); c.innerHTML = v != null ? Math.round(v).toLocaleString() + '원' : '<small>원가표 없음</small>'; } });
+  b.rolls.forEach((r, i) => { const R = _pr.rows[i]; if (!R.on) return; const q = parseFloat(R.qty); n++; sent += r.qty; if (q > 0) back += q; else bad++; const c = document.getElementById('pr-c-' + i); if (c && canSeeCost() && R.cost == null && document.activeElement !== c) { const v = procCostOf(b, r, _pr.fee, q); c.value = v != null ? Math.round(v) : ''; } });
   sent = Math.round(sent * 100) / 100; back = Math.round(back * 100) / 100;
   const tg = `${String(b.toItem) !== String(b.item) ? b.toItem + ' ' : ''}${b.toColor}`;
   el.innerHTML = !n ? '<small>받은 절을 체크해 주세요</small>' : `보낸 ${sent.toLocaleString()}y → 돌아온 <b>${back.toLocaleString()}y</b>${sent > 0 ? ` (${back - sent >= 0 ? '+' : ''}${Math.round((back - sent) * 10) / 10}y, ${Math.round((back - sent) / sent * 1000) / 10}%)` : ''}<br>「${esc(tg)}」에 ${n}절이 생깁니다 · 탕·처음 입고일 그대로${bad ? `<div class="rx-err">${bad}절은 실마수를 적어 주세요</div>` : ''}${n < b.rolls.length ? `<div class="rx-note" style="margin-left:0;">체크 안 한 ${b.rolls.length - n}절은 계속 「가공 중」으로 남습니다</div>` : ''}`;
@@ -8351,7 +8359,7 @@ async function procRecv() {
     for (const { r, R } of take) {
       const ref = `${b.id}|${r.id}`;
       let nr = rolls.find(x => x.procRef === ref); // 저장이 반쯤 된 채 다시 누른 경우 같은 절을 또 만들지 않음
-      const q = Math.round(parseFloat(R.qty) * 100) / 100, cost = procCostOf(b, r, P.fee, q);
+      const q = Math.round(parseFloat(R.qty) * 100) / 100, cost = canSeeCost() && R.cost != null ? R.cost : procCostOf(b, r, P.fee, q); // 직접 고친 원가가 있으면 그 값
       if (!nr) {
         if (!tmap.has(r.tang)) { let t = Number(r.tang) || 1; if (used.has(t)) t = ++next; else next = Math.max(next, t); tmap.set(r.tang, t); used.add(t); }
         nr = { id: nextId++, cat, item: toItem, color: toColor, tang: tmap.get(r.tang), qty: q, inQty: q, inDate: r.inDate || date, costPerY: cost, note: r.note || '', rollNote: [r.rollNote || '', `${b.procName} 가공 ${String(date).slice(3)} (${b.color} ${r.qty}y→${q}y)`].filter(Boolean).join(' · '), procRef: ref, procFrom: { item: b.item, color: b.color, tang: r.tang, qty: r.qty, sent: b.sentDate, back: date, name: b.procName, vendor: b.vendor } };
