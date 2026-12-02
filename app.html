@@ -508,6 +508,8 @@
   .proc-rr.hd { font-size: 11.5px; color: var(--muted); font-weight: 700; } .proc-rr.hd span:not(:first-child) { text-align: right; }
   .proc-rr label { display: flex; gap: 6px; align-items: center; } .proc-rr label input { width: auto; margin: 0; } .proc-rr small { color: var(--muted); font-size: 11.5px; }
   .wl-day { display: flex; gap: 6px; align-items: center; margin: 0 0 8px; } .wl-day input { flex: 1; margin: 0; } .wl-day button { flex: none; border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 8px 12px; font-size: 13px; } .wl-day button:disabled { opacity: .35; } .wl-day .td { background: var(--btn-key-bg); color: var(--btn-key-text); border-color: transparent; font-weight: 700; }
+  .wl-f { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+  .wl-out { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; } .wl-out label { display: flex; gap: 6px; align-items: center; font-size: 13px; margin-right: auto; } .wl-out .ui-btn { flex: none; min-width: 84px; }
   .wl-sum { font-size: 13px; background: #f4f1ea; border-radius: 8px; padding: 8px 10px; margin: 8px 0 4px; }
   .wl-l { padding: 8px 0 8px 10px; border-bottom: 1px solid #f1ede6; } .wl-l.void { opacity: .5; } .wl-l.void .wl-a b { text-decoration: line-through; }
   .wl-a { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 14px; } .wl-a small { color: var(--muted); } .wl-n { margin-left: auto; font-variant-numeric: tabular-nums; }
@@ -2693,7 +2695,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-01-h"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-02-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -13642,7 +13644,22 @@ function whLogLineHtml(q, i) {
     ${q.photo ? `<div class="whq-ph" onclick="whqPhotoView(_whLog.rows[${i}].photo)"><img src="${q.photo}" alt="노트 사진"><span>노트 사진 · 누르면 크게</span></div>` : ''}
     <div class="wl-m">창고 ${esc(q.name || '')} ${whLogHM(whqAt(q))} · ${whLogStatus(q)}</div></div>`;
 }
-function whLogGroups(rows) { const g = new Map(); rows.forEach((q, i) => { const k = q.customer || (q.kind === 'ret' ? '(거래처 없음)' : '주문 없이 나간 것'); if (!g.has(k)) g.set(k, []); g.get(k).push([q, i]); }); return g; }
+function whLogFactory(q) { // 공장 연락처: 그 노트의 주문 → 없으면 그 거래처 주문에 적힌 공장이 하나뿐일 때만 (수기 노트처럼 거래처 옆에)
+  if (q.kind === 'ret') return '';
+  const ids = [q.orderId, ...(Array.isArray(q.orderIds) ? q.orderIds : [])].filter(x => x != null).map(String);
+  for (const id of ids) { const o = orders.find(z => String(z.id) === id); if (o && String(o.factory || '').trim()) return String(o.factory).trim(); }
+  if (!q.customer) return '';
+  const fs = new Set(orders.filter(o => o.customer === q.customer).map(o => String(o.factory || '').trim()).filter(Boolean));
+  return fs.size === 1 ? [...fs][0] : '';
+}
+function whLogGroups(rows) { // 거래처 + 공장 연락처별로 묶음 → [{c, f, list:[[q,i]]}]
+  const g = new Map();
+  const cOf = q => q.customer || (q.kind === 'ret' ? '(거래처 없음)' : '주문 없이 나간 것');
+  rows.forEach((q, i) => { if (q.kind === 'ret') return; const c = cOf(q), f = whLogFactory(q), k = c + '\u0001' + f; if (!g.has(k)) g.set(k, { c, f, list: [] }); g.get(k).list.push([q, i]); });
+  rows.forEach((q, i) => { if (q.kind !== 'ret') return; const c = cOf(q); const G = [...g.values()].find(x => x.c === c) || (g.set(c + '\u0001', { c, f: '', list: [] }), g.get(c + '\u0001')); G.list.push([q, i]); }); // 반품·불량은 그 거래처 묶음 안에
+  const out = [...g.values()]; out.forEach(G => G.list.sort((a, b) => a[1] - b[1]));
+  return out;
+}
 function whLogSummary(rows) {
   const live = rows.filter(q => q.status !== 'void'), out = live.filter(q => q.kind !== 'ret'), ret = live.filter(q => q.kind === 'ret');
   const y = whR2(out.filter(q => q.unit !== '절').reduce((t, q) => t + whqSum(q.cuts), 0)), jeol = out.filter(q => q.unit === '절').reduce((t, q) => t + (q.cuts || []).length, 0);
@@ -13656,19 +13673,28 @@ function whLogRender() {
   if (L.err) body = `<div class="rx-empty">${esc(L.err)}</div>`;
   else if (!L.rows) body = '<div class="rx-empty">불러오는 중...</div>';
   else if (!L.rows.length) body = '<div class="rx-empty">이날 창고에서 보낸 노트가 없습니다</div>';
-  else body = `<div class="wl-sum">${whLogSummary(L.rows)}</div>` + [...whLogGroups(L.rows).entries()].map(([c, qs]) => `<div class="whqd-c">${esc(c)}</div>` + qs.map(([q, i]) => whLogLineHtml(q, i)).join('')).join('');
+  else body = `<div class="wl-sum">${whLogSummary(L.rows)}</div>` + whLogGroups(L.rows).map(G => `<div class="whqd-c">${esc(G.c)}${G.f ? ` <span class="wl-f">${esc(G.f)}</span>` : ''}</div>` + G.list.map(([q, i]) => whLogLineHtml(q, i)).join('')).join('');
   ov.innerHTML = `<div class="sm-box rx-box" style="max-width:560px;"><div class="rx-top"><h3>창고 노트 기록</h3><button type="button" class="rx-close" onclick="document.getElementById('whLogModal').remove()" aria-label="닫기">✕</button></div>
     <div class="wl-day"><button type="button" onclick="whLogOpen(whLogYmdShift(_whLog.ymd, -1))" aria-label="전날">◀</button><input type="date" value="${escH(L.ymd)}" max="${escH(today)}" onchange="if (this.value) whLogOpen(this.value)"><button type="button" onclick="whLogOpen(whLogYmdShift(_whLog.ymd, 1))" ${L.ymd >= today ? 'disabled' : ''} aria-label="다음 날">▶</button>${L.ymd !== today ? `<button type="button" class="td" onclick="whLogOpen('${today}')">오늘</button>` : ''}</div>
+    ${L.rows && L.rows.length ? `<div class="wl-out">${L.rows.some(q => q.photo) ? `<label><input type="checkbox" ${L.photos ? 'checked' : ''} onchange="_whLog.photos=this.checked" style="width:auto;margin:0;"> 노트 사진도 같이</label>` : '<span></span>'}<button type="button" class="ui-btn ui-btn-sub" onclick="whLogImage()">이미지</button><button type="button" class="ui-btn ui-btn-main" onclick="whLogPrint()">인쇄</button></div>` : ''}
     <div class="whqd-info">창고에서 매장으로 보낸 노트입니다 (보낸 시각 기준). 매장에서 처리한 것 · 대기 중인 것 · 지운 것이 다 남습니다.</div>
     ${body}
-    <div class="rx-acts" style="align-items:center;">${L.rows && L.rows.some(q => q.photo) ? `<label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-right:auto;"><input type="checkbox" ${L.photos ? 'checked' : ''} onchange="_whLog.photos=this.checked" style="width:auto;margin:0;"> 노트 사진도 인쇄</label>` : ''}<button type="button" class="ui-btn ui-btn-sub" onclick="document.getElementById('whLogModal').remove()">닫기</button><button type="button" class="ui-btn ui-btn-main" onclick="whLogPrint()" ${L.rows && L.rows.length ? '' : 'disabled'}>인쇄</button></div></div>`;
+    <div class="rx-acts"><button type="button" class="ui-btn ui-btn-sub" onclick="document.getElementById('whLogModal').remove()">닫기</button></div></div>`;
 }
-function whLogPrint() {
-  const L = _whLog; if (!L.rows || !L.rows.length) return;
+function whLogPrint() { const h = whLogDocHtml(); if (h) deliverStatementHtml(h); }
+async function whLogImage() { // 카톡으로 보내거나 저장할 이미지 (인쇄와 같은 표)
+  const h = whLogDocHtml(); if (!h) return;
+  showToast('노트 이미지를 만드는 중입니다...');
+  const name = `창고노트_${_whLog.ymd}`;
+  let files; try { files = await renderStatementImages(h, name, '창고노트', 794, { fast: true }); } catch (e) { showToast('이미지를 만들지 못했습니다 (인터넷 연결을 확인해 주세요)'); return; }
+  openShotModal(files, name, '창고 노트');
+}
+function whLogDocHtml() {
+  const L = _whLog; if (!L.rows || !L.rows.length) return '';
   const shop = shopDisplayName();
   const st = q => q.status === 'done' ? `처리 ${esc(q.doneName || '')} ${whLogHM(whLogMs(q.doneAt) || q.doneAtMs)}` : q.status === 'void' ? '지움' : '대기';
-  const rows = [...whLogGroups(L.rows).entries()].map(([c, qs]) => qs.map(([q], k) => `<tr${q.status === 'void' ? ' style="color:#999;text-decoration:line-through;"' : ''}>
-      <td>${k ? '' : esc(c)}</td><td>${q.kind === 'ret' ? `[${q.retType === 'defect' ? '불량' : '반품'}] ` : q.sample ? '[샘플] ' : ''}${esc(q.item || '')} ${esc(q.color || '')}</td>
+  const rows = whLogGroups(L.rows).map(G => G.list.map(([q], k) => `<tr${q.status === 'void' ? ' style="color:#999;text-decoration:line-through;"' : ''}>
+      <td>${k ? '' : `<b>${esc(G.c)}</b>${G.f ? `<br><span style="font-size:11px;">${esc(G.f)}</span>` : ''}`}</td><td>${q.kind === 'ret' ? `[${q.retType === 'defect' ? '불량' : '반품'}] ` : q.sample ? '[샘플] ' : ''}${esc(q.item || '')} ${esc(q.color || '')}</td>
       <td>${(q.cuts || []).map(v => whR2(v)).join(' ')}</td><td style="text-align:right;white-space:nowrap;">${(q.cuts || []).length ? (q.unit === '절' ? q.cuts.length + '절' : whqSum(q.cuts).toLocaleString() + 'y') : (q.photo ? '사진' : '')}</td>
       <td>${[...(q.fixes || []).map(f => '실마수 ' + whqFixText(f)), q.memo || ''].filter(Boolean).map(esc).join('<br>')}</td><td style="white-space:nowrap;">${esc(q.name || '')} ${whLogHM(whqAt(q))}</td><td style="white-space:nowrap;">${st(q)}</td></tr>
       ${L.photos && q.photo ? `<tr><td></td><td colspan="6"><img src="${q.photo}" style="max-width:60%;max-height:300px;margin:4px 0;"></td></tr>` : ''}`).join('')).join('');
@@ -13676,7 +13702,7 @@ function whLogPrint() {
     <div style="font-size:12.5px;margin-bottom:8px;">${whLogSummary(L.rows).replace(/<[^>]+>/g, '')}</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;" class="wl-pt"><thead><tr style="background:#eee;"><th>거래처</th><th>품번 · 컬러</th><th>절별 야드</th><th>합계</th><th>메모</th><th>창고</th><th>매장</th></tr></thead><tbody>${rows}</tbody></table>
     <style>.wl-pt th,.wl-pt td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top;}</style></div>`;
-  deliverStatementHtml(html);
+  return html;
 }
 // 매장: 창고 노트 미리 보기 (아직 안 보낸 것 · 보기만)
 function whqDraftPreview() {
