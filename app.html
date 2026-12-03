@@ -549,6 +549,19 @@
   .cost-ladder table { width: 100%; border-collapse: collapse; font-size: 13px; } .cost-ladder th { font-size: 11px; color: var(--muted); font-weight: 600; text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--border); }
   .cost-ladder td { padding: 6px 4px; border-bottom: 1px solid #f1ede6; vertical-align: top; } .cost-ladder .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .cost-ladder .cl-s { font-size: 10.5px; color: var(--muted); font-weight: 400; } .cost-ladder .cl-ed { cursor: pointer; border-radius: 6px; } .cost-ladder .cl-ed:hover { background: #eef4f9; }
+  .st-kp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; } @media (max-width: 700px) { .st-kp { grid-template-columns: 1fr 1fr; } }
+  .st-k { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; } .st-k small { font-size: 12px; color: var(--muted); } .st-k b { display: block; font-size: 26px; margin: 2px 0; } .st-k i { font-style: normal; font-size: 12px; font-weight: 700; } .st-k .up { color: #2f6b46; } .st-k .dn { color: var(--danger); } .st-k .mut { color: var(--muted); font-weight: 500; }
+  .st-chart { display: flex; align-items: flex-end; gap: 6px; height: 175px; border-bottom: 1px solid var(--border); padding: 0 2px; margin-top: 6px; } .st-col { flex: 1; display: flex; flex-direction: column; align-items: stretch; min-width: 0; cursor: default; }
+  .st-stk { display: flex; flex-direction: column; justify-content: flex-end; height: 150px; position: relative; } .st-stk i { display: block; border-radius: 2px; } .st-stk .st-n { font-size: 10.5px; font-weight: 700; color: #4c463c; text-align: center; margin-bottom: 2px; }
+  .st-x { font-size: 10.5px; color: var(--muted); text-align: center; margin-top: 4px; white-space: nowrap; position: relative; } .st-x.sun { color: var(--danger); } .st-sent { color: #b26a00; font-size: 9px; margin-left: 1px; }
+  .s1 { background: #2c5f7e; } .s2 { background: #7fa98e; } .s3 { background: #c9b48a; }
+  .st-lg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #4c463c; margin-top: 10px; } .st-lg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .st-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .st-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 900px) { .st-two { grid-template-columns: 1fr; } }
+  .st-t { width: 100%; border-collapse: collapse; font-size: 13px; } .st-t td { padding: 7px 4px; border-bottom: 1px solid #f1ede6; vertical-align: top; } .st-t td.n { text-align: right; font-weight: 800; white-space: nowrap; } .st-t .mut { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .st-tg { font-size: 10.5px; font-weight: 700; border-radius: 5px; padding: 1px 6px; margin-left: 5px; } .st-tg.a { background: #e3edf5; color: #24527a; } .st-tg.b { background: #e7f3ea; color: #2f6b46; } .st-tg.s { background: #f4ecdc; color: #8a6a2a; }
+  .st-bw { height: 6px; background: #eee8dc; border-radius: 3px; margin-top: 4px; } .st-bw i { display: block; height: 6px; border-radius: 3px; background: #2c5f7e; }
+  @media (max-width: 600px) { .st-col.old { display: none; } }
   .price-why { font-size: 12px; color: #2f6b46; background: #eef6f0; border-radius: 6px; padding: 6px 8px; margin-top: 6px; line-height: 1.45; } .price-why.empty { color: #8a5a00; background: #fff4e0; }
   .wl-day { display: flex; gap: 6px; align-items: center; margin: 0 0 8px; } .wl-day input { flex: 1; margin: 0; } .wl-day button { flex: none; border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 8px 12px; font-size: 13px; } .wl-day button:disabled { opacity: .35; } .wl-day .td { background: var(--btn-key-bg); color: var(--btn-key-text); border-color: transparent; font-weight: 700; }
   .wl-f { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-left: 4px; }
@@ -1569,11 +1582,12 @@
   <div id="pm-main">
   <div id="pm-grace"></div>
   <div class="pm-sum" id="pm-sum" style="display:none;"></div><!-- 숫자 카드 3개는 아래 탭과 겹쳐서 숨김 (사진 없는 품번 수는 「이미지 꾸미기 · 사진」 제목에) -->
-  <div class="pm-seg"><button type="button" id="pm-seg-new" onclick="promoSeg('new')">신상/베스트</button><button type="button" id="pm-seg-stock" onclick="promoSeg('stock')">재고표</button><button type="button" id="pm-seg-share" onclick="promoSeg('share')">거래처</button><button type="button" id="pm-seg-req" onclick="promoSeg('req')">요청<span class="pm-badge hidden" id="pm-req-n"></span></button><button type="button" id="pm-seg-photo" onclick="promoSeg('photo')">사진·정보</button></div>
+  <div class="pm-seg"><button type="button" id="pm-seg-new" onclick="promoSeg('new')">신상/베스트</button><button type="button" id="pm-seg-stock" onclick="promoSeg('stock')">재고표</button><button type="button" id="pm-seg-share" onclick="promoSeg('share')">거래처</button><button type="button" id="pm-seg-stat" onclick="promoSeg('stat')">방문</button><button type="button" id="pm-seg-req" onclick="promoSeg('req')">요청<span class="pm-badge hidden" id="pm-req-n"></span></button><button type="button" id="pm-seg-photo" onclick="promoSeg('photo')">사진·정보</button></div>
   <div id="pm-host"></div>
   <div id="pm-photo" class="hidden"></div>
   <div id="pm-req" class="hidden"></div>
   <div id="pm-share" class="hidden"></div>
+  <div id="pm-stat" class="hidden"></div>
   </div>
 </div>
 
@@ -2743,7 +2757,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-h"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3400,7 +3414,7 @@ function settingsSections() {
   ]);
   sec('거래 기준', [
     can('cost') && ['환', '환율·야드 환산·운임', '', rate ? `${rate}원/위안` : '미설정', 'openRateModal()'],
-    own && featureOn('process') && ['공', '가공 종류·가공비', '기모·워싱 등', '', 'openProcessModal()'],
+    own && featureOn('process') && ['공', '가공 관리', '가공비 · 매장가 추가 (기모 · 텐타 · 워싱 등)', '', 'openProcessModal()'],
     own && ['발', '발주처', '발주처별 통화·도착 요일', sup ? `${sup}곳` : '', 'openSupplierModal()'],
   ]);
   sec('데이터', [
@@ -5910,7 +5924,7 @@ function unitCalcDetail(spVal, rateOverride) {
 
 // ===== 홍보 탭 (대표·매니저) =====
 // 신상 목록·재고표·사진을 한 화면에서. 이미지 만들기·고객 페이지는 기존 기능 그대로 씀
-let _promoSeg = (() => { try { const v = localStorage.getItem('promoSeg'); return ['new', 'stock', 'photo', 'req', 'share'].includes(v) ? v : 'new'; } catch (e) { return 'new'; } })();
+let _promoSeg = (() => { try { const v = localStorage.getItem('promoSeg'); return ['new', 'stock', 'photo', 'req', 'share', 'stat'].includes(v) ? v : 'new'; } catch (e) { return 'new'; } })();
 let _pmPhotoQ = '', _pmPhotoOnlyMissing = false, _pmInfoOnlyMissing = false;
 const PM_SW = ['#d9c7a7', '#7d8a6a', '#2f3a4a', '#b5584a', '#e7e1d6', '#4d5f7a', '#a9845e', '#1f2226'];
 function pmPreviewHtml(i) { // 프리미엄 안내: 기능마다 예시 화면 (가짜 가게 · 가짜 거래처)
@@ -5959,12 +5973,13 @@ function promoEnter() {
 }
 function promoSeg(seg, quiet) {
   _promoSeg = seg; try { localStorage.setItem('promoSeg', seg); } catch (e) {}
-  for (const k of ['new', 'stock', 'photo', 'req', 'share']) document.getElementById('pm-seg-' + k).classList.toggle('on', k === seg);
-  document.getElementById('pm-host').classList.toggle('hidden', seg === 'photo' || seg === 'req' || seg === 'share');
+  for (const k of ['new', 'stock', 'photo', 'req', 'share', 'stat']) document.getElementById('pm-seg-' + k).classList.toggle('on', k === seg);
+  document.getElementById('pm-host').classList.toggle('hidden', seg === 'photo' || seg === 'req' || seg === 'share' || seg === 'stat');
+  document.getElementById('pm-stat').classList.toggle('hidden', seg !== 'stat');
   document.getElementById('pm-photo').classList.toggle('hidden', seg !== 'photo');
   document.getElementById('pm-req').classList.toggle('hidden', seg !== 'req');
   document.getElementById('pm-share').classList.toggle('hidden', seg !== 'share');
-  if (seg === 'photo') promoRenderPhotos(); else if (seg === 'req') rqRender(); else if (seg === 'share') shEnter(); else if (_catMode !== seg || quiet) catSetMode(seg, quiet ? true : undefined);
+  if (seg === 'photo') promoRenderPhotos(); else if (seg === 'req') rqRender(); else if (seg === 'share') shEnter(); else if (seg === 'stat') stEnter(); else if (_catMode !== seg || quiet) catSetMode(seg, quiet ? true : undefined);
   renderPromoSummary();
 }
 function renderPromoSummary() {
@@ -6054,6 +6069,57 @@ async function shLoad(force) {
   } catch (e) { console.warn('shLoad', e); _sh.err = true; }
   _sh.loading = false;
   if (currentTab === 'promo' && _promoSeg === 'share') shRender();
+  if (currentTab === 'promo' && _promoSeg === 'stat') stRender();
+}
+// ===== 고객 페이지 방문 통계 (홍보 탭 [방문]): 본 기록(views)을 날짜별로 셈 · 새로 남기는 것 없음 =====
+function stEnter() { stRender(); shLoad(); }
+function stDayKey(ms) { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+function stData() {
+  const now = new Date(); now.setHours(0, 0, 0, 0); const t0 = now.getTime(), day = 864e5;
+  const days = []; for (let i = 13; i >= 0; i--) { const t = t0 - i * day; days.push({ t, k: stDayKey(t), new: 0, best: 0, stock: 0, items: 0, sent: 0 }); }
+  const byK = new Map(days.map(d => [d.k, d]));
+  const visits = _sh.views.filter(v => !v.i), itemViews = _sh.views.filter(v => v.i);
+  for (const v of visits) { const d = byK.get(stDayKey(v.at)); if (d && (v.p === 'new' || v.p === 'best' || v.p === 'stock')) d[v.p]++; }
+  for (const v of itemViews) { const d = byK.get(stDayKey(v.at)); if (d) d.items++; }
+  for (const x of _sh.sends) { const d = byK.get(stDayKey(x.at)); if (d) d.sent++; }
+  const tot = d => d.new + d.best + d.stock;
+  const today = days[13], yest = days[12];
+  const w1 = days.slice(7).reduce((a, d) => a + tot(d), 0), w0 = days.slice(0, 7).reduce((a, d) => a + tot(d), 0);
+  const todayCust = new Set(_sh.views.filter(v => v.at >= t0 && shNameOf(v.to)).map(v => shNameOf(v.to))).size;
+  const since7 = t0 - 6 * day;
+  const it = new Map(); for (const v of itemViews) { if (v.at < since7) continue; const k = v.i; if (!it.has(k)) it.set(k, { i: k, n: 0, cs: new Set(), p: {} }); const r = it.get(k); r.n++; const c = shNameOf(v.to); if (c) r.cs.add(c); r.p[v.p] = (r.p[v.p] || 0) + 1; }
+  const items = [...it.values()].sort((a, b) => b.n - a.n).slice(0, 10);
+  const cu = new Map(); for (const v of _sh.views) { if (v.at < since7) continue; const c = shNameOf(v.to) || ''; if (!cu.has(c)) cu.set(c, { c, n: 0, last: 0, lastI: '' }); const r = cu.get(c); r.n++; if (v.at > r.last) { r.last = v.at; r.lastI = v.i || r.lastI; } }
+  const custs = [...cu.values()].sort((a, b) => (a.c ? 0 : 1) - (b.c ? 0 : 1) || b.n - a.n);
+  return { days, tot, today, yest, w1, w0, todayCust, items, custs };
+}
+function stRender() {
+  const box = document.getElementById('pm-stat'); if (!box) return;
+  if (!isPremium()) { box.innerHTML = '<div class="sh-card"><div class="rx-empty">고객 페이지를 쓰는 가게에서 열립니다.</div></div>'; return; }
+  if (_sh.err && !_sh.views.length) { box.innerHTML = '<div class="sh-card"><div class="rx-empty">방문 기록을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</div></div>'; return; }
+  if (_sh.loading && !_sh.loadedAt && useFirebase) { box.innerHTML = '<div class="sh-card"><div class="rx-empty">불러오는 중...</div></div>'; return; }
+  const D = stData(), tot = D.tot, diff = (a, b, w) => { const d = a - b; return d === 0 ? `<i class="mut">${w} 같음</i>` : `<i class="${d > 0 ? 'up' : 'dn'}">${w}보다 ${d > 0 ? '+' : ''}${d}</i>`; };
+  const max = Math.max(1, ...D.days.map(tot));
+  const wk = ['일', '월', '화', '수', '목', '금', '토'];
+  const bars = D.days.map((d, i) => { const h = v => Math.round(v / max * 130); const dt = new Date(d.t); const lab = (i === 0 || dt.getDate() === 1) ? `${dt.getMonth() + 1}/${dt.getDate()}` : String(dt.getDate());
+    return `<div class="st-col${i < 7 ? ' old' : ''}" title="${dt.getMonth() + 1}/${dt.getDate()} (${wk[dt.getDay()]}) · 방문 ${tot(d)} (신상 ${d.new} · 베스트 ${d.best} · 재고 ${d.stock}) · 품번 ${d.items}${d.sent ? ` · 링크 보냄 ${d.sent}곳` : ''}"><div class="st-stk"><span class="st-n">${tot(d) || ''}</span><i class="s3" style="height:${h(d.stock)}px"></i><i class="s2" style="height:${h(d.best)}px"></i><i class="s1" style="height:${h(d.new)}px"></i></div><span class="st-x${dt.getDay() === 0 ? ' sun' : ''}">${lab}${d.sent ? '<b class="st-sent" title="이날 링크 보냄">●</b>' : ''}</span></div>`; }).join('');
+  const tagOf = r => r.p.best && (r.p.best >= (r.p.new || 0)) ? '<span class="st-tg b">베스트</span>' : r.p.stock && !r.p.new ? '<span class="st-tg s">재고</span>' : '<span class="st-tg a">신상</span>';
+  const imax = Math.max(1, ...D.items.map(r => r.n));
+  box.innerHTML = `<div class="st-kp">
+      <div class="st-k"><small>오늘 방문</small><b>${tot(D.today)}</b>${diff(tot(D.today), tot(D.yest), '어제')}</div>
+      <div class="st-k"><small>품번 본 횟수 (오늘)</small><b>${D.today.items}</b>${diff(D.today.items, D.yest.items, '어제')}</div>
+      <div class="st-k"><small>본 거래처 (오늘)</small><b>${D.todayCust}곳</b><i class="mut">거래처별 링크로 들어온 곳</i></div>
+      <div class="st-k"><small>최근 7일 방문</small><b>${D.w1}</b>${diff(D.w1, D.w0, '지난주')}</div></div>
+    <div class="sh-card"><h4>날짜별 방문 <small>최근 14일</small><button type="button" class="cat-mini gray r" onclick="shLoad(true)">새로고침</button></h4>
+      <div class="st-chart">${bars}</div>
+      <div class="st-lg"><span><i class="s1"></i>신상</span><span><i class="s2"></i>베스트</span><span><i class="s3"></i>재고</span><span><b class="st-sent">●</b> 링크 보낸 날</span></div>
+      <div class="st-note">페이지가 열린 횟수입니다. 같은 휴대폰이 같은 화면을 30분 안에 다시 열면 한 번으로 세고, 가게 앱으로 로그인한 휴대폰은 세지 않습니다.</div></div>
+    <div class="st-two">
+      <div class="sh-card"><h4>많이 본 품번 <small>최근 7일 · 품번을 눌러 연 횟수</small></h4>
+        ${D.items.length ? `<table class="st-t">${D.items.map(r => `<tr><td>${esc(r.i)}${tagOf(r)}<div class="st-bw"><i style="width:${Math.round(r.n / imax * 100)}%"></i></div></td><td class="n">${r.n}회</td><td class="mut">${r.cs.size ? `거래처 ${r.cs.size}곳` : ''}</td></tr>`).join('')}</table>` : '<div class="rx-empty">아직 품번을 연 기록이 없습니다</div>'}</div>
+      <div class="sh-card"><h4>많이 본 거래처 <small>최근 7일 · 누르면 그 거래처 본 기록</small></h4>
+        ${D.custs.length ? `<table class="st-t">${D.custs.slice(0, 12).map(r => `<tr${r.c ? ` style="cursor:pointer" onclick="promoSeg('share'); shFind(${escJsonAttr(r.c)})"` : ''}><td><b>${r.c ? esc(r.c) : '공용 링크'}</b><div class="mut">${r.c ? `마지막 ${esc(shWhen(r.last))}${r.lastI ? ' · ' + esc(r.lastI) : ''}` : '거래처 모름 (카톡 채널 · 인스타 등)'}</div></td><td class="n">${r.n}회</td></tr>`).join('')}</table>` : '<div class="rx-empty">최근 7일 방문이 없습니다</div>'}</div>
+    </div>`;
 }
 function shEnter() { shRender(); shLoad(); }
 function shStats() { // 거래처별: 링크 본 횟수·마지막·마지막 품번, 마지막 보낸 때
@@ -7097,7 +7163,7 @@ function lockTodayAdmin() { salesAdminUnlocked = false; render(); }
 function todayGoInv() { switchTab('inv'); openRollAddModal(); }
 function todayGoLowStock() { switchTab('inv'); openGroups.add('lowstock-alert'); render(); }
 function todayGoSales() { if (!salesAdminUnlocked) return; switchTab('sales'); openSaleAddModal(); }
-function todayGoUnpaid() { if (!salesAdminUnlocked) return; switchTab('sales'); showUnpaidSummary(); }
+function todayGoUnpaid(f) { if (!salesAdminUnlocked) return; if (f) collectSort = f; switchTab('sales'); showUnpaidSummary(); } // 홈 「수금 한 달 넘음」 → 입금 한 달 넘은 곳만
 function todayGoSales() { switchTab('sales'); if (currentTab === 'sales') { salesSpecialView = null; salesRangePreset('today'); window.scrollTo(0, 0); } } // 홈 「오늘 출고·오늘 매출」 → 매출·수금 탭 오늘만
 function todayGoPayments() { if (!salesAdminUnlocked) return; switchTab('sales'); if (currentTab !== 'sales') return; collectPayFrom = todayStr(); collectPayTo = todayStr(); showPaymentLedger(); window.scrollTo(0, 0); } // 「오늘 입금」 → 입금 내역 오늘
 function todayGoLedger(customer) { if (!salesAdminUnlocked) return; switchTab('sales'); showCustomerLedger(customer); }
@@ -7204,7 +7270,7 @@ function renderToday() {
   const dangerN = alerts.filter(danger).length;
   const dn = dueCounts();
   const collect = money ? getTodayCollectList() : [];
-  const oldN = collect.filter(r => r.days != null && r.days >= 30).length;
+  const oldN = money ? (() => { try { return collectUnpaidData().rows.filter(r => r.oldest != null && r.oldest > 30).length; } catch (e) { return collect.filter(r => r.days != null && r.days > 30).length; } })() : 0; // 미수금 화면 「입금 한 달 넘은 곳」과 같은 기준
   const todo = [
     { k: 'late', dot: 'var(--danger)', label: '출고 예정일 지남', n: dn.late, red: true, go: "openDueModal('late')" },
     { k: 'soon', dot: 'var(--primary)', label: '출고 예정', sub: dn.today ? `오늘 ${dn.today}` : '', n: dn.today + dn.tomorrow + dn.set, go: "openDueModal('soon')" },
@@ -7212,7 +7278,7 @@ function renderToday() {
     { k: 'stock', dot: 'var(--danger)', label: '재고 위험', sub: alerts.length ? `부족 ${alerts.length} 중` : '', n: dangerN, red: true, go: 'todayGoLowStock()' },
   ];
   const scAsk = scAskCount(); if (scAsk) todo.push({ k: 'scask', dot: 'var(--danger)', label: '재고 확인 요청', sub: '창고', n: scAsk, red: true, go: `showStockCheck('${scLatestAskDate() || ''}')` });
-  if (money) todo.push({ k: 'pay', dot: 'var(--danger)', label: '수금 한 달 넘음', n: oldN, red: true, go: 'todayGoUnpaid()' });
+  if (money) todo.push({ k: 'pay', dot: 'var(--danger)', label: '수금 한 달 넘음', n: oldN, red: true, go: "todayGoUnpaid('30')" });
   if (money) { const np = noPriceList().length; if (np) todo.push({ k: 'noprice', dot: '#c77d1a', label: '단가 미입력 출고', n: np, red: true, go: 'openNoPriceModal()' }); } // 있을 때만 줄을 보여줌
   if (featureOn('warehouse') && whqDrafts.length) todo.unshift({ k: 'whqd', dot: '#c9a43a', label: '창고 노트 준비 중', sub: '아직 안 보냄', n: whqDrafts.length, go: 'whqDraftPreview()' });
   if (featureOn('warehouse') && whqItems.length) todo.unshift({ k: 'whq', dot: '#7a5bb0', label: '창고에서 온 출고·반품', n: whqItems.length, go: 'whqListOpen()' });
@@ -9643,7 +9709,7 @@ function costLadderHtml(c, colors) { // 원가표 품목 펼침: 사양(무지 �
       <td class="n${own ? ' cl-ed' : ''}"${own ? ` onclick="event.stopPropagation(); editStorePriceSpec('${escAttr(c.item)}', '${escAttr(k)}')" title="눌러서 이 가공 매장가 정하기"` : ''}><b>${si.price != null ? si.price.toLocaleString() : '-'}</b><div class="cl-s">${priceSub}</div></td>
       <td class="n" style="color:${mg == null ? 'var(--muted)' : mg < 5 ? '#c0392b' : '#2f6b46'};font-weight:700;">${mg == null ? '-' : Math.round(mg) + '%'}</td></tr>`;
   }).join('');
-  return `<div class="cost-ladder" onclick="event.stopPropagation();"><div class="cl-h">가공별 단가 <small>원가 · 매장가 · 마진 (매장가 칸을 누르면 그 가공만 직접 정함)</small></div>
+  return `<div class="cost-ladder" onclick="event.stopPropagation();"><div class="cl-h">가공별 단가 <small>원가 · 매장가 · 마진 (매장가 칸을 누르면 그 가공만 직접 정함)</small>${own ? ' <button type="button" class="cat-mini gray" style="float:right;" onclick="event.stopPropagation(); openProcessModal()">가공 관리</button>' : ''}</div>
     <table><tr><th>가공</th><th class="n">원가</th><th class="n">매장가</th><th class="n">마진</th></tr>${rows}</table></div>`;
 }
 async function editStorePriceSpec(item, key) { // 원가표 사다리: 한 사양 매장가 (무지 = 기본, 가공 사양 = 직접 정하기 · 비우면 자동)
@@ -9981,8 +10047,8 @@ function renderCost() {
   ptBtn.textContent = '가공 관리 (가공비 · 매장가 추가)';
   if (!featureOn('process')) ptBtn.style.display = 'none';
   ptBtn.style.cssText = 'border:none;background:var(--b-warn);color:#a15c1e;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;margin-bottom:10px;margin-right:6px;';
-  ptBtn.onclick = openProcessModal; ptBtn.style.display = 'none'; // 설정 > 거래 기준으로 옮김
-  if (featureOn('process')) list.appendChild(ptBtn);
+  ptBtn.onclick = openProcessModal; // 설정 > 거래 기준에도 있음 · 원가 탭에서도 바로 (대표만)
+  if (featureOn('process') && isOwner()) list.appendChild(ptBtn);
   const spBtn = document.createElement('button');
   spBtn.textContent = '발주처 관리';
   spBtn.style.cssText = 'border:none;background:var(--b-info);color:var(--primary-dark);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;margin-bottom:10px;';
@@ -19623,12 +19689,14 @@ function renderUnpaidSummaryList() {
   const B = [0, 1, 2, 3].map(i => rows.reduce((s, r) => s + r.bk[i], 0));
   const cols = ['#9fc3d6', '#e8b98c', '#e39a8f', '#c0392b'], names = ['30일 이내', '31-60일', '61-90일', '90일 넘음'];
   const n90 = rows.filter(r => r.bk[3] > 0.5).length;
-  if (collectSort === '90' && n90 === 0) collectSort = 'amt';
+  const n30 = rows.filter(r => r.oldest != null && r.oldest > 30).length;
+  if ((collectSort === '90' && n90 === 0) || (collectSort === '30' && n30 === 0)) collectSort = 'amt';
   if (topEl) topEl.innerHTML = `<div class="sv-kpi k2"><div><small>총 미수금 · ${rows.length}곳</small><b style="color:var(--danger);">${svN(total)}원</b></div><div><small>이번 달 입금</small><b>${svN(monthIn)}원</b></div></div>
     ${total > 0 ? `<div class="sv-age"><div class="h">입금이 얼마나 끊겼나 <span>· 마지막 입금일 기준</span></div><div class="bar">${B.map((v, i) => v > 0.5 ? `<i style="flex:${v};background:${cols[i]};"></i>` : '').join('')}</div><div class="lg">${B.map((v, i) => `<span><i style="background:${cols[i]};"></i>${names[i]}<b>${svMan(v)}</b></span>`).join('')}</div></div>` : ''}
-    <div class="sv-chips"><button type="button" class="${collectSort === 'amt' ? 'on' : ''}" onclick="collectSort='amt'; renderUnpaidSummaryList()">금액 큰 순</button><button type="button" class="${collectSort === 'old' ? 'on' : ''}" onclick="collectSort='old'; renderUnpaidSummaryList()">입금 오래된 순</button>${n90 ? `<button type="button" class="${collectSort === '90' ? 'on' : ''}" onclick="collectSort='90'; renderUnpaidSummaryList()">입금 90일 넘은 곳 ${n90}</button>` : ''}</div>`;
+    <div class="sv-chips"><button type="button" class="${collectSort === 'amt' ? 'on' : ''}" onclick="collectSort='amt'; renderUnpaidSummaryList()">금액 큰 순</button><button type="button" class="${collectSort === 'old' ? 'on' : ''}" onclick="collectSort='old'; renderUnpaidSummaryList()">입금 오래된 순</button>${n30 ? `<button type="button" class="${collectSort === '30' ? 'on' : ''}" onclick="collectSort='30'; renderUnpaidSummaryList()">입금 한 달 넘은 곳 ${n30}</button>` : ''}${n90 ? `<button type="button" class="${collectSort === '90' ? 'on' : ''}" onclick="collectSort='90'; renderUnpaidSummaryList()">입금 90일 넘은 곳 ${n90}</button>` : ''}</div>`;
   let shown = rows.filter(r => svMatch(r.customer, collectSearch));
   if (collectSort === '90') shown = shown.filter(r => r.bk[3] > 0.5);
+  if (collectSort === '30') shown = shown.filter(r => r.oldest != null && r.oldest > 30);
   shown.sort(collectSort === 'amt' ? (a, b) => b.unpaid - a.unpaid : (a, b) => (b.oldest || 0) - (a.oldest || 0) || b.unpaid - a.unpaid);
   const pill = r => r.oldest == null || r.oldest <= 30 ? '' : `<span class="sv-pill ${r.oldest > 90 ? 'r' : 'o'}">${r.noPay ? `입금 없이 ${r.oldest}일` : `입금 ${r.oldest}일 전`}</span>`;
   const rowHtml = r => {
