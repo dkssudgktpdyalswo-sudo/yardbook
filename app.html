@@ -956,6 +956,10 @@
     .pcv-row.cn-r input[type=checkbox], .pcv-row.cn-g input[type=checkbox] { width: auto; margin: 0; }
     .pcv-row.cn-g { grid-template-columns: 18px minmax(0, 1fr) auto; background: #eef3f6; border-bottom-color: #dde6ec; }
     .pcv-row.cn-g .mut { font-weight: 600; color: #4a5a66; }
+    .pcv-row.cn-g { background: #e3ecf2; border-top: 2px solid #c9d7e1; margin-top: 4px; } .pcv-row.cn-g .nm { font-size: 15.5px; font-weight: 800; color: #1c3a4f; } /* 품번 줄: 굵고 진하게 */
+    .pcv-row.cn-r:not(.pcv-head) .nm { padding-left: 22px; font-weight: 500; position: relative; } /* 컬러 줄: 들여쓰기 + ㄴ 선 */
+    .pcv-row.cn-r:not(.pcv-head) .nm::before { content: ''; position: absolute; left: 6px; top: 50%; width: 9px; height: 12px; margin-top: -11px; border-left: 1.5px solid #b9c7d2; border-bottom: 1.5px solid #b9c7d2; border-bottom-left-radius: 3px; }
+    .pcv-row.cn-r.pcv-head > span:nth-child(2) { padding-left: 22px; }
     .cn-late { color: var(--danger); font-weight: 700; } .cn-late small { font-weight: 500; }
     .cn-memo { font-style: normal; background: #fbeee6; color: #a15c1e; border-radius: 5px; padding: 2px 7px; font-size: 12px; font-weight: 700; }
     .cn-qbar { display: flex; align-items: center; gap: 8px; margin: 0 14px 10px; padding: 9px 12px; border-radius: 10px; background: var(--b-info); color: var(--primary-dark); font-size: 13px; }
@@ -2702,7 +2706,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
