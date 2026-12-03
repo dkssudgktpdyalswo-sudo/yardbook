@@ -2865,7 +2865,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-zb"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-zc"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3532,7 +3532,6 @@ function settingsSections() {
     own && ['엑', '기존 장부 옮기기', '쓰던 엑셀 · 다른 프로그램 · 수기 장부', '', 'openImportModal()'],
     mgr && can('sales') && ['백', '백업·복구', '자동 백업 목록에서 되돌리기', '', go('sales', 'showAvailableBackups()')],
     can('sales') && ['저', '지금 백업', '', '', 'manualBackupNow()'],
-    mgr && can('sales') && ['매', '매출장부 내보내기·정리', '오래된 매출 기록을 파일로 받고 정리', '', go('sales', 'archiveOldSalesLog()')],
     mgr && can('carry') && ['이', '이월장부 완료건 정리', '오래된 완료 주문을 파일로 받고 정리', '', go('order', 'archiveOldCompleted()')],
     own && ['록', '변경 기록', '누가 언제 무엇을 바꿨는지', '', 'openChangeLog()'],
   ]);
@@ -4098,6 +4097,7 @@ async function onAuthChanged(user) {
     applyRoleChrome();
     init();
     setTimeout(async () => { billBannerRender(); if (await billLoadWait() && currentTab === 'today') render(); }, 1500); // 요금 · 이용 기간 안내
+    setTimeout(() => { autoArchiveCheck(); }, 9000); // 매출장부가 서버 한도 70%를 넘었으면 오래된 완불 건 자동 정리
     // 쓰는 도중 대표이 사용 중지하거나 역할을 바꾸면 바로 다시 로그인하게 함
     _memberUnsub = db.collection('shops').doc(shop).collection('members').doc(user.uid).onSnapshot(snap => {
       const d = snap.exists ? snap.data() : null;
@@ -5709,12 +5709,12 @@ async function persistGuarded(docId, key, dataArray) {
   const FIRESTORE_DOC_LIMIT = 1048576;
   const storedBytes = utf8Len(newJSON);
   if (storedBytes > DOC_HARD_LIMIT_BYTES) {
-    (await uiAlert(`⚠️ "${docId}" 데이터가 너무 커서(${Math.round(storedBytes / 1024)}KB) 저장할 수 없습니다.\n매출장부라면 "내보내기 및 정리"로 오래된 건을 정리해 주세요.`));
+    (await uiAlert(`⚠️ "${docId}" 데이터가 너무 커서(${Math.round(storedBytes / 1024)}KB) 저장할 수 없습니다.\n오래된 완불 기록이 부족해 자동 정리로도 줄지 않았습니다. 고객센터로 문의해 주세요.`));
     return false;
   }
   if (storedBytes > FIRESTORE_DOC_LIMIT * 0.85 && !_sizeWarnedDocs.has(docId)) {
     _sizeWarnedDocs.add(docId); // 같은 항목으로 매번 반복해서 경고하지 않게, 이 화면을 켜놓은 동안엔 한 번만 알림
-    uiAlert(`⚠️ "${docId}" 데이터양이 저장 한도에 가까워지고 있습니다 (${Math.round(storedBytes / 1024)}KB / ${Math.round(FIRESTORE_DOC_LIMIT / 1024)}KB).\n계속 쌓이면 어느 순간 저장 자체가 안 될 수 있습니다.\n매출장부라면 "내보내기 및 정리" 기능으로 오래된 건들을 정리해 주세요.`);
+    uiAlert(`⚠️ "${docId}" 데이터양이 저장 한도에 가까워지고 있습니다 (${Math.round(storedBytes / 1024)}KB / ${Math.round(FIRESTORE_DOC_LIMIT / 1024)}KB).\n계속 쌓이면 어느 순간 저장 자체가 안 될 수 있습니다.\n매출장부는 오래된 완불 건이 저절로 보관함으로 옮겨집니다. 이 안내가 계속 뜨면 고객센터로 문의해 주세요.`);
   }
   const ref = shopCol('data').doc(docId);
   const clPrev = lastSnapshotJSON[key]; // 변경 기록용: 저장 전 서버 값
@@ -25667,16 +25667,9 @@ function parseKDate(s) {
   const [yy, mm, dd] = parts;
   return new Date(2000 + yy, mm - 1, dd);
 }
-async function archiveOldSalesLog() {
+// 매출장부 정리 대상 고르기 (수동 · 자동 같은 규칙): 정확히 완불 · 최근 35일 거래/입금 없음 · 미수금 남은 거래처의 반품/불량은 보류
+function archivePick(startDate, endDate) {
   const dateToKFormat = (d) => `${String(d.getFullYear()).slice(2)}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-  const defaultEndDate = new Date();
-  defaultEndDate.setDate(defaultEndDate.getDate() - 30);
-  const defaultStartDate = new Date();
-  defaultStartDate.setFullYear(defaultStartDate.getFullYear() - 1);
-  const range = await openDateRangeArchiveModal('매출장부 정리', '완전히 정산(미수금 0원)된 건 중, 이 기간에 있는 것만 보관함으로 옮기고 정리합니다', dateToKFormat(defaultStartDate), dateToKFormat(defaultEndDate));
-  if (!range) return;
-  const { startDate, endDate } = range;
-
   const isExactlySettled = (e) => {
     // getRemaining은 0 밑으로 안 내려가게 막혀있어서(클램핑), 이걸로만 확인하면
     // "초과입금(선수금)까지 있는 건"도 "완전히 정산된 건"이랑 똑같이 0으로 보여서 정리 대상에 섞여버림
@@ -25703,6 +25696,94 @@ async function archiveOldSalesLog() {
     }
     return true;
   });
+  return { toArchive, isTooRecent, isExactlySettled };
+}
+// 고른 건을 월별 보관함에 이어 붙이고(같은 건은 한 번만), 저장이 확인된 달의 건만 매출장부에서 뺌. 실패한 달은 그대로 둠
+async function archiveMove(toArchive) {
+  const idsToRemove = new Set();
+  // 월별로 묶어서, 기존 보관함 내용에 이어붙여 저장함. 저장이 확실히 성공한 달의 건들만 라이브에서 지움(실패하면 그 달 건들은 안전하게 그대로 남김)
+  const byMonth = new Map();
+  for (const e of toArchive) {
+    const mk = getArchiveMonthKey(e.date);
+    if (!mk) continue;
+    if (!byMonth.has(mk)) byMonth.set(mk, []);
+    byMonth.get(mk).push(e);
+  }
+  const CHUNK_SIZE = 300000; // 글자 수 기준 - 한글은 글자당 3바이트라 이 정도여야 문서 하나(1MB)에 확실히 들어감
+  const failedMonths = [];
+  for (const [monthKey, newEntries] of byMonth) {
+    try {
+      const existing = await fetchArchivedEntriesForMonth(monthKey, true); // 쓰기 전 기존 내용은 항상 서버에서 새로 읽음
+      if (existing === null) { failedMonths.push(monthKey); continue; } // 기존 보관함을 못 읽었으면 안전하게 이 달은 건너뜀 (잘못 합쳐써서 기존 걸 날리는 사고 방지)
+      const have = new Set(existing.map(x => x.id)); // 두 기기가 동시에 정리해도 같은 건이 두 번 들어가지 않게
+      const merged = existing.concat(newEntries.filter(x => !have.has(x.id)));
+      const json = JSON.stringify(merged);
+      // 이 달에 이미 저장돼있던 예전 조각 문서들을 먼저 다 지우고(개수가 달라질 수 있으니), 새로 나눠서 저장함
+      const oldSnap = await shopCol('archive').get();
+      const oldDocIds = [];
+      oldSnap.forEach(doc => { if (doc.id === `shipmentLog_${monthKey}` || doc.id.startsWith(`shipmentLog_${monthKey}_chunk`)) oldDocIds.push(doc.id); });
+      await writeArchiveMonthAtomic(monthKey, json, oldDocIds); // 전부 성공하거나 전부 취소 - 중간에 끊겨도 기존 보관 데이터는 그대로 남음
+      // 저장 성공 확인차 다시 읽어서 건수가 맞는지 검증한 다음에만 라이브 삭제 대상에 포함시킴
+      const verify = await fetchArchivedEntriesForMonth(monthKey, true);
+      if (verify !== null && verify.length === merged.length) {
+        for (const e of newEntries) idsToRemove.add(e.id);
+      } else {
+        failedMonths.push(monthKey);
+      }
+    } catch (e) {
+      console.error(`보관함 저장 실패 (${monthKey}):`, e);
+      failedMonths.push(`${monthKey}(${e.message || e.code || '알 수 없는 오류'})`);
+    }
+  }
+  if (idsToRemove.size === 0) return { moved: 0, failedMonths };
+  // 정리하면 매출 기록에서 단가가 사라지니, 지우기 전에 이 기록들의 최근 단가를 단가장부에 옮겨 적어둠 (그래야 출고할 때 자동으로 계속 뜸)
+  const priceAdded = backfillPriceBookFromEntries(shipmentLog.filter(e => idsToRemove.has(e.id)));
+  if (priceAdded > 0) await persistPriceBook();
+  shipmentLog = shipmentLog.filter(e => !idsToRemove.has(e.id));
+  const ok = await persistShipmentLog();
+  return { moved: ok === false ? 0 : idsToRemove.size, failedMonths, saveFailed: ok === false };
+}
+// [자동 정리] 매출장부는 서버 문서 하나(최대 1MB)에 저장됨 → 70%가 차면 1년 넘은 완불 건부터 저절로 보관함으로 (원장 · 리포트 · 미수금에는 그대로 보임)
+// 앱을 열 때 한 번 확인(대표 · 매니저 기기, 6시간에 한 번). 그래도 안 줄면 9개월 · 6개월 순으로. 정리 규칙은 수동 정리와 같음
+const AUTO_ARCH = { trigger: 0.70, target: 0.55, ages: [365, 270, 180] };
+let _autoArchBusy = false;
+function shipLogBytes() { const j = lastSnapshotJSON && lastSnapshotJSON.shipmentLog; return typeof j === 'string' ? utf8Len(j) : 0; }
+async function autoArchiveCheck(force) {
+  if (!useFirebase || SUPPORT_MODE || _autoArchBusy || !shipmentLogFirstLoadDone || !can('sales') || billState() === 'locked') return null;
+  const LIM = 1048576, bytes = shipLogBytes();
+  if (bytes < LIM * AUTO_ARCH.trigger) return null;
+  const k = 'autoArch_' + SHOP_ID;
+  try { if (!force && Date.now() - (+localStorage.getItem(k) || 0) < 6 * 3600e3) return null; localStorage.setItem(k, String(Date.now())); } catch (e) { /* 저장 안 되는 브라우저 */ }
+  _autoArchBusy = true;
+  try {
+    const kd = d => `${String(d.getFullYear()).slice(2)}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    const total = JSON.stringify(shipmentLog).length || 1;
+    let pick = [];
+    for (const age of AUTO_ARCH.ages) {
+      const end = new Date(); end.setDate(end.getDate() - age);
+      pick = archivePick('00.01.01', kd(end)).toArchive;
+      const left = bytes * (1 - JSON.stringify(pick).length / total); // 대략 남을 크기
+      if (left <= LIM * AUTO_ARCH.target) break;
+    }
+    if (!pick.length) { errReport(`자동 정리할 완불 건 없음 · 매출장부 ${Math.round(bytes / 1024)}KB`, 'autoArchive'); return { moved: 0 }; }
+    const r = await archiveMove(pick);
+    if (r.moved) { render(); showToast(`오래된 완불 매출 ${r.moved.toLocaleString()}건을 보관함으로 옮겼습니다 · 원장 · 리포트에는 그대로 보입니다`); }
+    if (r.failedMonths && r.failedMonths.length) errReport(`자동 정리 일부 실패 · ${r.failedMonths.join(', ')}`, 'autoArchive');
+    return r;
+  } catch (e) { errReport('자동 정리 오류 · ' + (e && (e.message || e.code)), 'autoArchive'); return null; }
+  finally { _autoArchBusy = false; }
+}
+async function archiveOldSalesLog() {
+  const dateToKFormat = (d) => `${String(d.getFullYear()).slice(2)}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  const defaultEndDate = new Date();
+  defaultEndDate.setDate(defaultEndDate.getDate() - 30);
+  const defaultStartDate = new Date();
+  defaultStartDate.setFullYear(defaultStartDate.getFullYear() - 1);
+  const range = await openDateRangeArchiveModal('매출장부 정리', '완전히 정산(미수금 0원)된 건 중, 이 기간에 있는 것만 보관함으로 옮기고 정리합니다', dateToKFormat(defaultStartDate), dateToKFormat(defaultEndDate));
+  if (!range) return;
+  const { startDate, endDate } = range;
+
+  const { toArchive, isTooRecent, isExactlySettled } = archivePick(startDate, endDate);
   if (toArchive.length === 0) {
     // 왜 하나도 안 잡혔는지 이유별로 세어서 알려줌 (어느 규칙에 걸렸는지 모르면 "정리할 게 없다"만 뜨는 게 이상하게 느껴지니까)
     const inRange = shipmentLog.filter(e => e.date >= startDate && e.date <= endDate);
@@ -25736,49 +25817,12 @@ async function archiveOldSalesLog() {
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
 
-  const idsToRemove = new Set();
-  // 월별로 묶어서, 기존 보관함 내용에 이어붙여 저장함. 저장이 확실히 성공한 달의 건들만 라이브에서 지움(실패하면 그 달 건들은 안전하게 그대로 남김)
-  const byMonth = new Map();
-  for (const e of toArchive) {
-    const mk = getArchiveMonthKey(e.date);
-    if (!mk) continue;
-    if (!byMonth.has(mk)) byMonth.set(mk, []);
-    byMonth.get(mk).push(e);
-  }
-  const CHUNK_SIZE = 300000; // 글자 수 기준 - 한글은 글자당 3바이트라 이 정도여야 문서 하나(1MB)에 확실히 들어감
-  const failedMonths = [];
-  for (const [monthKey, newEntries] of byMonth) {
-    try {
-      const existing = await fetchArchivedEntriesForMonth(monthKey, true); // 쓰기 전 기존 내용은 항상 서버에서 새로 읽음
-      if (existing === null) { failedMonths.push(monthKey); continue; } // 기존 보관함을 못 읽었으면 안전하게 이 달은 건너뜀 (잘못 합쳐써서 기존 걸 날리는 사고 방지)
-      const merged = existing.concat(newEntries);
-      const json = JSON.stringify(merged);
-      // 이 달에 이미 저장돼있던 예전 조각 문서들을 먼저 다 지우고(개수가 달라질 수 있으니), 새로 나눠서 저장함
-      const oldSnap = await shopCol('archive').get();
-      const oldDocIds = [];
-      oldSnap.forEach(doc => { if (doc.id === `shipmentLog_${monthKey}` || doc.id.startsWith(`shipmentLog_${monthKey}_chunk`)) oldDocIds.push(doc.id); });
-      await writeArchiveMonthAtomic(monthKey, json, oldDocIds); // 전부 성공하거나 전부 취소 - 중간에 끊겨도 기존 보관 데이터는 그대로 남음
-      // 저장 성공 확인차 다시 읽어서 건수가 맞는지 검증한 다음에만 라이브 삭제 대상에 포함시킴
-      const verify = await fetchArchivedEntriesForMonth(monthKey, true);
-      if (verify !== null && verify.length === merged.length) {
-        for (const e of newEntries) idsToRemove.add(e.id);
-      } else {
-        failedMonths.push(monthKey);
-      }
-    } catch (e) {
-      console.error(`보관함 저장 실패 (${monthKey}):`, e);
-      failedMonths.push(`${monthKey}(${e.message || e.code || '알 수 없는 오류'})`);
-    }
-  }
+  const res = await archiveMove(toArchive);
+  const failedMonths = res.failedMonths, idsToRemove = { size: res.moved };
   if (idsToRemove.size === 0) {
     (await uiAlert(`보관함 저장에 실패해서, 사이트에서는 아무것도 안 지웠습니다. CSV 파일은 정상적으로 받아졌습니다.\n\n실패 원인: ${failedMonths.join(', ')}`));
     return;
   }
-  // 정리하면 매출 기록에서 단가가 사라지니, 지우기 전에 이 기록들의 최근 단가를 단가장부에 옮겨 적어둠 (그래야 출고할 때 자동으로 계속 뜸)
-  const priceAdded = backfillPriceBookFromEntries(shipmentLog.filter(e => idsToRemove.has(e.id)));
-  if (priceAdded > 0) await persistPriceBook();
-  shipmentLog = shipmentLog.filter(e => !idsToRemove.has(e.id));
-  await persistShipmentLog();
   render();
   if (failedMonths.length > 0) {
     (await uiAlert(`${idsToRemove.size}건은 보관함으로 안전하게 옮기고 정리했습니다.\n\n⚠️ 다만 일부(${failedMonths.join(', ')})는 보관함 저장에 실패해서, 안전하게 그대로 남겨뒀습니다. 잠시 후 다시 시도해 주세요.`));
