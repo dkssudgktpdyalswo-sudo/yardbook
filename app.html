@@ -2743,7 +2743,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -8135,7 +8135,7 @@ const PCV_TABS = ['inv', 'order', 'cost', 'sales', 'china'];
 const _pcvSel = { inv: null, order: null };
 const _pcvSort = { inv: { k: 'name', d: 1 }, order: { k: 'remain', d: -1 }, cost: { k: 'name', d: 1 } };
 function pcvWide() { return window.innerWidth >= 1180; }
-function pcvAble(tab) { tab = tab || currentTab; if (!PCV_TABS.includes(tab)) return false; if (tab === 'china' && (chinaOrderGroupMode !== 'arrival' || chinaOrderFilter !== 'waiting' || !chinaOrders.some(o => o.status !== 'received'))) return false; if (tab === 'inv' && inventorySpecialView) return false; if (tab === 'order' && (orderGroupMode !== 'customer' || orderStatusFilter === 'done')) return false; if (tab === 'sales' && salesSpecialView) return false; return true; }
+function pcvAble(tab) { tab = tab || currentTab; if (!PCV_TABS.includes(tab)) return false; if (tab === 'china' && (chinaOrderGroupMode !== 'arrival' || !chinaOrders.length || (chinaOrderFilter === 'waiting' && !chinaOrders.some(o => o.status !== 'received')))) return false; if (tab === 'inv' && inventorySpecialView) return false; if (tab === 'order' && (orderGroupMode !== 'customer' || orderStatusFilter === 'done')) return false; if (tab === 'sales' && salesSpecialView) return false; return true; }
 function pcvOn(tab) { return PCV === 'table' && pcvWide() && pcvAble(tab); }
 function pcvSet(v) { PCV = v === 'card' ? 'card' : 'table'; render(); }
 function pcvPick(tab, key) { _pcvSel[tab] = key; render(); requestAnimationFrame(() => { const d = document.querySelector('.pcv-right'); if (d) d.scrollTop = 0; }); }
@@ -9233,10 +9233,10 @@ async function saveAdd() {
       if (!o) continue;
       if (d.action === 'full') {
         if (d.receivedQty) o.qty = d.receivedQty;
-        o.status = 'received';
+        o.status = 'received'; o.receivedOn = todayStr();
       } else if (d.action === 'partial') {
         o.qty = d.receivedQty;
-        o.status = 'received';
+        o.status = 'received'; o.receivedOn = todayStr();
         const carryover = {
           id: nextChinaOrderId++, date: o.date, chinaCode: o.chinaCode, item: o.item, color: o.color,
           qty: d.remainQty, urgent: o.urgent, note: `이전 발주(${o.date})에서 이월됨`, status: 'waiting'
@@ -20322,6 +20322,7 @@ function formatChinaArrivalLabel(dateStr) {
   return `${parseInt(parts[1])}/${parseInt(parts[2])}(${dowNames[d.getDay()]})`;
 }
 function renderChinaOrders() {
+  chinaAutoCleanMaybe();
   document.getElementById('rateBar').classList.add('hidden');
   document.getElementById('invTools').classList.add('hidden');
   document.getElementById('salesTools').classList.add('hidden');
@@ -20357,6 +20358,11 @@ function renderChinaOrders() {
   groupToggleBtn.style.cssText = 'flex:none; margin-left:auto; border:none; background:#eee; color:var(--text); border-radius:20px; padding:6px 14px; font-size:12px; font-weight:600;';
   groupToggleBtn.onclick = () => { chinaOrderGroupMode = chinaOrderGroupMode === 'arrival' ? 'item' : 'arrival'; render(); };
   chipRow.appendChild(groupToggleBtn);
+  if (isOwner() && chinaOrderFilter === 'received' && recvCount && !pcvOn('china')) { // 휴대폰: 입고완료 보기에서 오래된 것 정리
+    const clBtn = document.createElement('button'); clBtn.textContent = '오래된 것 정리';
+    clBtn.style.cssText = 'flex:none; border:none; background:var(--b-danger-soft); color:var(--danger); border-radius:20px; padding:6px 14px; font-size:12px; font-weight:600;';
+    clBtn.onclick = chinaCleanupOpen; chipRow.appendChild(clBtn);
+  }
   if (isOwner()) {
     const spBtn = document.createElement('button');
     spBtn.textContent = '발주처 관리';
@@ -20408,7 +20414,15 @@ function cnArrivalOf(o) { return o.arrivalDate || arrivalBySupplier(supplierOfOr
 function cnLateDays(a) { const m = String(a).match(/^(\d{2})\.(\d{1,2})\.(\d{1,2})$/); if (!m) return 0; const d = new Date(2000 + +m[1], +m[2] - 1, +m[3]); const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((t - d) / 864e5); }
 function cnQtySum(os) { const m = {}; for (const o of os) { const x = String(o.qty || '').match(/^\s*([\d.,]+)\s*(.*)$/); if (!x) continue; const u = x[2].trim() || 'y'; m[u] = Math.round(((m[u] || 0) + parseFloat(x[1].replace(/,/g, ''))) * 100) / 100; } return Object.entries(m).map(([u, v]) => `${v.toLocaleString()}${u}`).join(' · '); }
 function cnPickDate(k) { chinaOrderSelectedArrivalDate = k; _cnSel.clear(); render(); }
+let _cnDoneSel = new Set(), _cnDoneN = 150;
+function cnDoneDateKey(o) { // 입고완료 날짜 (입고 처리한 날 → 없으면 도착 예정일 → 발주일) → 'YY.MM.DD'
+  if (o.receivedOn) return o.receivedOn;
+  const ar = cnArrivalOf(o), td = todayStr(); // 입고일을 안 남긴 옛 기록: 도착 예정일(오늘 이후면 발주일)
+  return /^\d{2}\.\d{1,2}\.\d{1,2}$/.test(ar) && cnLateDays(ar) >= 0 ? ar : (o.date || '');
+}
 function chinaPcvRender(filtered, t) {
+  if (chinaOrderFilter === 'received' && !t) return chinaPcvDone(filtered.filter(o => o.status === 'received'), true);
+  if (chinaOrderFilter === 'all' && !t && chinaOrderSelectedArrivalDate === 'done') return chinaPcvDone(filtered.filter(o => o.status === 'received'), false, filtered);
   const list = document.getElementById('list');
   const waiting = filtered.filter(o => o.status !== 'received');
   const live = new Set(chinaOrders.filter(o => o.status !== 'received').map(o => o.id)); for (const id of [..._cnSel]) if (!live.has(id)) _cnSel.delete(id);
@@ -20419,7 +20433,8 @@ function chinaPcvRender(filtered, t) {
   if (!t) chinaOrderSelectedArrivalDate = sel;
   const lab = a => a === '미정' ? '도착일 미정' : formatChinaArrivalLabel(a);
   const side = dates.map(a => { const late = a !== '미정' && cnLateDays(a) > 0; return `<button type="button" class="cn-d${a === sel ? ' sel' : ''}" onclick="cnPickDate('${a}')"><b>${esc(lab(a))}</b>${late ? '<i class="pcv-tag d">지남</i>' : ''}<span>${groups.get(a).length}건</span></button>`; }).join('')
-    + `<button type="button" class="cn-d all${sel === '*' ? ' sel' : ''}" onclick="cnPickDate('*')"><b>${t ? '찾은 발주' : '대기 전체'}</b><span>${waiting.length}건</span></button>`;
+    + `<button type="button" class="cn-d all${sel === '*' ? ' sel' : ''}" onclick="cnPickDate('*')"><b>${t ? '찾은 발주' : '대기 전체'}</b><span>${waiting.length}건</span></button>`
+    + (chinaOrderFilter === 'all' && !t ? `<button type="button" class="cn-d all" onclick="cnPickDate('done')"><b>입고완료</b><span>${filtered.filter(o => o.status === 'received').length}건</span></button>` : '');
   const rows = sel === '*' ? waiting : (groups.get(sel) || []);
   const byItem = new Map(); for (const o of rows.slice().sort((a, b) => String(a.item).localeCompare(String(b.item), 'ko') || cnArrivalOf(a).localeCompare(cnArrivalOf(b)) || a.id - b.id)) { const k = o.item || '(품명 미정)'; if (!byItem.has(k)) byItem.set(k, []); byItem.get(k).push(o); }
   const multiSup = getSuppliers().length > 1;
@@ -20449,6 +20464,80 @@ function chinaPcvRender(filtered, t) {
   cnSelSync();
 }
 function cnSelOne(id, on) { if (on) _cnSel.add(id); else _cnSel.delete(id); cnSelSync(); }
+function chinaPcvDone(recv, onlyDone, all) { // 컴퓨터 발주 표 · 입고완료: 입고한 날 최근 순, 날짜마다 묶음 · 체크해서 지우기 · 오래된 것 정리
+  const list = document.getElementById('list');
+  const live = new Set(recv.map(o => o.id)); for (const id of [..._cnDoneSel]) if (!live.has(id)) _cnDoneSel.delete(id);
+  const rows = recv.slice().sort((a, b) => cnDoneSortKey(b) - cnDoneSortKey(a) || b.id - a.id);
+  const shown = rows.slice(0, _cnDoneN);
+  const waiting = all ? all.filter(o => o.status !== 'received') : [];
+  const side = onlyDone ? `<button type="button" class="cn-d all sel"><b>입고완료</b><span>${recv.length}건</span></button>`
+    : (() => { const g = new Map(); for (const o of waiting) { const a = cnArrivalOf(o); g.set(a, (g.get(a) || 0) + 1); } const ds = [...g.keys()].sort((a, b) => (a === '미정') - (b === '미정') || a.localeCompare(b));
+      return ds.map(a => `<button type="button" class="cn-d" onclick="cnPickDate('${a}')"><b>${esc(a === '미정' ? '도착일 미정' : formatChinaArrivalLabel(a))}</b>${a !== '미정' && cnLateDays(a) > 0 ? '<i class="pcv-tag d">지남</i>' : ''}<span>${g.get(a)}건</span></button>`).join('')
+        + `<button type="button" class="cn-d all" onclick="cnPickDate('*')"><b>대기 전체</b><span>${waiting.length}건</span></button><button type="button" class="cn-d all sel"><b>입고완료</b><span>${recv.length}건</span></button>`; })();
+  const own = isOwner();
+  let body = '', last = '';
+  for (const o of shown) {
+    const k = cnDoneDateKey(o);
+    if (k !== last) { last = k; const n = rows.filter(x => cnDoneDateKey(x) === k).length; body += `<div class="pcv-row cn-g"><span>${own ? `<input type="checkbox" class="cn-gck" data-ids="${rows.filter(x => cnDoneDateKey(x) === k).map(x => x.id).join(',')}" onchange="cnDoneSelMany(this.dataset.ids, this.checked)">` : ''}</span><span class="nm">${esc(k ? formatChinaArrivalLabel(k) : '날짜 없음')} 입고</span><span class="mut">${n}건</span></div>`; }
+    body += `<div class="pcv-row cn-r" onclick="openChinaOrderEditModal(${o.id})" title="누르면 발주 보기 · 수정"><span onclick="event.stopPropagation()">${own ? `<input type="checkbox" class="cn-dck" data-id="${o.id}" ${_cnDoneSel.has(o.id) ? 'checked' : ''} onchange="cnDoneSelOne(${o.id}, this.checked)">` : ''}</span>`
+      + `<span class="nm">${esc(o.item || '')} <small style="font-weight:500;color:#555;">${esc(o.color || '')}</small></span><span class="r num">${esc(o.qty || '')}</span><span class="mut">${esc(o.chinaCode || '')}</span><span class="mut">${esc(o.date || '')}</span>`
+      + `<span class="mut">${o.receivedOn ? '입고 ' + esc(o.receivedOn) : '도착 ' + esc(cnArrivalOf(o))}</span><span>${o.note ? `<i class="cn-memo">${esc(o.note)}</i>` : ''}</span><span class="r"><i class="pcv-tag" style="background:#e7f3ea;color:#2f6b46;">입고완료</i></span></div>`;
+  }
+  const more = rows.length > shown.length ? `<button type="button" class="pcv-btn" style="margin:12px auto;display:block;" onclick="_cnDoneN += 300; render()">더 보기 (${rows.length - shown.length}건 더)</button>` : '';
+  const wrap = document.createElement('div'); wrap.className = 'pcv-cn';
+  wrap.innerHTML = `<div class="pcv-card cn-side"><div class="cn-sh">${onlyDone ? '보기' : '도착 예정일'}</div>${side}${own ? `<button type="button" class="pcv-btn" style="width:100%;margin-top:12px;" onclick="chinaCleanupOpen()">오래된 입고완료 정리</button>${Number(settings.chinaAutoCleanMonths) > 0 ? `<div class="mut" style="font-size:11.5px;margin-top:6px;line-height:1.5;">자동 정리 켜짐 · ${settings.chinaAutoCleanMonths}개월 지난 것</div>` : ''}` : ''}</div>
+    <div class="pcv-card cn-main"><div class="pcv-dh"><div class="t"><h3>입고완료 · ${recv.length}건</h3><div class="mut">입고한 날 최근 순 · 누르면 발주 보기</div></div><div class="b">${own ? `<span class="mut" id="cn-dselc">${_cnDoneSel.size ? `선택 ${_cnDoneSel.size}건` : '체크해서 고르기'}</span><button type="button" class="pcv-btn" id="cn-ddel" onclick="cnDoneDelete()" ${_cnDoneSel.size ? '' : 'disabled'} style="color:var(--danger);">선택한 것 지우기</button>` : ''}</div></div>
+    <div class="pcv-row cn-r pcv-head"><span>${own ? `<input type="checkbox" id="cn-dall" onchange="cnDoneSelMany([...document.querySelectorAll('.cn-dck')].map(x => x.dataset.id).join(','), this.checked)">` : ''}</span><span>품번 · 컬러</span><span class="r">수량</span><span>중국품번</span><span>발주일</span><span>입고</span><span>메모</span><span></span></div>${body || '<div class="empty">입고완료 발주가 없습니다</div>'}${more}</div>`;
+  list.appendChild(wrap);
+}
+function cnDoneSortKey(o) { const m = String(cnDoneDateKey(o)).match(/^(\d{2})\.(\d{1,2})\.(\d{1,2})$/); return m ? new Date(2000 + +m[1], +m[2] - 1, +m[3]).getTime() : 0; }
+function cnDoneSync() { const n = _cnDoneSel.size; const c = document.getElementById('cn-dselc'); if (c) c.textContent = n ? `선택 ${n}건` : '체크해서 고르기'; const b = document.getElementById('cn-ddel'); if (b) b.disabled = !n; document.querySelectorAll('.cn-dck').forEach(x => { x.checked = _cnDoneSel.has(Number(x.dataset.id)); }); }
+function cnDoneSelOne(id, on) { if (on) _cnDoneSel.add(id); else _cnDoneSel.delete(id); cnDoneSync(); }
+function cnDoneSelMany(ids, on) { String(ids || '').split(',').filter(Boolean).forEach(x => { const id = Number(x); if (on) _cnDoneSel.add(id); else _cnDoneSel.delete(id); }); cnDoneSync(); }
+async function cnDoneDelete() {
+  if (!isOwner()) return;
+  const ids = [..._cnDoneSel].filter(id => chinaOrders.some(o => o.id === id && o.status === 'received')); if (!ids.length) return;
+  if (!(await uiConfirm(`입고완료 발주 ${ids.length}건을 지울까요?\n지운 발주는 되돌릴 수 없습니다. (재고 · 원가 · 운임 정산에는 영향 없음)`, { ok: `${ids.length}건 지우기`, danger: true, title: '입고완료 지우기' }))) return;
+  const before = chinaOrders; const del = new Set(ids);
+  chinaOrders = chinaOrders.filter(o => !del.has(o.id));
+  if (await persistChinaOrders() === false) { chinaOrders = before; return; }
+  _cnDoneSel.clear(); render(); showToast(`입고완료 발주 ${ids.length}건을 지웠습니다`);
+}
+function cnOldReceived(months) { // months개월보다 오래 전에 입고한 것
+  const cut = new Date(); cut.setHours(0, 0, 0, 0); cut.setMonth(cut.getMonth() - months);
+  return chinaOrders.filter(o => o.status === 'received' && cnDoneSortKey(o) > 0 && cnDoneSortKey(o) < cut.getTime());
+}
+function chinaCleanupOpen() { // 오래된 입고완료 정리 (직접 · 자동)
+  if (!isOwner()) { showToast('정리는 대표님만 할 수 있습니다'); return; }
+  let ov = document.getElementById('cnCleanModal');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'cnCleanModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); }
+  const cur = Number(settings.chinaAutoCleanMonths) > 0 ? Number(settings.chinaAutoCleanMonths) : 3;
+  const pick = ov.dataset.m ? Number(ov.dataset.m) : cur, auto = ov.dataset.auto != null ? ov.dataset.auto === '1' : Number(settings.chinaAutoCleanMonths) > 0;
+  const n = cnOldReceived(pick).length;
+  ov.innerHTML = `<div class="sm-box rx-box" style="max-width:440px;"><div class="rx-top"><h3>오래된 입고완료 정리</h3><button type="button" class="rx-close" onclick="document.getElementById('cnCleanModal').remove()">✕</button></div>
+    <div class="rx-help">입고한 지 오래된 발주 기록을 지웁니다. 재고 · 원가 · 운임 정산에는 영향이 없습니다 (입고한 절에 따로 남아 있음).</div>
+    <label class="rx-l">얼마나 지난 것</label>
+    <div class="rx-seg" style="margin-top:0;">${[1, 3, 6, 12].map(m => `<button type="button" class="${m === pick ? 'on' : ''}" onclick="const o=document.getElementById('cnCleanModal'); o.dataset.m='${m}'; chinaCleanupOpen()">${m === 12 ? '1년' : m + '개월'}<br><small>${cnOldReceived(m).length}건</small></button>`).join('')}</div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px;"><input type="checkbox" ${auto ? 'checked' : ''} onchange="document.getElementById('cnCleanModal').dataset.auto=this.checked?'1':'0'" style="width:auto;margin:0;"> 앞으로 자동으로 정리 (발주 화면을 열 때 하루 한 번)</label>
+    <div class="rx-acts"><button type="button" class="ui-btn ui-btn-sub" onclick="document.getElementById('cnCleanModal').remove()">취소</button><button type="button" class="ui-btn ui-btn-main" style="${n ? 'background:var(--danger);' : ''}" onclick="chinaCleanupRun(${pick}, document.getElementById('cnCleanModal').querySelector('input[type=checkbox]').checked)">${n ? `${n}건 지우기` : '지울 것 없음 · 설정만 저장'}</button></div></div>`;
+}
+async function chinaCleanupRun(months, auto) {
+  const old = cnOldReceived(months), before = chinaOrders, beforeS = settings;
+  if (old.length) { const del = new Set(old.map(o => o.id)); chinaOrders = chinaOrders.filter(o => !del.has(o.id)); if (await persistChinaOrders() === false) { chinaOrders = before; return; } }
+  const want = auto ? months : 0;
+  if ((Number(settings.chinaAutoCleanMonths) || 0) !== want) { settings = { ...settings, chinaAutoCleanMonths: want }; if (await persistSettings() === false) settings = beforeS; }
+  const ov = document.getElementById('cnCleanModal'); if (ov) ov.remove();
+  render(); showToast(`${old.length ? `입고완료 ${old.length}건 정리했습니다` : '지울 것이 없습니다'}${auto ? ` · 앞으로 ${months === 12 ? '1년' : months + '개월'} 지난 것 자동 정리` : ''}`);
+}
+async function chinaAutoCleanMaybe() { // 자동 정리: 대표가 발주 화면을 열 때 하루 한 번
+  const m = Number(settings.chinaAutoCleanMonths) || 0; if (!(m > 0) || !isOwner() || !chinaOrders.length) return;
+  const k = 'cnAutoClean:' + SHOP_ID, today = todayStr();
+  try { if (localStorage.getItem(k) === today) return; localStorage.setItem(k, today); } catch (e) { return; }
+  const old = cnOldReceived(m); if (!old.length) return;
+  const before = chinaOrders, del = new Set(old.map(o => o.id)); chinaOrders = chinaOrders.filter(o => !del.has(o.id));
+  if (await persistChinaOrders() === false) { chinaOrders = before; return; }
+  showToast(`입고한 지 ${m === 12 ? '1년' : m + '개월'} 지난 발주 ${old.length}건을 자동 정리했습니다`); render();
+}
 function cnSelMany(ids, on) { String(ids || '').split(',').filter(Boolean).forEach(x => { const id = Number(x); if (on) _cnSel.add(id); else _cnSel.delete(id); }); document.querySelectorAll('.cn-ck').forEach(c => { c.checked = _cnSel.has(Number(c.dataset.id)); }); cnSelSync(); }
 function cnSelSync() { // 머리 숫자·버튼·묶음 체크 표시만 바꿈 (표는 다시 안 그림)
   const vis = [...document.querySelectorAll('.cn-ck')].map(c => Number(c.dataset.id)), n = vis.filter(id => _cnSel.has(id)).length;
@@ -20636,7 +20725,7 @@ async function toggleChinaOrderStatus(id) {
   const o = chinaOrders.find(x => x.id === id);
   if (!o) return;
   const before = o.status;
-  o.status = o.status === 'received' ? 'waiting' : 'received';
+  o.status = o.status === 'received' ? 'waiting' : 'received'; if (o.status === 'received') o.receivedOn = todayStr(); else delete o.receivedOn;
   const saved = await persistChinaOrders();
   if (saved === false) { o.status = before; render(); return; }
   render();
@@ -20684,7 +20773,7 @@ async function confirmChinaReceive() {
 
   const before = { qty: o.qty, status: o.status };
   o.qty = receivedQty; // 발주수량이 아니라 실제로 온 만큼으로 기록을 정확하게 남김
-  o.status = 'received';
+  o.status = 'received'; o.receivedOn = todayStr();
   let newCarryover = null;
   if (remainQty) {
     // 이월장부에서 부분출고 후 남은 만큼 발주가 계속 진행중으로 남는 것과 똑같이, 남은 수량을 새 대기건으로 만듦
