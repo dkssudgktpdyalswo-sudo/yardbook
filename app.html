@@ -398,6 +398,7 @@
   .sm-ov .mp-sel { font-size: 12px; font-weight: 800; color: var(--primary-dark); border: 1.5px solid var(--primary); border-radius: 7px; padding: 4px 2px; min-width: 64px; width: 100%; background: #fff; }
   .sm-ov .mp-sel.x { border-color: #cfd6dc; color: #9aa2a9; font-weight: 600; }
   #importModal .sv-chips { flex-wrap: wrap; overflow: visible; }
+  .pcv-day .m small.vat { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); line-height: 1.1; }
   .mp-vl { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
   .mp-vr { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--border); } .mp-vr:last-child { border-bottom: none; }
   .mp-vr b { display: block; font-size: 13px; } .mp-vr s { text-decoration: none; display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2803,7 +2804,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-t"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-u"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -20688,6 +20689,7 @@ function renderSales() {
     const periodProfit = periodEntries.reduce((s, e) => s + ((e.isReturn || e.isDefect) ? returnProfitImpact(e) : (e._profit != null ? e._profit : 0)), 0);
     const periodSupply = periodEntries.reduce((s, e) => s + ((e.isReturn || e.isDefect) ? (e.deductAmount != null ? -returnSupplyOf(e) : 0) : (e.item !== '이월 미수금' && e.saleAmount != null ? rpRev(e) : 0)), 0);
     const periodMargin = periodSupply > 0 ? Math.round((periodProfit / periodSupply) * 1000) / 10 : null;
+    const _vat = Math.abs(periodSales - Math.round(periodSupply)) >= 1; // 세금 붙은 매출이 있는 날: 홈 「오늘 매출」(세금 별도)과 금액이 달라 보이니 표시
     const label = period;
     const pays = paymentsInPeriod(period);
     const cashTotal = pays.filter(p => (p.method || 'cash') === 'cash').reduce((s, p) => s + p.amount, 0);
@@ -20700,8 +20702,8 @@ function renderSales() {
     const _dl = /^\d{2}\.\d{2}\.\d{2}$/.test(String(period)) ? `${String(period).slice(3).replace('.', '/')}${_dw ? `(${_dw})` : ''}` : label;
     if (pcvS) { banner.classList.add('pcv-day'); banner.style.background = ''; const _wk = '일월화수목금토'.indexOf(_dw); if (_wk === 0) banner.classList.add('sun'); else if (_wk === 6) banner.classList.add('sat');
       if (_pcvPrevWd != null && _wk >= 0 && _wk >= _pcvPrevWd) banner.classList.add('wk'); if (_wk >= 0) _pcvPrevWd = _wk; // 주가 바뀌면 굵은 줄 (최근 → 옛날 순이라 요일이 커지면 앞 주)
-      banner.innerHTML = `<span class="d">${esc(_dl)}</span><span class="r">${periodEntries.length}건</span><span class="r m">${periodSales.toLocaleString()}원</span><span class="r">${canSeeCost() ? periodProfit.toLocaleString() + '원' : ''}</span><span class="r pct">${canSeeCost() && periodMargin != null ? periodMargin + '%' : ''}</span><span class="r pay">${(cashTotal > 0 || onlineTotal > 0) ? (cashTotal + onlineTotal).toLocaleString() + '원' : ''}</span><span></span><span class="r arr">${banner.dataset.arrow ? (dayOpen ? '접기 ▲' : '펼치기 ▼') : ''}</span>`; delete banner.dataset.arrow; } else
-    banner.innerHTML = `<div>${esc(_dl)} · 매출 ${periodSales.toLocaleString()}원 · ${periodEntries.length}건</div><div class="sd-sub">${canSeeCost() ? `순이익 ${periodProfit.toLocaleString()}원${periodMargin != null ? ` (${periodMargin}%)` : ''}` : ''}${(cashTotal > 0 || onlineTotal > 0) ? `${canSeeCost() ? ' · ' : ''}입금 ${(cashTotal + onlineTotal).toLocaleString()}원` : ''}</div>`;
+      banner.innerHTML = `<span class="d">${esc(_dl)}</span><span class="r">${periodEntries.length}건</span><span class="r m">${periodSales.toLocaleString()}원${_vat ? '<small class="vat">부가세 포함</small>' : ''}</span><span class="r">${canSeeCost() ? periodProfit.toLocaleString() + '원' : ''}</span><span class="r pct">${canSeeCost() && periodMargin != null ? periodMargin + '%' : ''}</span><span class="r pay">${(cashTotal > 0 || onlineTotal > 0) ? (cashTotal + onlineTotal).toLocaleString() + '원' : ''}</span><span></span><span class="r arr">${banner.dataset.arrow ? (dayOpen ? '접기 ▲' : '펼치기 ▼') : ''}</span>`; delete banner.dataset.arrow; } else
+    banner.innerHTML = `<div>${esc(_dl)} · 매출 ${periodSales.toLocaleString()}원${_vat ? ' <small style="font-weight:500;opacity:.8;">(부가세 포함)</small>' : ''} · ${periodEntries.length}건</div><div class="sd-sub">${canSeeCost() ? `순이익 ${periodProfit.toLocaleString()}원${periodMargin != null ? ` (${periodMargin}%)` : ''}` : ''}${(cashTotal > 0 || onlineTotal > 0) ? `${canSeeCost() ? ' · ' : ''}입금 ${(cashTotal + onlineTotal).toLocaleString()}원` : ''}</div>`;
     list.appendChild(banner);
     if (!dayOpen) continue; // 접힌 날짜는 합계 줄만
 
