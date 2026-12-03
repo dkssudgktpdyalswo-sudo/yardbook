@@ -770,13 +770,13 @@
 
   .fab { position: fixed; right: 18px; bottom: 22px; background: var(--primary); color: white; border: none; border-radius: 30px; padding: 14px 20px; font-size: 15px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 20; }
   #askInputModal { z-index: 2300; }
-  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: flex-end; justify-content: center; z-index: 30; }
+  .modal-overlay { position: fixed; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100%); background: rgba(0,0,0,0.4); display: none; align-items: flex-end; justify-content: center; z-index: 30; }
   .modal-overlay.open { display: flex; }
   #orderReceiveModal.open { z-index: 40; }
   #shotModal.open { z-index: 45; } /* 이미지 창은 샘플 내역서 같은 다른 창 위에서 열려도 가려지지 않게 */
   #askInputModal.open { z-index: 60; } /* 입력창은 다른 화면 위에서 열려도 항상 최상단 */
   #similarCustomerModal.open { z-index: 50; } /* 다른 화면(매출수정 등) 위에 열려있어도, 이 확인창이 가려지지 않고 항상 최상단에 뜨게 함 */
-  .modal { background: white; width: 100%; max-width: 420px; border-radius: 16px 16px 0 0; padding: 20px; max-height: 85vh; overflow-y: auto; min-height: 0; }
+  .modal { background: white; width: 100%; max-width: 420px; border-radius: 16px 16px 0 0; padding: 20px; max-height: min(85vh, calc(var(--vvh, 100vh) - 12px)); overflow-y: auto; min-height: 0; }
   .modal h3 { margin: 0 0 14px; font-size: 16px; padding-right: 28px; }
   .modal-xbar { position: sticky; top: 0; height: 0; z-index: 5; text-align: right; } /* 창이 길어도 맨 위에서 바로 닫을 수 있는 ✕ (스크롤해도 따라다님) */
   .modal-x { position: absolute; right: -12px; top: -14px; width: 34px; height: 34px; border: none; border-radius: 50%; background: rgba(240,238,232,0.97); color: #666; font-size: 18px; line-height: 34px; padding: 0; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.18); }
@@ -1270,7 +1270,7 @@
   .du-home { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 4px; }
   .du-hc { border: 1px solid var(--border); border-radius: 10px; padding: 7px 4px; text-align: center; cursor: pointer; }
   .du-hc small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; } .du-hc b { font-size: 18px; } .du-hc.late b { color: var(--danger); } .du-hc.mut b { color: #9aa6af; }
-  .du-modal { max-width: 520px; max-height: 92vh; overflow-y: auto; }
+  .du-modal { max-width: 520px; max-height: min(92vh, calc(var(--vvh, 100vh) - 12px)); overflow-y: auto; }
   .du-seg { display: flex; gap: 6px; margin: 12px 0 8px; }
   .du-seg button { flex: 1; border: none; border-radius: 9px; padding: 9px 2px; font-size: 13.5px; font-weight: 700; background: #e8edf5; color: #3d4f6b; cursor: pointer; font-family: inherit; }
   .du-seg button.on { background: var(--primary); color: #fff; } .du-seg button.late:not(.on) { color: var(--danger); }
@@ -2764,7 +2764,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-m"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-n"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7619,6 +7619,11 @@ window.addEventListener('resize', repositionSuggestBox);
   const sync = () => { const h = document.querySelector('header'), c = document.querySelector('.controls'); if (h) document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px'); if (c) document.documentElement.style.setProperty('--ctl-h', c.offsetHeight + 'px'); }; // --ctl-h: 컴퓨터 표 보기에서 왼쪽·오른쪽 칸을 검색줄 바로 밑에 붙이는 데 씀
   window.addEventListener('resize', sync); window.addEventListener('load', sync); setTimeout(sync, 0);
   try { const h = document.querySelector('header'), c = document.querySelector('.controls'); if (window.ResizeObserver) { const ro = new ResizeObserver(sync); if (h) ro.observe(h); if (c) ro.observe(c); } } catch (e) { /* 옛 브라우저 */ }
+})();
+(function () { // 폰 키보드가 올라오면 아래에서 뜨는 창이 키보드 뒤로 숨지 않게: 창 바탕을 「실제로 보이는 높이」에 맞춤
+  const vv = window.visualViewport; if (!vv) return;
+  const f = () => { const r = document.documentElement.style; r.setProperty('--vvh', Math.round(vv.height) + 'px'); r.setProperty('--vvt', Math.round(vv.offsetTop) + 'px'); };
+  vv.addEventListener('resize', f); vv.addEventListener('scroll', f); f();
 })();
 if (window.visualViewport) { window.visualViewport.addEventListener('resize', repositionSuggestBox); window.visualViewport.addEventListener('scroll', repositionSuggestBox); }
 
