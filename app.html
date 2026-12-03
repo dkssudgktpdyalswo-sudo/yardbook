@@ -1270,6 +1270,16 @@
   .du-home { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 4px; }
   .du-hc { border: 1px solid var(--border); border-radius: 10px; padding: 7px 4px; text-align: center; cursor: pointer; }
   .du-hc small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; } .du-hc b { font-size: 18px; } .du-hc.late b { color: var(--danger); } .du-hc.mut b { color: #9aa6af; }
+  #dp-ov { position: fixed; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100%); background: rgba(0,0,0,.35); z-index: 2400; display: none; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+  .dp-box { background: #fff; border-radius: 16px; padding: 14px 14px 12px; width: 100%; max-width: 340px; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+  .dp-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; } .dp-h b { font-size: 16px; }
+  .dp-h button { border: none; background: #eef2f6; border-radius: 9px; width: 38px; height: 34px; font-size: 20px; color: var(--text); cursor: pointer; } .dp-h button:disabled { opacity: .3; }
+  .dp-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+  .dp-w span { font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 4px 0; } .dp-g .sun { color: #c0392b; } .dp-g .sat { color: #2f6fb0; }
+  .dp-g button { border: none; background: none; height: 40px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer; font-family: inherit; }
+  .dp-g button.past { color: #c9cdd2; cursor: default; } .dp-g button.td { box-shadow: inset 0 0 0 1.5px var(--primary); } .dp-g button.on { background: var(--primary); color: #fff; }
+  .dp-f { display: flex; gap: 8px; margin-top: 12px; } .dp-f button { border: none; border-radius: 10px; padding: 12px 0; font-size: 14.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .dp-f .c { flex: 0 0 84px; background: #eef0f2; color: #444; } .dp-f .ok { flex: 1; background: var(--primary); color: #fff; } .dp-f .ok:disabled { background: #cfd8e0; }
   .du-modal { max-width: 520px; max-height: min(92vh, calc(var(--vvh, 100vh) - 12px)); overflow-y: auto; }
   .du-seg { display: flex; gap: 6px; margin: 12px 0 8px; }
   .du-seg button { flex: 1; border: none; border-radius: 9px; padding: 9px 2px; font-size: 13.5px; font-weight: 700; background: #e8edf5; color: #3d4f6b; cursor: pointer; font-family: inherit; }
@@ -2764,7 +2774,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-o"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-p"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -14860,6 +14870,33 @@ let _du = { f: 'none', q: '', memo: new Set() };
 function dueValid(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')); }
 function dueKey(off) { const d = new Date(); d.setDate(d.getDate() + (off || 0)); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function dueLabel(v) { if (!dueValid(v)) return ''; const [y, m, d] = v.split('-').map(Number); return `${m}/${d}(${['일', '월', '화', '수', '목', '금', '토'][new Date(y, m - 1, d).getDay()]})`; }
+// 날짜 고르기 달력: 누르면 고르기만 하고, 「지정」을 눌러야 저장 (폰 기본 날짜 창은 열자마자 오늘로 저장되는 문제가 있어서 직접 만듦)
+let _dp = null;
+function dpOpen(cur, onPick) {
+  const t = dueKey(0), base = dueValid(cur) && cur >= t ? cur : t;
+  _dp = { sel: dueValid(cur) && cur >= t ? cur : '', y: +base.slice(0, 4), m: +base.slice(5, 7) - 1, onPick };
+  let ov = document.getElementById('dp-ov');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'dp-ov'; ov.onclick = e => { if (e.target === ov) dpClose(); }; document.body.appendChild(ov); }
+  ov.style.display = 'flex'; dpRender();
+}
+function dpClose() { const ov = document.getElementById('dp-ov'); if (ov) ov.style.display = 'none'; _dp = null; }
+function dpMove(n) { if (!_dp) return; const d = new Date(_dp.y, _dp.m + n, 1), t = dueKey(0); if (d < new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, 1)) return; _dp.y = d.getFullYear(); _dp.m = d.getMonth(); dpRender(); }
+function dpPick(v) { if (!_dp) return; _dp.sel = _dp.sel === v ? '' : v; dpRender(); }
+function dpOk() { if (!_dp || !_dp.sel) return; const f = _dp.onPick, v = _dp.sel; dpClose(); f(v); }
+function dpRender() {
+  const ov = document.getElementById('dp-ov'); if (!ov || !_dp) return;
+  const t = dueKey(0), first = new Date(_dp.y, _dp.m, 1), days = new Date(_dp.y, _dp.m + 1, 0).getDate(), k = d => `${_dp.y}-${String(_dp.m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const canPrev = first > new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, 1);
+  let cells = '';
+  for (let i = 0; i < first.getDay(); i++) cells += '<span></span>';
+  for (let d = 1; d <= days; d++) {
+    const v = k(d), wd = (first.getDay() + d - 1) % 7, past = v < t;
+    cells += `<button type="button" class="${past ? 'past' : ''}${v === t ? ' td' : ''}${v === _dp.sel ? ' on' : ''}${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}" ${past ? 'disabled' : `onclick="dpPick('${v}')"`}>${d}</button>`;
+  }
+  ov.innerHTML = `<div class="dp-box"><div class="dp-h"><button type="button" onclick="dpMove(-1)" ${canPrev ? '' : 'disabled'}>‹</button><b>${_dp.y}년 ${_dp.m + 1}월</b><button type="button" onclick="dpMove(1)">›</button></div>
+    <div class="dp-g dp-w"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div><div class="dp-g">${cells}</div>
+    <div class="dp-f"><button type="button" class="c" onclick="dpClose()">취소</button><button type="button" class="ok" onclick="dpOk()" ${_dp.sel ? '' : 'disabled'}>${_dp.sel ? `${esc(dueLabel(_dp.sel))} 지정` : '날짜를 골라 주세요'}</button></div></div>`;
+}
 function dueState(o) { if (!o || o.done || !dueValid(o.due)) return 'none'; const t = dueKey(0); return o.due < t ? 'late' : o.due === t ? 'today' : o.due === dueKey(1) ? 'tomorrow' : 'set'; }
 function dueOpen() { return orders.filter(o => o && !o.done && !o.isSample); }
 function whOpenOrders() { return orders.filter(o => o && !o.done); } // 창고 출고 목록: 샘플 주문도 (절에서 잘라 주는 일이 많음)
@@ -14906,7 +14943,7 @@ function dueRender() {
     const memoOpen = !!o.cmemo || _du.memo.has(o.id);
     return `<div class="du-it"><div class="a"><span>${esc(o.item)} ${esc(o.color || '')}</span><b>${remain > 0 ? `${remain}${esc(o.unit || 'y')}` : ''}</b></div>
       <div class="s">${esc(o.date || '')} 주문${st === 'late' ? ` · <span class="late">⚠ ${esc(dueLabel(o.due))} 지남</span>` : ''}</div>
-      <div class="du-chips"><button type="button" class="du-chip${on(t0)}" onclick="dueSet(${o.id}, '${t0}')">오늘</button><button type="button" class="du-chip${on(t1)}" onclick="dueSet(${o.id}, '${t1}')">내일</button><label class="du-chip${other ? ' on' : ''}">${other ? esc(dueLabel(o.due)) : '날짜'}<input type="date" value="${dueValid(o.due) ? o.due : ''}" onchange="dueSet(${o.id}, this.value)"></label>${dueValid(o.due) ? `<button type="button" class="du-chip x" onclick="dueSet(${o.id}, '')">✕</button>` : ''}${memoOpen ? '' : `<button type="button" class="du-chip mm" onclick="_du.memo.add(${o.id}); dueRender()">+ 메모</button>`}</div>
+      <div class="du-chips"><button type="button" class="du-chip${on(t0)}" onclick="dueSet(${o.id}, '${t0}')">오늘</button><button type="button" class="du-chip${on(t1)}" onclick="dueSet(${o.id}, '${t1}')">내일</button><button type="button" class="du-chip${other ? ' on' : ''}" onclick="dpOpen('${dueValid(o.due) ? o.due : ''}', v => dueSet(${o.id}, v))">${other ? esc(dueLabel(o.due)) : '날짜'}</button>${dueValid(o.due) ? `<button type="button" class="du-chip x" onclick="dueSet(${o.id}, '')">✕</button>` : ''}${memoOpen ? '' : `<button type="button" class="du-chip mm" onclick="_du.memo.add(${o.id}); dueRender()">+ 메모</button>`}</div>
       ${memoOpen ? `<input class="rx-in du-memo" maxlength="30" placeholder="거래처 장부에 보이는 짧은 메모 (예: 오전 중)" value="${esc(o.cmemo || '')}" onchange="ledgerMemoSave(${o.id}, this)">` : ''}
     </div>`;
   };
@@ -14914,7 +14951,7 @@ function dueRender() {
   const qf = document.activeElement && document.activeElement.id === 'du-q';
   htmlKeepInput(box, `<div class="du-seg">${tab('none', '미정', n.none)}${tab('soon', '예정', n.today + n.tomorrow + n.set)}${tab('late', '지남', n.late, n.late ? 'late' : '')}${tab('all', '전체')}</div>
     <input id="du-q" class="rx-in" placeholder="거래처·품목 검색" value="${esc(_du.q)}" oninput="_du.q=this.value; dueRender()" autocomplete="off">
-    <div class="du-help">날짜를 누르면 바로 저장되고, 거래처 장부 링크의 「진행사항」에 「출고 예정」으로 보입니다. 출고가 끝나면 자동으로 사라집니다.${(() => { const sn = orders.filter(o => o && !o.done && o.isSample).length; return sn ? ` 샘플 주문 ${sn}건은 여기 빼고 「샘플 내역서」에서 봅니다.` : ''; })()}</div>
+    <div class="du-help">「오늘」 · 「내일」은 누르면 바로, 「날짜」는 달력에서 고른 뒤 「지정」을 누르면 저장되고, 거래처 장부 링크의 「진행사항」에 「출고 예정」으로 보입니다. 출고가 끝나면 자동으로 사라집니다.${(() => { const sn = orders.filter(o => o && !o.done && o.isSample).length; return sn ? ` 샘플 주문 ${sn}건은 여기 빼고 「샘플 내역서」에서 봅니다.` : ''; })()}</div>
     ${groups.length ? groups.slice(0, 80).map(g => `<div class="du-g"><div class="c">${esc(g.c)}<small>이월 ${g.os.length}건</small></div>${g.os.map(item).join('')}</div>`).join('') : `<div class="rx-empty">${k ? '검색 결과가 없습니다' : _du.f === 'none' ? '날짜를 안 정한 이월이 없습니다' : _du.f === 'late' ? '지난 예정일이 없습니다' : '해당하는 이월이 없습니다'}</div>`}`);
   if (qf) refocusEnd('du-q');
 }
@@ -14934,7 +14971,7 @@ async function dueSet(id, v) {
 }
 function arrivalDueHtml(i) { // 입고 안내: 그 거래처의 이번 입고 품목에 출고 예정일을 바로 적음 (문구에도 한 줄 들어감)
   const v = _ar.due[i] || '', t0 = dueKey(0), t1 = dueKey(1), other = dueValid(v) && v !== t0 && v !== t1;
-  return `<div class="du-chips" style="padding:10px 14px 0; align-items:center;"><span style="font-size:12.5px; font-weight:700; color:var(--muted); margin-right:2px;">출고 예정</span><button type="button" class="du-chip${v === t0 ? ' on' : ''}" onclick="arrivalDue(${i}, '${t0}')">오늘</button><button type="button" class="du-chip${v === t1 ? ' on' : ''}" onclick="arrivalDue(${i}, '${t1}')">내일</button><label class="du-chip${other ? ' on' : ''}">${other ? esc(dueLabel(v)) : '날짜'}<input type="date" value="${v}" onchange="arrivalDue(${i}, this.value)"></label>${v ? `<button type="button" class="du-chip x" onclick="arrivalDue(${i}, '')">✕</button>` : ''}</div>`;
+  return `<div class="du-chips" style="padding:10px 14px 0; align-items:center;"><span style="font-size:12.5px; font-weight:700; color:var(--muted); margin-right:2px;">출고 예정</span><button type="button" class="du-chip${v === t0 ? ' on' : ''}" onclick="arrivalDue(${i}, '${t0}')">오늘</button><button type="button" class="du-chip${v === t1 ? ' on' : ''}" onclick="arrivalDue(${i}, '${t1}')">내일</button><button type="button" class="du-chip${other ? ' on' : ''}" onclick="dpOpen('${v}', x => arrivalDue(${i}, x))">${other ? esc(dueLabel(v)) : '날짜'}</button>${v ? `<button type="button" class="du-chip x" onclick="arrivalDue(${i}, '')">✕</button>` : ''}</div>`;
 }
 async function arrivalDue(i, v) {
   if (!_ar || (v && !dueValid(v))) return;
