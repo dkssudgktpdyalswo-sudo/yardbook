@@ -1561,7 +1561,7 @@
       <p style="font-size:15px;color:var(--text);margin-bottom:4px;"><b>쓰던 가게로 들어가기</b></p>
       <p>대표 계정을 이 계정으로 옮깁니다. 장부·직원·거래처 링크는 그대로입니다</p>
       <div id="mv-done" class="mv-box ok" style="display:none;">✓ 대표 계정을 옮겼습니다. 장부를 엽니다</div>
-      <div class="lg-seg" id="mv-seg"><button type="button" id="mv-t1" class="on" onclick="ownerMoveTab(1)">옮기기 코드가 있음</button><button type="button" id="mv-t2" onclick="ownerMoveTab(2)">예전 계정을 잃어버림</button></div>
+      <div class="lg-seg" id="mv-seg"><button type="button" id="mv-t1" class="on" onclick="ownerMoveTab(1)" style="white-space:nowrap;font-size:13.5px;">코드가 있음</button><button type="button" id="mv-t2" onclick="ownerMoveTab(2)" style="white-space:nowrap;font-size:13.5px;">계정을 잃어버림</button></div>
       <div id="mv-p1">
         <input id="mv-shop" placeholder="가게 코드 (예: gana)" autocapitalize="off" autocorrect="off" spellcheck="false">
         <input id="mv-code" placeholder="옮기기 코드 (예: 7K4P-2QX9)" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off">
@@ -3583,7 +3583,7 @@ async function ownerMoveOpen() {
        <div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:10px;">${fmtMdHm(c.exp.toMillis())}까지 · 한 번만 쓸 수 있음</div>${warn}
        <div class="rx-acts" style="flex-direction:column;gap:8px;"><button type="button" class="ui-btn ui-btn-main" onclick="ownerMoveCopy('${c.code}')">코드 복사</button><button type="button" class="ui-btn" onclick="ownerMoveCancel('${c.code}')">코드 취소</button></div>`
     : `${head}${help}${warn}<div class="rx-acts"><button type="button" class="ui-btn ui-btn-main" onclick="ownerMoveMake(this)">옮기기 코드 만들기</button></div>
-       <div class="dp-note">예전 계정을 잃어버린 경우에는 새 계정으로 로그인해 「쓰던 가게로 들어가기 › 예전 계정을 잃어버림」에서 신청하시면 고객센터가 본인 확인 후 옮겨 드립니다.</div>`;
+       <div class="dp-note">예전 계정을 잃어버린 경우에는 새 계정으로 로그인해 「쓰던 가게로 들어가기 › 계정을 잃어버림」에서 신청하시면 고객센터가 본인 확인 후 옮겨 드립니다.</div>`;
 }
 async function ownerMoveMake(btn) {
   if (!isOwner() || !useFirebase) return;
