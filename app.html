@@ -2847,7 +2847,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-z"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-za"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3419,7 +3419,7 @@ function showLockPane(which) {
 }
 const TERMS_VER = '2026-11-draft'; // 약관 판 - 약관을 고치면 바꿈 (가입할 때 어느 판에 동의했는지 남김)
 // 서비스 운영자 연락처 (가입 승인 대기 화면·고객센터에 표시) - 정해지면 채우기
-const SERVICE_SUPPORT = { kakao: '', tel: '' };
+const SERVICE_SUPPORT = { kakao: '', tel: '010-5364-2264' };
 function showShopStatusPane(status, shopName) {
   const pending = status === 'pending';
   document.getElementById('pd-title').textContent = pending ? '가입 신청 완료' : '사용이 중지된 가게입니다';
