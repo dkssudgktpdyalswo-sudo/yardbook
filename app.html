@@ -406,6 +406,7 @@
   .pay-old { font-size: 10.5px; color: var(--muted); background: #f1f1f1; border-radius: 5px; padding: 1px 5px; }
   .pay-unreg { border-color: #e9c9a8; background: #fffaf4; } .pay-set { border: none; background: var(--primary); color: #fff; border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .fc-link.warn { background: #fbeee6; color: #a1441e; border-radius: 10px; padding: 9px 11px; }
+  .pay-li.ins { color: var(--muted); font-size: 12.5px; } .pe-ins { display: flex; gap: 6px; align-items: flex-start; margin: 12px 0 2px; font-size: 14px; font-weight: 600; } .pe-ins small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; }
   .pay-mo { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 7px; margin-bottom: 8px; }
   .pay-mo button { border: none; background: none; font-size: 11.5px; color: var(--muted); padding: 4px 0 3px; border-radius: 7px; cursor: pointer; font-family: inherit; } .pay-mo button i { display: block; width: 6px; height: 6px; border-radius: 50%; margin: 3px auto 0; }
   .pay-mo button.b i { background: #c77d1a; } .pay-mo button.on { background: var(--primary); color: #fff; font-weight: 700; } .pay-mo button.on.b i { background: #fff; }
@@ -2820,7 +2821,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-w"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-x"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -18666,17 +18667,19 @@ function payMonthTotal(mk) {
   if (_payTotCache.st !== settings || _payTotCache.n !== shipmentLog.length || _payTotCache.a !== shipmentLogArchivedCache.length) _payTotCache = { st: settings, n: shipmentLog.length, a: shipmentLogArchivedCache.length, m: new Map() };
   if (_payTotCache.m.has(mk)) return _payTotCache.m.get(mk);
   const people = payPeople().filter(p => payActive(p, mk));
-  let entries = null; const T = { total: 0, base: 0, comm: 0, bonus: 0, n: 0 };
+  let entries = null; const T = { total: 0, base: 0, comm: 0, bonus: 0, n: 0, ins: 0, insN: 0 };
   for (const p of people) {
     const plan = payPlanFor(p, mk); if (!plan || plan.type === 'none') continue;
     if (!entries && plan.type !== 'salary') entries = withFullArchiveMerged(() => shipmentLog.filter(e => String(e.date).slice(0, 5) === mk && !e.isReturn && !e.isDefect && !e.manualClose && !e.isFee && !e.isSample && e.item !== '이월 미수금' && e.yardsShipped > 0).map(e => ({ ...e })));
     if (entries && plan.type !== 'salary' && !entries._done) { computeProfitFieldsForEntries(entries); entries._done = true; }
     const R = payCompute(p, plan, entries || [], mk);
     T.total += R.gross; T.base += R.base; T.bonus += R.bonusSum; T.comm += R.gross - R.base - R.bonusSum; T.n++;
+    if (p.ins) { T.ins += R.gross * payInsRate() / 100; T.insN++; }
   }
-  for (const k of ['total', 'base', 'comm', 'bonus']) T[k] = Math.round(T[k]);
+  for (const k of ['total', 'base', 'comm', 'bonus', 'ins']) T[k] = Math.round(T[k]);
   _payTotCache.m.set(mk, T); return T;
 }
+function payInsRate() { const v = Number(settings.payInsRate); return v >= 0 && v <= 30 && settings.payInsRate != null ? v : 10.5; } // 4대보험 회사 부담률 (월급 대비 %, 고칠 수 있음)
 function payToFixedOn(mk) { return featureOn('payroll') && !!settings.payToFixedFrom && String(mk) >= settings.payToFixedFrom; }
 function payCompute(person, plan, entries, mk) {
   const own = plan.scope !== 'all' && plan.type !== 'salary';
@@ -18750,10 +18753,10 @@ async function renderPayView() {
   const assigned = new Set();
   { // 맨 위: 1-12월 (보너스 있는 달 점) + 이 달 급여 합계
     const y2 = mk.slice(0, 2), bm = payBonusMonths(people, y2), cm = payMonthOf(mk);
-    let tot = 0, bon = 0, n = 0; const bl = [];
-    people.forEach(p => { if (!payActive(p, mk)) return; const pl = payPlanFor(p, mk); if (!pl || pl.type === 'none') return; const R0 = payCompute(p, pl, entries, mk); tot += R0.gross; bon += R0.bonusSum; n++; R0.lines.filter(l => l.bonus).forEach(l => bl.push(l.label.replace(/\s*\(.*$/, ''))); });
+    let tot = 0, bon = 0, n = 0, ins = 0; const bl = [];
+    people.forEach(p => { if (!payActive(p, mk)) return; const pl = payPlanFor(p, mk); if (!pl || pl.type === 'none') return; const R0 = payCompute(p, pl, entries, mk); tot += R0.gross; bon += R0.bonusSum; n++; if (p.ins) ins += R0.gross * payInsRate() / 100; R0.lines.filter(l => l.bonus).forEach(l => bl.push(l.label.replace(/\s*\(.*$/, ''))); });
     list.insertAdjacentHTML('beforeend', `<div class="pay-mo">${Array.from({ length: 12 }, (_, k) => k + 1).map(m => `<button type="button" class="${m === cm ? 'on' : ''}${bm.has(m) ? ' b' : ''}" onclick="rpM += ${m - cm}; rpSync(); render()">${m}<i></i></button>`).join('')}</div>
-      ${n ? `<div class="pay-card pay-tot"><div class="pay-sub">${monthKeyLabel(mk)} 급여 합계 · ${n}명 (세전)</div><div class="pay-big" style="font-size:22px;">${won(tot)}</div>${bon > 0 ? `<div class="pay-bo">보너스 있는 달 · ${esc([...new Set(bl)].join(' · '))} +${won(bon)}</div>` : ''}</div>` : ''}`);
+      ${n ? `<div class="pay-card pay-tot"><div class="pay-sub">${monthKeyLabel(mk)} 급여 합계 · ${n}명 (세전)</div><div class="pay-big" style="font-size:22px;">${won(tot)}</div>${bon > 0 ? `<div class="pay-bo">보너스 있는 달 · ${esc([...new Set(bl)].join(' · '))} +${won(bon)}</div>` : ''}${ins > 0 ? `<div class="pay-sub" style="margin-top:3px;">4대보험 회사 부담 별도 ${won(ins)} (급여의 ${payInsRate()}%) <a href="#" onclick="event.preventDefault(); payInsRateEdit()">부담률 바꾸기</a></div>` : ''}</div>` : ''}`);
   }
   people.forEach((p, i) => {
     const plan = payPlanFor(p, mk); if (!plan) return;
@@ -18766,6 +18769,7 @@ async function renderPayView() {
       ? `<div class="pay-li"><span>출고</span><span>${Math.round(R.r.y).toLocaleString()}y · ${R.r.cnt}건</span></div><div class="pay-li"><span>매출 (공급가)</span><span>${won(R.r.sales)}</span></div>`
       : `${R.base ? `<div class="pay-li"><span>기본급</span><span>${won(R.base)}</span></div>` : ''}${R.lines.map(l => `<div class="pay-li${l.bonus ? ' bo' : ''}"><span>${esc(l.label)}</span><span>${l.bonus ? '+' : ''}${won(l.got)}</span></div>`).join('')}
          ${plan.taxPct > 0 ? `<div class="pay-li"><span>공제 (${plan.taxPct}%)</span><span>- ${won(R.gross * plan.taxPct / 100)}</span></div>` : ''}
+         ${p.ins ? `<div class="pay-li ins"><span>4대보험 회사 부담 (${payInsRate()}%, 급여와 별도)</span><span>${won(R.gross * payInsRate() / 100)}</span></div>` : ''}
          ${R.pending > 0.5 ? `<div class="pay-li pend"><span>입금 대기 수당 (입금되면 이 달에 반영)</span><span>${won(R.pending)}</span></div>` : ''}`;
     const card = document.createElement('div'); card.className = 'pay-card';
     card.innerHTML = `<div class="pay-head"><div><div class="pay-name">${esc(p.name)}</div><div class="pay-sub">${esc(cond)}</div></div>${plan.type === 'none' ? '' : `<div style="text-align:right"><div class="pay-big">${won(plan.taxPct > 0 ? R.net : R.gross)}</div><div class="pay-sub">${plan.taxPct > 0 ? `세전 ${won(R.gross)}` : '세전'}</div></div>`}</div>
@@ -18789,6 +18793,12 @@ async function renderPayView() {
   if (unregHtml) list.insertAdjacentHTML('beforeend', unregHtml);
   if (payToFixedOn(mk) && fcRaw(mk).some(c => /급여|월급|인건비|직원|알바|상여|보너스/.test(String(c.label)))) list.insertAdjacentHTML('beforeend', `<div class="fc-link warn">고정비에 직접 적은 직원 월급 줄이 자동 「직원 급여」와 겹칩니다. <a href="#" onclick="event.preventDefault(); showReportHub('fixed')">고정비에서 정리하기</a></div>`);
   list.insertAdjacentHTML('beforeend', `<button class="pay-add" onclick="payEdit(null)">+ 직원 추가</button><div class="pay-sub" style="margin:6px 4px 14px;">반품·불량·샘플·추가금은 제외합니다. 급여 · 수당 · 정기 보너스를 바꾸면 그 달부터 적용되고 지난달 정산은 그대로 남습니다.${payToFixedOn(mk) ? ' 이 합계는 리포트 고정비의 「직원 급여」로 자동으로 들어갑니다.' : ''}</div>`);
+}
+async function payInsRateEdit() {
+  const r = await askForm('4대보험 회사 부담률', [{ label: '급여 대비 % (보통 10-11%: 국민연금 · 건강 · 장기요양 반 + 고용보험 회사분 + 산재)', value: payInsRate(), numeric: true }]); if (!r) return;
+  const v = parseFloat(String(r[0]).replace(/[^0-9.]/g, '')); if (!(v >= 0 && v <= 30)) { showToast('0-30 사이로 적어 주세요'); return; }
+  const before = settings; settings = { ...settings, payInsRate: v }; if (await persistSettings() === false) { settings = before; showToast('저장하지 못했습니다'); return; }
+  render(); showToast(`4대보험 회사 부담률 ${v}%`);
 }
 // ----- 보너스 창 -----
 function payBonusOpen(i) {
@@ -18902,6 +18912,7 @@ function payEdit(i, pre) {
       <div class="pe-f" data-for="salary yard salesPct profitPct count">
         <label class="rx-l">고정 수당 (선택)</label><div style="display:flex;gap:6px;"><input id="pe-xname" value="${cur ? escAttr(cur.extraName || '') : ''}" placeholder="예: 식대·차량"><input id="pe-xamt" inputmode="numeric" value="${v('extraAmt')}" placeholder="원/월"></div>
         <label class="rx-l">공제율 (%) - 세후 계산 (선택)</label><input id="pe-tax" inputmode="decimal" value="${v('taxPct')}" placeholder="예: 3.3"></div>
+      <label class="pe-ins"><input type="checkbox" id="pe-ins" ${p && p.ins ? 'checked' : ''}> 4대보험 가입 <small>회사 부담분(급여의 ${payInsRate()}%)을 고정비에 같이 넣음</small></label>
       <label class="rx-l">근무 기간 (선택) - 이 기간 밖의 달엔 급여가 안 잡힘</label><div style="display:flex;gap:6px;align-items:center;"><input id="pe-start" type="month" value="${p && p.start ? '20' + p.start.replace('.', '-') : ''}" style="flex:1;"><span>-</span><input id="pe-end" type="month" value="${p && p.end ? '20' + p.end.replace('.', '-') : ''}" style="flex:1;"></div>
     </div>
     ${p ? `<div class="pay-sub" style="margin-top:10px;">저장하면 <b>${monthKeyLabel(mk)}부터</b> 이 조건으로 계산합니다. 지난달 정산은 그대로입니다.</div>` : ''}
@@ -18931,8 +18942,8 @@ async function payEditSave() {
   const start = mkOf('pe-start'), end = mkOf('pe-end');
   if (start && end && end < start) { showToast('근무 기간을 확인해 주세요'); return; }
   const list = JSON.parse(JSON.stringify(payPeople()));
-  if (P.i == null) list.push({ id: 'p' + Date.now().toString(36), name, ...(P.pre && P.pre.uid ? { uid: P.pre.uid } : {}), customers: [], plans: [{ ...plan, from: (P.pre && P.pre.uid) ? payMk(payOffset) : '00.01' }], ...(start ? { start } : {}), ...(end ? { end } : {}) });
-  else { const p = list[P.i]; p.name = name; if (start) p.start = start; else delete p.start; if (end) p.end = end; else delete p.end; const mk = payMk(payOffset); plan.from = (p.plans || []).length ? mk : '00.01'; p.plans = (p.plans || []).filter(x => x.from !== plan.from).concat([plan]); }
+  if (P.i == null) list.push({ id: 'p' + Date.now().toString(36), name, ...(document.getElementById('pe-ins').checked ? { ins: true } : {}), ...(P.pre && P.pre.uid ? { uid: P.pre.uid } : {}), customers: [], plans: [{ ...plan, from: (P.pre && P.pre.uid) ? payMk(payOffset) : '00.01' }], ...(start ? { start } : {}), ...(end ? { end } : {}) });
+  else { const p = list[P.i]; p.name = name; if (document.getElementById('pe-ins').checked) p.ins = true; else delete p.ins; if (start) p.start = start; else delete p.start; if (end) p.end = end; else delete p.end; const mk = payMk(payOffset); plan.from = (p.plans || []).length ? mk : '00.01'; p.plans = (p.plans || []).filter(x => x.from !== plan.from).concat([plan]); }
   if (await paySave(list)) { const m = document.getElementById('payModal'); if (m) m.remove(); if (P.i == null && plan.scope === 'own') payPickOpen = list.length - 1; render(); showToast(P.i == null ? `${name} 추가 완료` : '급여 · 수당 저장 완료'); }
 }
 async function payDelete(i) {
@@ -18981,7 +18992,9 @@ function getFixedCostsForMonth(mk) { // 리포트용: 적어 둔 고정비 + 「
   if (!payToFixedOn(mk)) return raw;
   let T; try { T = payMonthTotal(mk); } catch (e) { return raw; }
   if (!(T.total > 0)) return raw;
-  return raw.concat([{ label: '직원 급여', amount: T.total, auto: true, sub: `${T.n}명 · 기본급 ${T.base.toLocaleString()}${T.comm ? ` + 수당 ${T.comm.toLocaleString()}` : ''}${T.bonus ? ` + 보너스 ${T.bonus.toLocaleString()}` : ''}` }]);
+  const add = [{ label: '직원 급여', amount: T.total, auto: true, sub: `${T.n}명 · 기본급 ${T.base.toLocaleString()}${T.comm ? ` + 수당 ${T.comm.toLocaleString()}` : ''}${T.bonus ? ` + 보너스 ${T.bonus.toLocaleString()}` : ''}` }];
+  if (T.ins > 0) add.push({ label: '4대보험 (회사 부담)', amount: T.ins, auto: true, sub: `${T.insN}명 · 급여의 ${payInsRate()}%` });
+  return raw.concat(add);
 }
 function fcRaw(mk) {
   // 그 달에 따로 저장한 고정비가 있으면 그걸 쓰고, 없으면 "그 달보다 앞선 달 중 가장 최근에 저장한 것"을 이어서 씀 (매달 안 바뀌면 다시 안 적어도 됨).
