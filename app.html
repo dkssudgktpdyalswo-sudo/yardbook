@@ -2702,7 +2702,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -5372,7 +5372,7 @@ function pcRender() {
       <label class="rx-l">컬러 이름에 이 글자가 있으면 자동 적용 (쉼표로 여러 개)</label><input class="rx-in" id="pc-kw" value="${esc((p.keywords || []).join(', '))}" placeholder="예: 기모">
       <div class="rx-note" style="margin-left:0;">원가 탭 컬러마다 가공을 직접 켜고 끌 수도 있습니다</div>
       <label class="rx-l">매장가 추가 (원/y · 무지 매장가에 더함)</label><input class="rx-in" id="pc-sale" type="number" step="10" value="${esc(p.sale != null ? p.sale : '')}" placeholder="예: 500 · 비우면 매장가 자동 계산 안 함">
-      <div class="rx-note" style="margin-left:0;">두 가지 이상이면 더합니다 (기모텐타 = 무지 + 기모 + 텐타). 원가표에서 품목·사양마다 직접 정하면 그 값이 먼저입니다.</div>
+      <div class="rx-note" style="margin-left:0;">두 가지 이상이면 더합니다 (기모텐타 = 무지 + 기모 + 텐타). 원가표에서 품목·가공마다 직접 정하면 그 값이 먼저입니다.</div>
       <label class="rx-l">품목별 매장가 추가 (이 품목만 다를 때)</label>
       <div id="pc-sitems">${Object.entries(p.saleItems || {}).map(([it, pr]) => `<div style="display:flex;gap:6px;margin-bottom:6px;"><input class="rx-in pc-sit" value="${esc(it)}" placeholder="품목"><input class="rx-in pc-sip" type="number" value="${esc(pr)}" placeholder="+원" style="width:110px;flex:none;"><button type="button" class="rx-x" onclick="this.parentNode.remove()" aria-label="지우기">✕</button></div>`).join('')}</div>
       <button type="button" class="rx-link" onclick="pcAddSaleItemRow()">+ 품목별 매장가 추가</button>
@@ -9599,11 +9599,11 @@ function costLadderHtml(c, colors) { // 원가표 품목 펼침: 사양(무지 �
     const mg = si.price != null && avg != null && si.price > 0 ? (si.price - avg) / si.price * 100 : null;
     return `<tr><td><b>${esc(specLabel(k))}</b><div class="cl-s">${cols.length}컬러</div></td>
       <td class="n">${lo == null ? '-' : lo === hi ? lo.toLocaleString() : `${lo.toLocaleString()}-${hi.toLocaleString()}`}<div class="cl-s">${costSub}</div></td>
-      <td class="n${own ? ' cl-ed' : ''}"${own ? ` onclick="event.stopPropagation(); editStorePriceSpec('${escAttr(c.item)}', '${escAttr(k)}')" title="눌러서 이 사양 매장가 정하기"` : ''}><b>${si.price != null ? si.price.toLocaleString() : '-'}</b><div class="cl-s">${priceSub}</div></td>
+      <td class="n${own ? ' cl-ed' : ''}"${own ? ` onclick="event.stopPropagation(); editStorePriceSpec('${escAttr(c.item)}', '${escAttr(k)}')" title="눌러서 이 가공 매장가 정하기"` : ''}><b>${si.price != null ? si.price.toLocaleString() : '-'}</b><div class="cl-s">${priceSub}</div></td>
       <td class="n" style="color:${mg == null ? 'var(--muted)' : mg < 5 ? '#c0392b' : '#2f6b46'};font-weight:700;">${mg == null ? '-' : Math.round(mg) + '%'}</td></tr>`;
   }).join('');
-  return `<div class="cost-ladder" onclick="event.stopPropagation();"><div class="cl-h">사양별 단가 <small>원가 · 매장가 · 마진 (매장가 칸을 누르면 그 사양만 직접 정함)</small></div>
-    <table><tr><th>사양</th><th class="n">원가</th><th class="n">매장가</th><th class="n">마진</th></tr>${rows}</table></div>`;
+  return `<div class="cost-ladder" onclick="event.stopPropagation();"><div class="cl-h">가공별 단가 <small>원가 · 매장가 · 마진 (매장가 칸을 누르면 그 가공만 직접 정함)</small></div>
+    <table><tr><th>가공</th><th class="n">원가</th><th class="n">매장가</th><th class="n">마진</th></tr>${rows}</table></div>`;
 }
 async function editStorePriceSpec(item, key) { // 원가표 사다리: 한 사양 매장가 (무지 = 기본, 가공 사양 = 직접 정하기 · 비우면 자동)
   if (!isOwner()) return;
@@ -9611,7 +9611,7 @@ async function editStorePriceSpec(item, key) { // 원가표 사다리: 한 사�
   const auto = key ? (() => { const r = { ...e, extra: { ...e.extra } }; delete r.extra[key]; const keep = settings.storePrices; settings = { ...settings, storePrices: { ...(settings.storePrices || {}), [String(item).trim()]: storePriceSerialize(r) } }; const v = storePriceForColor(item, '_ ' + label); settings = { ...settings, storePrices: keep }; return v; })() : null;
   const cur = key ? e.extra[key] : e.base;
   const res = await askForm(`${item} · ${label} 매장가`, [{ label: `${label} 매장가 (원/y)`, value: cur != null ? String(cur) : '', numeric: true, placeholder: key ? (auto != null ? `비우면 자동 ${auto.toLocaleString()}` : '비우면 자동 (무지 + 가공 추가금)') : '예: 4500' }],
-    { okText: '저장', desc: key ? '정하면 이 사양만 이 값으로 (샘플 내역서 · 추천 단가 계산에 쓰임). 비우면 무지 매장가 + 가공 추가금으로 자동 계산합니다.' : '무지 매장가입니다. 가공 사양은 여기에 가공 추가금을 더해 자동 계산됩니다.' });
+    { okText: '저장', desc: key ? '정하면 이 가공만 이 값으로 (샘플 내역서 · 추천 단가 계산에 쓰임). 비우면 무지 매장가 + 가공 추가금으로 자동 계산합니다.' : '무지 매장가입니다. 가공 사양은 여기에 가공 추가금을 더해 자동 계산됩니다.' });
   if (res === null) return;
   const raw = String(res[0]).replace(/[,\s원]/g, ''); const n = raw === '' ? 0 : parseFloat(raw);
   if (isNaN(n) || n < 0) { showToast('단가를 숫자로 입력해 주세요'); return; }
