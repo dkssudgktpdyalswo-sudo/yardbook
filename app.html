@@ -71,8 +71,8 @@
   #lock-box .lg-seg button { flex: 1; background: none; color: #666; font-weight: 500; font-size: 14px; padding: 8px 0; margin: 0; border-radius: 8px; }
   #lock-box .lg-seg button.on { background: #fff; color: var(--primary-dark); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   #lock-box .lg-note { font-size: 11.5px; color: var(--muted); margin: 8px 0 0; line-height: 1.5; }
-  #lock-box .lg-demo { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:16px 0 0; padding:12px 14px; border:1px dashed var(--primary); border-radius:10px; color:var(--primary); font-weight:700; font-size:14px; text-decoration:none; background:#f4f8fb; }
-  #lock-box .lg-demo span { font-weight:500; font-size:12px; color:var(--muted); }
+  #lock-box .lg-demo { display:flex; flex-direction:column; align-items:center; gap:2px; margin:16px 0 0; padding:12px 14px; border:1px dashed var(--primary); border-radius:10px; color:var(--primary); font-weight:700; font-size:14px; text-decoration:none; background:#f4f8fb; }
+  #lock-box .lg-demo span { font-weight:500; font-size:12px; color:var(--muted); white-space:nowrap; }
   #lock-box .lg-agree { display: flex; gap: 8px; align-items: flex-start; text-align: left; font-size: 12.5px; line-height: 1.5; margin: 2px 0 12px; color: var(--text); }
   #lock-box .lg-agree input { width: 18px; height: 18px; flex: none; margin: 1px 0 0; padding: 0; }
   #lock-box .lg-agree a { color: var(--primary); }
@@ -2761,7 +2761,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-i"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-j"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
