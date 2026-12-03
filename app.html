@@ -249,6 +249,43 @@
   .wh-line em.r { color: var(--text); font-size: 16px; font-weight: 800; }
   .wh-line em.n { color: var(--primary-dark); background: #e3edf5; border-radius: 8px; padding: 3px 8px; font-size: 14px; font-weight: 800; }
   .wh-line em + em { margin-left: 6px; }
+  /* 창고 주문 화면 + 오늘 노트 (컴퓨터·가로: 오른쪽 / 휴대폰 세로: 아래 붙음) */
+  .wh-cust-h .cn { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; font-size: 19px; color: var(--primary-dark); font-weight: 800; } .wh-cust-h > span:last-child { flex: none; } .wh-cust-h .tel { font-size: 14px; font-weight: 700; color: #2c5f7e; }
+  .wh-cust.done { opacity: .55; } .wh-cust.done .wh-cust-h { background: #f1f1ee; }
+  .wh-line .wl-ic { display: flex; flex-direction: column; min-width: 0; } .wh-line .wl-ic > span:first-child { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .wh-line .stk { font-size: 13px; color: #7a7468; margin-top: 2px; font-weight: 500; }
+  .wh-line.got b, .wh-line.got small { text-decoration: line-through; color: #9a9386; } .wh-line.got em.r { color: #9a9386; }
+  .wh-line em.nt { background: #e7f3ea; color: #2f6b46; border-radius: 6px; padding: 2px 7px; font-size: 13px; }
+  .wh-np { background: #fffdf6; font-size: 15px; }
+  .wh-np .np-h { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #fffdf6; border-bottom: 1px solid #ece4d3; position: sticky; top: 0; z-index: 1; }
+  .wh-np .np-h b { font-size: 16px; } .wh-np .np-h small { color: #b26a00; font-weight: 800; font-size: 13px; }
+  .wh-np .np-send { margin-left: auto; border: none; background: var(--primary-dark); color: #fff; font-weight: 800; border-radius: 9px; padding: 8px 12px; font-size: 14px; font-family: inherit; }
+  .wh-np .np-grab { display: none; }
+  .wh-np .np-b { padding: 4px 14px 14px; background-image: repeating-linear-gradient(#fffdf6 0 33px, #dbe3ee 33px 34px); }
+  .wh-np .np-c { display: flex; align-items: center; gap: 8px; font-size: 16.5px; font-weight: 800; line-height: 34px; margin-top: 4px; } .wh-np .np-c small { font-size: 13px; font-weight: 700; color: #2c5f7e; }
+  .wh-np .o { width: 20px; height: 20px; border: 2.5px solid #d14b3a; border-radius: 50%; flex: none; } .wh-np .o.w { border-color: #c9c2b5; border-style: dashed; }
+  .wh-np .np-l { display: flex; gap: 8px; align-items: baseline; padding-left: 28px; line-height: 34px; font-size: 15px; } .wh-np .np-l .i { min-width: 0; } .wh-np .np-l small { color: #6d675c; font-size: 13.5px; }
+  .wh-np .np-l em { font-style: normal; font-weight: 800; margin-left: auto; white-space: nowrap; } .wh-np .np-l.dr { cursor: pointer; } .wh-np .np-l.dr:active { background: #f6efdc; }
+  .wh-np .ns { font-style: normal; font-size: 11.5px; font-weight: 800; color: #b26a00; background: #fff1d6; border-radius: 5px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+  .wh-np .nr { font-style: normal; font-size: 11.5px; font-weight: 800; color: #a15c1e; background: #fbeee6; border-radius: 5px; padding: 1px 6px; margin-right: 5px; } .wh-np .nr.s { color: #6b4fa0; background: #efe9f7; }
+  .wh-np .np-f { font-size: 12px; color: #7a7468; line-height: 1.5; margin-top: 10px; background: #fffdf6; }
+  .wh-np .np-acts { display: flex; gap: 8px; margin-top: 10px; } .wh-np .np-acts button { flex: 1; border: 1px solid #ddd3bf; background: #fff; border-radius: 10px; padding: 10px; font-size: 14px; font-weight: 700; font-family: inherit; color: var(--primary-dark); }
+  .wh-np .np-empty { color: #7a7468; font-size: 14px; line-height: 1.6; padding: 16px 0; background: #fffdf6; }
+  .wh-np .np-peek { display: none; }
+  @media (min-width: 1000px), (orientation: landscape) and (min-width: 640px) and (max-height: 560px) {
+    #wh-pane.np-on .wh-main { display: flex; align-items: flex-start; max-width: 1500px; margin: 0 auto; }
+    #wh-pane.np-on .wh-main > .wh-body { flex: 1; max-width: none; min-width: 0; }
+    #wh-pane.np-on .wh-np { width: 400px; flex: none; position: sticky; top: 82px; max-height: calc(100vh - 92px); overflow-y: auto; margin: 10px 14px 10px 0; border: 1px solid #e6dcc8; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  }
+  @media (min-width: 1000px) { #wh-pane.np-on .wh-custs { column-count: 2; column-gap: 12px; } #wh-pane.np-on .wh-cust { break-inside: avoid; display: inline-block; width: 100%; } #wh-pane.np-on .wh-body .wh-search { max-width: 560px; } }
+  @media (orientation: landscape) and (min-width: 640px) and (max-height: 560px) { #wh-pane.np-on .wh-np { width: 320px; top: 70px; max-height: calc(100vh - 80px); } }
+  @media (max-width: 999px) and (orientation: portrait) {
+    #wh-pane.np-on .wh-body { padding-bottom: 130px; }
+    #wh-pane.np-on .wh-np { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 16px rgba(0,0,0,.16); max-height: 62vh; overflow-y: auto; }
+    #wh-pane.np-on .wh-np .np-h { cursor: pointer; padding-top: 14px; border-radius: 16px 16px 0 0; } #wh-pane.np-on .wh-np .np-grab { display: block; position: absolute; left: 50%; top: 5px; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: #c9c2b5; }
+    #wh-pane.np-on .wh-np:not(.open) .np-b { display: none; }
+    #wh-pane.np-on .wh-np:not(.open) .np-peek { display: block; padding: 8px 14px 12px; font-size: 14.5px; line-height: 1.5; } .wh-np .np-peek small { color: #2c5f7e; font-weight: 700; } .wh-np .np-peek em { font-style: normal; font-weight: 800; } .wh-np .np-peek .np-more { float: right; color: #7a7468; font-size: 12.5px; margin-top: 2px; }
+  }
   .wh-tabs { display: flex; background: #e3e8ee; border-radius: 12px; padding: 4px; margin: 0 0 10px; }
   .wh-tabs button { flex: 1; border: none; background: none; border-radius: 9px; font-size: 18px; font-weight: 800; color: #5b6b78; padding: 10px 0; font-family: inherit; }
   .wh-tabs button.on { background: #fff; color: var(--primary-dark); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
@@ -2706,7 +2743,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -14091,17 +14128,30 @@ function whCustListHtml(list, title) {
     os = os.slice().sort(whOrderSort);
     const sent = os.some(o => whSentFor(o).length), nt = os.some(o => whDraftFor(o).length), ids = os.map(o => String(o.id));
     const isJ = (os[0].unit || 'y') === '절', rem = whR2(os.reduce((t, o) => t + whRemain(o), 0));
-    return `<button type="button" class="wh-line${sent ? ' sent' : ''}" data-ids="${esc(ids.join(','))}" onclick="whStartGroup(this.dataset.ids)"><b>${esc(os[0].item || '')}</b><small>${esc(os[0].color || '')}</small><em class="r">${rem.toLocaleString()}${isJ ? '절' : 'y'}</em>${os[0].isSample ? '<em class="smp">샘플</em>' : ''}${os.length > 1 ? `<em class="n">주문 ${os.length}건</em>` : ''}${nt ? '<em class="nt">노트</em>' : ''}${sent ? '<em>보냄</em>' : ''}</button>`;
+    const ntQ = nt ? whNoteQtyText(os, isJ) : '';
+    return `<button type="button" class="wh-line${sent ? ' sent' : ''}${nt || sent ? ' got' : ''}" data-ids="${esc(ids.join(','))}" onclick="whStartGroup(this.dataset.ids)"><span class="wl-ic"><span><b>${esc(os[0].item || '')}</b><small>${esc(os[0].color || '')}</small></span>${nt || sent ? '' : `<span class="stk">${esc(whStockLine(os[0].item, os[0].color))}</span>`}</span><em class="r">${rem.toLocaleString()}${isJ ? '절' : 'y'}</em>${os[0].isSample ? '<em class="smp">샘플</em>' : ''}${os.length > 1 ? `<em class="n">주문 ${os.length}건</em>` : ''}${nt ? `<em class="nt">노트${ntQ ? ' ' + ntQ : ''}</em>` : ''}${sent ? '<em>보냄</em>' : ''}</button>`;
   };
   const lines = os => { // 같은 묶음끼리 → 최근 주문 묶음이 위
     const g = new Map(); os.forEach(o => { const k = whGroupKey(o); if (!g.has(k)) g.set(k, []); g.get(k).push(o); });
     return [...g.values()].sort((a, b) => String(b.reduce((m, o) => String(o.date || '') > m ? String(o.date || '') : m, '')).localeCompare(a.reduce((m, o) => String(o.date || '') > m ? String(o.date || '') : m, ''))).map(line).join('');
   };
-  return `<div class="wh-sec">${title || `이월장부 진행 중 ${list.length}건 · 거래처 ${custs.length}곳`}</div>` + custs.map(x => {
+  return `<div class="wh-sec">${title || `이월장부 진행 중 ${list.length}건 · 거래처 ${custs.length}곳`}</div><div class="wh-custs">` + custs.map(x => {
     const fs = [...new Set(x.os.map(o => String(o.factory || '').trim()))];
-    const body = fs.length > 1 || fs[0] ? fs.sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1) || a.localeCompare(b, 'ko')).map(f => `<div class="wh-fac">${esc(f || '공장 안 적음')}</div>` + lines(x.os.filter(o => String(o.factory || '').trim() === f))).join('') : lines(x.os);
-    return `<div class="wh-cust"><div class="wh-cust-h">${esc(x.c)}<span>${x.os.length}건</span></div>${body}</div>`;
-  }).join('');
+    const one = fs.length === 1; // 공장이 하나면 거래처 이름 옆에 (수기 노트처럼)
+    const body = !one ? fs.sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1) || a.localeCompare(b, 'ko')).map(f => `<div class="wh-fac">${esc(f || '공장 안 적음')}</div>` + lines(x.os.filter(o => String(o.factory || '').trim() === f))).join('') : lines(x.os);
+    const got = x.os.filter(o => whDraftFor(o).length || whSentFor(o).length).length, all = got === x.os.length;
+    return `<div class="wh-cust${all ? ' done' : ''}"><div class="wh-cust-h"><span class="cn">${esc(x.c)}${one && fs[0] ? `<small class="tel">${esc(fs[0])}</small>` : ''}</span><span>${all ? '다 적음' : got ? `${x.os.length}건 중 ${got} 적음` : `${x.os.length}건`}</span></div>${body}</div>`;
+  }).join('') + '</div>';
+}
+function whStockLine(item, color) { // 줄 밑 「재고 3절 · 55 52 49」 (노트·보낸 것 빼고 남은 절)
+  const live = whStock({ item, color, pieces: [], fixes: {} }).filter(x => !x.out && x.eff > 0.001);
+  if (!live.length) return '재고 없음';
+  return `재고 ${live.length}절${live.length <= 5 ? ' · ' + live.map(x => whR2(x.eff)).join(' ') : ''}`;
+}
+function whNoteQtyText(os, isJ) { // 그 줄에 노트로 적은 양
+  const seen = new Set(); let n = 0, y = 0;
+  for (const o of os) for (const q of whDraftFor(o)) { if (seen.has(q.id)) continue; seen.add(q.id); n += (q.cuts || []).length; y += whqSum(q.cuts); }
+  return isJ ? (n ? n + '절' : '') : (y ? whR2(y).toLocaleString() + 'y' : '');
 }
 function whMD(o) { const m = String((o && o.date) || '').match(/(\d{1,2})[.\-/](\d{1,2})$/); return m ? `${+m[1]}/${+m[2]}` : ''; }
 function whStartGroup(idsStr) {
@@ -14172,6 +14222,7 @@ function whRenderInner() {
   document.body.classList.add('wh-on');
   const d = new Date(); const day = `${d.getMonth() + 1}월 ${d.getDate()}일 (${['일', '월', '화', '수', '목', '금', '토'][d.getDay()]})`;
   const focusQ = document.activeElement && document.activeElement.id === 'wh-q', focusP = document.activeElement && document.activeElement.id === 'wh-pq';
+  p.classList.remove('np-on');
   if (_wh.view === 'cut' && _wh.ctx) { whRenderCut(p); return; }
   if (whRenderRetLists(p)) return;
   if (_wh.view === 'pick') {
@@ -14196,10 +14247,11 @@ function whRenderInner() {
     const mine = open.filter(o => o.customer === _wh.cust);
     if (mine.length) {
       const left = mine.filter(o => !whSentFor(o).length && !whDraftFor(o).length).length;
+      p.classList.add('np-on');
       htmlKeepInput(p, `${hd}
-        <div class="wh-body">${tabs}<div class="wh-cont">✓ ${_wh.custMsg || '보냈습니다'} · <b>${esc(_wh.cust)}</b> ${left ? `남은 주문 ${left}건` : '주문 다 넣음'}<br><span>같이 나간 것이 있으면 아래에서 이어서 눌러 주세요</span></div>
+        <div class="wh-main"><div class="wh-body">${tabs}<div class="wh-cont">✓ ${_wh.custMsg || '보냈습니다'} · <b>${esc(_wh.cust)}</b> ${left ? `남은 주문 ${left}건` : '주문 다 넣음'}<br><span>같이 나간 것이 있으면 아래에서 이어서 눌러 주세요</span></div>
         ${whCustListHtml(mine, `${esc(_wh.cust)} 진행 중 ${mine.length}건`)}
-        <button type="button" class="wh-big sub" style="width:100%;margin-top:6px;" onclick="_wh.cust=''; whRender(); window.scrollTo(0,0)">다른 거래처 보기</button></div>`);
+        <button type="button" class="wh-big sub" style="width:100%;margin-top:6px;" onclick="_wh.cust=''; whRender(); window.scrollTo(0,0)">다른 거래처 보기</button></div>${whNotePanelHtml()}</div>${_wh.sheet ? whNoteSheetHtml(_wh.sheet) : ''}`);
       return;
     }
     _wh.cust = '';
@@ -14208,8 +14260,9 @@ function whRenderInner() {
   const found = q ? open.filter(o => !due.includes(o) && matchesSearchWords(q, o.customer || '', o.item || '', o.color || '', o.factory || '')).slice(0, 60) : [];
   const me = whMyUid();
   const free = whqItems.filter(x => x.orderId == null && x.kind !== 'ret'), rets = whqItems.filter(x => x.kind === 'ret');
+  p.classList.add('np-on');
   htmlKeepInput(p, `${hd}
-    <div class="wh-body">${tabs}
+    <div class="wh-main"><div class="wh-body">${tabs}
       <div class="wh-row wh-toprow"><button type="button" class="wh-big sub" onclick="_wh.view='pick'; _wh.pq=''; whRender(); setTimeout(()=>{const i=document.getElementById('wh-pq'); if(i) i.focus();},50)">주문 없이 나간 것</button><button type="button" class="wh-big ret" onclick="whRetStart()">반품 받아옴${_whRetBag && _whRetBag.items.length ? ` (담은 것 ${_whRetBag.items.length})` : ''}</button></div>
       ${due.length ? `<div class="wh-sec">오늘 · 지난 출고 예정 ${due.length}건</div>${due.map(whOrderCard).join('')}` : ''}
       <div class="wh-sec">주문 찾기</div>
@@ -14218,7 +14271,7 @@ function whRenderInner() {
       ${free.length ? `<div class="wh-sec">주문 없이 보낸 것 (매장 확인 대기)</div>${free.map(x => `<div class="wh-card sent"><b>${esc(x.item)} · ${esc(x.color || '')}</b><span class="s">${esc(whqCutsText(x) || (x.fixes || []).map(whqFixText).join(' · '))}</span></div>`).join('')}` : ''}
       ${rets.length ? `<div class="wh-sec">보낸 반품 (매장 확인 대기)</div>${rets.map(x => `<div class="wh-card sent"><span class="c">${esc(x.customer || '')} <i class="ret">${x.retType === 'defect' ? '불량' : '반품'}</i></span><b>${esc(x.item)} · ${esc(x.color || '')}</b><span class="s">${whqPieces(x).map(p => p.v + 'y').join(' · ')} = ${whqSum(x.cuts)}y</span></div>`).join('')}` : ''}
       ${whqItems.some(x => x.by && x.by === me) ? `<div class="wh-sec">보낸 것 (매장 처리 전) · 고치기 · 취소</div>${whMineHtml()}` : ''}
-    </div>`);
+    </div>${whNotePanelHtml()}</div>${_wh.sheet ? whNoteSheetHtml(_wh.sheet) : ''}`);
   if (focusQ) refocusEnd('wh-q');
 }
 function whMineHtml() { const me = whMyUid(); return whqItems.filter(x => x.by === me).map(x => `<div class="wh-mine"><span>${x.kind === 'ret' ? (x.retType === 'defect' ? '[불량] ' : '[반품] ') : ''}${esc(x.customer ? x.customer + ' · ' : '')}${esc(x.item)} ${esc(x.color || '')} · ${esc(whqTime(x))}</span><button type="button" class="ed" onclick="whEditSent('${escAttr(x.id)}')">고치기</button><button type="button" onclick="whCancelSent('${escAttr(x.id)}')">취소</button></div>`).join(''); }
@@ -14253,6 +14306,45 @@ function whNoteHtml() {
     ${sent.length ? `<button type="button" class="wh-sentbar" onclick="_wh.sentOpen=!_wh.sentOpen; whRender()">✓ 보낸 것 · 매장 확인 대기 ${sent.length}건 ${_wh.sentOpen ? '▾' : '▸'}</button>${_wh.sentOpen ? whMineHtml() : ''}` : ''}
     ${mine.length ? `<button type="button" class="wh-big" onclick="whNoteSend(null)">전부 매장으로 보내기 (${mine.length})</button><div class="wh-hint">줄을 누르면 그것만 보내기 · 고치기 · 지우기</div>` : ''}
     <button type="button" class="wh-sentbar" style="margin-top:14px;" onclick="whLogOpen()">지난 노트 보기 (날짜별 · 인쇄)</button>`;
+}
+// ===== 주문 화면 옆(컴퓨터·가로) · 아래(휴대폰 세로)에 붙는 「오늘 노트」: 수기 노트처럼 거래처 · 공장 연락처 · 절 마수, 매장 처리 끝나면 빨간 ○ =====
+let _whToday = { day: '', rows: [], at: 0, n: -1, busy: false };
+function whTodayRefresh(force) { // 오늘 매장에서 처리 끝난 것(done)은 실시간 목록에 없어서 가끔 다시 읽음
+  const day = rxYmd(todayStr());
+  const n = whqItems.length + whqDrafts.length;
+  if (!force && _whToday.day === day && _whToday.n === n && Date.now() - _whToday.at < 60000) return;
+  if (_whToday.busy) return; _whToday.busy = true;
+  whLogFetch(day).then(rows => { _whToday = { day, rows, at: Date.now(), n, busy: false }; if (_wh.open && _wh.tab !== 'note' && _wh.view !== 'cut') whRender(); })
+    .catch(() => { _whToday.busy = false; _whToday.at = Date.now(); });
+}
+function whTodayRows() {
+  const today = whqDayKey({ atMs: Date.now() }), m = new Map();
+  for (const q of (_whToday.day === rxYmd(todayStr()) ? _whToday.rows : [])) if (q.status === 'done') m.set(q.id, q);
+  for (const q of whqItems) if (whqDayKey(q) === today) m.set(q.id, q);
+  for (const q of whqDrafts) m.set(q.id, q); // 노트는 날짜 상관없이 (어제 것도 보이게)
+  return [...m.values()].filter(q => q.status !== 'void').sort((a, b) => whqAt(a) - whqAt(b));
+}
+function whNotePanelHtml() {
+  whTodayRefresh(false);
+  const rows = whTodayRows(), me = whMyUid();
+  const mine = whqDrafts.filter(q => q.by === me || !useFirebase).length, unsent = whqDrafts.length;
+  const g = new Map();
+  rows.forEach(q => { const k = (q.customer || (q.kind === 'ret' ? '(반품)' : '주문 없이 나간 것')) + '\u0001' + whNoteFactory(q); if (!g.has(k)) g.set(k, []); g.get(k).push(q); });
+  const d = new Date(), day = `${d.getMonth() + 1}.${d.getDate()} (${'일월화수목금토'[d.getDay()]})`;
+  const body = rows.length ? [...g.entries()].map(([k, qs]) => { const [cu, fa] = k.split('\u0001'); const done = qs.every(q => q.status === 'done');
+    return `<div class="np-c"><span class="o${done ? '' : ' w'}" title="${done ? '매장 처리 끝' : '매장 처리 전'}"></span>${esc(cu)}${fa ? `<small>${esc(fa)}</small>` : ''}</div>` + qs.map(q => {
+      const c = (q.cuts || []).map(v => whR2(v)), tot = !c.length ? '' : q.unit === '절' ? c.length + '절' : whqSum(c).toLocaleString() + 'y';
+      const tag = q.status === 'draft' ? '<i class="ns">안 보냄</i>' : '';
+      const click = q.status === 'draft' ? ` onclick="_wh.sheet='${escAttr(q.id)}'; whRender()"` : '';
+      return `<div class="np-l${q.status === 'draft' ? ' dr' : ''}"${click}><span class="i">${q.kind === 'ret' ? `<i class="nr">${q.retType === 'defect' ? '불량' : '반품'}</i>` : q.sample ? '<i class="nr s">샘플</i>' : ''}${esc(q.item || '')} ${esc(q.color || '')}${c.length > 1 ? ` <small>${c.join(' ')}</small>` : ''}${tag}</span><em>${tot}</em></div>`; }).join(''); }).join('')
+    : '<div class="np-empty">오늘 적은 노트가 없습니다<br>주문을 눌러 절을 넣고 「노트에 저장」을 누르면 여기 적힙니다</div>';
+  const last = [...g.entries()].slice(-1)[0];
+  return `<aside class="wh-np${_wh.npOpen ? ' open' : ''}" id="wh-np">
+    <div class="np-h" onclick="if (window.matchMedia('(max-width: 999px) and (orientation: portrait)').matches) { _wh.npOpen = !_wh.npOpen; whRender(); }"><span class="np-grab"></span><b>오늘 노트 · ${day}</b>${unsent ? `<small>안 보냄 ${unsent}</small>` : ''}${mine ? `<button type="button" class="np-send" onclick="event.stopPropagation(); whNoteSend(null)">보내기 (${mine})</button>` : ''}</div>
+    <div class="np-b">${body}<div class="np-f">빨간 ○ 매장 처리 끝 · 점선 ○ 아직 · 「안 보냄」 줄을 누르면 보내기 · 고치기</div>
+    <div class="np-acts"><button type="button" onclick="_wh.tab='note'; whRender(); window.scrollTo(0,0)">노트 관리</button><button type="button" onclick="whLogOpen()">지난 노트</button></div></div>
+    ${last && !_wh.npOpen ? `<div class="np-peek">${(() => { const [k, qs] = last; const [cu, fa] = k.split('\u0001'); const q = qs[qs.length - 1]; const c = (q.cuts || []).map(v => whR2(v)); return `<b>${esc(cu)}</b>${fa ? ` <small>${esc(fa)}</small>` : ''} · ${esc(q.item || '')} ${esc(q.color || '')} <em>${c.length ? (q.unit === '절' ? c.length + '절' : whqSum(c).toLocaleString() + 'y') : ''}</em>`; })()} <span class="np-more">▲ 전체 ${rows.length}건</span></div>` : ''}
+  </aside>`;
 }
 function whNoteSheetHtml(id) {
   const q = whqDrafts.find(x => x.id === id); if (!q) { _wh.sheet = ''; return ''; }
