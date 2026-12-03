@@ -2761,7 +2761,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-k"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-l"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -23849,11 +23849,11 @@ function openSampleStmtFor(id) { // 이월장부의 샘플 주문 한 건만 바
 let spsRenderedCust = null;
 function spsCustChanged() { if ((document.getElementById('sps-customer').value || '').trim() !== spsRenderedCust) renderSampleStmt(); }
 function closeSampleStmt() { document.getElementById('sampleStmtModal').classList.remove('open'); }
-function spsRows() {
+function spsRows(hidden) { // hidden=true: 목록에서 지운 완료 샘플만
   const t = (document.getElementById('sps-customer').value || '').trim();
   const rows = [];
   for (const o of orders) {
-    if (!o || !o.isSample || o.spsHidden) continue; // spsHidden: 완료 목록에서 지운 것 (주문·출고 기록은 그대로)
+    if (!o || !o.isSample || !!o.spsHidden !== !!hidden) continue; // spsHidden: 완료 목록에서 지운 것 (주문·출고 기록은 그대로)
     if (t && String(o.customer || '').trim() !== t) continue;
     const unit = o.unit === '절' ? '절' : 'y';
     const orderQty = Number(o.orderQty) || 0, received = Number(o.received) || 0;
@@ -23920,13 +23920,34 @@ function spsSetPrice(id, raw, propagate) {
   if (el) { el.style.borderColor = price == null ? '#e08a7a' : ''; el.style.background = price == null ? '#fff3f0' : ''; }
   spsRefreshAmounts();
 }
+function spsHiddenView() { // 지운 샘플 보기: 되살리기만 (인쇄 안 함)
+  const hid = spsRows(true);
+  document.getElementById('sps-tabs').innerHTML = `<span onclick="spsSetTab('done')" style="cursor:pointer;white-space:nowrap;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;background:#ede3d0;color:#5f5e5a;">← 돌아가기</span><b style="font-size:13px;margin-left:4px;">지운 샘플 ${hid.length}건</b>`
+    + (hid.length > 1 ? `<span class="selall" style="margin:0 0 0 auto;white-space:nowrap;"><button type="button" onclick="spsRestore(null)">전체 되살리기</button></span>` : '');
+  document.getElementById('sps-list').innerHTML = !hid.length ? '<div class="empty" style="padding:24px 10px;">지운 샘플이 없습니다</div>' : hid.map(r => `<div style="display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--border);">
+      <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.o.item)} <span style="font-weight:500;">${esc(r.o.color || '')}</span></div><div style="font-size:11px;color:var(--muted);">${esc(String(r.o.customer || ''))} · ${r.unit === '절' ? spsNum(r.qty) + '절' : spsNum(r.qty) + 'y'} · ${esc(spsMD(r.date))} 출고</div></div>
+      <button type="button" onclick="spsRestore([${r.o.id}])" style="border:none;background:var(--b-info);color:#1c4f86;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;flex:none;">되살리기</button></div>`).join('');
+  document.getElementById('sps-foot').innerHTML = hid.length ? '<div style="font-size:11px;color:var(--muted);margin-top:8px;">되살리면 「완료」 칸에 다시 나옵니다</div>' : '';
+}
+async function spsRestore(ids) {
+  const set = new Set(ids || spsRows(true).map(r => r.o.id)); if (!set.size) return;
+  const before = orders;
+  orders = orders.map(o => set.has(o.id) && o.spsHidden ? (({ spsHidden, ...rest }) => rest)(o) : o);
+  const ok = await persistOrders();
+  if (ok === false) { orders = before; showToast('저장하지 못했습니다. 다시 시도해 주세요'); return; }
+  showToast(`${set.size}건을 되살렸습니다`);
+  if (!spsRows(true).length) spsTab = 'done';
+  renderSampleStmt();
+}
 function renderSampleStmt() {
   spsRenderedCust = (document.getElementById('sps-customer').value || '').trim();
-  const all = spsRows();
+  if (spsTab === 'hidden') { spsHiddenView(); return; }
+  const all = spsRows(), hidN = spsRows(true).length;
   const waitN = all.filter(r => r.tab === 'wait').length, doneN = all.length - waitN;
   const chip = (t, label, on) => `<span onclick="spsSetTab('${t}')" style="cursor:pointer;white-space:nowrap;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;background:${on ? 'var(--primary-dark)' : '#ede3d0'};color:${on ? '#fff' : '#5f5e5a'};">${label}</span>`;
   const rows = all.filter(spsInTab);
   document.getElementById('sps-tabs').innerHTML = chip('wait', `대기 ${waitN}`, spsTab === 'wait') + chip('done', `완료 ${doneN}`, spsTab === 'done') + chip('all', `대기+완료 ${all.length}`, spsTab === 'all')
+    + (hidN ? `<span onclick="spsSetTab('hidden')" style="cursor:pointer;white-space:nowrap;font-size:12px;color:var(--muted);text-decoration:underline;margin-left:2px;">지운 샘플 ${hidN}</span>` : '')
     + (rows.length > 1 ? `<span class="selall" style="margin:0 0 0 auto;white-space:nowrap;"><button type="button" onclick="spsAll(true)">전체 선택</button><button type="button" onclick="spsAll(false)">전체 해제</button></span>` : '');
   const listEl = document.getElementById('sps-list');
   if (rows.length === 0) {
