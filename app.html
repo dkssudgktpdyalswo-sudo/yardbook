@@ -111,6 +111,24 @@
   .dp-tag.op { background: var(--b-danger-soft); color: var(--danger); }
   #closeBanner { background: #fdecea; color: var(--danger); font-size: 12.5px; font-weight: 600; text-align: center; padding: 7px 12px; }
   #closeBanner span { text-decoration: underline; cursor: pointer; margin-left: 8px; font-weight: 800; }
+  #billBanner { font-size: 12.5px; font-weight: 600; text-align: center; padding: 7px 12px; line-height: 1.45; }
+  #billBanner.grace { background: #fbeee6; color: #a1441e; } #billBanner.locked { background: #ececec; color: #3a3a3a; }
+  #billBanner span { text-decoration: underline; cursor: pointer; margin-left: 8px; font-weight: 800; }
+  .bl-card { border-radius: 12px; padding: 11px 14px; margin-bottom: 10px; font-size: 13px; line-height: 1.5; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
+  .bl-card b { font-weight: 800; } .bl-card .go { flex: none; font-weight: 800; white-space: nowrap; }
+  .bl-card.soon { background: #eef4f8; color: #1e4258; border: 1px solid #cfe0ea; } .bl-card.grace { background: #fbeee6; color: #a1441e; border: 1px solid #f1d3c2; }
+  .bl-card.locked { background: #f1f1f1; color: #444; border: 1px solid #ddd; } .bl-card.wait { background: #fff; color: #555; border: 1px solid var(--border); cursor: default; }
+  .bl-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; padding: 5px 0; }
+  .bl-dd { display: inline-block; background: #e8f1f7; color: var(--primary-dark); border-radius: 6px; padding: 1px 7px; font-size: 12px; font-weight: 800; margin-left: 6px; }
+  .bl-dd.bad { background: #fbeaea; color: var(--danger); }
+  table.bl-pr { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 10px 0 4px; }
+  table.bl-pr td, table.bl-pr th { padding: 8px 4px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  table.bl-pr th { color: var(--muted); font-weight: 600; font-size: 11.5px; } table.bl-pr td small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
+  table.bl-pr .st { text-decoration: line-through; color: #aaa; font-size: 11px; margin-right: 3px; white-space: nowrap; } table.bl-pr td b { white-space: nowrap; }
+  .bl-acc { background: #f7f5f1; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.7; margin-top: 10px; }
+  .bl-seg { display: flex; gap: 6px; margin: 10px 0 0; } .bl-seg button { flex: 1; border: 1px solid var(--border); background: #fff; border-radius: 9px; padding: 9px 4px; font-size: 12.5px; font-weight: 700; color: #555; cursor: pointer; font-family: inherit; }
+  .bl-seg button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .bl-hist { font-size: 12px; color: var(--muted); line-height: 1.9; margin-top: 12px; } .bl-hist b { color: var(--text); }
   #supportBar { background: #2b2b2b; color: #fff; font-size: 12.5px; font-weight: 600; text-align: center; padding: 7px 12px; position: sticky; top: 0; z-index: 11; }
   body.support-mode .fab, body.support-mode #acctBar .gear-btn { display: none !important; }
   .acct-menu button.st-entry { font-weight: 700; color: var(--primary-dark); }
@@ -2847,7 +2865,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-za"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-zb"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3501,6 +3519,7 @@ function settingsSections() {
   sec('직원·권한', [
     own && ['직', '직원 관리', '초대·이름·사용 중지', '', 'openStaffModal()'],
     own && ['권', '권한 설정', '매니저·직원이 볼 수 있는 영역', preset, 'openPermModal()'],
+    own && useFirebase && ['요', '요금 · 이용 기간', billSubLabel(), '', 'billOpen()'],
     own && useFirebase && ['대', '대표 계정 바꾸기', '로그인 계정을 새 계정으로 옮기기', '', 'ownerMoveOpen()'],
     own && featureOn('payroll') && ['급', '직원 급여', '월급 · 수당 · 보너스 · 고정비 연결', '', go('sales', 'showPayView()')],
   ]);
@@ -3558,6 +3577,140 @@ function dpBox(id, inner) {
   ov.innerHTML = `<div class="sm-box rx-box">${inner}</div>`;
   return ov;
 }
+// ───── [요금 · 이용 기간] ─────
+// 가게 문서 paidUntil(운영자만 바꿈)이 이용 기간 끝. 없으면 기간 없음(백야 · 예전 가게). 승인할 때 운영자 화면이 30일 무료 체험을 넣음
+// 끝나기 7일 전부터 홈 안내(대표) → 끝난 뒤 7일 유예(그대로 씀, 맨 위 안내) → 그 뒤 보기 전용(서버 규칙도 저장을 막음, 장부는 안 지움)
+// 결제: 처음엔 계좌이체. 대표가 「입금했습니다」를 남기면 운영자 화면에 알림 → 통장 확인 후 「입금 확인」 한 번이면 기간이 늘어남
+const BILL = {
+  warnDays: 7, graceDays: 7, vat: 0.1, yearMonths: 10, // 1년 결제 = 10개월 값
+  account: '', // 입금 계좌 (예: '국민 000-00-0000 백야') - 정해지면 넣기
+  plans: { basic: { name: '기본', list: 70000, price: 50000, desc: '모든 장부 기능 · 직원 수 제한 없음' }, premium: { name: '프리미엄', list: 100000, price: 80000, desc: '기본 + 홍보 탭 (고객 페이지 · 홍보 이미지)' } },
+};
+let SHOP_PAID_UNTIL = 0, SHOP_TAX = null, _billNoticeAt = 0;
+function billState(now) { // none · ok · soon · grace · locked
+  if (!useFirebase || SUPPORT_MODE || !SHOP_PAID_UNTIL) return 'none';
+  const t = now || Date.now(), d = SHOP_PAID_UNTIL - t;
+  if (d > BILL.warnDays * 864e5) return 'ok';
+  if (d > 0) return 'soon';
+  if (d > -BILL.graceDays * 864e5) return 'grace';
+  return 'locked';
+}
+function billDays() { return Math.ceil((SHOP_PAID_UNTIL - Date.now()) / 864e5); }
+function billYmd(ms) { const d = new Date(ms); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}(${'일월화수목금토'[d.getDay()]})`; }
+function billMd(ms) { const d = new Date(ms); return `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}(${'일월화수목금토'[d.getDay()]})`; }
+function billPlanKey() { return SHOP_PLAN === 'premium' ? 'premium' : 'basic'; }
+function billAmount(plan, months) { const p = BILL.plans[plan] || BILL.plans.basic; const base = p.price * (months === 12 ? BILL.yearMonths : months); return { base, vat: Math.round(base * BILL.vat), total: base + Math.round(base * BILL.vat) }; }
+function billSubLabel() {
+  const st = billState();
+  if (st === 'none') return '기간 없음';
+  const nm = SHOP_PLAN === 'trial' ? '무료 체험' : (BILL.plans[billPlanKey()] || {}).name;
+  return st === 'locked' ? '보기 전용' : st === 'grace' ? '기간 끝 · 유예 중' : `${nm} · ${billMd(SHOP_PAID_UNTIL)}까지`;
+}
+function billLockedNotice() { // 저장 막기 (보기 전용일 때). 같은 안내를 연달아 띄우지 않음
+  if (billState() !== 'locked') return false;
+  if (Date.now() - _billNoticeAt > 4000) { _billNoticeAt = Date.now(); uiAlert(`보기 전용입니다.\n이용 기간이 끝나 저장할 수 없습니다. 장부는 그대로 있고, 보기 · 명세서 인쇄 · 엑셀 내려받기는 됩니다.\n${isOwner() ? '⚙ 설정 › 요금 · 이용 기간에서 입금하시면 확인 후 바로 다시 쓸 수 있습니다.' : '대표님께 문의해 주세요.'}`); }
+  return true;
+}
+function billBannerRender() { // 유예 중(대표) · 보기 전용(모두): 화면 맨 위에 계속
+  let b = document.getElementById('billBanner'); const st = billState();
+  const show = st === 'locked' || (st === 'grace' && isOwner());
+  if (!show) { if (b) b.remove(); document.body.classList.remove('bill-locked'); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'billBanner'; document.body.insertBefore(b, document.body.firstChild); }
+  b.className = st; document.body.classList.toggle('bill-locked', st === 'locked');
+  b.innerHTML = st === 'grace'
+    ? `이용 기간이 끝났습니다 · ${billMd(SHOP_PAID_UNTIL + BILL.graceDays * 864e5)}까지 입금하지 않으면 보기 전용으로 바뀝니다 <span onclick="billOpen()">요금 안내</span>`
+    : `보기 전용 · 이용 기간이 끝났습니다. 장부는 그대로 있습니다${isOwner() ? ' <span onclick="billOpen()">요금 안내</span>' : ' · 대표님께 문의해 주세요'}`;
+}
+setInterval(() => { try { billBannerRender(); } catch (e) { /* 아직 화면 전 */ } }, 30 * 60000);
+let _billWait = null; // 대표: 확인 기다리는 「입금했습니다」 (홈 · 설정에 표시)
+function billHomeCard() {
+  if (!isOwner()) return '';
+  const st = billState(), trial = SHOP_PLAN === 'trial';
+  if (_billWait) { const a = _billWait; return `<div class="bl-card wait"><span><b>입금 확인 중</b> · ${billMd(a.at)} 「입금했습니다」 ${a.months === 12 ? '1년' : a.months + '개월'} ${a.amount.toLocaleString()}원<br><span style="font-size:12px;color:var(--muted);">운영자가 확인하면 이용 기간이 저절로 늘어납니다</span></span></div>`; }
+  if (st === 'soon') return `<div class="bl-card soon" onclick="billOpen()"><span>${trial ? '무료 체험' : '이용 기간'} <b>D-${billDays()}</b> · ${billMd(SHOP_PAID_UNTIL)}에 끝납니다</span><span class="go">요금 안내 ›</span></div>`;
+  return ''; // 유예 중 · 보기 전용은 화면 맨 위 띠로 (모든 탭에서 보이게, 홈에 같은 말 두 번 안 씀)
+}
+async function billLoadWait() { // 대표: 확인 기다리는 입금 알림
+  if (!isOwner() || !useFirebase) return null;
+  try { const q = await shopRef().collection('billing').where('status', '==', 'wait').get(); const w = q.docs.map(d => ({ id: d.id, ...d.data(), at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : Date.now() })).sort((a, b) => b.at - a.at)[0] || null; _billWait = w; return w; } catch (e) { return _billWait; }
+}
+let _bl = null;
+async function billOpen() {
+  if (!isOwner() || !useFirebase) return;
+  const box = dpBox('billModal', '<div style="padding:10px;">불러오는 중...</div>');
+  let hist = [];
+  try { const q = await shopRef().collection('billing').orderBy('at', 'desc').limit(12).get(); hist = q.docs.map(d => ({ id: d.id, ...d.data(), at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : Date.now() })); }
+  catch (e) { box.querySelector('.sm-box').innerHTML = `<div class="rx-top"><h3>요금 · 이용 기간</h3><button type="button" class="rx-close" onclick="document.getElementById('billModal').remove()">✕</button></div><div class="rx-help">불러오지 못했습니다 · ${esc(errHint(e))}</div>`; return; }
+  _billWait = hist.find(h => h.status === 'wait') || null;
+  if (!_bl) _bl = { plan: billPlanKey(), months: 1, tax: false };
+  billRender(hist);
+}
+function billRender(hist) {
+  const ov = document.getElementById('billModal'); if (!ov) return;
+  if (hist) _bl.hist = hist; hist = _bl.hist || [];
+  const st = billState(), trial = SHOP_PLAN === 'trial', P = BILL.plans, a = billAmount(_bl.plan, _bl.months), a1 = billAmount(_bl.plan, 1), a12 = billAmount(_bl.plan, 12);
+  const dd = st === 'none' ? '' : st === 'ok' || st === 'soon' ? `<span class="bl-dd">D-${billDays()}</span>` : `<span class="bl-dd bad">${st === 'grace' ? '유예 중' : '보기 전용'}</span>`;
+  const plans = Object.entries(P).map(([k, p]) => `<tr onclick="_bl.plan='${k}'; billRender()" style="cursor:pointer;${_bl.plan === k ? 'background:#f3f7fa;' : ''}"><td><b>${_bl.plan === k ? '● ' : '○ '}${p.name}</b><small>${esc(p.desc)}</small></td><td>${p.list > p.price ? `<span class="st">${p.list.toLocaleString()}</span>` : ''}<b>${p.price.toLocaleString()}원</b></td><td><b>${(p.price * BILL.yearMonths).toLocaleString()}원</b><small style="color:#1a7a4a;">2달 무료</small></td></tr>`).join('');
+  const w = _billWait;
+  const tax = SHOP_TAX || {};
+  const stLabel = { wait: '<span style="color:#9a5b00;">확인 중</span>', ok: '<span style="color:#1a7a4a;">확인됨</span>', no: '<span style="color:var(--danger);">입금 안 보임</span>' };
+  ov.querySelector('.sm-box').innerHTML = `<div class="rx-top"><h3>요금 · 이용 기간</h3><button type="button" class="rx-close" onclick="document.getElementById('billModal').remove()">✕</button></div>
+    <div class="bl-row" style="margin-top:6px;"><span>지금 요금제</span><b>${trial ? '무료 체험' : esc((P[billPlanKey()] || {}).name || '')}</b></div>
+    <div class="bl-row"><span>이용 기간</span><span>${st === 'none' ? '<b>기간 없음</b>' : `<b>${billYmd(SHOP_PAID_UNTIL)}까지</b>${dd}`}</span></div>
+    ${st === 'grace' ? `<div class="rx-inv" style="margin-top:6px;">${billMd(SHOP_PAID_UNTIL + BILL.graceDays * 864e5)}까지는 그대로 쓸 수 있고, 그 뒤에는 보기 전용으로 바뀝니다 (장부는 지우지 않음)</div>` : st === 'locked' ? '<div class="rx-err" style="margin-top:6px;">보기 전용입니다. 입금이 확인되면 바로 다시 쓸 수 있습니다</div>' : ''}
+    <table class="bl-pr"><tr><th>요금제</th><th>월 요금</th><th>1년 결제</th></tr>${plans}</table>
+    <div class="dp-note" style="margin-top:2px;">부가세 별도 · 시작 할인가 · 직원 수와 상관없이 같은 요금</div>
+    ${w ? `<div class="bl-card wait" style="margin-top:12px;"><span><b>입금 확인 중</b> · ${billMd(w.at)} ${(P[w.plan] || {}).name || ''} ${w.months === 12 ? '1년' : w.months + '개월'} ${Number(w.amount).toLocaleString()}원<br><span style="font-size:12px;color:var(--muted);">운영자가 통장을 확인하면 이용 기간이 저절로 늘어납니다 (보통 영업일 하루 안)</span></span></div>
+      <div class="rx-acts"><button type="button" class="ui-btn ui-btn-sub" onclick="billCancel('${escAttr(w.id)}')">입금 알림 취소</button></div>`
+    : `<div class="bl-acc"><b>입금 계좌</b><br>${BILL.account ? esc(BILL.account) : `<span style="color:var(--muted);">입금 계좌는 고객센터로 안내드립니다${SERVICE_SUPPORT.tel ? ` · <a href="tel:${esc(SERVICE_SUPPORT.tel.replace(/[^0-9]/g, ''))}">${esc(SERVICE_SUPPORT.tel)}</a>` : ''}</span>`}<br><span style="font-size:12px;color:var(--muted);">입금자명: 가게 코드 <b style="color:var(--text);">${esc(SHOP_ID)}</b></span></div>
+      <div class="bl-seg"><button type="button" class="${_bl.months === 1 ? 'on' : ''}" onclick="_bl.months=1; billRender()">1개월 ${a1.total.toLocaleString()}원</button><button type="button" class="${_bl.months === 12 ? 'on' : ''}" onclick="_bl.months=12; billRender()">1년 ${a12.total.toLocaleString()}원</button></div>
+      <div class="dp-note" style="margin-top:6px;">${esc(P[_bl.plan].name)} ${_bl.months === 12 ? '1년' : '1개월'} · ${a.base.toLocaleString()}원 + 부가세 ${a.vat.toLocaleString()}원 = <b style="color:var(--text);">${a.total.toLocaleString()}원</b></div>
+      <div class="rx-acts"><button type="button" class="ui-btn ui-btn-main" style="flex:1;" onclick="billPaid(this)">입금했습니다</button></div>`}
+    <div class="rx-l" style="margin-top:14px;">세금계산서 정보</div>
+    ${_bl.tax ? `<input class="rx-in" id="bl-biz" placeholder="사업자등록번호 (예: 123-45-67890)" inputmode="numeric" value="${esc(tax.bizNo || '')}"><input class="rx-in" id="bl-name" placeholder="상호" value="${esc(tax.name || SHOP_NAME || '')}"><input class="rx-in" id="bl-mail" type="email" placeholder="받을 이메일" value="${esc(tax.email || '')}">
+      <div class="rx-acts"><button type="button" class="ui-btn ui-btn-sub" onclick="_bl.tax=false; billRender()">닫기</button><button type="button" class="ui-btn ui-btn-main" onclick="billTaxSave(this)">저장</button></div>`
+    : `<div class="bl-row" style="font-size:12.5px;"><span style="color:${tax.bizNo ? 'var(--text)' : 'var(--muted)'};">${tax.bizNo ? `${esc(tax.name || '')} · ${esc(tax.bizNo)} · ${esc(tax.email || '')}` : '등록하면 입금 확인 뒤 세금계산서를 보내 드립니다'}</span><a href="#" onclick="event.preventDefault(); _bl.tax=true; billRender()" style="color:var(--primary);font-weight:700;white-space:nowrap;">${tax.bizNo ? '수정' : '등록'}</a></div>`}
+    <div class="bl-hist"><b>결제 기록</b><br>${hist.length ? hist.map(h => `${billMd(h.at)} · ${(P[h.plan] || {}).name || ''} ${h.months === 12 ? '1년' : h.months + '개월'} · ${Number(h.amount).toLocaleString()}원 · ${stLabel[h.status] || ''}${h.status === 'ok' && h.to && h.to.toMillis ? ` · ${billMd(h.to.toMillis())}까지` : ''}`).join('<br>') : '아직 없습니다'}</div>`;
+}
+async function billPaid(btn) {
+  if (!isOwner() || !useFirebase || _billWait) return;
+  const a = billAmount(_bl.plan, _bl.months);
+  if (!(await uiConfirm(`${BILL.plans[_bl.plan].name} ${_bl.months === 12 ? '1년' : '1개월'} ${a.total.toLocaleString()}원을 입금하셨습니까?\n입금자명은 가게 코드(${SHOP_ID})로 해 주세요.\n운영자가 확인하면 이용 기간이 저절로 늘어납니다.`))) return;
+  if (btn) btn.disabled = true;
+  const doc = { at: firebase.firestore.FieldValue.serverTimestamp(), by: ME.uid, plan: _bl.plan, months: _bl.months, amount: a.total, payer: String(SHOP_ID).slice(0, 30), status: 'wait' };
+  try { const r = await shopRef().collection('billing').add(doc); _billWait = { id: r.id, ...doc, at: Date.now() }; }
+  catch (e) { if (btn) btn.disabled = false; showToast('보내지 못했습니다 · ' + errHint(e)); return; }
+  showToast('입금 알림을 보냈습니다. 확인되면 이용 기간이 늘어납니다'); billOpen(); if (currentTab === 'today') render();
+}
+async function billCancel(id) {
+  if (!(await uiConfirm('입금 알림을 취소하시겠습니까?'))) return;
+  try { await shopRef().collection('billing').doc(id).delete(); } catch (e) { showToast('취소하지 못했습니다 · ' + errHint(e)); return; }
+  _billWait = null; billOpen(); if (currentTab === 'today') render();
+}
+async function billTaxSave(btn) {
+  const biz = document.getElementById('bl-biz').value.trim(), name = document.getElementById('bl-name').value.trim(), email = document.getElementById('bl-mail').value.trim();
+  if (biz.replace(/[^0-9]/g, '').length !== 10) { showToast('사업자등록번호 10자리를 확인해 주세요'); return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('이메일을 확인해 주세요'); return; }
+  const d = biz.replace(/[^0-9]/g, ''), taxInfo = { bizNo: `${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}`, name: name.slice(0, 40), email: email.slice(0, 80) };
+  if (btn) btn.disabled = true;
+  try { await shopRef().update({ taxInfo }); } catch (e) { if (btn) btn.disabled = false; showToast('저장하지 못했습니다 · ' + errHint(e)); return; }
+  SHOP_TAX = taxInfo; _bl.tax = false; billRender(); showToast('세금계산서 정보를 저장했습니다');
+}
+// ───── [오류 기록] 앱에서 난 오류를 운영자 화면에 남김 (장부 내용은 안 남김 · 오류 내용 · 화면 · 기기만, 한 번 켤 때 최대 5개) ─────
+const _errSeen = new Set(); let _errN = 0;
+function errReport(msg, src) {
+  try {
+    if (!useFirebase || typeof db === 'undefined' || !db || SUPPORT_MODE || _errN >= 5) return;
+    const m = String(msg || '').trim(); if (!m || /ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|network-request-failed|unavailable|cancelled|AbortError/i.test(m)) return;
+    const user = firebase.auth && firebase.auth().currentUser; if (!user) return;
+    const key = m.slice(0, 160); if (_errSeen.has(key)) return; _errSeen.add(key); _errN++;
+    db.collection('errLog').add({ at: firebase.firestore.FieldValue.serverTimestamp(), shop: String(SHOP_ID || '').slice(0, 30), uid: user.uid, role: String(ROLE || '').slice(0, 10), ver: String(APP_CODE_VERSION).slice(0, 30),
+      msg: m.slice(0, 500), src: String(src || '').slice(0, 300), ua: String(navigator.userAgent || '').slice(0, 200), tab: String(typeof currentTab !== 'undefined' ? currentTab || '' : '').slice(0, 20) }).catch(() => {});
+  } catch (e) { /* 기록 실패는 무시 */ }
+}
+window.addEventListener('error', e => { if (!e || !e.message) return; const st = e.error && e.error.stack ? String(e.error.stack).split('\n').slice(1, 4).map(x => x.trim()).join(' | ') : ''; errReport(e.message, `${String(e.filename || '').split('/').pop()}:${e.lineno || 0}:${e.colno || 0}${st ? ' · ' + st : ''}`); });
+window.addEventListener('unhandledrejection', e => { const r = e && e.reason; if (!r) return; errReport('(비동기) ' + (r.message || r.code || String(r)), r.stack ? String(r.stack).split('\n').slice(1, 4).map(x => x.trim()).join(' | ') : ''); });
+
 // ───── [대표 계정 바꾸기] ─────
 // 대표가 ⚙ 설정에서 24시간 · 한 번 쓰는 옮기기 코드를 만듦 → 새 계정(구글·이메일)으로 로그인해 「쓰던 가게로 들어가기」에 넣으면 그 계정이 대표가 됨
 // 예전 계정을 잃어버렸으면 새 계정으로 신청 → 운영자가 등록된 대표 연락처로 전화 확인 후 코드 발급(가게 접근 기록에 남음) → 신청한 화면이 저절로 옮김
@@ -3928,7 +4081,7 @@ async function onAuthChanged(user) {
     if (!m.exists || m.data().active !== true) { lockMsg(m.exists && m.data().movedAt ? '대표 계정이 다른 계정으로 옮겨졌습니다. 새 계정으로 로그인해 주세요' : '사용이 중지된 계정입니다. 대표님께 문의해 주세요'); await firebase.auth().signOut(); return; }
     SHOP_ID = shop;
     let shopStatus = 'active';
-    try { const sd = await db.collection('shops').doc(shop).get(); SHOP_NAME = (sd.exists && sd.data().name) || ''; shopStatus = (sd.exists && sd.data().status) || 'active'; SHOP_PLAN = (sd.exists && sd.data().plan) || 'trial'; SHOP_SIG = !!(sd.exists && sd.data().sigDesign); SHOP_PREM_UNTIL = sd.exists ? premUntilOf(sd.data()) : 0; } catch (e) { SHOP_NAME = ''; }
+    try { const sd = await db.collection('shops').doc(shop).get(); SHOP_NAME = (sd.exists && sd.data().name) || ''; shopStatus = (sd.exists && sd.data().status) || 'active'; SHOP_PLAN = (sd.exists && sd.data().plan) || 'trial'; SHOP_SIG = !!(sd.exists && sd.data().sigDesign); SHOP_PREM_UNTIL = sd.exists ? premUntilOf(sd.data()) : 0; { const pv = sd.exists && sd.data().paidUntil; SHOP_PAID_UNTIL = pv && pv.toMillis ? pv.toMillis() : 0; SHOP_TAX = (sd.exists && sd.data().taxInfo) || null; } } catch (e) { SHOP_NAME = ''; }
     if (shopStatus === 'pending' || shopStatus === 'suspended') {
       lockMsg(''); showShopStatusPane(shopStatus, SHOP_NAME);
       // 승인(또는 다시 사용)되면 저절로 들어가게
@@ -3938,12 +4091,13 @@ async function onAuthChanged(user) {
     ROLE = m.data().role;
     ME = { uid: user.uid, name: m.data().name || '', role: ROLE, loginId: m.data().loginId || '' };
     // 프리미엄을 켜고 끄면 새로고침 없이 바로 반영
-    try { db.collection('shops').doc(shop).onSnapshot(snap => { SHOP_PREM_UNTIL = snap.exists ? premUntilOf(snap.data()) : 0; { const d0 = snap.exists ? snap.data() : {}; const ms = v => v && typeof v.toMillis === 'function' ? v.toMillis() : 0; const su = ms(d0.supportUntil), ca = ms(d0.closeAt); if (su !== SHOP_SUPPORT_UNTIL || ca !== SHOP_CLOSE_AT) { SHOP_SUPPORT_UNTIL = su; SHOP_CLOSE_AT = ca; closeBannerRender(); if (document.body.classList.contains('st-open')) openSettings(); } } const sg = !!(snap.exists && snap.data().sigDesign); if (sg !== SHOP_SIG) { SHOP_SIG = sg; if (typeof catDesignRender === 'function') catDesignRender(); } const pl = snap.exists ? (snap.data().plan || 'trial') : 'trial'; if (pl !== SHOP_PLAN) { SHOP_PLAN = pl; applyRoleChrome(); if (currentTab === 'promo') { promoEnter(); render(); } } }, () => {}); } catch (e) { /* 없음 */ }
+    try { db.collection('shops').doc(shop).onSnapshot(snap => { SHOP_PREM_UNTIL = snap.exists ? premUntilOf(snap.data()) : 0; { const d0 = snap.exists ? snap.data() : {}; const ms = v => v && typeof v.toMillis === 'function' ? v.toMillis() : 0; const pu = ms(d0.paidUntil); SHOP_TAX = d0.taxInfo || null; if (pu !== SHOP_PAID_UNTIL) { SHOP_PAID_UNTIL = pu; billBannerRender(); if (currentTab === 'today') render(); } const su = ms(d0.supportUntil), ca = ms(d0.closeAt); if (su !== SHOP_SUPPORT_UNTIL || ca !== SHOP_CLOSE_AT) { SHOP_SUPPORT_UNTIL = su; SHOP_CLOSE_AT = ca; closeBannerRender(); if (document.body.classList.contains('st-open')) openSettings(); } } const sg = !!(snap.exists && snap.data().sigDesign); if (sg !== SHOP_SIG) { SHOP_SIG = sg; if (typeof catDesignRender === 'function') catDesignRender(); } const pl = snap.exists ? (snap.data().plan || 'trial') : 'trial'; if (pl !== SHOP_PLAN) { SHOP_PLAN = pl; applyRoleChrome(); if (currentTab === 'promo') { promoEnter(); render(); } } }, () => {}); } catch (e) { /* 없음 */ }
     _booted = true;
     lockMsg('');
     document.getElementById('lock-screen').style.display = 'none';
     applyRoleChrome();
     init();
+    setTimeout(async () => { billBannerRender(); if (await billLoadWait() && currentTab === 'today') render(); }, 1500); // 요금 · 이용 기간 안내
     // 쓰는 도중 대표이 사용 중지하거나 역할을 바꾸면 바로 다시 로그인하게 함
     _memberUnsub = db.collection('shops').doc(shop).collection('members').doc(user.uid).onSnapshot(snap => {
       const d = snap.exists ? snap.data() : null;
@@ -5542,6 +5696,7 @@ function waitForFlag(getFlagFn, timeoutMs) {
   });
 }
 async function persistGuarded(docId, key, dataArray) {
+  if (useFirebase && billLockedNotice()) return false; // 이용 기간 끝 + 유예 지남: 보기 전용 (서버도 막음)
   // 여러 명이 동시에 쓸 때, 내가 마지막으로 본 이후 다른 사람이 먼저 저장한 게 있으면
   // 조용히 덮어쓰지 않고 막아서 물어봄 (전체 내용을 통째로 저장하는 방식이라 이 안전장치가 꼭 필요함)
   if (!useFirebase) {
@@ -5588,6 +5743,7 @@ async function persistGuarded(docId, key, dataArray) {
       (await uiAlert('⚠️ 다른 사람이 방금 같은 자료를 먼저 저장했습니다.\n지금 하신 작업은 저장되지 않았습니다 - 화면을 새로고침한 뒤 다시 시도해 주세요.'));
       location.reload();
     } else {
+      errReport(`저장 실패 · ${typeof docId !== 'undefined' ? docId : 'settings'} · ${(e && (e.code || e.message)) || e}`, 'persist');
       (await uiAlert('⚠️ 저장에 실패했습니다.\n방금 하신 작업이 서버에 저장되지 않았을 수 있습니다.\n인터넷 연결을 확인한 뒤, 화면을 새로고침하고 다시 시도해 주세요.'));
     }
     return false;
@@ -5613,6 +5769,7 @@ async function persistCosts() {
 }
 async function persistSettings() {
   if (!useFirebase) { await safeStorage.set('settings', JSON.stringify(settings), true); return true; }
+  if (billLockedNotice()) return false;
   if (!settingsFirstLoadDone) {
     // 서버 데이터를 아직 한 번도 못 받아온 상태 - 이 상태로 저장하면 빈 값(기본값)으로 서버를 덮어쓸 위험이 있어서 막아둠
     (await uiAlert('⚠️ 아직 서버 데이터를 불러오는 중입니다.\n잠시 후 다시 시도해 주세요. (계속 뜨면 화면을 새로고침해 주세요)'));
@@ -5656,6 +5813,7 @@ async function persistSettings() {
       (await uiAlert('⚠️ 다른 사람이 방금 같은 설정을 먼저 저장했습니다.\n지금 하신 작업은 저장되지 않았습니다 - 화면을 새로고침한 뒤 다시 시도해 주세요.'));
       location.reload();
     } else {
+      errReport(`저장 실패 · ${typeof docId !== 'undefined' ? docId : 'settings'} · ${(e && (e.code || e.message)) || e}`, 'persist');
       (await uiAlert('⚠️ 저장에 실패했습니다.\n방금 하신 작업이 서버에 저장되지 않았을 수 있습니다.\n인터넷 연결을 확인한 뒤, 화면을 새로고침하고 다시 시도해 주세요.'));
     }
     return false;
@@ -8018,7 +8176,7 @@ function renderToday() {
     R += `<div style="${card} display:flex; align-items:center; justify-content:space-between; gap:10px;"><div style="${muted}">매출·입금·수금은 대표님과 매니저만 볼 수 있습니다</div><button onclick="unlockTodayAdmin()" style="flex:none; border:1px solid var(--border); background:#fff; color:var(--text); border-radius:8px; padding:8px 12px; font-size:13px; font-weight:700;">관리자 정보 보기</button></div>`;
   }
   // 창고 출고 화면 들어가는 곳은 재고 탭 버튼 줄 「📦 창고 출고」 (홈에서 뺌)
-  const html = `${_gs}<div class="td-wrap"><div class="td-l">${L}</div><div class="td-r">${R}</div></div>`;
+  const html = `${billHomeCard()}${_gs}<div class="td-wrap"><div class="td-l">${L}</div><div class="td-r">${R}</div></div>`;
   list.innerHTML = html; tdFitBig(list);
 }
 function sanitizeRollsInMemory() {
@@ -14051,7 +14209,7 @@ function renderCatalogScope() {
     _catUniverse.forEach((it, ii) => {
       const cols = catGroupsOf(it).map((g, gi) => ({ g, gi })).filter(x => catGroupMembers(x.g).some(m => _catSel.has(m.item + '|' + m.color)));
       if (cols.length === 0) return;
-      sel += `<div style="margin:0 0 7px;"><div style="font-size:13px; font-weight:700; margin-bottom:3px;">${esc(it.item)} <span onclick="catRemoveItemColors(${ii})" style="margin-left:6px; font-size:11px; font-weight:400; color:#999; cursor:pointer;">삭제</span></div>`
+      sel += `<div style="margin:0 0 7px;"><div style="font-size:13px; font-weight:700; margin-bottom:3px;">${esc(it.item)} <span role="button" onclick="catRemoveItemColors(${ii})" style="display:inline-block; margin-left:4px; padding:5px 9px; font-size:11.5px; font-weight:400; color:#888; cursor:pointer; border-radius:6px;">삭제</span></div>`
         + cols.map(x => `<span onclick="catRemoveGroup(${ii},${x.gi})" style="display:inline-block; margin:0 4px 4px 0; padding:5px 10px; border-radius:14px; font-size:13px; cursor:pointer; background:#1a5f8a; color:#fff;">${esc(x.g.main.color)} ✕</span>`).join('') + `</div>`;
     });
     { // 재고 목록에서 사라진 컬러도 신상 목록에 남아 있으면 보여서 지울 수 있게

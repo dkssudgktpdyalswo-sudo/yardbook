@@ -37,6 +37,10 @@
   .chip { display: inline-block; border-radius: 10px; padding: 2px 8px; font-size: 11.5px; font-weight: 800; margin-left: 6px; vertical-align: 2px; }
   .chip.pending { background: #fbeee6; color: #9a5b00; } .chip.active { background: #e6f2ea; color: #1e6b3d; } .chip.suspended { background: #fdecea; color: var(--danger); }
   .chip.prem { background: #e8eef6; color: #2c5f7c; } /* 노란색 안 씀 */
+  .chip.pd-ok { background: #e6f2ea; color: #1e6b3d; } .chip.pd-soon { background: #fbeee6; color: #9a5b00; } .chip.pd-bad { background: #fdecea; color: var(--danger); } .chip.pd-none { background: #eef0f2; color: #666; }
+  .paybar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e3e3e3; font-size: 12.5px; color: #555; }
+  .paybar .btn { padding: 6px 10px; font-size: 12px; }
+  .err { font-size: 12px; line-height: 1.55; border-top: 1px solid #eee; padding: 7px 0; word-break: break-all; } .err code { display: block; color: #a1441e; font-size: 11.5px; margin-top: 2px; }
   .acts { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
   @media (max-width: 640px) { .acts { justify-content: flex-start; padding-top: 10px; border-top: 1px solid #f0ede7; } .acts .btn { flex: 1 1 auto; } }
   .testtog { display: block; margin: 4px auto 14px; border: none; background: none; color: var(--muted); font-size: 12.5px; text-decoration: underline; cursor: pointer; font-family: inherit; }
@@ -65,7 +69,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = 'none', 2600); }
 const LABEL = { pending: '승인 대기', active: '사용 중', suspended: '사용 중지' };
-let SHOPS = [], FILTER = 'pending', SHOW_TEST = false;
+let SHOPS = [], FILTER = 'pending', SHOW_TEST = false, BILLS = [], ERRS = [], SHOW_ERR = false;
 const isTestShop = s => /^rt-/.test(s.id); // 보안 규칙 자동 검사(rules-test.html)가 만든 시험 가게 - 평소엔 목록에서 숨김
 
 async function login() {
@@ -111,6 +115,10 @@ async function load(quiet) {
     SHOPS = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     // [대표 계정 바꾸기] 예전 계정을 잃어버린 대표의 신청 (전화로 본인 확인 후 옮기기 코드 발급)
     try { const rq = await db.collection('ownerMoveReq').get(); MOVES = rq.docs.map(d => ({ uid: d.id, ...d.data() })).filter(r => r.status === 'wait'); } catch (e) { MOVES = []; }
+    // [요금] 가게마다 확인 기다리는 「입금했습니다」 · [오류 기록] 최근 40개
+    BILLS = [];
+    await Promise.all(SHOPS.map(async s => { try { const q = await db.collection('shops').doc(s.id).collection('billing').where('status', '==', 'wait').get(); q.forEach(d => BILLS.push({ shop: s.id, id: d.id, ...d.data() })); } catch (e) { /* 규칙 게시 전 */ } }));
+    try { const q = await db.collection('errLog').orderBy('at', 'desc').limit(40).get(); ERRS = q.docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { ERRS = []; }
     // 예전 가게는 대표 이메일이 가게 문서에 없어서 대표 계정에서 찾아옴
     await Promise.all(SHOPS.filter(s => !s.ownerEmail && s.ownerUid).map(async s => {
       try { const m = await db.collection('shops').doc(s.id).collection('members').doc(s.ownerUid).get(); if (m.exists) s.ownerEmail = m.data().email || ''; } catch (e) { /* 없음 */ }
@@ -123,7 +131,7 @@ function render() {
   const st = s => s.status || 'active';
   const base = SHOPS.filter(s => SHOW_TEST || !isTestShop(s)), nTest = SHOPS.filter(isTestShop).length;
   const count = k => k === 'all' ? base.length : base.filter(s => st(s) === k).length;
-  const nPend = count('pending') + MOVES.length; // 승인 대기 수(+ 대표 계정 변경 신청) → 창 제목·앱 아이콘 숫자
+  const nPend = count('pending') + MOVES.length + BILLS.length; // 승인 대기 수(+ 대표 계정 변경 신청) → 창 제목·앱 아이콘 숫자
   document.title = nPend ? `(${nPend}) 가게 관리 (운영자)` : '가게 관리 (운영자)';
   try { if (navigator.setAppBadge) (nPend ? navigator.setAppBadge(nPend) : navigator.clearAppBadge()).catch(() => {}); } catch (e) { /* 지원 안 함 */ }
   const list = base.filter(s => FILTER === 'all' || st(s) === FILTER)
@@ -144,11 +152,16 @@ function render() {
     const supBtn = supUntil > Date.now() ? `<a class="btn main" href="app.html#support=${esc(s.id)}" target="_blank" rel="noopener" style="text-decoration:none;">지원 보기</a>` : '';
     const supLine = supUntil > Date.now() ? `<span style="color:#2f8a57;font-weight:700;">지원 접근 허용 중 · ${md(supUntil)}까지</span>` : '장부 열람 불가 (가게가 지원 접근을 켜지 않음)';
     const closeLine = closeAt ? (closeAt < Date.now() ? `<br><b style="color:#c0392b;">탈퇴 · 삭제 필요</b> - 파이어베이스 콘솔에서 shops/${esc(s.id)} 를 하위 항목까지 삭제` : `<br><span style="color:#c0392b;">탈퇴 신청 · ${md(closeAt).split(' ')[0]} 삭제 예정</span>`) : '';
+    // [요금 · 이용 기간] paidUntil 없으면 기간 없음. 승인할 때 30일 무료 체험
+    const pu = ms(s.paidUntil), dl = pu ? Math.ceil((pu - Date.now()) / 864e5) : null;
+    const ymd = t => { const d = new Date(t); return `${String(d.getFullYear()).slice(2)}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; };
+    const pdChip = !pu ? '<span class="chip pd-none">기간 없음</span>' : dl > 7 ? `<span class="chip pd-ok">${s.plan === 'trial' ? '체험 · ' : ''}${ymd(pu)}까지 D-${dl}</span>` : dl > 0 ? `<span class="chip pd-soon">${s.plan === 'trial' ? '체험 · ' : ''}${ymd(pu)}까지 D-${dl}</span>` : dl > -7 ? `<span class="chip pd-bad">기간 끝 · 유예 ${7 + dl}일</span>` : '<span class="chip pd-bad">보기 전용</span>';
+    const payBar = k === 'active' ? `<div class="paybar">이용 기간 ${pu ? ymd(pu) + '까지' : '없음'}<button class="btn" onclick="setPaid('${esc(s.id)}', 1, this)">+1개월</button><button class="btn" onclick="setPaid('${esc(s.id)}', 12, this)">+1년</button><button class="btn" onclick="setPaid('${esc(s.id)}', 'date', this)">날짜 직접</button>${pu ? `<button class="btn" onclick="setPaid('${esc(s.id)}', 'none', this)">기간 없음</button>` : ''}</div>` : '';
     const sigBtn = k === 'active' ? `<button class="btn" onclick="setSig('${esc(s.id)}', ${s.sigDesign ? 'false' : 'true'}, this)">${s.sigDesign ? '시그니처 끄기' : '시그니처 켜기'}</button>` : '';
     return `<div class="card"><div class="row"><div class="info">
-      <div class="nm">${esc(s.name || '(이름 없음)')}<span class="chip ${k}">${LABEL[k]}</span>${prem ? '<span class="chip prem">프리미엄</span>' : ''}${s.sigDesign ? '<span class="chip prem">시그니처</span>' : ''}${!prem && s.premiumUntil && s.premiumUntil.toMillis && s.premiumUntil.toMillis() > Date.now() ? `<span class="chip">유예 ${new Date(s.premiumUntil.toMillis()).getMonth() + 1}/${new Date(s.premiumUntil.toMillis()).getDate()}까지</span>` : ''}</div>
+      <div class="nm">${esc(s.name || '(이름 없음)')}<span class="chip ${k}">${LABEL[k]}</span>${k === 'active' ? pdChip : ''}${prem ? '<span class="chip prem">프리미엄</span>' : ''}${s.sigDesign ? '<span class="chip prem">시그니처</span>' : ''}${!prem && s.premiumUntil && s.premiumUntil.toMillis && s.premiumUntil.toMillis() > Date.now() ? `<span class="chip">유예 ${new Date(s.premiumUntil.toMillis()).getMonth() + 1}/${new Date(s.premiumUntil.toMillis()).getDate()}까지</span>` : ''}</div>
       <div class="meta"><div>가게 코드 <b>${esc(s.id)}</b></div><div>대표 ${esc(s.ownerName || '')} ${esc(s.ownerEmail || '')}${s.ownerTel ? ` · <a class="nw" href="tel:${esc(String(s.ownerTel).replace(/[^0-9]/g, ''))}">${esc(s.ownerTel)}</a>` : ''}</div><div><span class="nw">신청 ${esc(String(s.createdAt || '').slice(0, 10))}</span>${s.agreedAt ? ` · <span class="nw">약관 동의 ${esc(String(s.agreedAt).slice(0, 10))}</span>` : ''}${s.statusAt ? ` · <span class="nw">상태 변경 ${esc(String(s.statusAt).slice(0, 10))}</span>` : ''}</div><div>${supLine}${closeLine}</div></div>
-    </div><div class="acts">${supBtn}${acts}${planBtn}${sigBtn}</div></div></div>`;
+    ${payBar}</div><div class="acts">${supBtn}${acts}${planBtn}${sigBtn}</div></div></div>`;
   }).join('');
   const testTog = nTest ? `<button class="testtog" onclick="SHOW_TEST=!SHOW_TEST; render()">${SHOW_TEST ? '자동 검사용 시험 가게 숨기기' : `자동 검사용 시험 가게 ${nTest}곳 보기`}</button>` : '';
   const moveCards = MOVES.map(r => { const sh = SHOPS.find(x => x.id === r.shopId); const t = r.at && r.at.toMillis ? r.at.toMillis() : 0;
@@ -160,7 +173,21 @@ function render() {
       <div class="nw">신청 ${when}</div>
       <div style="color:#c0392b;margin-top:4px;">가게에 등록된 대표 연락처로 전화해 본인인지 확인한 뒤에만 발급해 주세요. 발급하면 그 가게의 「운영자 접근 기록」에 「대표 계정 변경 승인」이 남습니다(지울 수 없음).</div></div></div>
       <div class="acts">${sh ? `<button class="btn main" onclick="moveApprove('${esc(r.uid)}', this)">본인 확인함 · 코드 발급</button>` : ''}<button class="btn danger" onclick="moveReject('${esc(r.uid)}', this)">거절</button></div></div></div>`; }).join('');
-  $('app').innerHTML = `${moveCards}<div class="tabs">${tabs}</div>${cards || '<div class="empty">해당하는 가게가 없습니다</div>'}${testTog}
+  const won = n => Number(n || 0).toLocaleString() + '원';
+  const billCards = BILLS.map(b => { const sh = SHOPS.find(x => x.id === b.shop) || {}; const t = b.at && b.at.toMillis ? b.at.toMillis() : 0, d = t ? new Date(t) : null;
+    const nx = billNext(sh, b.months), md2 = x => `${x.getMonth() + 1}.${x.getDate()}`;
+    return `<div class="card mvq"><div class="row"><div class="info"><div class="nm">입금 알림<span class="chip pending">확인 필요</span></div>
+      <div class="meta"><div><b>${esc(sh.name || b.shop)}</b> (${esc(b.shop)}) · ${b.plan === 'premium' ? '프리미엄' : '기본'} ${b.months === 12 ? '1년' : b.months + '개월'} · <b>${won(b.amount)}</b></div>
+      <div>입금자명 ${esc(b.payer || '')} · ${d ? `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : ''} 「입금했습니다」</div>
+      ${sh.taxInfo ? `<div>세금계산서 ${esc(sh.taxInfo.name || '')} · ${esc(sh.taxInfo.bizNo || '')} · ${esc(sh.taxInfo.email || '')}</div>` : '<div class="nw">세금계산서 정보 없음</div>'}
+      <div style="color:#c0392b;margin-top:4px;">통장에 들어온 것을 확인한 뒤에만 눌러 주세요.</div></div></div>
+      <div class="acts"><button class="btn main" onclick="billConfirm('${esc(b.shop)}', '${esc(b.id)}', this)">입금 확인 · ${md2(nx.from)} → ${md2(nx.to)}</button><button class="btn" onclick="billReject('${esc(b.shop)}', '${esc(b.id)}', this)">아직 안 들어옴</button></div></div></div>`; }).join('');
+  const ago = x => { const t = x && x.toMillis ? x.toMillis() : 0; if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const today0 = new Date(); today0.setHours(0, 0, 0, 0); const nErrToday = ERRS.filter(e => e.at && e.at.toMillis && e.at.toMillis() >= today0.getTime()).length;
+  const devOf = ua => /iPhone|iPad/.test(ua) ? '아이폰' : /Android/.test(ua) ? '안드로이드' : /Windows/.test(ua) ? 'PC(윈도우)' : /Mac/.test(ua) ? '맥' : '기타';
+  const errCard = `<div class="card"><div class="nm" style="cursor:pointer;" onclick="SHOW_ERR=!SHOW_ERR; render()">오류 기록${nErrToday ? `<span class="chip suspended">오늘 ${nErrToday}</span>` : ''}<span class="chip pd-none">최근 ${ERRS.length}</span> <span class="nw" style="font-weight:400;font-size:12px;">${SHOW_ERR ? '접기' : '펼치기'}</span></div>
+    ${SHOW_ERR ? (ERRS.length ? ERRS.map(e => `<div class="err">${ago(e.at)} · <b>${esc((SHOPS.find(x => x.id === e.shop) || {}).name || e.shop || '-')}</b> · ${esc(e.role || '')} · ${devOf(e.ua || '')} · ${esc(e.tab || '')} · ${esc(e.ver || '')}<code>${esc(e.msg || '')}</code>${e.src ? `<span class="nw" style="font-size:11px;">${esc(e.src)}</span>` : ''}</div>`).join('') + `<div style="text-align:right;margin-top:6px;"><button class="btn" onclick="errClear(this)">보이는 기록 지우기</button></div>` : '<div class="meta" style="margin-top:6px;">오류가 없습니다</div>') : '<div class="meta" style="margin-top:4px;">장부 내용은 남기지 않고 오류 내용 · 화면 · 기기만 남깁니다</div>'}</div>`;
+  $('app').innerHTML = `${moveCards}${billCards}<div class="tabs">${tabs}</div>${cards || '<div class="empty">해당하는 가게가 없습니다</div>'}${testTog}${errCard}
     <p class="meta" style="text-align:center;">승인하면 그 가게 화면이 저절로 열립니다. 사용 중지해도 장부 내용은 지워지지 않습니다.<br>운영자는 가게 장부를 볼 수 없습니다. 가게 대표가 「고객센터 지원 접근」을 켠 동안만 「지원 보기」(읽기 전용)가 열리고, 들어간 기록이 대표에게 남습니다.</p>`;
 }
 // 프리미엄(홍보 탭) 켜기·끄기 - 끄는 건 한 번 더 누르게
@@ -188,6 +215,60 @@ async function setPlan(id, plan, btn) {
     const s = SHOPS.find(x => x.id === id); if (s) { s.plan = plan; s.planAt = at; s.premiumUntil = until; }
     toast(plan === 'premium' ? '프리미엄 적용 완료' : '프리미엄 해제 완료 · 고객 페이지 14일 유지'); render();
   } catch (e) { btn.disabled = false; toast('바꾸지 못했습니다 (' + (e.code || e.message) + ')'); }
+}
+// ───── [요금 · 이용 기간] ─────
+const TRIAL_DAYS = 30;
+function endOfDay(ms) { const d = new Date(ms); d.setHours(23, 59, 59, 0); return d.getTime(); }
+function addMonths(ms, m) { const d = new Date(ms), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + m); const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(day, last)); return d.getTime(); }
+function billNext(sh, months) { // 남은 기간이 있으면 그 끝에서, 끝났거나 없으면 오늘부터 늘림
+  const pu = sh && sh.paidUntil && sh.paidUntil.toMillis ? sh.paidUntil.toMillis() : 0;
+  const from = pu > Date.now() ? pu : endOfDay(Date.now());
+  return { from: new Date(from), to: new Date(endOfDay(addMonths(from, months))) };
+}
+async function billConfirm(shopId, billId, btn) {
+  const b = BILLS.find(x => x.shop === shopId && x.id === billId), sh = SHOPS.find(x => x.id === shopId); if (!b || !sh) return;
+  const nx = billNext(sh, b.months);
+  if (!confirm(`${sh.name || shopId} · ${Number(b.amount).toLocaleString()}원 입금을 통장에서 확인했습니까?\n이용 기간: ${nx.to.getFullYear()}.${nx.to.getMonth() + 1}.${nx.to.getDate()}까지로 늘어납니다.`)) return;
+  btn.disabled = true;
+  const TS = firebase.firestore.Timestamp, sRef = db.collection('shops').doc(shopId), at = new Date().toISOString();
+  const up = { paidUntil: TS.fromMillis(nx.to.getTime()), paidAt: at };
+  if (b.plan === 'premium') { up.plan = 'premium'; up.planAt = at; up.premiumUntil = firebase.firestore.FieldValue.delete(); }
+  else if (sh.plan !== 'basic') { up.plan = 'basic'; up.planAt = at; if (sh.plan === 'premium') up.premiumUntil = TS.fromMillis(Date.now() + 14 * 864e5); } // 프리미엄 → 기본: 고객 페이지 14일 유지
+  try {
+    const wb = db.batch();
+    wb.update(sRef, up);
+    wb.update(sRef.collection('billing').doc(billId), { status: 'ok', okAt: firebase.firestore.FieldValue.serverTimestamp(), from: TS.fromMillis(nx.from.getTime()), to: TS.fromMillis(nx.to.getTime()) });
+    await wb.commit();
+    toast('입금 확인 완료 · 이용 기간을 늘렸습니다'); load(true);
+  } catch (e) { btn.disabled = false; toast('처리하지 못했습니다 (' + (e.code || e.message) + ') · 보안 규칙 게시를 확인해 주세요'); }
+}
+async function billReject(shopId, billId, btn) {
+  if (!confirm('통장에 아직 안 들어온 것으로 표시합니까?\n가게 대표 화면의 결제 기록에 「입금 안 보임」으로 나옵니다. 전화로 한 번 알려 주세요.')) return;
+  btn.disabled = true;
+  try { await db.collection('shops').doc(shopId).collection('billing').doc(billId).update({ status: 'no', okAt: firebase.firestore.FieldValue.serverTimestamp() }); toast('표시했습니다'); load(true); }
+  catch (e) { btn.disabled = false; toast('처리하지 못했습니다 (' + (e.code || e.message) + ')'); }
+}
+async function setPaid(id, mode, btn) {
+  const sh = SHOPS.find(x => x.id === id); if (!sh) return;
+  let until = null;
+  if (mode === 'none') { if (!confirm(`${sh.name || id}의 이용 기간을 없앱니다 (계속 무료로 씀).\n맞습니까?`)) return; }
+  else if (mode === 'date') {
+    const v = prompt('이용 기간 끝 날짜 (예: 2027-01-31)'); if (!v) return;
+    const m = /^(\d{4})[-.\/ ](\d{1,2})[-.\/ ](\d{1,2})$/.exec(v.trim()); if (!m) { toast('날짜를 2027-01-31처럼 적어 주세요'); return; }
+    until = endOfDay(new Date(+m[1], +m[2] - 1, +m[3]).getTime());
+  } else until = billNext(sh, mode).to.getTime();
+  if (until && until > Date.now() + 790 * 864e5) { toast('2년 넘게는 한 번에 못 늘립니다'); return; }
+  btn.disabled = true;
+  try {
+    await db.collection('shops').doc(id).update({ paidUntil: until ? firebase.firestore.Timestamp.fromMillis(until) : firebase.firestore.FieldValue.delete(), paidAt: new Date().toISOString() });
+    toast(until ? '이용 기간을 바꿨습니다' : '기간 없음으로 바꿨습니다'); load(true);
+  } catch (e) { btn.disabled = false; toast('바꾸지 못했습니다 (' + (e.code || e.message) + ')'); }
+}
+async function errClear(btn) {
+  if (!confirm(`보이는 오류 기록 ${ERRS.length}개를 지웁니까?`)) return;
+  btn.disabled = true;
+  try { const wb = db.batch(); ERRS.forEach(e => wb.delete(db.collection('errLog').doc(e.id))); await wb.commit(); toast('지웠습니다'); load(true); }
+  catch (e) { btn.disabled = false; toast('지우지 못했습니다 (' + (e.code || e.message) + ')'); }
 }
 // 중지·거절은 실수 방지로 한 번 더 누르게
 // [대표 계정 바꾸기] 운영자 승인: 접근 기록(지울 수 없음) + 24시간 옮기기 코드를 한 묶음으로. 코드는 신청 문서에 적혀 신청한 계정 화면이 저절로 씀. 운영자는 이 코드로 장부를 볼 수 없음
@@ -223,8 +304,11 @@ async function setStatus(id, status, btn) {
   }
   btn.disabled = true;
   try {
-    await db.collection('shops').doc(id).update({ status, statusAt: new Date().toISOString() });
-    const s = SHOPS.find(x => x.id === id); if (s) { s.status = status; s.statusAt = new Date().toISOString(); }
+    const s0 = SHOPS.find(x => x.id === id);
+    const trial = status === 'active' && s0 && (s0.status || 'active') === 'pending' && !s0.paidUntil; // 처음 승인: 30일 무료 체험
+    const up = { status, statusAt: new Date().toISOString(), ...(trial ? { paidUntil: firebase.firestore.Timestamp.fromMillis(endOfDay(Date.now() + TRIAL_DAYS * 864e5)) } : {}) };
+    await db.collection('shops').doc(id).update(up);
+    const s = SHOPS.find(x => x.id === id); if (s) Object.assign(s, up);
     toast(status === 'active' ? '승인 완료' : '사용 중지 완료'); render();
   } catch (e) { btn.disabled = false; toast('바꾸지 못했습니다 (' + (e.code || e.message) + ')'); }
 }
