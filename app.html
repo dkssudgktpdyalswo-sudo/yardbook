@@ -2764,7 +2764,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-n"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-o"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -10733,9 +10733,9 @@ function renderOrders() {
   { const on = !!orderDayFilter; const a = document.getElementById('orderDayOn'), b = document.getElementById('orderDayOff'); if (a) a.style.display = on ? 'flex' : 'none'; if (b) b.style.display = on ? 'none' : ''; } // 날짜를 안 골랐을 땐 빈 날짜칸 대신 「등록일로 보기」만
   autoFixStuckOrders();
 
-  const activeCount = orders.filter(o => !o.done).length;
+  const activeCount = orders.filter(o => !o.done).length, sampleOpen = orders.filter(o => !o.done && o.isSample).length;
   const waitCount = orders.filter(o => orderStatus(o) === 'wait').length;
-  document.getElementById('stats').innerHTML = `<span>진행중 ${activeCount}건</span><span>대기 ${waitCount}건</span><span>전체 ${orders.length}건</span>`;
+  document.getElementById('stats').innerHTML = `<span>진행중 ${activeCount}건${sampleOpen ? ` (샘플 ${sampleOpen})` : ''}</span><span>대기 ${waitCount}건</span><span>전체 ${orders.length}건</span>`;
   renderOrderChips();
 
   const list = document.getElementById('list');
@@ -14914,7 +14914,7 @@ function dueRender() {
   const qf = document.activeElement && document.activeElement.id === 'du-q';
   htmlKeepInput(box, `<div class="du-seg">${tab('none', '미정', n.none)}${tab('soon', '예정', n.today + n.tomorrow + n.set)}${tab('late', '지남', n.late, n.late ? 'late' : '')}${tab('all', '전체')}</div>
     <input id="du-q" class="rx-in" placeholder="거래처·품목 검색" value="${esc(_du.q)}" oninput="_du.q=this.value; dueRender()" autocomplete="off">
-    <div class="du-help">날짜를 누르면 바로 저장되고, 거래처 장부 링크의 「진행사항」에 「출고 예정」으로 보입니다. 출고가 끝나면 자동으로 사라집니다.</div>
+    <div class="du-help">날짜를 누르면 바로 저장되고, 거래처 장부 링크의 「진행사항」에 「출고 예정」으로 보입니다. 출고가 끝나면 자동으로 사라집니다.${(() => { const sn = orders.filter(o => o && !o.done && o.isSample).length; return sn ? ` 샘플 주문 ${sn}건은 여기 빼고 「샘플 내역서」에서 봅니다.` : ''; })()}</div>
     ${groups.length ? groups.slice(0, 80).map(g => `<div class="du-g"><div class="c">${esc(g.c)}<small>이월 ${g.os.length}건</small></div>${g.os.map(item).join('')}</div>`).join('') : `<div class="rx-empty">${k ? '검색 결과가 없습니다' : _du.f === 'none' ? '날짜를 안 정한 이월이 없습니다' : _du.f === 'late' ? '지난 예정일이 없습니다' : '해당하는 이월이 없습니다'}</div>`}`);
   if (qf) refocusEnd('du-q');
 }
