@@ -507,6 +507,12 @@
   .proc-rr { display: grid; grid-template-columns: minmax(0, 1fr) 90px 86px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid #f1ede6; font-size: 14px; }
   .proc-rr.hd { font-size: 11.5px; color: var(--muted); font-weight: 700; } .proc-rr.hd span:not(:first-child) { text-align: right; }
   .proc-rr label { display: flex; gap: 6px; align-items: center; } .proc-rr label input { width: auto; margin: 0; } .proc-rr small { color: var(--muted); font-size: 11.5px; }
+  .cost-ladder { max-width: 760px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; cursor: default; }
+  .cost-ladder .cl-h { font-size: 13px; font-weight: 700; margin-bottom: 4px; } .cost-ladder .cl-h small { font-weight: 400; color: var(--muted); font-size: 11px; }
+  .cost-ladder table { width: 100%; border-collapse: collapse; font-size: 13px; } .cost-ladder th { font-size: 11px; color: var(--muted); font-weight: 600; text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--border); }
+  .cost-ladder td { padding: 6px 4px; border-bottom: 1px solid #f1ede6; vertical-align: top; } .cost-ladder .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cost-ladder .cl-s { font-size: 10.5px; color: var(--muted); font-weight: 400; } .cost-ladder .cl-ed { cursor: pointer; border-radius: 6px; } .cost-ladder .cl-ed:hover { background: #eef4f9; }
+  .price-why { font-size: 12px; color: #2f6b46; background: #eef6f0; border-radius: 6px; padding: 6px 8px; margin-top: 6px; line-height: 1.45; } .price-why.empty { color: #8a5a00; background: #fff4e0; }
   .wl-day { display: flex; gap: 6px; align-items: center; margin: 0 0 8px; } .wl-day input { flex: 1; margin: 0; } .wl-day button { flex: none; border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 8px 12px; font-size: 13px; } .wl-day button:disabled { opacity: .35; } .wl-day .td { background: var(--btn-key-bg); color: var(--btn-key-text); border-color: transparent; font-weight: 700; }
   .wl-f { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-left: 4px; }
   .wl-out { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; } .wl-out label { display: flex; gap: 6px; align-items: center; font-size: 13px; margin-right: auto; } .wl-out .ui-btn { flex: none; min-width: 84px; }
@@ -1979,6 +1985,7 @@
       </div>
       <label id="or-price-label">판매단가</label>
       <input id="or-price" type="number" step="1" placeholder="예: 3500 · 비우면 「단가 미입력」으로 남습니다">
+      <div id="or-price-why" class="price-why" style="display:none;"></div>
       <label style="display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text);margin-top:8px;"><input type="checkbox" id="or-tax" style="width:auto;"> 부가세 10% 추가해서 매출 잡기 (온라인 결제 등)</label>
     </div>
     <label>비고</label>
@@ -2695,7 +2702,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -5348,7 +5355,7 @@ function openProcessModal() {
   if (!ov) { ov = document.createElement('div'); ov.id = 'processModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); }
   _pcEdit = null; pcRender();
 }
-function pcPriceText(p) { return `${p.basis === 'kg' ? 'kg당' : '야드당'} ${Number(p.price || 0).toLocaleString()}원${Number(p.lossPct) > 0 ? ` · 로스 ${p.lossPct}%` : ''}`; }
+function pcPriceText(p) { return `${p.basis === 'kg' ? 'kg당' : '야드당'} ${Number(p.price || 0).toLocaleString()}원${Number(p.lossPct) > 0 ? ` · 로스 ${p.lossPct}%` : ''}${p.sale != null && p.sale !== '' ? ` · 매장가 +${Number(p.sale).toLocaleString()}` : ''}${Object.keys(p.saleItems || {}).length ? ` (품목별 ${Object.keys(p.saleItems).length})` : ''}`; }
 function pcRender() {
   const ov = document.getElementById('processModal'); if (!ov) return;
   if (_pcEdit) {
@@ -5359,14 +5366,19 @@ function pcRender() {
       <div style="flex:1;"><label class="rx-l">가공처 (선택)</label><input class="rx-in" id="pc-vendor" value="${esc(p.vendor || '')}" placeholder="예: ○○가공"></div></div>
       <label class="rx-l">단가 기준</label>
       <div class="rx-seg" style="margin-top:0;"><button type="button" class="${p.basis !== 'kg' ? 'on' : ''}" onclick="pcSet('basis','y')">야드당</button><button type="button" class="${p.basis === 'kg' ? 'on' : ''}" onclick="pcSet('basis','kg')">kg당 (품목 중량으로 환산)</button></div>
-      <div style="display:flex;gap:8px;"><div style="flex:1;"><label class="rx-l">기본 단가 (원/${p.basis === 'kg' ? 'kg' : 'y'})</label><input class="rx-in" id="pc-price" type="number" value="${esc(p.price != null ? p.price : '')}"></div>
+      <div style="display:flex;gap:8px;"><div style="flex:1;"><label class="rx-l">가공비 · 원가 (원/${p.basis === 'kg' ? 'kg' : 'y'})</label><input class="rx-in" id="pc-price" type="number" value="${esc(p.price != null ? p.price : '')}"></div>
       <div style="flex:1;"><label class="rx-l">로스율 (%, 줄어드는 양)</label><input class="rx-in" id="pc-loss" type="number" step="0.1" value="${esc(p.lossPct || '')}" placeholder="0"></div></div>
       ${p.basis === 'kg' ? '<div class="rx-note" style="margin-left:0;">kg당이면 원가 탭에서 품목마다 중량(g/y)을 넣어야 계산됩니다</div>' : ''}
       <label class="rx-l">컬러 이름에 이 글자가 있으면 자동 적용 (쉼표로 여러 개)</label><input class="rx-in" id="pc-kw" value="${esc((p.keywords || []).join(', '))}" placeholder="예: 기모">
       <div class="rx-note" style="margin-left:0;">원가 탭 컬러마다 가공을 직접 켜고 끌 수도 있습니다</div>
-      <label class="rx-l">품목별 단가 (이 품목만 다를 때)</label>
+      <label class="rx-l">매장가 추가 (원/y · 무지 매장가에 더함)</label><input class="rx-in" id="pc-sale" type="number" step="10" value="${esc(p.sale != null ? p.sale : '')}" placeholder="예: 500 · 비우면 매장가 자동 계산 안 함">
+      <div class="rx-note" style="margin-left:0;">두 가지 이상이면 더합니다 (기모텐타 = 무지 + 기모 + 텐타). 원가표에서 품목·사양마다 직접 정하면 그 값이 먼저입니다.</div>
+      <label class="rx-l">품목별 매장가 추가 (이 품목만 다를 때)</label>
+      <div id="pc-sitems">${Object.entries(p.saleItems || {}).map(([it, pr]) => `<div style="display:flex;gap:6px;margin-bottom:6px;"><input class="rx-in pc-sit" value="${esc(it)}" placeholder="품목"><input class="rx-in pc-sip" type="number" value="${esc(pr)}" placeholder="+원" style="width:110px;flex:none;"><button type="button" class="rx-x" onclick="this.parentNode.remove()" aria-label="지우기">✕</button></div>`).join('')}</div>
+      <button type="button" class="rx-link" onclick="pcAddSaleItemRow()">+ 품목별 매장가 추가</button>
+      <label class="rx-l">품목별 가공비 (이 품목만 다를 때)</label>
       <div id="pc-items">${ip.map(([it, pr], i) => `<div style="display:flex;gap:6px;margin-bottom:6px;"><input class="rx-in pc-it" value="${esc(it)}" placeholder="품목"><input class="rx-in pc-ip" type="number" value="${esc(pr)}" placeholder="단가" style="width:110px;flex:none;"><button type="button" class="rx-x" onclick="this.parentNode.remove()">✕</button></div>`).join('')}</div>
-      <button type="button" class="rx-link" onclick="pcAddItemRow()">+ 품목별 단가 추가</button>
+      <button type="button" class="rx-link" onclick="pcAddItemRow()">+ 품목별 가공비 추가</button>
       ${(p.history || []).length ? `<label class="rx-l">단가 이력</label><div class="rx-note" style="margin-left:0;line-height:1.8;">${p.history.slice(0, 8).map(h => `${esc(h.until)}까지: ${h.basis === 'kg' ? 'kg당' : '야드당'} ${Number(h.price || 0).toLocaleString()}원${Number(h.lossPct) > 0 ? ` · 로스 ${h.lossPct}%` : ''}`).join('<br>')}</div>` : ''}
       <div class="rx-note" style="margin-left:0;margin-top:10px;">단가를 바꿔도 이미 나간 매출의 순이익은 그때 원가로 그대로입니다.</div>
       <div class="rx-acts"><button type="button" class="ui-btn ui-btn-sub" onclick="_pcEdit=null; pcRender()">취소</button><button type="button" class="ui-btn ui-btn-main" onclick="pcSave()">저장</button></div>
@@ -5375,8 +5387,8 @@ function pcRender() {
   }
   const list = getProcesses();
   ov.innerHTML = `<div class="sm-box">
-    <div class="rx-top"><h3>가공비 관리</h3><button type="button" class="rx-close" onclick="document.getElementById('processModal').remove()">✕</button></div>
-    <div class="rx-help">완성 원가 = (원단 + 가공비) ÷ (1 − 로스율). 가공비는 가공 전 원단 1y 기준입니다.</div>
+    <div class="rx-top"><h3>가공 관리 (원가 · 매장가)</h3><button type="button" class="rx-close" onclick="document.getElementById('processModal').remove()">✕</button></div>
+    <div class="rx-help">완성 원가 = (원단 + 가공비) ÷ (1 − 로스율). 가공비는 가공 전 원단 1y 기준입니다. 매장가는 무지 매장가 + 가공 추가금입니다. 컬러 이름 끝에 가공 이름을 붙이면(「6브라운 기모텐타」) 알아서 계산합니다.</div>
     ${list.length ? list.map(p => `<div class="sm-row"><div class="nm">${esc(p.name)} <small>${esc(pcPriceText(p))}${p.vendor ? ` · ${esc(p.vendor)}` : ''}${Object.keys(p.itemPrices || {}).length ? ` · 품목별 ${Object.keys(p.itemPrices).length}개` : ''}${(p.keywords || []).length ? ` · 자동: ${esc(p.keywords.join(', '))}` : ''}</small></div>
       <button class="sm-btn gray" onclick="pcOpen('${esc(p.id)}')">수정</button><button class="sm-btn red" onclick="pcDelete('${esc(p.id)}')">삭제</button></div>`).join('') : '<div class="rx-empty">등록된 가공이 없습니다</div>'}
     <button type="button" class="ui-btn ui-btn-main" style="width:100%;margin-top:12px;padding:12px;" onclick="pcOpen(null)">+ 가공 추가</button>
@@ -5397,13 +5409,17 @@ function pcReadForm() {
   if (v('pc-kw') !== undefined) p.keywords = v('pc-kw').split(',').map(x => x.trim()).filter(Boolean);
   const its = [...document.querySelectorAll('#pc-items .pc-it')], ips = [...document.querySelectorAll('#pc-items .pc-ip')];
   if (its.length || document.getElementById('pc-items')) { const m = {}; its.forEach((el, i) => { const k = el.value.trim(); const val = ips[i].value; if (k && val !== '') m[k] = Number(val); }); p.itemPrices = m; }
+  if (v('pc-sale') !== undefined) p.sale = v('pc-sale') === '' ? null : Number(v('pc-sale'));
+  const sits = [...document.querySelectorAll('#pc-sitems .pc-sit')], sips = [...document.querySelectorAll('#pc-sitems .pc-sip')];
+  if (document.getElementById('pc-sitems')) { const m = {}; sits.forEach((el, i) => { const k = el.value.trim(); const val = sips[i].value; if (k && val !== '' && isFinite(Number(val))) m[k] = Number(val); }); p.saleItems = m; }
 }
+function pcAddSaleItemRow() { pcReadForm(); _pcEdit.saleItems = { ...(_pcEdit.saleItems || {}), '': '' }; pcRender(); const its = document.querySelectorAll('#pc-sitems .pc-sit'); if (its.length) its[its.length - 1].focus(); }
 function pcSet(k, val) { pcReadForm(); _pcEdit[k] = val; pcRender(); }
 function pcAddItemRow() { pcReadForm(); _pcEdit.itemPrices = { ..._pcEdit.itemPrices, '': '' }; pcRender(); const its = document.querySelectorAll('#pc-items .pc-it'); if (its.length) its[its.length - 1].focus(); }
 async function pcSave() {
   pcReadForm(); const p = _pcEdit;
   if (!p.name) { showToast('가공 이름을 적어 주세요'); return; }
-  if (!(Number(p.price) >= 0) || p.price === '') { showToast('기본 단가를 적어 주세요'); return; }
+  if (!(Number(p.price) >= 0) || p.price === '') { showToast('가공비를 적어 주세요'); return; }
   const o = p._orig;
   if (o && (Number(o.price) !== Number(p.price) || (o.basis || 'y') !== (p.basis || 'y') || Number(o.lossPct || 0) !== Number(p.lossPct || 0))) {
     p.history = [{ until: todayStr(), price: o.price, basis: o.basis || 'y', lossPct: o.lossPct || 0 }].concat(p.history || []).slice(0, 30);
@@ -9511,8 +9527,9 @@ function storePriceTypes(extraKeys) { // 매장가를 따로 적을 수 있는 �
   for (const k of (extraKeys || [])) if (!out.includes(k)) out.push(k);
   return out;
 }
-function storePriceTypeFor(color) { // 컬러 이름에 들어 있는 가공 종류 (없으면 null = 무지)
+function storePriceTypeFor(color) { // 컬러의 가공 사양 (「기모」 · 「기모+텐타」, 없으면 null = 무지)
   if (color == null) return null;
+  const kk = procKindKey(color); if (kk) return kk;
   const t = String(color);
   return storePriceTypes().find(k => t.includes(k)) || null;
 }
@@ -9528,9 +9545,9 @@ function storePriceEntry(item) { // { base: 기본 단가|null, extra: { 가공:
   return { base: n > 0 ? n : null, extra: {} };
 }
 function storePriceSerialize(e) { return Object.keys(e.extra).length ? { b: e.base != null ? e.base : null, x: e.extra } : e.base; }
-function getStorePrice(item, color) { // color를 주면 그 컬러의 가공(기모 등)에 맞는 단가, 그 가공 단가가 없으면 기본 단가
+function getStorePrice(item, color) { // 샘플 내역서 단가: 그 컬러 사양(무지 · 기모 · 기모텐타)의 매장가, 계산이 안 되면 예전처럼 이름에 든 가공 단가 > 기본 단가
   const e = storePriceEntry(item);
-  if (color != null) { const k = Object.keys(e.extra).find(k => String(color).includes(k)); if (k) return e.extra[k]; }
+  if (color != null) { const v = storePriceForColor(item, color); if (v != null) return v; const k = Object.keys(e.extra).find(k => String(color).includes(k)); if (k) return e.extra[k]; }
   return e.base;
 }
 function storePriceViewHtml(item) { // 재고 탭: 보기만 (누를 수 없음, 없는 품목은 아무것도 안 나옴) - 고치기는 원가표에서 대표만
@@ -9561,6 +9578,46 @@ async function setStorePrice(item, price, extra) { // price(기본)와 extra({�
   const ok = await persistSettings();
   if (ok === false) { settings = before; return false; }
   return true;
+}
+function specLabel(key) { return key ? key.replace(/\+/g, '') : '무지'; }
+function costLadderHtml(c, colors) { // 원가표 품목 펼침: 사양(무지 · 기모 · 기모텐타 …)마다 원가 · 매장가 · 마진 한 줄씩
+  const g = new Map();
+  for (const col of colors) { const k = procKindKey(col); if (!g.has(k)) g.set(k, []); g.get(k).push(col); }
+  if (g.size < 2 && !g.has('')) g.set('', []);
+  if (g.size < 2) return '';
+  const keys = [...g.keys()].sort((a, b) => (a ? a.split('+').length : 0) - (b ? b.split('+').length : 0) || a.localeCompare(b, 'ko'));
+  const own = isOwner();
+  const rows = keys.map(k => {
+    const cols = g.get(k), rep = cols[0] != null ? cols[0] : (k ? '_ ' + specLabel(k) : '');
+    const cs = cols.map(col => getCostPerYard(c.item, col)).filter(v => v != null && isFinite(v));
+    if (!cs.length) { const v = getCostPerYard(c.item, rep || null); if (v != null) cs.push(v); }
+    const lo = cs.length ? Math.round(Math.min(...cs)) : null, hi = cs.length ? Math.round(Math.max(...cs)) : null, avg = cs.length ? cs.reduce((a, b) => a + b, 0) / cs.length : null;
+    const pc = k ? processCostFor({ ...c, price: c.price }, rep) : null;
+    const costSub = k && pc ? (pc.parts.length ? pc.parts.map(x => x.missingWeight ? `${x.name}(중량 없음)` : `+${Math.round(x.fee).toLocaleString()}`).join('') + (pc.lossDiv < 1 ? ` · 로스 ${Math.round((1 - pc.lossDiv) * 1000) / 10}%` : '') : '<span style="color:#a15c1e;">가공비 미등록</span>') : '원단';
+    const si = storePriceInfo(c.item, rep);
+    const priceSub = si.src === 'direct' ? '직접' : si.src === 'auto' ? `자동 ${si.parts.map(([n, v]) => `${v >= 0 ? '+' : ''}${v.toLocaleString()}`).join('')}` : si.src === 'base' ? '기본' : (k ? '추가금 미정' : '미정');
+    const mg = si.price != null && avg != null && si.price > 0 ? (si.price - avg) / si.price * 100 : null;
+    return `<tr><td><b>${esc(specLabel(k))}</b><div class="cl-s">${cols.length}컬러</div></td>
+      <td class="n">${lo == null ? '-' : lo === hi ? lo.toLocaleString() : `${lo.toLocaleString()}-${hi.toLocaleString()}`}<div class="cl-s">${costSub}</div></td>
+      <td class="n${own ? ' cl-ed' : ''}"${own ? ` onclick="event.stopPropagation(); editStorePriceSpec('${escAttr(c.item)}', '${escAttr(k)}')" title="눌러서 이 사양 매장가 정하기"` : ''}><b>${si.price != null ? si.price.toLocaleString() : '-'}</b><div class="cl-s">${priceSub}</div></td>
+      <td class="n" style="color:${mg == null ? 'var(--muted)' : mg < 5 ? '#c0392b' : '#2f6b46'};font-weight:700;">${mg == null ? '-' : Math.round(mg) + '%'}</td></tr>`;
+  }).join('');
+  return `<div class="cost-ladder" onclick="event.stopPropagation();"><div class="cl-h">사양별 단가 <small>원가 · 매장가 · 마진 (매장가 칸을 누르면 그 사양만 직접 정함)</small></div>
+    <table><tr><th>사양</th><th class="n">원가</th><th class="n">매장가</th><th class="n">마진</th></tr>${rows}</table></div>`;
+}
+async function editStorePriceSpec(item, key) { // 원가표 사다리: 한 사양 매장가 (무지 = 기본, 가공 사양 = 직접 정하기 · 비우면 자동)
+  if (!isOwner()) return;
+  const e = storePriceEntry(item), label = specLabel(key);
+  const auto = key ? (() => { const r = { ...e, extra: { ...e.extra } }; delete r.extra[key]; const keep = settings.storePrices; settings = { ...settings, storePrices: { ...(settings.storePrices || {}), [String(item).trim()]: storePriceSerialize(r) } }; const v = storePriceForColor(item, '_ ' + label); settings = { ...settings, storePrices: keep }; return v; })() : null;
+  const cur = key ? e.extra[key] : e.base;
+  const res = await askForm(`${item} · ${label} 매장가`, [{ label: `${label} 매장가 (원/y)`, value: cur != null ? String(cur) : '', numeric: true, placeholder: key ? (auto != null ? `비우면 자동 ${auto.toLocaleString()}` : '비우면 자동 (무지 + 가공 추가금)') : '예: 4500' }],
+    { okText: '저장', desc: key ? '정하면 이 사양만 이 값으로 (샘플 내역서 · 추천 단가 계산에 쓰임). 비우면 무지 매장가 + 가공 추가금으로 자동 계산합니다.' : '무지 매장가입니다. 가공 사양은 여기에 가공 추가금을 더해 자동 계산됩니다.' });
+  if (res === null) return;
+  const raw = String(res[0]).replace(/[,\s원]/g, ''); const n = raw === '' ? 0 : parseFloat(raw);
+  if (isNaN(n) || n < 0) { showToast('단가를 숫자로 입력해 주세요'); return; }
+  const extra = { ...e.extra }; let base = e.base || 0;
+  if (key) { if (n > 0) extra[key] = n; else delete extra[key]; } else base = n;
+  if (await setStorePrice(item, base, extra)) { render(); showToast(`${item} ${label} 매장가 ${n > 0 ? n.toLocaleString() + '원' : '자동'}`); }
 }
 async function editStorePrice(item) {
   if (!canSeeCost()) { showToast('매장 판매단가는 원가표에서 대표님만 고칠 수 있습니다'); return; }
@@ -9880,7 +9937,7 @@ function renderCost() {
   const list = document.getElementById('list');
   list.innerHTML = '';
   const ptBtn = document.createElement('button');
-  ptBtn.textContent = '가공비 관리 (기모·워싱 등)';
+  ptBtn.textContent = '가공 관리 (가공비 · 매장가 추가)';
   if (!featureOn('process')) ptBtn.style.display = 'none';
   ptBtn.style.cssText = 'border:none;background:var(--b-warn);color:#a15c1e;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;margin-bottom:10px;margin-right:6px;';
   ptBtn.onclick = openProcessModal; ptBtn.style.display = 'none'; // 설정 > 거래 기준으로 옮김
@@ -9955,7 +10012,7 @@ function renderCost() {
     if (isOpen && colorsForItem.length > 0) {
       const colorWrap = document.createElement('div');
       colorWrap.style.cssText = 'background:#faf8f4; border-radius:10px; padding:10px 12px; margin:-6px 0 10px;';
-      colorWrap.innerHTML = `
+      colorWrap.innerHTML = `${costLadderHtml(c, colorsForItem)}
         <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">기본은 위 원가(${won.toLocaleString()}원, 환율 바뀌면 자동으로 같이 바뀝니다)가 그대로 적용됩니다. 이 컬러만 다르면 아래에 적어 주세요. 입력하고 다른 곳을 누르면 자동으로 저장됩니다.</div>
         ${colorsForItem.map((color, colorIdx) => {
           const override = overridesForItem.find(x => String(x.color).trim() === color);
@@ -21741,35 +21798,52 @@ function backfillPriceBookFromEntries(entries) {
   }
   return added;
 }
-function findRememberedPrice(customer, item, color) {
+function findRememberedPrice(customer, item, color) { return findRememberedPriceInfo(customer, item, color).price; }
+function findRememberedPriceInfo(customer, item, color) { // → { price, why } · why = 추천 근거 (같은 컬러면 '')
   // 단가는 품목별로 정확히 구분되어야 해서(예: "249"와 "249기모"는 서로 다른 원단), 자동보정(resolveInventoryItem) 없이 입력된 이름 그대로 씀
   const t_c = String(customer || '').trim(), t_i = String(item || '').trim(), t_col = String(color || '').trim();
   const exact = priceBook.find(p => String(p.customer).trim() === t_c && String(p.item).trim() === t_i && String(p.color).trim() === t_col);
-  if (exact) return exact.unitPrice;
+  if (exact) return { price: exact.unitPrice, why: '' };
   // 단가장부에 없어도 거래처 단가표에는 매출 기록으로 보이는 단가가 있을 수 있어서, 같은 컬러의 가장 최근 매출 단가를 먼저 찾아봄 (단가표랑 똑같이 보이게)
   const live = shipmentLog.filter(e => isPriceSourceEntry(e) && String(e.customer).trim() === t_c && String(e.item).trim() === t_i);
   const pickLatest = (arr) => arr.reduce((best, e) => (!best || String(e.date) > String(best.date) || (String(e.date) === String(best.date) && (e.id || 0) > (best.id || 0))) ? e : best, null);
   const liveSameColor = pickLatest(live.filter(e => String(e.color || '').trim() === t_col));
-  if (liveSameColor) return liveSameColor.unitPrice;
+  if (liveSameColor) return { price: liveSameColor.unitPrice, why: '' };
   // 같은 컬러로 판 적 없으면: 같은 가공(무지끼리 · 기모끼리 · 기모텐타끼리)의 다른 컬러 단가 — 기모 컬러에 무지 단가가 뜨면 안 됨
   const kind = procKindKey(t_col);
   const latestPb = (arr) => arr.reduce((b, pp) => (!b || (pp.ts || 0) >= (b.ts || 0)) ? pp : b, null); // 「가장 최근에 기억시킨 것」 (옛 기록은 ts가 없어서 배열 순서대로 뒤쪽이 최근)
   const sameItem = priceBook.filter(p => String(p.customer).trim() === t_c && String(p.item).trim() === t_i);
   const pbSameKind = latestPb(sameItem.filter(p => procKindKey(p.color) === kind));
-  if (pbSameKind) return pbSameKind.unitPrice;
+  const kn = kind ? kind.replace(/\+/g, '') : '무지';
+  if (pbSameKind) return { price: pbSameKind.unitPrice, why: `이 컬러 첫 거래 · 이 거래처 ${kn} 단가 (${pbSameKind.color || ''})` };
   const liveSameKind = pickLatest(live.filter(e => procKindKey(e.color) === kind));
-  if (liveSameKind) return liveSameKind.unitPrice;
+  if (liveSameKind) return { price: liveSameKind.unitPrice, why: `이 컬러 첫 거래 · 이 거래처 ${kn} 단가 (${liveSameKind.color || ''} ${liveSameKind.date || ''})` };
   // 그 가공으로는 처음: 이 거래처의 다른 가공 단가 + 매장가 차이 (예: 무지 4,500 + (매장가 기모 5,000 - 무지 4,500)). 매장가가 없으면 비워 둠 (틀린 단가보다 빈칸이 안전)
   const other = latestPb(sameItem) || pickLatest(live);
-  if (other) { const a = storePriceForColor(t_i, t_col), b2 = storePriceForColor(t_i, other.color); if (a != null && b2 != null) return Math.round((Number(other.unitPrice) + a - b2) * 100) / 100; }
-  return null;
+  if (other) { const a = storePriceForColor(t_i, t_col), b2 = storePriceForColor(t_i, other.color); if (a != null && b2 != null) { const diff = Math.round((a - b2) * 100) / 100; return { price: Math.round((Number(other.unitPrice) + diff) * 100) / 100, why: `${kn} 첫 거래 · 이 거래처 ${other.color || ''} ${Number(other.unitPrice).toLocaleString()}원 ${diff >= 0 ? '+' : '-'} 매장가 차이 ${Math.abs(diff).toLocaleString()}원` }; } return { price: null, why: `${kn} 첫 거래 · 매장가가 없어 단가를 비워 둡니다` }; }
+  return { price: null, why: '' };
 }
-function storePriceForColor(item, color) { // 매장가: 기본(무지) + 가공마다 (가공 매장가 - 기본) 더하기. 기본이 없으면 null
-  const e = storePriceEntry(item); if (e.base == null) return null;
-  const r = procColorParse(color); if (!r) return e.base;
-  let p = e.base; for (const k of r.kinds) { if (e.extra[k] != null) p += e.extra[k] - e.base; else return null; } // 모르는 가공이 있으면 계산 안 함
-  return p;
+function procOfKind(k) { return getProcesses().find(p => p.name === k || (p.keywords || []).includes(k)) || null; }
+function procSaleAdd(p, item) { // 가공 매장가 추가금 (품목별 예외 > 기본). 안 정했으면 null
+  if (!p) return null; const it = String(item || '').trim();
+  const ex = p.saleItems && p.saleItems[it]; if (ex != null && ex !== '' && isFinite(Number(ex))) return Number(ex);
+  return p.sale != null && p.sale !== '' && isFinite(Number(p.sale)) ? Number(p.sale) : null;
 }
+function storePriceInfo(item, color) { // 매장가와 근거 → { price, src: 'base'|'direct'|'auto'|'none', parts:[[가공, +원]] }
+  const e = storePriceEntry(item); const r = procColorParse(color);
+  const key = r ? r.kinds.join('+') : '';
+  if (key && e.extra[key] != null) return { price: e.extra[key], src: 'direct', parts: [] }; // 그 사양 매장가를 직접 정함
+  if (e.base == null) return { price: null, src: 'none', parts: [] };
+  if (!r) return { price: e.base, src: 'base', parts: [] };
+  let p = e.base; const parts = [];
+  for (const k of r.kinds) {
+    const add = e.extra[k] != null ? e.extra[k] - e.base : procSaleAdd(procOfKind(k), item); // 품목에 그 가공 매장가를 적어 뒀으면 그 차이, 아니면 가공 관리의 추가금
+    if (add == null) return { price: null, src: 'none', parts, missing: k }; // 모르는 가공이 있으면 계산 안 함
+    p += add; parts.push([k, add]);
+  }
+  return { price: Math.round(p * 100) / 100, src: 'auto', parts };
+}
+function storePriceForColor(item, color) { return storePriceInfo(item, color).price; } // 매장가: 직접 정한 사양 단가 > 기본(무지) + 가공 추가금들
 async function rememberPrice(customer, item, color, unitPrice) {
   // 단가는 품목별로 정확히 구분되어야 해서(예: "249"와 "249기모"는 서로 다른 원단), 자동보정(resolveInventoryItem) 없이 입력된 이름 그대로 씀
   const t_c = String(customer || '').trim(), t_i = String(item || '').trim(), t_col = String(color || '').trim();
@@ -21843,8 +21917,9 @@ function openOrderReceiveModal(id) {
   document.getElementById('or-qty').value = '';
   document.getElementById('or-sample-mode').checked = !!o.isSample; // 샘플로 등록한 발주는 샘플 제공이 미리 체크돼서 열림
   document.getElementById('or-price-section').classList.toggle('hidden', !!o.isSample);
-  const remembered = findRememberedPrice(o.customer, o.item, o.color);
+  const remInfo = findRememberedPriceInfo(o.customer, o.item, o.color), remembered = remInfo.price;
   document.getElementById('or-price').value = remembered != null ? remembered : '';
+  { const w = document.getElementById('or-price-why'); if (w) { w.textContent = remInfo.why ? `추천 근거: ${remInfo.why}${remembered != null ? ' · 다르면 고쳐 주세요' : ''}` : ''; w.style.display = remInfo.why ? '' : 'none'; w.classList.toggle('empty', remembered == null); } }
   document.getElementById('or-tax').checked = false;
   { const n = document.getElementById('or-note'); n.value = o.note || ''; delete n.dataset.auto; delete n.dataset.autoOff; }
   document.querySelector('input[name="or-price-mode"][value="unit"]').checked = true;
