@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'"><!-- 글꼴: 프리텐다드 (화면 그리는 걸 막지 않게 늦게 붙임 · 안 받아지면 기본 글꼴) -->
 <script>
   // 통신사/브라우저가 예전 파일을 저장해뒀다가 그대로 보여주는 걸 막기 위해,
   // 이번에 새로 켠 것(세션)이면 "지금 이 순간" 표시를 새로 붙여서 곧바로 다시 불러옴.
@@ -50,7 +52,8 @@
     --b-sub: #ecebe8; --b-info: #e3edf3; --b-ok: #e6f2ea; --b-warn: #fbeee6; --b-danger-soft: #fdecea; /* 버튼 색은 이 몇 가지만 */
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--text); }
+  body { margin: 0; font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--text); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font-family: inherit; }
   #lock-screen { position: fixed; inset: 0; background: var(--primary-dark); display: flex; align-items: center; justify-content: center; z-index: 100; }
   #boot-pane p { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 14px 0 6px; white-space: pre-line; } #boot-pane button { margin-top: 8px; width: 100%; }
   .bt-spin { width: 34px; height: 34px; margin: 6px auto 0; border: 4px solid #e3e8ee; border-top-color: var(--primary); border-radius: 50%; animation: btspin .9s linear infinite; }
@@ -1258,7 +1261,7 @@
   .eg-b1 { border: none; background: var(--primary); color: #fff; border-radius: 10px; padding: 11px 18px; font-size: 14px; font-weight: 700; cursor: pointer; }
   .eg-b2 { border: none; background: var(--b-sub); color: #333; border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
   .eg-tip { margin: 22px auto 0; max-width: 360px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #666; text-align: left; line-height: 1.6; }
-  .td-strip { display: flex; gap: 8px; margin-bottom: 10px; } .td-big { font-size: 18px; font-weight: 800; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .td-strip { display: flex; gap: 8px; margin-bottom: 10px; } .td-big { font-size: 18px; font-weight: 800; margin-top: 2px; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .td-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid var(--border); cursor: pointer; font-size: 14.5px; font-weight: 600; }
   .td-todo .td-row:nth-child(2) { border-top: none; } .td-row i { width: 9px; height: 9px; border-radius: 50%; flex: none; } .td-row span { flex: 1; min-width: 0; }
   .td-row small { font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 4px; } .td-row b { font-size: 17px; font-weight: 800; } .td-row b.red { color: var(--danger); } .td-row em { font-style: normal; color: #bbb; }
@@ -2761,7 +2764,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-l"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-m"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7239,6 +7242,11 @@ function emptyGuideHtml(kind) {
   const [ic, h, p, btns, tip] = G;
   return `<div class="eg"><div class="eg-ic">${ic}</div><h4>${h}</h4><p>${p}</p><div class="eg-btns">${btns.filter(Boolean).map(([t, f, main]) => `<button type="button" class="${main ? 'eg-b1' : 'eg-b2'}" onclick="${f.replace(/"/g, '&quot;')}">${t}</button>`).join('')}</div>${tip ? `<div class="eg-tip">${tip}</div>` : ''}</div>`;
 }
+function tdFitBig(root) { // 홈 맨 위 숫자 칸: 칸이 좁으면 글자를 줄여서 금액이 잘리지 않게 (…으로 안 끊김)
+  (root || document).querySelectorAll('.td-big').forEach(el => { el.style.fontSize = ''; let f = 18; while (el.scrollWidth > el.clientWidth + 1 && f > 12) { f -= 1; el.style.fontSize = f + 'px'; } });
+}
+window.addEventListener('resize', () => { if (typeof currentTab !== 'undefined' && currentTab === 'today') tdFitBig(); });
+try { document.fonts.addEventListener('loadingdone', () => tdFitBig()); } catch (e) { /* 글꼴이 늦게 받아지면 다시 맞춤 */ }
 function renderToday() {
   if (salesAdminUnlocked) ensureShipmentLogArchivedCacheLoaded(); // 오늘 매출/입금에 정리된 기록이 섞여 있을 수 있어서 보관함도 불러둠 (한 번 받으면 이후엔 바로 씀)
   const list = document.getElementById('list');
@@ -7342,7 +7350,7 @@ function renderToday() {
   }
   // 창고 출고 화면 들어가는 곳은 재고 탭 버튼 줄 「📦 창고 출고」 (홈에서 뺌)
   const html = `${_gs}<div class="td-wrap"><div class="td-l">${L}</div><div class="td-r">${R}</div></div>`;
-  list.innerHTML = html;
+  list.innerHTML = html; tdFitBig(list);
 }
 function sanitizeRollsInMemory() {
   // 옛 데이터/복원 파일에 분류·품목·컬러가 비어있거나 수량이 글자로 들어있는 롤이 하나만 섞여 있어도 화면 전체가 멈추지 않게, 화면에 쓰기 전에 메모리에서만 바로잡음
