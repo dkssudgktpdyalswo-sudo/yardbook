@@ -2803,7 +2803,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-s"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-t"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7254,7 +7254,7 @@ function clUndoStart(id) {
   }
   if (!plan.pre.length) { clUndoModal('되돌릴 것이 없습니다', sub, '<p>이미 그 작업 전과 같은 상태입니다.</p>', `<button type="button" class="ui-btn ui-btn-sub" style="flex:1;" onclick="clUndoClose()">닫기</button>`); return; }
   _clView.plan = { id, plan };
-  clUndoModal('이 작업을 되돌릴까요?', sub, `${plan.pre.slice(0, 14).map(t => `<div class="cl-u-l">· ${esc(t)}</div>`).join('')}${plan.pre.length > 14 ? `<div class="cl-u-l">외 ${plan.pre.length - 14}건</div>` : ''}
+  clUndoModal('이 작업을 되돌리시겠습니까?', sub, `${plan.pre.slice(0, 14).map(t => `<div class="cl-u-l">· ${esc(t)}</div>`).join('')}${plan.pre.length > 14 ? `<div class="cl-u-l">외 ${plan.pre.length - 14}건</div>` : ''}
     ${(x.sk || []).length ? `<div class="cl-u-l" style="color:var(--muted);">설정 변경(${esc([...new Set(x.sk.map(k => CL_SETTING[k] || '기타 설정'))].join(', '))})은 되돌리지 않습니다</div>` : ''}
     <div class="cl-u-info">재고 마수와 이월 받은 양은, 그 사이 다른 출고가 있었으면 차이만큼만 맞춥니다.<br>되돌린 것도 변경 기록에 남고, 다시 되돌릴 수 있습니다.</div>`,
     `<button type="button" class="ui-btn ui-btn-sub" style="flex:1;" onclick="clUndoClose()">취소</button><button type="button" class="ui-btn" style="flex:1;" onclick="clUndoGo()">되돌리기</button>`);
@@ -8049,6 +8049,16 @@ window.addEventListener('resize', repositionSuggestBox);
   const sync = () => { const h = document.querySelector('header'), c = document.querySelector('.controls'); if (h) document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px'); if (c) document.documentElement.style.setProperty('--ctl-h', c.offsetHeight + 'px'); }; // --ctl-h: 컴퓨터 표 보기에서 왼쪽·오른쪽 칸을 검색줄 바로 밑에 붙이는 데 씀
   window.addEventListener('resize', sync); window.addEventListener('load', sync); setTimeout(sync, 0);
   try { const h = document.querySelector('header'), c = document.querySelector('.controls'); if (window.ResizeObserver) { const ro = new ResizeObserver(sync); if (h) ro.observe(h); if (c) ro.observe(c); } } catch (e) { /* 옛 브라우저 */ }
+})();
+(function () { // 아이폰 날짜 칸: 날짜 창을 여는 순간 오늘 날짜로 바뀌며 바로 적용 · 다시 그려져서 고르기도 전에 창이 닫히던 것 → 날짜 창을 닫을 때(완료) 한 번만 적용
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!iOS) return;
+  const start = new WeakMap();
+  document.addEventListener('focusin', e => { const t = e.target; if (t && t.type === 'date') start.set(t, t.value); }, true);
+  const hold = e => { const t = e.target; if (t && t.type === 'date' && !e._yb && document.activeElement === t) { e.stopImmediatePropagation(); t._ybPend = true; } };
+  window.addEventListener('change', hold, true); window.addEventListener('input', hold, true);
+  document.addEventListener('focusout', e => { const t = e.target; if (!t || t.type !== 'date' || !t._ybPend) return; t._ybPend = false;
+    if (t.value !== start.get(t)) for (const k of ['input', 'change']) { const ev = new Event(k, { bubbles: true }); ev._yb = true; t.dispatchEvent(ev); } }, true);
 })();
 (function () { // 폰 키보드가 올라오면 아래에서 뜨는 창이 키보드 뒤로 숨지 않게: 창 바탕을 「실제로 보이는 높이」에 맞춤
   const vv = window.visualViewport; if (!vv) return;
@@ -8958,7 +8968,7 @@ async function procRecv() {
 }
 async function procCancel(id) {
   const b = procList().find(x => x.id === id && x.status === 'out'); if (!b || _procBusy) return;
-  if (!(await uiConfirm(`${b.item} ${b.color} ${b.rolls.length}절 ${procSumY(b.rolls)}y를 가공 보내기 전 그대로 재고에 되돌릴까요?\n(가공을 안 하고 그대로 돌아온 경우)`, { ok: '되돌리기' }))) return;
+  if (!(await uiConfirm(`${b.item} ${b.color} ${b.rolls.length}절 ${procSumY(b.rolls)}y를 가공 보내기 전 그대로 재고에 되돌리시겠습니까?\n(가공을 안 하고 그대로 돌아온 경우)`, { ok: '되돌리기' }))) return;
   _procBusy = true;
   try {
     const have = new Set(rolls.map(r => r.id)); const back = b.rolls.filter(r => !have.has(r.id)).map(r => JSON.parse(JSON.stringify(r)));
@@ -14906,7 +14916,7 @@ async function whNoteSend(ids) { // null = 내 노트 전부
   if (!list.length) return;
   _wh.sheet = ''; whRender();
   const lines = list.map(q => `· ${q.customer ? q.customer + ' · ' : ''}${q.item} ${q.color || ''}  ${(q.cuts || []).join(' ')}${q.cuts && q.cuts.length ? ' = ' + (q.unit === '절' ? q.cuts.length + '절' : whqSum(q.cuts) + 'y') : ''}`);
-  if (!(await uiConfirm(`매장으로 보낼까요? (${list.length}건)\n${lines.join('\n')}`, { ok: `보내기 (${list.length}건)` }))) return;
+  if (!(await uiConfirm(`매장으로 보내시겠습니까? (${list.length}건)\n${lines.join('\n')}`, { ok: `보내기 (${list.length}건)` }))) return;
   if (_wh.sending) return; _wh.sending = true;
   let ok = 0, fail = 0;
   try {
@@ -14962,7 +14972,7 @@ function whRetBagAdd() {
   showToast(`담았습니다 · ${_whRetBag.items.length}건 · 다른 품번도 담거나 위 「매장으로 한 번에 보내기」`); whRender(); window.scrollTo(0, 0);
 }
 function whRetBagEdit(i) { const B = _whRetBag; if (!B || !B.items[i]) return; _wh.ctx = { ...JSON.parse(JSON.stringify(B.items[i])), bagIdx: i, hist: [] }; _wh.view = 'cut'; _wh.entry = null; whRender(); }
-async function whRetBagDel(i) { const B = _whRetBag; if (!B || !B.items[i]) return; if (!(await uiConfirm(`${B.items[i].item} ${B.items[i].color || ''}을(를) 담은 목록에서 뺄까요?`, { ok: '빼기' }))) return; B.items.splice(i, 1); whRender(); }
+async function whRetBagDel(i) { const B = _whRetBag; if (!B || !B.items[i]) return; if (!(await uiConfirm(`${B.items[i].item} ${B.items[i].color || ''}을(를) 담은 목록에서 빼시겠습니까?`, { ok: '빼기' }))) return; B.items.splice(i, 1); whRender(); }
 async function whRetLeave() {
   if (_whRetBag && _whRetBag.items.length && _whRetBag.cust === _wh.retCust && !(await uiConfirm(`담은 반품 ${_whRetBag.items.length}건을 아직 안 보냈습니다.\n그대로 두고 나가면 다시 이 거래처를 눌렀을 때 남아 있습니다.`, { ok: '나가기' }))) return;
   whRetStart();
@@ -20997,7 +21007,7 @@ function chinaPcvRender(filtered, t) {
   const byItem = new Map(); for (const o of rows.slice().sort((a, b) => String(a.item).localeCompare(String(b.item), 'ko') || cnArrivalOf(a).localeCompare(cnArrivalOf(b)) || a.id - b.id)) { const k = o.item || '(품명 미정)'; if (!byItem.has(k)) byItem.set(k, []); byItem.get(k).push(o); }
   const multiSup = getSuppliers().length > 1;
   const lateN = sel !== '*' && sel !== '미정' ? cnLateDays(sel) : 0;
-  const head = sel === '*' ? (t ? `찾은 발주 · ${rows.length}건` : `대기 전체 · ${rows.length}건`) : `${lab(sel)} 도착 예정`;
+  const head = sel === '*' ? (t ? `찾은 발주 · ${rows.length}건` : `대기 전체 · ${rows.length}건`) : `${lab(sel)} ${sel !== '미정' && sel < todayStr() ? '도착 지남' : '도착 예정'}`;
   let body = '';
   for (const [item, os] of byItem) {
     const codes = [...new Set(os.map(o => o.chinaCode).filter(Boolean))].join(' · ');
@@ -21055,7 +21065,7 @@ function cnDoneSelMany(ids, on) { String(ids || '').split(',').filter(Boolean).f
 async function cnDoneDelete() {
   if (!isOwner()) return;
   const ids = [..._cnDoneSel].filter(id => chinaOrders.some(o => o.id === id && o.status === 'received')); if (!ids.length) return;
-  if (!(await uiConfirm(`입고완료 발주 ${ids.length}건을 지울까요?\n지운 발주는 되돌릴 수 없습니다. (재고 · 원가 · 운임 정산에는 영향 없음)`, { ok: `${ids.length}건 지우기`, danger: true, title: '입고완료 지우기' }))) return;
+  if (!(await uiConfirm(`입고완료 발주 ${ids.length}건을 지우시겠습니까?\n지운 발주는 되돌릴 수 없습니다. (재고 · 원가 · 운임 정산에는 영향 없음)`, { ok: `${ids.length}건 지우기`, danger: true, title: '입고완료 지우기' }))) return;
   const before = chinaOrders; const del = new Set(ids);
   chinaOrders = chinaOrders.filter(o => !del.has(o.id));
   if (await persistChinaOrders() === false) { chinaOrders = before; return; }
@@ -21182,7 +21192,7 @@ function renderChinaOrdersByArrival(filtered, t) {
     const items = groups.get(chinaOrderSelectedArrivalDate) || [];
     const header = document.createElement('div');
     header.style.cssText = 'font-size:12px; font-weight:700; color:#a15c1e; margin-bottom:8px;';
-    const selLabel = chinaOrderSelectedArrivalDate === '미정' ? '도착일 미정' : `${formatChinaArrivalLabel(chinaOrderSelectedArrivalDate)} 도착 예정`;
+    const selLabel = chinaOrderSelectedArrivalDate === '미정' ? '도착일 미정' : `${formatChinaArrivalLabel(chinaOrderSelectedArrivalDate)} ${chinaOrderSelectedArrivalDate < todayStr() ? '도착 지남' : '도착 예정'}`; // 날짜가 지난 칸은 「지남」
     header.textContent = `${selLabel} · ${items.length}건`;
     list.appendChild(header);
     items.sort((a, b) => String(a.item).localeCompare(String(b.item), 'ko'));
@@ -21469,7 +21479,7 @@ function poSumText(lines) { let j = 0, y = 0; for (const l of lines) { if (l.u =
 async function poClose(force) {
   if (!_po) return;
   const n = poLines().length;
-  if (!force && n && !(await uiConfirm(`입력한 발주 ${n}건이 아직 저장되지 않았습니다. 닫으면 지워집니다. 닫을까요?`, { ok: '닫기', danger: true }))) return;
+  if (!force && n && !(await uiConfirm(`입력한 발주 ${n}건이 아직 저장되지 않았습니다. 닫으면 지워집니다. 닫으시겠습니까?`, { ok: '닫기', danger: true }))) return;
   const ov = document.getElementById('poModal'); if (ov) { ov.style.display = 'none'; ov.innerHTML = ''; }
   _po = null;
 }
