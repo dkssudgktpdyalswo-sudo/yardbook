@@ -76,6 +76,8 @@
   #lock-box .lg-note { font-size: 11.5px; color: var(--muted); margin: 8px 0 0; line-height: 1.5; }
   #lock-box .lg-demo { display:flex; flex-direction:column; align-items:center; gap:2px; margin:16px 0 0; padding:12px 14px; border:1px dashed var(--primary); border-radius:10px; color:var(--primary); font-weight:700; font-size:14px; text-decoration:none; background:#f4f8fb; }
   #lock-box .lg-demo span { font-weight:500; font-size:12px; color:var(--muted); white-space:nowrap; }
+  #lock-box .mv-box { text-align: left; font-size: 12.5px; line-height: 1.65; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin: 4px 0 12px; }
+  #lock-box .mv-box.ok { background: #e9f5ee; border-color: #cfe7d8; color: #1e6b3d; font-weight: 700; }
   #lock-box .lg-agree { display: flex; gap: 8px; align-items: flex-start; text-align: left; font-size: 12.5px; line-height: 1.5; margin: 2px 0 12px; color: var(--text); }
   #lock-box .lg-agree input { width: 18px; height: 18px; flex: none; margin: 1px 0 0; padding: 0; }
   #lock-box .lg-agree a { color: var(--primary); }
@@ -1552,7 +1554,31 @@
       <p class="lg-note" style="margin:-4px 0 10px;text-align:left;">가입 승인되면 이 번호로 알려 드립니다</p>
       <label class="lg-agree"><input type="checkbox" id="ns-agree"> <span><a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="terms.html#privacy" target="_blank" rel="noopener">개인정보 처리방침</a>에 동의합니다 (필수)</span></label>
       <button onclick="createShop()">가입 신청</button>
+      <a class="lg-demo" href="#" onclick="ownerMoveShow(1); return false;">쓰던 가게로 들어가기 <span>대표 계정을 이 계정으로 바꾸는 경우 ›</span></a>
       <button class="lg-sub" onclick="logout()">다른 계정으로 로그인</button>
+    </div>
+    <div id="move-pane" style="display:none;">
+      <p style="font-size:15px;color:var(--text);margin-bottom:4px;"><b>쓰던 가게로 들어가기</b></p>
+      <p>대표 계정을 이 계정으로 옮깁니다. 장부·직원·거래처 링크는 그대로입니다</p>
+      <div id="mv-done" class="mv-box ok" style="display:none;">✓ 대표 계정을 옮겼습니다. 장부를 엽니다</div>
+      <div class="lg-seg" id="mv-seg"><button type="button" id="mv-t1" class="on" onclick="ownerMoveTab(1)">옮기기 코드가 있음</button><button type="button" id="mv-t2" onclick="ownerMoveTab(2)">예전 계정을 잃어버림</button></div>
+      <div id="mv-p1">
+        <input id="mv-shop" placeholder="가게 코드 (예: gana)" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <input id="mv-code" placeholder="옮기기 코드 (예: 7K4P-2QX9)" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off">
+        <p class="lg-note" style="margin:-4px 0 10px;text-align:left;">예전 대표 계정의 ⚙ 설정 › 직원·권한 › 「대표 계정 바꾸기」에서 만든 코드입니다 (24시간 · 한 번만)</p>
+        <button onclick="ownerMoveClaim()">이 계정을 대표로</button>
+      </div>
+      <div id="mv-p2" style="display:none;">
+        <div id="mv-rq-form">
+          <div class="mv-box">가게 코드 · 대표 이름 · 연락처를 남기면 야드북 고객센터가 <b>가게에 등록된 대표 연락처로 전화</b>해 본인인지 확인한 뒤 옮겨 드립니다.</div>
+          <input id="mv-rshop" placeholder="가게 코드" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <input id="mv-rname" placeholder="대표 이름">
+          <input id="mv-rtel" type="tel" inputmode="tel" placeholder="연락처 (예: 010-1234-5678)" autocomplete="tel">
+          <button onclick="ownerMoveRequest()">변경 신청</button>
+        </div>
+        <div id="mv-rq-wait" style="display:none;"></div>
+      </div>
+      <button class="lg-sub" onclick="ownerMoveBack()">새 가게 만들기로 돌아가기</button>
     </div>
     <div id="pending-pane" style="display:none;">
       <p style="font-size:15px;color:var(--text);margin-bottom:6px;"><b id="pd-title">가입 신청 완료</b></p>
@@ -2821,7 +2847,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-x"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-y"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3388,6 +3414,7 @@ function showLockPane(which) {
   document.getElementById('newshop-pane').style.display = which === 'newshop' ? '' : 'none';
   document.getElementById('verify-pane').style.display = which === 'verify' ? '' : 'none';
   document.getElementById('pending-pane').style.display = which === 'pending' ? '' : 'none';
+  document.getElementById('move-pane').style.display = which === 'move' ? '' : 'none';
   if (which === 'newshop') setTimeout(nsSuggestCode, 0);
 }
 const TERMS_VER = '2026-11-draft'; // 약관 판 - 약관을 고치면 바꿈 (가입할 때 어느 판에 동의했는지 남김)
@@ -3474,6 +3501,7 @@ function settingsSections() {
   sec('직원·권한', [
     own && ['직', '직원 관리', '초대·이름·사용 중지', '', 'openStaffModal()'],
     own && ['권', '권한 설정', '매니저·직원이 볼 수 있는 영역', preset, 'openPermModal()'],
+    own && useFirebase && ['대', '대표 계정 바꾸기', '로그인 계정을 새 계정으로 옮기기', '', 'ownerMoveOpen()'],
     own && featureOn('payroll') && ['급', '직원 급여', '월급 · 수당 · 보너스 · 고정비 연결', '', go('sales', 'showPayView()')],
   ]);
   sec('거래 기준', [
@@ -3530,6 +3558,133 @@ function dpBox(id, inner) {
   ov.innerHTML = `<div class="sm-box rx-box">${inner}</div>`;
   return ov;
 }
+// ───── [대표 계정 바꾸기] ─────
+// 대표가 ⚙ 설정에서 24시간 · 한 번 쓰는 옮기기 코드를 만듦 → 새 계정(구글·이메일)으로 로그인해 「쓰던 가게로 들어가기」에 넣으면 그 계정이 대표가 됨
+// 예전 계정을 잃어버렸으면 새 계정으로 신청 → 운영자가 등록된 대표 연락처로 전화 확인 후 코드 발급(가게 접근 기록에 남음) → 신청한 화면이 저절로 옮김
+// 옮기면 예전 대표 계정은 매니저 · 사용 중지로 막힘. 장부·직원·거래처 링크·설정은 그대로 (보안 규칙이 한 묶음으로만 허용)
+const MV_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 헷갈리는 I·O·0·1 뺌
+function mvNewCode() { const r = new Uint32Array(8); crypto.getRandomValues(r); return Array.from(r, n => MV_CHARS[n % 32]).join(''); }
+function mvNorm(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function mvFmt(c) { return c.slice(0, 4) + '-' + c.slice(4); }
+async function ownerMoveOpen() {
+  if (!isOwner() || !useFirebase) return;
+  const box = dpBox('ownerMoveModal', '<div style="padding:10px;">불러오는 중...</div>');
+  let live = [];
+  try { const q = await shopRef().collection('ownerMove').where('used', '==', false).get(); q.forEach(d => { const x = d.data(); if (x.exp && x.exp.toMillis() > Date.now()) live.push({ code: d.id, ...x }); }); }
+  catch (e) { box.innerHTML = `<div class="sm-box rx-box">불러오지 못했습니다 · ${esc(errHint(e))}<div class="rx-acts"><button type="button" class="ui-btn ui-btn-main" onclick="document.getElementById('ownerMoveModal').remove()">닫기</button></div></div>`; return; }
+  live.sort((a, b) => b.exp.toMillis() - a.exp.toMillis());
+  const me = (firebase.auth().currentUser || {}).email || '';
+  const c = live[0];
+  const head = `<div class="rx-top"><h3>대표 계정 바꾸기</h3><button type="button" class="rx-close" onclick="document.getElementById('ownerMoveModal').remove()">✕</button></div>`;
+  const help = `<div class="rx-help">새 계정(구글 또는 이메일)으로 야드북에 로그인한 뒤 「쓰던 가게로 들어가기」에 <b>가게 코드 ${esc(SHOP_ID)}</b>와 아래 코드를 넣으면 그 계정이 ${esc(SHOP_NAME || '이 가게')}의 대표가 됩니다. 장부 · 직원 · 거래처 링크는 그대로입니다.</div>`;
+  const warn = `<div class="dp-note" style="color:var(--danger);background:#fbeeea;border-radius:8px;padding:9px 11px;">옮기면 지금 계정${me ? `(${esc(me)})` : ''}은 바로 대표에서 빠지고 사용이 중지됩니다. 코드는 다른 사람에게 보여 주지 마세요.</div>`;
+  box.querySelector('.sm-box').innerHTML = c
+    ? `${head}${help}<div class="mv-code" style="margin:12px 0 4px;padding:16px 8px;border:1.5px dashed var(--primary);border-radius:12px;background:#f3f7fa;text-align:center;font-size:30px;font-weight:800;letter-spacing:6px;color:var(--primary-dark);font-variant-numeric:tabular-nums;">${mvFmt(c.code)}</div>
+       <div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:10px;">${fmtMdHm(c.exp.toMillis())}까지 · 한 번만 쓸 수 있음</div>${warn}
+       <div class="rx-acts" style="flex-direction:column;gap:8px;"><button type="button" class="ui-btn ui-btn-main" onclick="ownerMoveCopy('${c.code}')">코드 복사</button><button type="button" class="ui-btn" onclick="ownerMoveCancel('${c.code}')">코드 취소</button></div>`
+    : `${head}${help}${warn}<div class="rx-acts"><button type="button" class="ui-btn ui-btn-main" onclick="ownerMoveMake(this)">옮기기 코드 만들기</button></div>
+       <div class="dp-note">예전 계정을 잃어버린 경우에는 새 계정으로 로그인해 「쓰던 가게로 들어가기 › 예전 계정을 잃어버림」에서 신청하시면 고객센터가 본인 확인 후 옮겨 드립니다.</div>`;
+}
+async function ownerMoveMake(btn) {
+  if (!isOwner() || !useFirebase) return;
+  if (btn) btn.disabled = true;
+  const code = mvNewCode(), ST = firebase.firestore.FieldValue.serverTimestamp(), b = db.batch();
+  b.set(shopRef().collection('ownerMove').doc(code), { kind: 'self', by: ME.uid, old: ME.uid, at: ST, exp: firebase.firestore.Timestamp.fromMillis(Date.now() + 24 * 3600000), used: false });
+  b.set(shopRef().collection('accessLog').doc(), { at: ST, by: ME.uid, kind: 'move', what: '대표 계정 옮기기 코드 만듦' });
+  try { await b.commit(); } catch (e) { if (btn) btn.disabled = false; showToast('만들지 못했습니다 · ' + errHint(e)); return; }
+  ownerMoveOpen();
+}
+async function ownerMoveCopy(code) { const t = `야드북 대표 계정 옮기기\n가게 코드: ${SHOP_ID}\n옮기기 코드: ${mvFmt(code)}`; try { await navigator.clipboard.writeText(t); showToast('복사했습니다'); } catch (e) { showToast('복사하지 못했습니다. 코드를 직접 적어 주세요'); } }
+async function ownerMoveCancel(code) {
+  if (!isOwner() || !useFirebase) return;
+  try { await shopRef().collection('ownerMove').doc(code).update({ used: true, cancelAt: firebase.firestore.FieldValue.serverTimestamp() }); await shopRef().collection('accessLog').add({ at: firebase.firestore.FieldValue.serverTimestamp(), by: ME.uid, kind: 'move', what: '옮기기 코드 취소' }); }
+  catch (e) { showToast('취소하지 못했습니다 · ' + errHint(e)); return; }
+  showToast('코드를 취소했습니다'); ownerMoveOpen();
+}
+// 새 계정 쪽 (로그인 화면)
+let _mvAfterVerify = false, _mvReqUnsub = null, _mvClaiming = false;
+function ownerMoveTab(n) {
+  document.getElementById('mv-t1').classList.toggle('on', n === 1); document.getElementById('mv-t2').classList.toggle('on', n === 2);
+  document.getElementById('mv-p1').style.display = n === 1 ? '' : 'none'; document.getElementById('mv-p2').style.display = n === 2 ? '' : 'none';
+  lockMsg('');
+}
+function ownerMoveShow(n) { lockMsg(''); showLockPane('move'); document.getElementById('mv-seg').style.display = ''; document.getElementById('mv-done').style.display = 'none'; ownerMoveTab(n || 1); }
+function mvReload() { location.reload(); }
+function ownerMoveBack() { if (_mvReqUnsub) { _mvReqUnsub(); _mvReqUnsub = null; } lockMsg(''); showLockPane('newshop'); }
+function mvUserOk(user) { // 이메일 가입 계정은 본인 확인(메일 인증) 먼저 - 새 가게 만들기와 같음
+  if (!user) { showLockPane('login'); return false; }
+  const g = (user.providerData || []).some(p => p.providerId === 'google.com');
+  if (!g && !user.emailVerified) { _mvAfterVerify = true; document.getElementById('vf-email').textContent = user.email || ''; showLockPane('verify'); return false; }
+  return true;
+}
+async function ownerMoveClaim(codeArg, shopArg) {
+  const user = firebase.auth().currentUser; if (!mvUserOk(user) || _mvClaiming) return;
+  const shop = String(shopArg || document.getElementById('mv-shop').value).trim().toLowerCase();
+  const code = mvNorm(codeArg || document.getElementById('mv-code').value);
+  if (!SHOP_CODE_RE.test(shop)) { lockMsg('가게 코드를 확인해 주세요'); return; }
+  if (!/^[A-Z2-9]{8}$/.test(code)) { lockMsg('옮기기 코드 8자리를 확인해 주세요'); return; }
+  _mvClaiming = true; lockMsg('확인하는 중입니다');
+  try {
+    const sRef = db.collection('shops').doc(shop), mRef = sRef.collection('ownerMove').doc(code);
+    let mv; try { mv = await mRef.get(); } catch (e) { lockMsg('확인하지 못했습니다 · ' + errHint(e)); return; }
+    if (!mv.exists) { lockMsg('가게 코드나 옮기기 코드가 맞지 않습니다'); return; }
+    const d = mv.data();
+    if (d.used) { lockMsg('이미 쓰였거나 취소된 코드입니다. 새 코드를 받아 주세요'); return; }
+    if (!d.exp || d.exp.toMillis() <= Date.now()) { lockMsg('기한(24시간)이 지난 코드입니다. 새 코드를 받아 주세요'); return; }
+    if (d.old === user.uid) { lockMsg('이미 이 가게의 대표 계정입니다'); return; }
+    let hasUser = false;
+    try { const u = await db.collection('users').doc(user.uid).get(); if (u.exists) { if (u.data().shopId !== shop) { lockMsg('이 계정은 이미 다른 가게에 연결돼 있습니다. 다른 계정으로 로그인해 주세요'); return; } hasUser = true; } } catch (e) { /* 없음 */ }
+    const ST = firebase.firestore.FieldValue.serverTimestamp(), nm = String(user.displayName || '').slice(0, 30), b = db.batch();
+    b.update(mRef, { used: true, usedBy: user.uid, usedAt: ST });
+    b.set(sRef.collection('members').doc(user.uid), { role: 'owner', name: nm || '대표', email: user.email || '', active: true, createdAt: new Date().toISOString(), moveCode: code });
+    b.update(sRef, { ownerUid: user.uid, ownerEmail: user.email || '', ...(nm ? { ownerName: nm } : {}), ownerMovedAt: ST, ownerMoveCode: code });
+    b.update(sRef.collection('members').doc(d.old), { active: false, role: 'manager', movedAt: new Date().toISOString() });
+    if (!hasUser) b.set(db.collection('users').doc(user.uid), { shopId: shop });
+    try { await b.commit(); } catch (e) { lockMsg('옮기지 못했습니다 · ' + errHint(e)); return; }
+    try { await sRef.collection('accessLog').add({ at: ST, by: user.uid, kind: 'move', what: ('대표 계정 변경 · ' + (user.email || '')).slice(0, 60) }); } catch (e) { /* 기록 실패해도 옮기기는 끝남 */ }
+    if (_mvReqUnsub) { _mvReqUnsub(); _mvReqUnsub = null; }
+    try { await db.collection('ownerMoveReq').doc(user.uid).delete(); } catch (e) { /* 신청 없음 */ }
+    lockMsg('');
+    ['mv-seg', 'mv-p1', 'mv-p2'].forEach(id => { document.getElementById(id).style.display = 'none'; }); document.getElementById('mv-done').style.display = '';
+    setTimeout(() => mvReload(), 1200);
+  } finally { _mvClaiming = false; }
+}
+async function ownerMoveRequest() {
+  const user = firebase.auth().currentUser; if (!mvUserOk(user)) return;
+  const shopId = document.getElementById('mv-rshop').value.trim().toLowerCase(), name = document.getElementById('mv-rname').value.trim(), tel = document.getElementById('mv-rtel').value.trim(), telD = tel.replace(/[^0-9]/g, '');
+  if (!SHOP_CODE_RE.test(shopId)) { lockMsg('가게 코드를 확인해 주세요'); return; }
+  if (!name) { lockMsg('대표 이름을 입력해 주세요'); return; }
+  if (telD.length < 9 || telD.length > 11) { lockMsg('연락처를 확인해 주세요 (예: 010-1234-5678)'); return; }
+  const ref = db.collection('ownerMoveReq').doc(user.uid);
+  try { await ref.delete(); } catch (e) { /* 예전 신청 없음 */ }
+  try { await ref.set({ shopId, name: name.slice(0, 30), tel: tel.slice(0, 20), email: String(user.email || '').slice(0, 80), at: firebase.firestore.FieldValue.serverTimestamp(), status: 'wait' }); }
+  catch (e) { lockMsg('신청하지 못했습니다 · ' + errHint(e)); return; }
+  lockMsg(''); ownerMoveWatch();
+}
+async function ownerMoveReqCancel() {
+  const user = firebase.auth().currentUser; if (!user) return;
+  if (_mvReqUnsub) { _mvReqUnsub(); _mvReqUnsub = null; }
+  try { await db.collection('ownerMoveReq').doc(user.uid).delete(); } catch (e) { lockMsg('취소하지 못했습니다 · ' + errHint(e)); return; }
+  document.getElementById('mv-rq-form').style.display = ''; document.getElementById('mv-rq-wait').style.display = 'none';
+}
+function ownerMoveWatch() {
+  const user = firebase.auth().currentUser; if (!user) return;
+  if (_mvReqUnsub) _mvReqUnsub();
+  _mvReqUnsub = db.collection('ownerMoveReq').doc(user.uid).onSnapshot(snap => {
+    const form = document.getElementById('mv-rq-form'), w = document.getElementById('mv-rq-wait');
+    if (!snap.exists) { form.style.display = ''; w.style.display = 'none'; return; }
+    const r = snap.data(); form.style.display = 'none'; w.style.display = '';
+    const c = SERVICE_SUPPORT, contact = [c.tel && `전화 ${esc(c.tel)}`, c.kakao && `카카오톡 ${esc(c.kakao)}`].filter(Boolean).join(' · ');
+    if (r.status === 'ok' && r.code) { w.innerHTML = '<div class="mv-box ok">본인 확인이 끝났습니다. 대표 계정을 옮기는 중입니다</div>'; ownerMoveClaim(r.code, r.shopId); return; }
+    w.innerHTML = r.status === 'no'
+      ? `<div class="mv-box"><b>신청이 처리되지 않았습니다.</b><br>본인 확인이 되지 않았거나 가게 코드가 맞지 않습니다.${contact ? `<br>문의: ${contact}` : ''}</div><button class="lg-alt" onclick="ownerMoveReqCancel()">다시 신청</button>`
+      : `<div class="mv-box"><b>${esc(r.shopId || '')}</b> 대표 계정 변경 신청이 접수되었습니다.<br>고객센터가 가게에 등록된 대표 연락처로 전화드려 본인인지 확인합니다. 확인이 끝나면 이 화면이 저절로 넘어가니 열어 두셔도 되고, 나중에 다시 로그인하셔도 됩니다.${contact ? `<br>문의: ${contact}` : ''}</div><button class="lg-alt" onclick="ownerMoveReqCancel()">신청 취소</button>`;
+  }, () => { /* 권한 없음 */ });
+}
+async function ownerMoveCheckReq() { // 새 계정 첫 화면: 신청해 둔 게 있으면 그 화면으로
+  const user = firebase.auth().currentUser; if (!user) return;
+  try { const s = await db.collection('ownerMoveReq').doc(user.uid).get(); if (s.exists) { ownerMoveShow(2); ownerMoveWatch(); } } catch (e) { /* 없음 */ }
+}
 function supportOpen() {
   if (!isOwner()) return;
   const on = SHOP_SUPPORT_UNTIL > Date.now();
@@ -3559,7 +3714,7 @@ async function accessLogOpen() {
   let rows = [];
   try { const snap = await shopRef().collection('accessLog').orderBy('at', 'desc').limit(200).get(); snap.forEach(d => rows.push(d.data())); }
   catch (e) { ov.innerHTML = `<div class="sm-box rx-box">기록을 불러오지 못했습니다 · ${esc(errHint(e))}<div class="rx-acts"><button type="button" class="ui-btn ui-btn-main" onclick="document.getElementById('accessLogModal').remove()">닫기</button></div></div>`; return; }
-  const KIND = { support: ['운영자', '지원 접근으로 장부 열람'], view: ['운영자', ''], allow: ['대표', '지원 접근 허용'], stop: ['대표', '지원 접근 끔'], close: ['대표', '탈퇴 신청'], reopen: ['대표', '탈퇴 취소'] };
+  const KIND = { support: ['운영자', '지원 접근으로 장부 열람'], view: ['운영자', ''], allow: ['대표', '지원 접근 허용'], stop: ['대표', '지원 접근 끔'], close: ['대표', '탈퇴 신청'], reopen: ['대표', '탈퇴 취소'], move: ['대표', ''], ownermove: ['운영자', ''] };
   const on = SHOP_SUPPORT_UNTIL > Date.now();
   const list = rows.length ? rows.map(r => { const k = KIND[r.kind] || ['', r.kind]; const t = r.at && r.at.toMillis ? fmtMdHm(r.at.toMillis()) : ''; const op = k[0] === '운영자';
     return `<div class="dp-log"><span class="dp-tag${op ? ' op' : ''}">${k[0]}</span>${esc(k[1] ? k[1] + (r.what && ['allow', 'close'].includes(r.kind) ? ` (${r.what})` : '') : (r.what || ''))}${r.kind === 'view' ? ' 화면 열람' : ''}<div class="dp-t">${t}</div></div>`; }).join('')
@@ -3723,7 +3878,7 @@ async function verifyDone() {
   const u = firebase.auth().currentUser; if (!u) { showLockPane('login'); return; }
   try { await u.reload(); } catch (e) { lockMsg('확인하지 못했습니다. 인터넷 연결을 확인해 주세요'); return; }
   if (!firebase.auth().currentUser.emailVerified) { lockMsg('아직 인증이 안 됐습니다. 메일의 링크를 누른 뒤 다시 눌러 주세요'); return; }
-  lockMsg(''); showLockPane('newshop');
+  lockMsg(''); showLockPane(_mvAfterVerify ? 'move' : 'newshop'); _mvAfterVerify = false;
 }
 async function verifyResend() {
   const u = firebase.auth().currentUser; if (!u) { showLockPane('login'); return; }
@@ -3763,14 +3918,14 @@ async function onAuthChanged(user) {
       if (isGoogle || isOwnerEmail) {
         lockMsg('');
         if (!isGoogle && !user.emailVerified) { document.getElementById('vf-email').textContent = user.email || ''; showLockPane('verify'); return; } // 이메일 가입 대표: 본인 확인 먼저
-        showLockPane('newshop'); return;
+        showLockPane('newshop'); ownerMoveCheckReq(); return;
       }
       lockMsg('이 계정은 가게에 연결돼 있지 않습니다. 대표님께 문의해 주세요');
       await firebase.auth().signOut(); return;
     }
     const shop = u.data().shopId;
     const m = await bootWait(db.collection('shops').doc(shop).collection('members').doc(user.uid).get(), 15000);
-    if (!m.exists || m.data().active !== true) { lockMsg('사용이 중지된 계정입니다. 대표님께 문의해 주세요'); await firebase.auth().signOut(); return; }
+    if (!m.exists || m.data().active !== true) { lockMsg(m.exists && m.data().movedAt ? '대표 계정이 다른 계정으로 옮겨졌습니다. 새 계정으로 로그인해 주세요' : '사용이 중지된 계정입니다. 대표님께 문의해 주세요'); await firebase.auth().signOut(); return; }
     SHOP_ID = shop;
     let shopStatus = 'active';
     try { const sd = await db.collection('shops').doc(shop).get(); SHOP_NAME = (sd.exists && sd.data().name) || ''; shopStatus = (sd.exists && sd.data().status) || 'active'; SHOP_PLAN = (sd.exists && sd.data().plan) || 'trial'; SHOP_SIG = !!(sd.exists && sd.data().sigDesign); SHOP_PREM_UNTIL = sd.exists ? premUntilOf(sd.data()) : 0; } catch (e) { SHOP_NAME = ''; }
@@ -4766,9 +4921,9 @@ async function openStaffModal() {
   list.sort((a, b) => (b.active === true) - (a.active === true) || order[a.role] - order[b.role] || String(a.name).localeCompare(String(b.name)));
   const rows = list.map(m => {
     if (m.role === 'owner') return `<div class="sm-row"><div class="nm">${esc(m.name || '')} <small>대표 · ${esc(m.email || '')}</small></div></div>`;
-    return `<div class="sm-row" style="${m.active === true ? '' : 'opacity:.5;'}"><div class="nm">${esc(m.name || '')} <small>아이디 ${esc(m.loginId || '')}${m.active === true ? '' : ' · 사용 중지됨'}</small></div>
+    return `<div class="sm-row" style="${m.active === true ? '' : 'opacity:.5;'}"><div class="nm">${esc(m.name || '')} <small>${m.movedAt ? `예전 대표 계정 · ${esc(m.email || '')}` : `아이디 ${esc(m.loginId || '')}`}${m.active === true ? '' : ' · 사용 중지됨'}</small></div>
       <select onchange="staffSetRole('${escAttr(m.uid)}', this.value)" ${m.active === true ? '' : 'disabled'}><option value="staff" ${m.role === 'staff' ? 'selected' : ''}>직원</option><option value="manager" ${m.role === 'manager' ? 'selected' : ''}>매니저</option></select>
-      ${m.active === true ? `<button class="sm-btn gray" onclick="staffReissue('${escAttr(m.uid)}')" title="비밀번호를 잊었을 때">다시 발급</button>` : ''}
+      ${m.active === true && !m.movedAt ? `<button class="sm-btn gray" onclick="staffReissue('${escAttr(m.uid)}')" title="비밀번호를 잊었을 때">다시 발급</button>` : ''}
       <button class="sm-btn ${m.active === true ? 'red' : 'gray'}" onclick="staffSetActive('${escAttr(m.uid)}', ${m.active === true ? 'false' : 'true'})">${m.active === true ? '사용 중지' : '다시 사용'}</button></div>`;
   }).join('');
   ov.innerHTML = `<div class="sm-box">
