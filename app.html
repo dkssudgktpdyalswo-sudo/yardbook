@@ -1306,6 +1306,10 @@
   .pay-prow label { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 120px; margin: 0; } .pay-prow label small { color: var(--muted); } .pay-prow input[type=checkbox] { width: auto; margin: 0; }
   .pay-prow .pay-new-l { flex: none; min-width: 0; font-size: 12px; color: #1a7a4a; } .pay-since { width: 84px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
   .pe-types { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .pe-type { border: 1.5px solid var(--border); background: #fff; border-radius: 9px; padding: 8px; text-align: left; } .pe-type b { display: block; font-size: 13.5px; } .pe-type small { font-size: 11.5px; color: var(--muted); } .pe-type.on { border-color: var(--primary-dark); background: #eef4f8; }
+  .pe-dds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .pe-dd { border: 1.5px solid var(--border); background: #fff; border-radius: 9px; padding: 8px; text-align: left; font-family: inherit; color: var(--text); } .pe-dd b { display: block; font-size: 13.5px; } .pe-dd small { font-size: 11.5px; color: var(--muted); } .pe-dd.on { border-color: var(--primary-dark); background: #eef4f8; }
+  .pe-dsub { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 13.5px; } .pe-dsub select, .pe-dsub input[type=text] { flex: 1; }
+  .pay-li.ded { color: #a1441e; } .pay-li.dd { border-top: none; padding: 2px 0 2px 10px; font-size: 12px; color: var(--muted); } .pay-li.fix { color: var(--primary-dark); font-size: 12px; border-top: none; padding-top: 2px; }
+  .pay-tot .pt3 { display: flex; gap: 14px; } .pay-tot .pt3 > div { flex: 1; min-width: 0; }
   .gs-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px 10px; margin-bottom: 12px; }
   .gs-h { display: flex; justify-content: space-between; align-items: center; } .gs-h h3 { margin: 0; font-size: 16px; }
   .gs-close { border: none; background: var(--b-sub); color: #555; border-radius: 8px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -2865,7 +2869,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-zc"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-ze"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -19137,28 +19141,30 @@ async function renderPayView() {
   const assigned = new Set();
   { // 맨 위: 1-12월 (보너스 있는 달 점) + 이 달 급여 합계
     const y2 = mk.slice(0, 2), bm = payBonusMonths(people, y2), cm = payMonthOf(mk);
-    let tot = 0, bon = 0, n = 0, ins = 0; const bl = [];
-    people.forEach(p => { if (!payActive(p, mk)) return; const pl = payPlanFor(p, mk); if (!pl || pl.type === 'none') return; const R0 = payCompute(p, pl, entries, mk); tot += R0.gross; bon += R0.bonusSum; n++; if (p.ins) ins += R0.gross * payInsRate() / 100; R0.lines.filter(l => l.bonus).forEach(l => bl.push(l.label.replace(/\s*\(.*$/, ''))); });
+    let tot = 0, bon = 0, n = 0, ins = 0, netT = 0, dedT = 0; const bl = [];
+    people.forEach(p => { if (!payActive(p, mk)) return; const pl = payPlanFor(p, mk); if (!pl || pl.type === 'none') return; const R0 = payCompute(p, pl, entries, mk); tot += R0.gross; bon += R0.bonusSum; n++; if (p.ins) ins += R0.gross * payInsRate() / 100; const N0 = payNet(p, pl, R0, mk); netT += N0.net; dedT += N0.ded; R0.lines.filter(l => l.bonus).forEach(l => bl.push(l.label.replace(/\s*\(.*$/, ''))); });
     list.insertAdjacentHTML('beforeend', `<div class="pay-mo">${Array.from({ length: 12 }, (_, k) => k + 1).map(m => `<button type="button" class="${m === cm ? 'on' : ''}${bm.has(m) ? ' b' : ''}" onclick="rpM += ${m - cm}; rpSync(); render()">${m}<i></i></button>`).join('')}</div>
-      ${n ? `<div class="pay-card pay-tot"><div class="pay-sub">${monthKeyLabel(mk)} 급여 합계 · ${n}명 (세전)</div><div class="pay-big" style="font-size:22px;">${won(tot)}</div>${bon > 0 ? `<div class="pay-bo">보너스 있는 달 · ${esc([...new Set(bl)].join(' · '))} +${won(bon)}</div>` : ''}${ins > 0 ? `<div class="pay-sub" style="margin-top:3px;">4대보험 회사 부담 별도 ${won(ins)} (급여의 ${payInsRate()}%) <a href="#" onclick="event.preventDefault(); payInsRateEdit()">부담률 바꾸기</a></div>` : ''}</div>` : ''}`);
+      ${n ? `<div class="pay-card pay-tot"><div class="pt3"><div><div class="pay-sub">${monthKeyLabel(mk)} 세전 합계 · ${n}명</div><div class="pay-big" style="font-size:20px;">${won(tot)}</div></div><div><div class="pay-sub">실수령액 합계</div><div class="pay-big" style="font-size:20px;color:var(--primary-dark);">${won(netT)}</div></div></div>${bon > 0 ? `<div class="pay-bo">보너스 있는 달 · ${esc([...new Set(bl)].join(' · '))} +${won(bon)}</div>` : ''}${dedT + ins > 0.5 ? `<div class="pay-sub" style="margin-top:5px;">나라에 낼 돈 (${(+mk.slice(3) % 12) + 1}월 10일까지) <b style="color:var(--text);">${won(dedT + ins)}</b> · 공제 ${won(dedT)}${ins > 0 ? ` + 4대보험 회사 부담 ${won(ins)} (급여의 ${payInsRate()}%) <a href="#" onclick="event.preventDefault(); payInsRateEdit()">부담률 바꾸기</a>` : ''}</div>` : ''}</div>` : ''}`);
   }
   people.forEach((p, i) => {
     const plan = payPlanFor(p, mk); if (!plan) return;
     if (!payActive(p, mk)) { list.insertAdjacentHTML('beforeend', `<div class="pay-card" style="opacity:.6;"><div class="pay-head"><div><div class="pay-name">${esc(p.name)}</div><div class="pay-sub">${p.start && mk < p.start ? `${monthKeyLabel(p.start)} 입사` : `${monthKeyLabel(p.end)}까지 근무`}</div></div></div><div class="pay-acts"><button onclick="payEdit(${i})">급여 · 수당</button></div></div>`); return; }
     if (plan.scope !== 'all' && plan.type !== 'salary') for (const c of (p.customers || [])) assigned.add(c.name);
     const R = payCompute(p, plan, entries, mk);
+    const N = payNet(p, plan, R, mk);
     const T = PAY_TYPES[plan.type] || PAY_TYPES.none;
     const cond = plan.type === 'salary' ? T.name : `${T.name}${plan.type === 'none' ? '' : plan.type === 'yard' || plan.type === 'count' ? '' : ` ${plan.pct}%`} · ${plan.scope === 'all' ? '가게 전체' : `담당 ${(p.customers || []).length}곳${(p.customers || []).some(c => c.isNew) ? ` (신규 ${(p.customers || []).filter(c => c.isNew).length})` : ''}`}${plan.basis === 'ship' ? ' · 출고 기준' : ''}`;
     const rows = plan.type === 'none'
       ? `<div class="pay-li"><span>출고</span><span>${Math.round(R.r.y).toLocaleString()}y · ${R.r.cnt}건</span></div><div class="pay-li"><span>매출 (공급가)</span><span>${won(R.r.sales)}</span></div>`
       : `${R.base ? `<div class="pay-li"><span>기본급</span><span>${won(R.base)}</span></div>` : ''}${R.lines.map(l => `<div class="pay-li${l.bonus ? ' bo' : ''}"><span>${esc(l.label)}</span><span>${l.bonus ? '+' : ''}${won(l.got)}</span></div>`).join('')}
-         ${plan.taxPct > 0 ? `<div class="pay-li"><span>공제 (${plan.taxPct}%)</span><span>- ${won(R.gross * plan.taxPct / 100)}</span></div>` : ''}
+         ${N.items.length || N.fixed ? `<div class="pay-li ded"><span>공제 합계${N.est ? ' (예상)' : ''}</span><span>- ${won(N.ded)}</span></div>${N.items.map(x => `<div class="pay-li dd"><span>${esc(x[0])}</span><span>${Math.round(x[1]).toLocaleString()}</span></div>`).join('')}${N.fixed ? `<div class="pay-li fix"><span>명세서 실수령액으로 맞춤 (계산값 ${won(R.gross - N.calcDed)})</span><span></span></div>` : ''}` : ''}
          ${p.ins ? `<div class="pay-li ins"><span>4대보험 회사 부담 (${payInsRate()}%, 급여와 별도)</span><span>${won(R.gross * payInsRate() / 100)}</span></div>` : ''}
          ${R.pending > 0.5 ? `<div class="pay-li pend"><span>입금 대기 수당 (입금되면 이 달에 반영)</span><span>${won(R.pending)}</span></div>` : ''}`;
+    const dedTag = N.mode === 'ins' ? ` · 4대보험${N.d.deps > 1 ? ` · 부양 ${N.d.deps}명` : ''}` : N.mode === 'p33' ? ' · 3.3%' : N.mode === 'pct' ? ` · 공제 ${N.d.pct}%` : '';
     const card = document.createElement('div'); card.className = 'pay-card';
-    card.innerHTML = `<div class="pay-head"><div><div class="pay-name">${esc(p.name)}</div><div class="pay-sub">${esc(cond)}</div></div>${plan.type === 'none' ? '' : `<div style="text-align:right"><div class="pay-big">${won(plan.taxPct > 0 ? R.net : R.gross)}</div><div class="pay-sub">${plan.taxPct > 0 ? `세전 ${won(R.gross)}` : '세전'}</div></div>`}</div>
+    card.innerHTML = `<div class="pay-head"><div><div class="pay-name">${esc(p.name)}</div><div class="pay-sub">${esc(cond + (plan.type === 'none' ? '' : dedTag))}</div></div>${plan.type === 'none' ? '' : `<div style="text-align:right"><div class="pay-big">${won(N.net)}</div><div class="pay-sub">${N.mode === 'none' ? '세전 = 실수령액' : `실수령액${N.est ? ' (예상)' : ''} · 세전 ${won(R.gross)}`}</div></div>`}</div>
       ${rows}
-      <div class="pay-acts"><button onclick="payEdit(${i})">급여 · 수당</button>${plan.type !== 'none' ? `<button class="bo" onclick="payBonusOpen(${i})">보너스</button>` : ''}${plan.scope !== 'all' && plan.type !== 'salary' ? `<button onclick="payPickOpen = payPickOpen === ${i} ? null : ${i}; paySearch=''; render()">담당 거래처 ${(p.customers || []).length}곳 ${payPickOpen === i ? '▲' : '▼'}</button>` : ''}</div>`;
+      <div class="pay-acts"><button onclick="payEdit(${i})">급여 · 수당</button>${plan.type !== 'none' ? `<button class="bo" onclick="payBonusOpen(${i})">보너스</button>` : ''}${plan.type !== 'none' && N.mode !== 'none' ? `<button onclick="payNetFix(${i})">${N.fixed ? '실수령액 맞춤 고치기' : '실수령액 맞추기'}</button>` : ''}${plan.scope !== 'all' && plan.type !== 'salary' ? `<button onclick="payPickOpen = payPickOpen === ${i} ? null : ${i}; paySearch=''; render()">담당 거래처 ${(p.customers || []).length}곳 ${payPickOpen === i ? '▲' : '▼'}</button>` : ''}</div>`;
     if (plan.scope !== 'all' && payPickOpen === i) card.appendChild(payPicker(i));
     if ((p.customers || []).length && plan.scope !== 'all' && plan.type !== 'salary' && payPickOpen !== i) { // 담당 거래처 전체 (이번 달 출고 없는 곳도) · 신규/기존 · 많으면 안에서 넘겨 봄
       const nm = plan.newMonths || 12, cs = (p.customers || []).map(c => { const v = R.r.perCust.get(c.name) || { y: 0, sales: 0 }; const left = c.isNew && c.since ? nm - repMonthsBetween(c.since, `${mk}.28`) : null; return { c, v, nowNew: !!(c.isNew && c.since && left > 0) , left }; })
@@ -19177,6 +19183,58 @@ async function renderPayView() {
   if (unregHtml) list.insertAdjacentHTML('beforeend', unregHtml);
   if (payToFixedOn(mk) && fcRaw(mk).some(c => /급여|월급|인건비|직원|알바|상여|보너스/.test(String(c.label)))) list.insertAdjacentHTML('beforeend', `<div class="fc-link warn">고정비에 직접 적은 직원 월급 줄이 자동 「직원 급여」와 겹칩니다. <a href="#" onclick="event.preventDefault(); showReportHub('fixed')">고정비에서 정리하기</a></div>`);
   list.insertAdjacentHTML('beforeend', `<button class="pay-add" onclick="payEdit(null)">+ 직원 추가</button><div class="pay-sub" style="margin:6px 4px 14px;">반품·불량·샘플·추가금은 제외합니다. 급여 · 수당 · 정기 보너스를 바꾸면 그 달부터 적용되고 지난달 정산은 그대로 남습니다.${payToFixedOn(mk) ? ' 이 합계는 리포트 고정비의 「직원 급여」로 자동으로 들어갑니다.' : ''}</div>`);
+}
+// ── 실수령액: 직원마다 공제 방식 (4대보험 + 소득세 자동 · 3.3% · 직접 % · 없음). 급여는 세전으로 넣고 실수령액을 계산 ──
+// 4대보험 근로자 몫(2026): 국민연금 4.75%(기준소득월액 40만-637만) · 건강 3.595% · 장기요양 = 건강보험료 × 13.14% · 고용 0.9%. 보너스 달에도 4대보험은 평소 보수로
+// 소득세: 국세청 근로소득 간이세액표 계산식(근로소득공제 · 기본공제 · 특별소득공제 등 · 연금보험료공제 · 근로소득세액공제)으로 계산한 「예상」. 지방소득세 = 소득세의 10%
+const PAY_RATES = { pension: 4.75, pensionMin: 400000, pensionMax: 6370000, health: 3.595, ltc: 13.14, emp: 0.9, meal: 200000 };
+const PAY_DED = { ins: ['4대보험 + 소득세', '국민연금 · 건강 · 장기요양 · 고용 + 간이세액표 소득세'], p33: ['3.3%', '프리랜서 · 사업소득 (소득세 3% + 지방세 0.3%)'], pct: ['직접 %', '세무사 급여명세서의 공제 비율'], none: ['공제 없음', '세전 = 실수령액'] };
+const fl10 = v => Math.max(0, Math.floor(v / 10) * 10);
+function payDedOf(p, plan) {
+  if (p && p.ded && PAY_DED[p.ded.mode]) return { mode: p.ded.mode, deps: Math.min(11, Math.max(1, Number(p.ded.deps) || 1)), meal: !!p.ded.meal, pct: Number(p.ded.pct) || 0 };
+  if (p && p.ins) return { mode: 'ins', deps: 1, meal: false, pct: 0 }; // 예전: 4대보험 체크만 있던 직원
+  if (plan && plan.taxPct > 0) return { mode: 'pct', deps: 1, meal: false, pct: plan.taxPct }; // 예전: 공제율 % 칸
+  return { mode: 'none', deps: 1, meal: false, pct: 0 };
+}
+function payIncomeTax(monthly, deps) { // 간이세액표 계산식 (월 과세 급여 · 공제대상가족 수 본인 포함)
+  const A = monthly * 12; if (A <= 0) return 0;
+  const d = A <= 5e6 ? A * 0.7 : A <= 15e6 ? 3.5e6 + (A - 5e6) * 0.4 : A <= 45e6 ? 7.5e6 + (A - 15e6) * 0.15 : A <= 1e8 ? 12e6 + (A - 45e6) * 0.05 : 14.75e6 + (A - 1e8) * 0.02;
+  const pen = Math.min(Math.max(monthly, PAY_RATES.pensionMin), PAY_RATES.pensionMax) * PAY_RATES.pension / 100 * 12;
+  const n = deps || 1, base0 = n >= 3 ? 5e6 : n === 2 ? 3.6e6 : 3.1e6;
+  const sp = A <= 30e6 ? base0 + A * (n >= 3 ? 0.07 : 0.04) + (n >= 3 ? Math.max(0, A - 40e6) * 0.04 : 0)
+    : A <= 45e6 ? base0 + A * (n >= 3 ? 0.07 : 0.04) - (A - 30e6) * 0.05
+    : A <= 70e6 ? base0 + A * (n >= 3 ? 0.05 : n === 2 ? 0.02 : 0.015)
+    : A <= 120e6 ? base0 + A * (n >= 3 ? 0.03 : n === 2 ? 0.01 : 0.005) : base0;
+  const tb = Math.max(0, A - d - 1.5e6 * n - pen - sp);
+  let t = 0; for (const [lo, hi, r] of [[0, 14e6, 0.06], [14e6, 50e6, 0.15], [50e6, 88e6, 0.24], [88e6, 150e6, 0.35], [150e6, 3e8, 0.38], [3e8, 5e8, 0.40], [5e8, 1e12, 0.42]]) if (tb > lo) t += (Math.min(tb, hi) - lo) * r;
+  const cr = t <= 1.3e6 ? t * 0.55 : 715000 + (t - 1.3e6) * 0.3;
+  const lim = A <= 33e6 ? 740000 : A <= 70e6 ? Math.max(660000, 740000 - (A - 33e6) * 0.008) : A <= 120e6 ? Math.max(500000, 660000 - (A - 70e6) / 2) : Math.max(200000, 500000 - (A - 120e6) / 2);
+  return fl10(Math.max(0, t - Math.min(cr, lim)) / 12);
+}
+function payNet(p, plan, R, mk) {
+  const d = payDedOf(p, plan), gross = Math.max(0, R.gross || 0); let items = [];
+  if (d.mode === 'ins') {
+    const taxable = Math.max(0, gross - (d.meal ? Math.min(PAY_RATES.meal, gross) : 0));
+    const insBase = Math.max(0, taxable - (R.bonusSum || 0));
+    const pension = insBase > 0 ? fl10(Math.min(Math.max(insBase, PAY_RATES.pensionMin), PAY_RATES.pensionMax) * PAY_RATES.pension / 100) : 0;
+    const health = fl10(insBase * PAY_RATES.health / 100), ltc = fl10(health * PAY_RATES.ltc / 100), emp = fl10(insBase * PAY_RATES.emp / 100);
+    const tax = payIncomeTax(taxable, d.deps), local = fl10(tax * 0.1);
+    items = [[`국민연금 ${PAY_RATES.pension}%`, pension], [`건강보험 ${PAY_RATES.health}% · 장기요양`, health + ltc], [`고용보험 ${PAY_RATES.emp}%`, emp], ['소득세 · 지방소득세', tax + local]];
+  } else if (d.mode === 'p33') { const tax = fl10(gross * 0.03), local = fl10(tax * 0.1); items = [['사업소득세 3.3%', tax + local]]; }
+  else if (d.mode === 'pct' && d.pct > 0) items = [[`공제 ${d.pct}%`, Math.round(gross * d.pct / 100)]];
+  const ded = items.reduce((a, x) => a + x[1], 0);
+  const fix = p && p.netFix && mk && p.netFix[mk] != null ? Number(p.netFix[mk]) : null;
+  if (fix != null && isFinite(fix)) return { mode: d.mode, d, items, ded: gross - fix, calcDed: ded, net: fix, fixed: true };
+  return { mode: d.mode, d, items, ded, net: gross - ded, est: d.mode === 'ins' };
+}
+async function payNetFix(i) { // 세무사 명세서의 실수령액으로 이 달만 맞추기 (비우면 계산값으로)
+  const list = JSON.parse(JSON.stringify(payPeople())); const p = list[i]; if (!p) return; const mk = payMk(payOffset);
+  const cur = p.netFix && p.netFix[mk] != null ? String(p.netFix[mk]) : '';
+  const res = await askForm(`${p.name} · ${monthKeyLabel(mk)} 실수령액`, [{ label: '급여명세서의 실수령액 (원) · 비우면 계산값', value: cur, numeric: true, placeholder: '예: 3523860' }]);
+  if (!res) return; const t = String(res[0] || '').replace(/[,\s원]/g, '');
+  if (t === '') { if (p.netFix) delete p.netFix[mk]; } else { const v = parseFloat(t); if (!(v >= 0)) { showToast('금액을 확인해 주세요'); return; } p.netFix = { ...(p.netFix || {}), [mk]: Math.round(v) }; }
+  if (p.netFix && !Object.keys(p.netFix).length) delete p.netFix;
+  if (await paySave(list)) { render(); showToast(t === '' ? '계산값으로 되돌렸습니다' : '이 달 실수령액을 맞췄습니다'); }
 }
 async function payInsRateEdit() {
   const r = await askForm('4대보험 회사 부담률', [{ label: '급여 대비 % (보통 10-11%: 국민연금 · 건강 · 장기요양 반 + 고용보험 회사분 + 산재)', value: payInsRate(), numeric: true }]); if (!r) return;
@@ -19277,7 +19335,7 @@ function paySetSince(i, n, v) { v = String(v || '').trim(); if (!/^\d\d\.\d\d\.\
 function payEdit(i, pre) {
   const people = payPeople(); const p = i == null ? null : people[i]; const mk = payMk(payOffset);
   const cur = p ? payPlanFor(p, mk) : null;
-  window._pe = { i, pre: pre || null, type: cur ? cur.type : 'salary', scope: cur ? (cur.scope || 'own') : 'own', basis: cur ? (cur.basis || 'paid') : 'paid' };
+  window._pe = { i, pre: pre || null, type: cur ? cur.type : 'salary', scope: cur ? (cur.scope || 'own') : 'own', basis: cur ? (cur.basis || 'paid') : 'paid', ded: p ? payDedOf(p, cur) : { mode: 'none', deps: 1, meal: false, pct: 0 } };
   let ov = document.getElementById('payModal');
   if (!ov) { ov = document.createElement('div'); ov.id = 'payModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); }
   const v = (k, d) => cur && cur[k] != null && cur[k] !== 0 ? cur[k] : (d == null ? '' : d);
@@ -19292,12 +19350,15 @@ function payEdit(i, pre) {
       <div class="pe-f" data-for="salary yard salesPct profitPct count"><label class="rx-l" id="pe-base-l">기본급 (월, 선택)</label><input id="pe-base" inputmode="numeric" value="${v('base')}" placeholder="없으면 비움"></div>
       <div class="pe-f" data-for="yard salesPct profitPct count">
         <label class="rx-l">계산 기준</label><div class="rx-types"><button type="button" class="rx-type pe-basis${window._pe.basis === 'paid' ? ' on' : ''}" onclick="_pe.basis='paid'; payEditSync()">입금된 것만</button><button type="button" class="rx-type pe-basis${window._pe.basis === 'ship' ? ' on' : ''}" onclick="_pe.basis='ship'; payEditSync()">출고 기준</button></div>
-        <label class="rx-l">목표 보너스 (선택) - 월 출고 y 이상이면</label><div style="display:flex;gap:6px;"><input id="pe-bmin" inputmode="numeric" value="${v('bonusMin')}" placeholder="예: 5000 (y)"><input id="pe-bamt" inputmode="numeric" value="${v('bonusAmt')}" placeholder="보너스 (원)"></div></div>
+        <label class="rx-l">목표 보너스 (선택) - 월 출고 y 이상이면</label><div style="display:flex;gap:6px;"><input id="pe-bmin" style="flex:1;min-width:0;" inputmode="numeric" value="${v('bonusMin')}" placeholder="예: 5000 (y)"><input id="pe-bamt" style="flex:1;min-width:0;" inputmode="numeric" value="${v('bonusAmt')}" placeholder="보너스 (원)"></div></div>
       <div class="pe-f" data-for="salary yard salesPct profitPct count">
-        <label class="rx-l">고정 수당 (선택)</label><div style="display:flex;gap:6px;"><input id="pe-xname" value="${cur ? escAttr(cur.extraName || '') : ''}" placeholder="예: 식대·차량"><input id="pe-xamt" inputmode="numeric" value="${v('extraAmt')}" placeholder="원/월"></div>
-        <label class="rx-l">공제율 (%) - 세후 계산 (선택)</label><input id="pe-tax" inputmode="decimal" value="${v('taxPct')}" placeholder="예: 3.3"></div>
-      <label class="pe-ins"><input type="checkbox" id="pe-ins" ${p && p.ins ? 'checked' : ''}> 4대보험 가입 <small>회사 부담분(급여의 ${payInsRate()}%)을 고정비에 같이 넣음</small></label>
-      <label class="rx-l">근무 기간 (선택) - 이 기간 밖의 달엔 급여가 안 잡힘</label><div style="display:flex;gap:6px;align-items:center;"><input id="pe-start" type="month" value="${p && p.start ? '20' + p.start.replace('.', '-') : ''}" style="flex:1;"><span>-</span><input id="pe-end" type="month" value="${p && p.end ? '20' + p.end.replace('.', '-') : ''}" style="flex:1;"></div>
+        <label class="rx-l">고정 수당 (선택)</label><div style="display:flex;gap:6px;"><input id="pe-xname" style="flex:1;min-width:0;" value="${cur ? escAttr(cur.extraName || '') : ''}" placeholder="예: 식대·차량"><input id="pe-xamt" style="flex:1;min-width:0;" inputmode="numeric" value="${v('extraAmt')}" placeholder="원/월"></div>
+      </div>
+      <label class="rx-l">공제 방식 (실수령액 계산)</label><div class="pe-dds">${Object.entries(PAY_DED).map(([k, t]) => `<button type="button" class="pe-dd${window._pe.ded.mode === k ? ' on' : ''}" data-v="${k}" onclick="_pe.ded.mode='${k}'; payEditSync()"><b>${t[0]}</b><small>${t[1]}</small></button>`).join('')}</div>
+      <div class="pe-dsub" data-for="ins"><select id="pe-deps">${Array.from({ length: 11 }, (_, k) => `<option value="${k + 1}" ${window._pe.ded.deps === k + 1 ? 'selected' : ''}>부양가족 ${k + 1}명 (본인 포함)</option>`).join('')}</select><label style="display:flex;gap:5px;align-items:center;flex:1;"><input type="checkbox" id="pe-meal" ${window._pe.ded.meal ? 'checked' : ''}> 식대 비과세 20만</label></div>
+      <div class="pe-dsub" data-for="pct"><input id="pe-tax" type="text" inputmode="decimal" value="${window._pe.ded.pct || ''}" placeholder="공제 비율 % (예: 15.4)"></div>
+      <div class="pay-sub" data-for-ins="1" style="margin-top:6px;">4대보험이면 회사 부담분(급여의 ${payInsRate()}%)이 고정비에 같이 들어갑니다. 자동 계산은 「예상」이라 명세서와 몇천 원 다를 수 있습니다 → 급여 카드의 「실수령액 맞추기」</div>
+      <label class="rx-l">근무 기간 (선택) - 이 기간 밖의 달엔 급여가 안 잡힘</label><div style="display:flex;gap:6px;align-items:center;"><input id="pe-start" type="month" value="${p && p.start ? '20' + p.start.replace('.', '-') : ''}" style="flex:1;min-width:0;"><span>-</span><input id="pe-end" type="month" value="${p && p.end ? '20' + p.end.replace('.', '-') : ''}" style="flex:1;min-width:0;"></div>
     </div>
     ${p ? `<div class="pay-sub" style="margin-top:10px;">저장하면 <b>${monthKeyLabel(mk)}부터</b> 이 조건으로 계산합니다. 지난달 정산은 그대로입니다.</div>` : ''}
     <div class="rx-acts">${p ? `<button type="button" class="ui-btn ui-btn-sub" style="color:var(--danger);" onclick="payDelete(${i})">삭제</button>` : `<button type="button" class="ui-btn ui-btn-sub" onclick="document.getElementById('payModal').remove()">취소</button>`}<button type="button" class="ui-btn ui-btn-main" onclick="payEditSave()">저장</button></div></div>`;
@@ -19311,13 +19372,19 @@ function payEditSync() {
   document.querySelectorAll('#payModal .pe-f').forEach(f => { const fr = f.dataset.for.split(' '); f.style.display = fr.includes(P.type) || (fr.includes('yard-own') && P.type === 'yard' && P.scope === 'own') ? '' : 'none'; });
   const bl = document.getElementById('pe-base-l'); if (bl) bl.textContent = P.type === 'salary' ? '월급 (기본급)' : '기본급 (월, 선택)';
   document.querySelectorAll('#payModal .pe-scope').forEach(b => { b.parentElement.style.display = P.type === 'salary' ? 'none' : ''; if (b.parentElement.previousElementSibling) b.parentElement.previousElementSibling.style.display = P.type === 'salary' ? 'none' : ''; });
+  document.querySelectorAll('#payModal .pe-dd').forEach(b => b.classList.toggle('on', b.dataset.v === P.ded.mode));
+  document.querySelectorAll('#payModal .pe-dsub').forEach(f => { f.style.display = f.dataset.for === P.ded.mode ? '' : 'none'; });
+  document.querySelectorAll('#payModal [data-for-ins]').forEach(f => { f.style.display = P.ded.mode === 'ins' ? '' : 'none'; });
   const rl = document.getElementById('pe-rate-l'); if (rl) rl.textContent = P.type === 'count' ? '출고 1건당 (원)' : P.scope === 'own' ? '기존 거래처 단가 (원/y)' : '출고 1y당 (원)';
 }
 async function payEditSave() {
   const P = window._pe; const num = id => { const el = document.getElementById(id); const t = el ? String(el.value).replace(/[,\s원%y]/g, '') : ''; if (t === '') return 0; const n = parseFloat(t); return isNaN(n) || n < 0 ? NaN : n; };
   const name = document.getElementById('pe-name').value.trim(); if (!name) { showToast('이름을 입력해 주세요'); return; }
-  const plan = { type: P.type, scope: P.scope, basis: P.basis, base: num('pe-base'), rate: num('pe-rate'), newRate: num('pe-newrate'), newMonths: num('pe-newm') || 12, pct: num('pe-pct'), bonusMin: num('pe-bmin'), bonusAmt: num('pe-bamt'), extraName: (document.getElementById('pe-xname').value || '').trim(), extraAmt: num('pe-xamt'), taxPct: num('pe-tax') };
-  if (Object.values(plan).some(x => typeof x === 'number' && isNaN(x)) || plan.taxPct > 100) { showToast('숫자 칸을 확인해 주세요'); return; }
+  const plan = { type: P.type, scope: P.scope, basis: P.basis, base: num('pe-base'), rate: num('pe-rate'), newRate: num('pe-newrate'), newMonths: num('pe-newm') || 12, pct: num('pe-pct'), bonusMin: num('pe-bmin'), bonusAmt: num('pe-bamt'), extraName: (document.getElementById('pe-xname').value || '').trim(), extraAmt: num('pe-xamt'), taxPct: 0};
+  if (Object.values(plan).some(x => typeof x === 'number' && isNaN(x))) { showToast('숫자 칸을 확인해 주세요'); return; }
+  const dm = P.ded.mode, dpct = dm === 'pct' ? num('pe-tax') : 0;
+  if (dm === 'pct' && !(dpct > 0 && dpct < 100)) { showToast('공제 비율을 확인해 주세요 (예: 15.4)'); return; }
+  const ded = { mode: dm, ...(dm === 'ins' ? { deps: +((document.getElementById('pe-deps') || {}).value || 1), meal: !!(document.getElementById('pe-meal') || {}).checked } : {}), ...(dm === 'pct' ? { pct: dpct } : {}) };
   if (!plan.newRate) plan.newRate = plan.rate;
   if ((P.type === 'yard' || P.type === 'count') && !(plan.rate > 0)) { showToast('단가를 입력해 주세요'); return; }
   if ((P.type === 'salesPct' || P.type === 'profitPct') && !(plan.pct > 0)) { showToast('비율을 입력해 주세요'); return; }
@@ -19326,8 +19393,8 @@ async function payEditSave() {
   const start = mkOf('pe-start'), end = mkOf('pe-end');
   if (start && end && end < start) { showToast('근무 기간을 확인해 주세요'); return; }
   const list = JSON.parse(JSON.stringify(payPeople()));
-  if (P.i == null) list.push({ id: 'p' + Date.now().toString(36), name, ...(document.getElementById('pe-ins').checked ? { ins: true } : {}), ...(P.pre && P.pre.uid ? { uid: P.pre.uid } : {}), customers: [], plans: [{ ...plan, from: (P.pre && P.pre.uid) ? payMk(payOffset) : '00.01' }], ...(start ? { start } : {}), ...(end ? { end } : {}) });
-  else { const p = list[P.i]; p.name = name; if (document.getElementById('pe-ins').checked) p.ins = true; else delete p.ins; if (start) p.start = start; else delete p.start; if (end) p.end = end; else delete p.end; const mk = payMk(payOffset); plan.from = (p.plans || []).length ? mk : '00.01'; p.plans = (p.plans || []).filter(x => x.from !== plan.from).concat([plan]); }
+  if (P.i == null) list.push({ id: 'p' + Date.now().toString(36), name, ded, ...(dm === 'ins' ? { ins: true } : {}), ...(P.pre && P.pre.uid ? { uid: P.pre.uid } : {}), customers: [], plans: [{ ...plan, from: (P.pre && P.pre.uid) ? payMk(payOffset) : '00.01' }], ...(start ? { start } : {}), ...(end ? { end } : {}) });
+  else { const p = list[P.i]; p.name = name; p.ded = ded; if (dm === 'ins') p.ins = true; else delete p.ins; if (start) p.start = start; else delete p.start; if (end) p.end = end; else delete p.end; const mk = payMk(payOffset); plan.from = (p.plans || []).length ? mk : '00.01'; p.plans = (p.plans || []).filter(x => x.from !== plan.from).concat([plan]); }
   if (await paySave(list)) { const m = document.getElementById('payModal'); if (m) m.remove(); if (P.i == null && plan.scope === 'own') payPickOpen = list.length - 1; render(); showToast(P.i == null ? `${name} 추가 완료` : '급여 · 수당 저장 완료'); }
 }
 async function payDelete(i) {
