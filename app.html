@@ -399,6 +399,17 @@
   .sm-ov .mp-sel.x { border-color: #cfd6dc; color: #9aa2a9; font-weight: 600; }
   #importModal .sv-chips { flex-wrap: wrap; overflow: visible; }
   .pcv-day .m small.vat { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); line-height: 1.1; }
+  .fc-auto { font-size: 10.5px; background: var(--b-info); color: #1c4f86; border-radius: 5px; padding: 1px 6px; margin-left: 4px; font-weight: 700; }
+  .fc-link { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 8px 0; } .fc-link.on { background: #f4f8fb; border: 1px solid #d6e4ee; border-radius: 10px; padding: 10px 12px; color: var(--text); } .fc-link a { color: var(--primary); }
+  .pay-mo { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 7px; margin-bottom: 8px; }
+  .pay-mo button { border: none; background: none; font-size: 11.5px; color: var(--muted); padding: 4px 0 3px; border-radius: 7px; cursor: pointer; font-family: inherit; } .pay-mo button i { display: block; width: 6px; height: 6px; border-radius: 50%; margin: 3px auto 0; }
+  .pay-mo button.b i { background: #c77d1a; } .pay-mo button.on { background: var(--primary); color: #fff; font-weight: 700; } .pay-mo button.on.b i { background: #fff; }
+  .pay-bo { font-size: 12px; color: #a15c1e; font-weight: 700; margin-top: 2px; } .pay-li.bo { color: #a15c1e; font-weight: 700; } .pay-acts button.bo { background: var(--b-info); color: #1c4f86; }
+  .pb-sec { font-size: 13.5px; font-weight: 800; margin: 12px 0 6px; } .pb-sec small { font-weight: 500; color: var(--muted); font-size: 11.5px; }
+  .pb-row { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; } .pb-row > div { flex: 1; min-width: 0; } .pb-row b { display: block; font-size: 13.5px; } .pb-row small { font-size: 11.5px; color: var(--muted); }
+  .pb-row em { font-style: normal; font-weight: 800; font-size: 13px; white-space: nowrap; } .pb-row button { border: none; background: #f1f1f1; border-radius: 7px; width: 28px; height: 28px; color: #888; cursor: pointer; }
+  .pb-add { background: #f7f8fa; border-radius: 10px; padding: 9px; } .pb-add input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; margin-bottom: 6px; font-family: inherit; }
+  .pb-mo { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 6px; } .pb-mo button { border: 1px solid #d9dee3; background: #fff; border-radius: 8px; padding: 6px 0; font-size: 12px; color: #555; cursor: pointer; font-family: inherit; } .pb-mo button.on { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; }
   .mp-vl { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
   .mp-vr { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--border); } .mp-vr:last-child { border-bottom: none; }
   .mp-vr b { display: block; font-size: 13px; } .mp-vr s { text-decoration: none; display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2804,7 +2815,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-u"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-v"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3294,7 +3305,7 @@ function openPermModal() {
     <div class="pm-desc">${pre ? esc(PERM_PRESETS[pre].desc) : '직접 고른 설정'}</div>
     <div class="pm-tbl"><div class="pm-th"><span>영역</span><span>매니저</span><span>직원</span></div>
     ${PERM_AREAS.map(a => `<div class="pm-tr"><div><b>${esc(a.name)}</b>${a.sub ? `<small>${esc(a.sub)}</small>` : ''}</div>${sw('mgr', a)}${sw('stf', a)}</div>`).join('')}</div>
-    <div class="pm-lock">🔒 항상 대표만: 직원 관리 · 권한 설정 · 기능 설정 · 변경 기록 · 가게 정보 · 직원 수당 · 가공비 · 발주처 · 운임 정산</div>
+    <div class="pm-lock">🔒 항상 대표만: 직원 관리 · 권한 설정 · 기능 설정 · 변경 기록 · 가게 정보 · 직원 급여 · 가공비 · 발주처 · 운임 정산</div>
     <div class="rx-acts"><button type="button" class="ui-btn ui-btn-main" onclick="document.getElementById('permModal').remove()">닫기</button></div></div>`;
 }
 async function permToggle(side, k, on) {
@@ -3452,12 +3463,12 @@ function settingsSections() {
   ]);
   sec('가게', [
     own && ['가', '가게 정보', '상호·주소·계좌·명세서 로고', '', 'openBizInfoModal()'],
-    own && ['기', '기능 켜기/끄기', '해외 발주·운임·가공비·직원 수당', '', 'openFeatureModal()'],
+    own && ['기', '기능 켜기/끄기', '해외 발주·운임·가공비·직원 급여', '', 'openFeatureModal()'],
   ]);
   sec('직원·권한', [
     own && ['직', '직원 관리', '초대·이름·사용 중지', '', 'openStaffModal()'],
     own && ['권', '권한 설정', '매니저·직원이 볼 수 있는 영역', preset, 'openPermModal()'],
-    own && featureOn('payroll') && ['수', '직원 수당', '수당 기준·월별 계산', '', go('sales', 'showPayView()')],
+    own && featureOn('payroll') && ['급', '직원 급여', '월급 · 수당 · 보너스 · 고정비 연결', '', go('sales', 'showPayView()')],
   ]);
   sec('거래 기준', [
     can('cost') && ['환', '환율·야드 환산·운임', '', rate ? `${rate}원/위안` : '미설정', 'openRateModal()'],
@@ -6186,7 +6197,7 @@ const FEATURES = [
   { k: 'freight', name: '운임 정산', desc: '해상운임 청구서가 오면 그 배 원단의 운임을 실제 금액으로 바꿉니다', need: 'overseas' },
   { k: 'cutPrice', name: '절·컷 단가', desc: '같은 품번이라도 컷으로 사면 단가가 다를 때. 발주·입고에서 절/컷을 고릅니다' },
   { k: 'process', name: '가공비 (기모·워싱 등)', desc: '가공처·단가·로스율을 관리하고 컬러별로 가공비를 원가에 더합니다' },
-  { k: 'payroll', name: '직원 수당', desc: '영업 담당 거래처나 가게 전체 출고량 기준으로 직원마다 수당을 계산합니다 (리포트 메뉴)' },
+  { k: 'payroll', name: '직원 급여', desc: '직원마다 월급 · 영업 수당 · 보너스(명절 · 연말 등)를 달마다 계산하고, 고정비에 자동으로 넣습니다 (리포트 메뉴)' },
   { k: 'warehouse', name: '창고 출고 화면', desc: '창고 직원이 휴대폰 숫자판으로 자른 야드를 보내면, 매장에서 출고 창이 채워진 채로 열립니다. 재고 탭 「📦 창고 출고」' }
 ];
 function featureOn(k) {
@@ -6992,7 +7003,7 @@ function clDescribe(docId, added, removed, changed) {
   if (more > 0) lines.push(`${label} 외 ${more}건`);
   return lines;
 }
-const CL_SETTING = { procs: '가공 보내기', gsHidden: '시작하기 숨김', payPeople: '직원 수당', perms: '권한 설정', costMgr: '매니저 원가 보기', invDeleted: '재고 삭제 표시', catDesign: '홍보 이미지 디자인', shareLinks: '거래처 링크', shareGroups: '거래처 묶음', shareMsg: '보내기 문구', fabricInfo: '원단 정보', reqOff: '고객 페이지 요청 버튼', rate: '환율(위안)', yard: '야드환산', ship: '예상 운임', fx: '외화 환율', fxFeePct: '송금 수수료', suppliers: '발주처', processes: '가공비', processingTypes: '가공비', colorProcess: '컬러별 가공', features: '기능 설정', freightBatches: '운임 정산', bizName: '가게 정보', bizOwner: '가게 정보', bizNumber: '가게 정보', bizAddress: '가게 정보' };
+const CL_SETTING = { procs: '가공 보내기', gsHidden: '시작하기 숨김', payPeople: '직원 급여', perms: '권한 설정', costMgr: '매니저 원가 보기', invDeleted: '재고 삭제 표시', catDesign: '홍보 이미지 디자인', shareLinks: '거래처 링크', shareGroups: '거래처 묶음', shareMsg: '보내기 문구', fabricInfo: '원단 정보', reqOff: '고객 페이지 요청 버튼', rate: '환율(위안)', yard: '야드환산', ship: '예상 운임', fx: '외화 환율', fxFeePct: '송금 수수료', suppliers: '발주처', processes: '가공비', processingTypes: '가공비', colorProcess: '컬러별 가공', features: '기능 설정', freightBatches: '운임 정산', bizName: '가게 정보', bizOwner: '가게 정보', bizNumber: '가게 정보', bizAddress: '가게 정보' };
 function clDiffSettings(b, a) {
   const keys = new Set([...Object.keys(b || {}), ...Object.keys(a || {})]); const out = new Set(); const lines = [];
   for (const k of keys) {
@@ -7553,7 +7564,7 @@ function getTodaySummary() {
 // deductAmount는 부가세까지 합친 총액(미수금·원장·명세서 차감용). 부가세 없는 기록/예전 기록은 둘이 같음.
 function rdQtyText(e) { return e.amountOnly ? (e.item === '금액 공제' ? '' : '금액 공제') : `${Math.abs(e.amount)}${e.unit || 'y'}`; } // 반품·불량 수량 표시 (금액으로 뺀 불량은 수량 없음)
 function returnSupplyOf(e) { return e.deductSupply != null ? e.deductSupply : (e.deductAmount || 0); }
-function returnProfitImpact(e) { // 반품·불량이 순이익에서 빠지는 금액 (매출 화면·리포트 같은 기준, 직원 수당 계산과는 무관)
+function returnProfitImpact(e) { // 반품·불량이 순이익에서 빠지는 금액 (매출 화면·리포트 같은 기준, 직원 급여 계산과는 무관)
   if (!(e.isReturn || e.isDefect) || e.deductAmount == null) return 0;
   const sup = returnSupplyOf(e);
   if (e.isDefect) return -sup; // 불량 공제: 돈만 깎아 줌 → 깎아 준 공급가 전부
@@ -18357,7 +18368,7 @@ function renderReportMenuView() {
     ['연간 리포트', '올해 전체 매출·순이익 흐름', showYearlyReport],
     ['회계장부 (고정비)', '직원 월급, 임대료 등 고정비 관리 (달마다 따로 저장)', () => openFixedCostModal(monthKeyFromOffset(0))],
   ];
-  if (featureOn('payroll') && isOwner()) items.push(['직원 수당', '영업 담당 거래처·가게 전체 출고량·매출·순이익 기준 수당 (직원마다 다르게)', showPayView]);
+  if (featureOn('payroll') && isOwner()) items.push(['직원 급여', '월급 · 영업 수당 · 보너스 · 고정비 자동 연결 (직원마다 다르게)', showPayView]);
   for (const [title, desc, fn] of items) {
     const card = document.createElement('div');
     card.style.cssText = 'background:#fff; border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:10px; cursor:pointer;';
@@ -18579,10 +18590,11 @@ async function renderRepCommView() {
   detailBox.innerHTML = `<div style="font-weight:700; font-size:14px; margin-bottom:6px;">거래처별</div>` + (rows.length ? rows.map(([c, v]) => `<div style="display:flex; justify-content:space-between; font-size:14px; padding:6px 0; border-bottom:1px dashed var(--border);"><span>${esc(c)}${v.isNew ? ' <b style="color:#1a7a4a; font-size:12px;">신규</b>' : ''}</span><span>${ky(v.y)}마</span></div>`).join('') : `<div style="font-size:13px; color:var(--muted);">이 달에 담당 거래처 출고가 없습니다</div>`);
   list.appendChild(detailBox);
 }
-// ================= 직원 수당 (영업 담당 거래처 · 가게 전체 출고량 · 고정 수당) =================
+// ================= 직원 급여 (영업 담당 거래처 · 가게 전체 출고량 · 고정 수당) =================
 // settings.payPeople = [{ id, name, customers: [{name, isNew, since}], plans: [{ from:'YY.MM', type, scope:'own'|'all', base, rate, newRate, newMonths, pct, basis:'paid'|'ship', bonusMin, bonusAmt, extraName, extraAmt, taxPct }] }]
 // 방식을 바꾸면 "그 달부터" 새 조건 (지난달 정산은 그대로). 예전 백야 영업사원 수당(settings.salesRep)은 그대로 이어받음
 const PAY_TYPES = {
+  salary: { name: '월급만', desc: '기본급 + 보너스 (매니저 · 창고 등)' },
   none: { name: '실적만 보기', desc: '수당 계산 없음' },
   yard: { name: '야드당', desc: '출고 야드 × 단가' },
   salesPct: { name: '매출의 %', desc: '공급가 기준' },
@@ -18605,13 +18617,51 @@ async function paySave(list) {
   if (await persistSettings() === false) { settings = before; showToast('저장하지 못했습니다 (인터넷 연결을 확인해 주세요)'); return false; }
   return true;
 }
-function payCompute(person, plan, entries) {
-  const own = plan.scope !== 'all';
+// ----- 보너스: 정기(매년 고른 달) · 이번 달만 / 금액 또는 기본급의 % -----
+function payMonthOf(mk) { return Number(String(mk).split('.')[1]) || 0; }
+function payPrevMk(mk) { const [y, m] = String(mk).split('.').map(Number); const t = new Date(2000 + y, m - 2, 1); return `${String(t.getFullYear()).slice(2)}.${String(t.getMonth() + 1).padStart(2, '0')}`; }
+function payActive(person, mk) { return (!person.start || String(mk) >= person.start) && (!person.end || String(mk) <= person.end); } // 입사한 달 - 그만둔 달
+function payBonusAmt(b, base) { return b.kind === 'pct' ? Math.round((base || 0) * (Number(b.pct) || 0) / 100) : Math.round(Number(b.amt) || 0); }
+function payBonusesFor(person, mk, base) {
+  const out = [], mo = payMonthOf(mk);
+  for (const b of (person.bonuses || [])) {
+    if (String(b.from || '00.01') > mk || (b.until && String(b.until) < mk) || !(b.months || []).includes(mo)) continue;
+    out.push({ label: `${b.name || '보너스'} (매년 ${b.months.slice().sort((x, y) => x - y).join('·')}월${b.kind === 'pct' ? ` · 기본급 ${b.pct}%` : ''})`, amt: payBonusAmt(b, base) });
+  }
+  for (const b of ((person.oneOff || {})[mk] || [])) out.push({ label: `${b.name || '보너스'} (이번 달만${b.kind === 'pct' ? ` · 기본급 ${b.pct}%` : ''})`, amt: payBonusAmt(b, base) });
+  return out.filter(b => b.amt > 0);
+}
+function payBonusMonths(people, year2) { // 그 해에 보너스가 있는 달 (맨 위 12칸 점)
+  const set = new Set();
+  for (const p of people) for (let m = 1; m <= 12; m++) { const mk = `${year2}.${String(m).padStart(2, '0')}`; if (!payActive(p, mk)) continue; const pl = payPlanFor(p, mk); if (pl && pl.type !== 'none' && payBonusesFor(p, mk, pl.base || 0).length) set.add(m); }
+  return set;
+}
+// 고정비 「직원 급여」 자동 줄: 그 달 직원마다 기본급 + 영업 수당 + 보너스 (세전). 보관함 기록은 불러온 만큼
+let _payTotCache = { st: null, n: -1, a: -1, m: new Map() };
+function payMonthTotal(mk) {
+  if (_payTotCache.st !== settings || _payTotCache.n !== shipmentLog.length || _payTotCache.a !== shipmentLogArchivedCache.length) _payTotCache = { st: settings, n: shipmentLog.length, a: shipmentLogArchivedCache.length, m: new Map() };
+  if (_payTotCache.m.has(mk)) return _payTotCache.m.get(mk);
+  const people = payPeople().filter(p => payActive(p, mk));
+  let entries = null; const T = { total: 0, base: 0, comm: 0, bonus: 0, n: 0 };
+  for (const p of people) {
+    const plan = payPlanFor(p, mk); if (!plan || plan.type === 'none') continue;
+    if (!entries && plan.type !== 'salary') entries = withFullArchiveMerged(() => shipmentLog.filter(e => String(e.date).slice(0, 5) === mk && !e.isReturn && !e.isDefect && !e.manualClose && !e.isFee && !e.isSample && e.item !== '이월 미수금' && e.yardsShipped > 0).map(e => ({ ...e })));
+    if (entries && plan.type !== 'salary' && !entries._done) { computeProfitFieldsForEntries(entries); entries._done = true; }
+    const R = payCompute(p, plan, entries || [], mk);
+    T.total += R.gross; T.base += R.base; T.bonus += R.bonusSum; T.comm += R.gross - R.base - R.bonusSum; T.n++;
+  }
+  for (const k of ['total', 'base', 'comm', 'bonus']) T[k] = Math.round(T[k]);
+  _payTotCache.m.set(mk, T); return T;
+}
+function payToFixedOn(mk) { return featureOn('payroll') && !!settings.payToFixedFrom && String(mk) >= settings.payToFixedFrom; }
+function payCompute(person, plan, entries, mk) {
+  const own = plan.scope !== 'all' && plan.type !== 'salary';
   const custMap = new Map((person.customers || []).map(c => [c.name, c]));
   const r = { y: 0, paidY: 0, exY: 0, newY: 0, exPaidY: 0, newPaidY: 0, sales: 0, paidSales: 0, profit: 0, paidProfit: 0, cnt: 0, paidCnt: 0, perCust: new Map() };
   for (const e of entries) {
     const cn = String(e.customer || '').trim(); const c = custMap.get(cn);
     if (own && !c) continue;
+    if (plan.type === 'salary') continue; // 월급만: 실적 계산 없음
     const due = (e.saleAmount || 0) - (e.discount || 0);
     const paidRatio = due > 0 ? Math.min(1, getPaidAmount(e) / due) : 0;
     const isNew = own && !!c && !!c.isNew && !!c.since && String(e.date) >= String(c.since) && repMonthsBetween(c.since, e.date) < (plan.newMonths || 12);
@@ -18636,12 +18686,15 @@ function payCompute(person, plan, entries) {
   if (plan.bonusMin > 0 && plan.bonusAmt > 0) { const hit = r.y >= plan.bonusMin; lines.push({ label: `목표 보너스 (${ky(plan.bonusMin)}y 이상${hit ? ' 달성' : ` · 지금 ${ky(r.y)}y`})`, full: hit ? plan.bonusAmt : 0, got: hit ? plan.bonusAmt : 0 }); }
   if (plan.extraAmt > 0) lines.push({ label: plan.extraName || '고정 수당', full: plan.extraAmt, got: plan.extraAmt });
   const base = plan.type === 'none' ? 0 : (plan.base || 0);
+  const bonus = plan.type === 'none' || !mk ? [] : payBonusesFor(person, mk, base); // 그 달 보너스 (정기 · 이번 달만)
+  for (const b of bonus) lines.push({ label: b.label, full: b.amt, got: b.amt, bonus: true });
   const comm = lines.reduce((s, l) => s + l.got, 0), commFull = lines.reduce((s, l) => s + l.full, 0);
   const gross = plan.type === 'none' ? 0 : base + comm;
-  return { r, lines, base, gross, net: gross * (1 - (plan.taxPct || 0) / 100), pending: plan.type === 'none' ? 0 : Math.max(0, commFull - comm) };
+  const bonusSum = bonus.reduce((a, b) => a + b.amt, 0);
+  return { r, lines, base, gross, bonusSum, comm: comm - bonusSum, net: gross * (1 - (plan.taxPct || 0) / 100), pending: plan.type === 'none' ? 0 : Math.max(0, commFull - comm) };
 }
 function showPayView() {
-  if (!isOwner()) { showToast('직원 수당은 대표님만 볼 수 있습니다'); return; }
+  if (!isOwner()) { showToast('직원 급여는 대표님만 볼 수 있습니다'); return; }
   rpM = 0; payPickOpen = null; paySearch = ''; showReportHub('pay');
 }
 async function payMonthEntries(mk) {
@@ -18666,30 +18719,86 @@ async function renderPayView() {
   if (!archiveOk) list.insertAdjacentHTML('beforeend', '<div class="pay-warn">⚠️ 보관함을 불러오지 못해 이 달 일부 기록이 빠졌을 수 있습니다</div>');
   const won = v => `${Math.round(v).toLocaleString()}원`;
   const assigned = new Set();
+  { // 맨 위: 1-12월 (보너스 있는 달 점) + 이 달 급여 합계
+    const y2 = mk.slice(0, 2), bm = payBonusMonths(people, y2), cm = payMonthOf(mk);
+    let tot = 0, bon = 0, n = 0; const bl = [];
+    people.forEach(p => { if (!payActive(p, mk)) return; const pl = payPlanFor(p, mk); if (!pl || pl.type === 'none') return; const R0 = payCompute(p, pl, entries, mk); tot += R0.gross; bon += R0.bonusSum; n++; R0.lines.filter(l => l.bonus).forEach(l => bl.push(l.label.replace(/\s*\(.*$/, ''))); });
+    list.insertAdjacentHTML('beforeend', `<div class="pay-mo">${Array.from({ length: 12 }, (_, k) => k + 1).map(m => `<button type="button" class="${m === cm ? 'on' : ''}${bm.has(m) ? ' b' : ''}" onclick="rpM += ${m - cm}; rpSync(); render()">${m}<i></i></button>`).join('')}</div>
+      ${n ? `<div class="pay-card pay-tot"><div class="pay-sub">${monthKeyLabel(mk)} 급여 합계 · ${n}명 (세전)</div><div class="pay-big" style="font-size:22px;">${won(tot)}</div>${bon > 0 ? `<div class="pay-bo">보너스 있는 달 · ${esc([...new Set(bl)].join(' · '))} +${won(bon)}</div>` : ''}</div>` : ''}`);
+  }
   people.forEach((p, i) => {
     const plan = payPlanFor(p, mk); if (!plan) return;
-    if (plan.scope !== 'all') for (const c of (p.customers || [])) assigned.add(c.name);
-    const R = payCompute(p, plan, entries);
+    if (!payActive(p, mk)) { list.insertAdjacentHTML('beforeend', `<div class="pay-card" style="opacity:.6;"><div class="pay-head"><div><div class="pay-name">${esc(p.name)}</div><div class="pay-sub">${p.start && mk < p.start ? `${monthKeyLabel(p.start)} 입사` : `${monthKeyLabel(p.end)}까지 근무`}</div></div></div><div class="pay-acts"><button onclick="payEdit(${i})">급여 · 수당</button></div></div>`); return; }
+    if (plan.scope !== 'all' && plan.type !== 'salary') for (const c of (p.customers || [])) assigned.add(c.name);
+    const R = payCompute(p, plan, entries, mk);
     const T = PAY_TYPES[plan.type] || PAY_TYPES.none;
-    const cond = `${T.name}${plan.type === 'none' ? '' : plan.type === 'yard' || plan.type === 'count' ? '' : ` ${plan.pct}%`} · ${plan.scope === 'all' ? '가게 전체' : `담당 ${(p.customers || []).length}곳${(p.customers || []).some(c => c.isNew) ? ` (신규 ${(p.customers || []).filter(c => c.isNew).length})` : ''}`}${plan.basis === 'ship' ? ' · 출고 기준' : ''}`;
+    const cond = plan.type === 'salary' ? T.name : `${T.name}${plan.type === 'none' ? '' : plan.type === 'yard' || plan.type === 'count' ? '' : ` ${plan.pct}%`} · ${plan.scope === 'all' ? '가게 전체' : `담당 ${(p.customers || []).length}곳${(p.customers || []).some(c => c.isNew) ? ` (신규 ${(p.customers || []).filter(c => c.isNew).length})` : ''}`}${plan.basis === 'ship' ? ' · 출고 기준' : ''}`;
     const rows = plan.type === 'none'
       ? `<div class="pay-li"><span>출고</span><span>${Math.round(R.r.y).toLocaleString()}y · ${R.r.cnt}건</span></div><div class="pay-li"><span>매출 (공급가)</span><span>${won(R.r.sales)}</span></div>`
-      : `${R.base ? `<div class="pay-li"><span>기본급</span><span>${won(R.base)}</span></div>` : ''}${R.lines.map(l => `<div class="pay-li"><span>${esc(l.label)}</span><span>${won(l.got)}</span></div>`).join('')}
+      : `${R.base ? `<div class="pay-li"><span>기본급</span><span>${won(R.base)}</span></div>` : ''}${R.lines.map(l => `<div class="pay-li${l.bonus ? ' bo' : ''}"><span>${esc(l.label)}</span><span>${l.bonus ? '+' : ''}${won(l.got)}</span></div>`).join('')}
          ${plan.taxPct > 0 ? `<div class="pay-li"><span>공제 (${plan.taxPct}%)</span><span>- ${won(R.gross * plan.taxPct / 100)}</span></div>` : ''}
          ${R.pending > 0.5 ? `<div class="pay-li pend"><span>입금 대기 수당 (입금되면 이 달에 반영)</span><span>${won(R.pending)}</span></div>` : ''}`;
     const card = document.createElement('div'); card.className = 'pay-card';
     card.innerHTML = `<div class="pay-head"><div><div class="pay-name">${esc(p.name)}</div><div class="pay-sub">${esc(cond)}</div></div>${plan.type === 'none' ? '' : `<div style="text-align:right"><div class="pay-big">${won(plan.taxPct > 0 ? R.net : R.gross)}</div><div class="pay-sub">${plan.taxPct > 0 ? `세전 ${won(R.gross)}` : '세전'}</div></div>`}</div>
       ${rows}
-      <div class="pay-acts"><button onclick="payEdit(${i})">수당 방식</button>${plan.scope !== 'all' ? `<button onclick="payPickOpen = payPickOpen === ${i} ? null : ${i}; paySearch=''; render()">담당 거래처 ${(p.customers || []).length}곳 ${payPickOpen === i ? '▲' : '▼'}</button>` : ''}</div>`;
+      <div class="pay-acts"><button onclick="payEdit(${i})">급여 · 수당</button>${plan.type !== 'none' ? `<button class="bo" onclick="payBonusOpen(${i})">보너스</button>` : ''}${plan.scope !== 'all' && plan.type !== 'salary' ? `<button onclick="payPickOpen = payPickOpen === ${i} ? null : ${i}; paySearch=''; render()">담당 거래처 ${(p.customers || []).length}곳 ${payPickOpen === i ? '▲' : '▼'}</button>` : ''}</div>`;
     if (plan.scope !== 'all' && payPickOpen === i) card.appendChild(payPicker(i));
-    if (R.r.perCust.size && plan.scope !== 'all') { const d = document.createElement('div'); d.className = 'pay-cust'; d.innerHTML = [...R.r.perCust.entries()].sort((a, b) => b[1].y - a[1].y).map(([c, v]) => `<div class="pay-li"><span>${esc(c)}${v.isNew ? ' <small class="pay-new">신규</small>' : ''}</span><span>${Math.round(v.y).toLocaleString()}y</span></div>`).join(''); card.appendChild(d); }
+    if (R.r.perCust.size && plan.scope !== 'all' && plan.type !== 'salary') { const d = document.createElement('div'); d.className = 'pay-cust'; d.innerHTML = [...R.r.perCust.entries()].sort((a, b) => b[1].y - a[1].y).map(([c, v]) => `<div class="pay-li"><span>${esc(c)}${v.isNew ? ' <small class="pay-new">신규</small>' : ''}</span><span>${Math.round(v.y).toLocaleString()}y</span></div>`).join(''); card.appendChild(d); }
     list.appendChild(card);
   });
   if (assigned.size) { // 담당 없는 거래처 (가게 직거래) 실적
     let y = 0, sales = 0, n = 0; for (const e of entries) { if (assigned.has(String(e.customer || '').trim())) continue; y += e.yardsShipped || 0; sales += (e.supplyAmount != null ? e.supplyAmount : (e.saleAmount || 0)) - (e.discount || 0); n++; }
     list.insertAdjacentHTML('beforeend', `<div class="pay-card"><div class="pay-head"><div><div class="pay-name">담당 없음</div><div class="pay-sub">가게 직거래 · 실적만</div></div><div style="text-align:right;font-size:13px;">매출 ${won(sales)}<br>${Math.round(y).toLocaleString()}y · ${n}건</div></div></div>`);
   }
-  list.insertAdjacentHTML('beforeend', `<button class="pay-add" onclick="payEdit(null)">+ 직원 추가</button><div class="pay-sub" style="margin:6px 4px 14px;">반품·불량·샘플·추가금은 제외합니다. 수당 방식을 바꾸면 그 달부터 적용되고 지난달 정산은 그대로 남습니다.</div>`);
+  list.insertAdjacentHTML('beforeend', `<button class="pay-add" onclick="payEdit(null)">+ 직원 추가</button><div class="pay-sub" style="margin:6px 4px 14px;">반품·불량·샘플·추가금은 제외합니다. 급여 · 수당 · 정기 보너스를 바꾸면 그 달부터 적용되고 지난달 정산은 그대로 남습니다.${payToFixedOn(mk) ? ' 이 합계는 리포트 고정비의 「직원 급여」로 자동으로 들어갑니다.' : ''}</div>`);
+}
+// ----- 보너스 창 -----
+function payBonusOpen(i) {
+  window._pb = window._pb && window._pb.i === i ? window._pb : { i, kind: 'amt', okind: 'amt', months: [] };
+  let ov = document.getElementById('payBonusModal');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'payBonusModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) { ov.remove(); window._pb = null; } }); }
+  const p = payPeople()[i]; if (!p) return; const mk = payMk(payOffset), plan = payPlanFor(p, mk) || {}, base = plan.base || 0, B = window._pb;
+  const amtTxt = b => b.kind === 'pct' ? `기본급 ${b.pct}% = ${payBonusAmt(b, base).toLocaleString()}원` : `${Math.round(b.amt).toLocaleString()}원`;
+  const rec = (p.bonuses || []).map((b, k) => ({ b, k })).filter(x => String(x.b.from || '00.01') <= mk && !(x.b.until && String(x.b.until) < mk));
+  const one = (p.oneOff || {})[mk] || [];
+  const kindSeg = (key) => `<div class="rx-types" style="margin-bottom:6px;"><button type="button" class="rx-type${B[key] === 'amt' ? ' on' : ''}" onclick="payBonusKeep(); _pb.${key}='amt'; payBonusOpen(${i})">금액</button><button type="button" class="rx-type${B[key] === 'pct' ? ' on' : ''}" onclick="payBonusKeep(); _pb.${key}='pct'; payBonusOpen(${i})">기본급의 %</button></div>`;
+  ov.innerHTML = `<div class="sm-box rx-box"><div class="rx-top"><h3>${esc(p.name)} 보너스</h3><button type="button" class="rx-close" onclick="document.getElementById('payBonusModal').remove(); _pb = null;">✕</button></div>
+    <div class="pb-sec">정기 보너스 <small>· 매년 고른 달에 자동</small></div>
+    ${rec.length ? rec.map(({ b, k }) => `<div class="pb-row"><div><b>${esc(b.name || '보너스')}</b><small>매년 ${b.months.slice().sort((x, y) => x - y).join('·')}월</small></div><em>${amtTxt(b)}</em><button type="button" onclick="payBonusDel(${i}, ${k})">✕</button></div>`).join('') : '<div class="pay-sub" style="margin:2px 0 6px;">아직 없습니다</div>'}
+    <div class="pb-add"><input id="pb-name" placeholder="이름 (예: 설 보너스 · 추석 보너스 · 연말 보너스)">
+      <div class="pb-mo">${Array.from({ length: 12 }, (_, k) => k + 1).map(m => `<button type="button" class="${B.months.includes(m) ? 'on' : ''}" onclick="payBonusKeep(); _pb.months = _pb.months.includes(${m}) ? _pb.months.filter(x => x !== ${m}) : _pb.months.concat(${m}); payBonusOpen(${i})">${m}월</button>`).join('')}</div>
+      ${kindSeg('kind')}<input id="pb-val" inputmode="decimal" placeholder="${B.kind === 'pct' ? `% (기본급 ${base.toLocaleString()}원 기준)` : '금액 (원)'}">
+      <button type="button" class="ui-btn ui-btn-sub" style="width:100%;margin-top:6px;" onclick="payBonusAdd(${i}, 'rec')">+ 정기 보너스 추가</button></div>
+    <div class="pb-sec">이번 달만 · ${monthKeyLabel(mk)}</div>
+    ${one.length ? one.map((b, k) => `<div class="pb-row"><div><b>${esc(b.name || '보너스')}</b><small>${monthKeyLabel(mk)}에만</small></div><em>${amtTxt(b)}</em><button type="button" onclick="payBonusDelOne(${i}, ${k})">✕</button></div>`).join('') : ''}
+    <div class="pb-add"><input id="pb-oname" placeholder="이름 (예: 성과 보너스)">${kindSeg('okind')}<input id="pb-oval" inputmode="decimal" placeholder="${B.okind === 'pct' ? `% (기본급 ${base.toLocaleString()}원 기준)` : '금액 (원)'}">
+      <button type="button" class="ui-btn ui-btn-sub" style="width:100%;margin-top:6px;" onclick="payBonusAdd(${i}, 'one')">+ ${payMonthOf(mk)}월 보너스 추가</button></div>
+    <div class="pay-sub" style="margin-top:10px;line-height:1.6;">「기본급의 %」는 그 달 기본급으로 계산합니다. 정기 보너스를 지우거나 바꿔도 지난달 급여는 그대로입니다.${payToFixedOn(mk) ? ' 보너스는 리포트 고정비 「직원 급여」에도 그 달만 더해집니다.' : ''}</div>
+    <div class="rx-acts"><button type="button" class="ui-btn ui-btn-main" onclick="document.getElementById('payBonusModal').remove(); _pb = null; render()">닫기</button></div></div>`;
+  for (const [id, k] of [['pb-name', 'name'], ['pb-val', 'val'], ['pb-oname', 'oname'], ['pb-oval', 'oval']]) if (B[k]) document.getElementById(id).value = B[k]; // 달 · 방식을 바꿔도 적던 글자 그대로
+}
+function payBonusKeep() { const B = window._pb; if (!B) return; for (const [id, k] of [['pb-name', 'name'], ['pb-val', 'val'], ['pb-oname', 'oname'], ['pb-oval', 'oval']]) { const el = document.getElementById(id); if (el) B[k] = el.value; } }
+async function payBonusAdd(i, which) {
+  const B = window._pb, list = JSON.parse(JSON.stringify(payPeople())), p = list[i]; if (!p) return; const mk = payMk(payOffset);
+  const rec = which === 'rec', name = (document.getElementById(rec ? 'pb-name' : 'pb-oname').value || '').trim() || '보너스';
+  const v = parseFloat(String(document.getElementById(rec ? 'pb-val' : 'pb-oval').value).replace(/[,\s원%]/g, '')), kind = rec ? B.kind : B.okind;
+  if (!(v > 0) || (kind === 'pct' && v > 1000)) { showToast(kind === 'pct' ? '%를 입력해 주세요' : '금액을 입력해 주세요'); return; }
+  if (rec && !B.months.length) { showToast('보너스가 나가는 달을 골라 주세요'); return; }
+  const b = { name, kind, ...(kind === 'pct' ? { pct: v } : { amt: Math.round(v) }) };
+  if (rec) p.bonuses = (p.bonuses || []).concat([{ id: 'b' + Date.now().toString(36), ...b, months: B.months.slice().sort((x, y) => x - y), from: mk }]);
+  else p.oneOff = { ...(p.oneOff || {}), [mk]: ((p.oneOff || {})[mk] || []).concat([b]) };
+  if (await paySave(list)) { window._pb = { i, kind: B.kind, okind: B.okind, months: [] }; payBonusOpen(i); showToast(`${name} 추가 완료`); }
+}
+async function payBonusDel(i, k) {
+  const list = JSON.parse(JSON.stringify(payPeople())), p = list[i], b = p && (p.bonuses || [])[k]; if (!b) return; const mk = payMk(payOffset);
+  if (!(await uiConfirm(`「${b.name}」을(를) ${monthKeyLabel(mk)}부터 빼시겠습니까?\n지난달까지 나간 보너스는 그대로입니다.`))) return;
+  if (String(b.from || '00.01') >= mk) p.bonuses.splice(k, 1); else b.until = payPrevMk(mk); // 이번 달에 만든 건 지우고, 예전 것은 지난달까지로
+  if (await paySave(list)) payBonusOpen(i);
+}
+async function payBonusDelOne(i, k) {
+  const list = JSON.parse(JSON.stringify(payPeople())), p = list[i]; const mk = payMk(payOffset); const arr = ((p && p.oneOff) || {})[mk]; if (!arr || !arr[k]) return;
+  arr.splice(k, 1); if (!arr.length) delete p.oneOff[mk];
+  if (await paySave(list)) payBonusOpen(i);
 }
 function payPicker(i) {
   const box = document.createElement('div'); box.className = 'pay-pick';
@@ -18736,23 +18845,26 @@ function paySetSince(i, n, v) { v = String(v || '').trim(); if (!/^\d\d\.\d\d\.\
 function payEdit(i) {
   const people = payPeople(); const p = i == null ? null : people[i]; const mk = payMk(payOffset);
   const cur = p ? payPlanFor(p, mk) : null;
-  window._pe = { i, type: cur ? cur.type : 'yard', scope: cur ? (cur.scope || 'own') : 'own', basis: cur ? (cur.basis || 'paid') : 'paid' };
+  window._pe = { i, type: cur ? cur.type : 'salary', scope: cur ? (cur.scope || 'own') : 'own', basis: cur ? (cur.basis || 'paid') : 'paid' };
   let ov = document.getElementById('payModal');
   if (!ov) { ov = document.createElement('div'); ov.id = 'payModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); }
   const v = (k, d) => cur && cur[k] != null && cur[k] !== 0 ? cur[k] : (d == null ? '' : d);
-  ov.innerHTML = `<div class="sm-box rx-box"><div class="rx-top"><h3>${p ? `${esc(p.name)} 수당 방식` : '직원 추가'}</h3><button type="button" class="rx-close" onclick="document.getElementById('payModal').remove()">✕</button></div>
+  ov.innerHTML = `<div class="sm-box rx-box"><div class="rx-top"><h3>${p ? `${esc(p.name)} 급여 · 수당` : '직원 추가'}</h3><button type="button" class="rx-close" onclick="document.getElementById('payModal').remove()">✕</button></div>
     <label class="rx-l">이름</label><input id="pe-name" value="${p ? escAttr(p.name) : ''}" placeholder="예: 김영업, 창고 박○○">
-    <label class="rx-l">수당 방식</label><div class="pe-types">${Object.entries(PAY_TYPES).map(([k, t]) => `<button type="button" class="pe-type${window._pe.type === k ? ' on' : ''}" onclick="_pe.type='${k}'; payEditSync()"><b>${t.name}</b><small>${t.desc}</small></button>`).join('')}</div>
+    <label class="rx-l">급여 방식</label><div class="pe-types">${Object.entries(PAY_TYPES).map(([k, t]) => `<button type="button" class="pe-type${window._pe.type === k ? ' on' : ''}" onclick="_pe.type='${k}'; payEditSync()"><b>${t.name}</b><small>${t.desc}</small></button>`).join('')}</div>
     <label class="rx-l">대상</label><div class="rx-types"><button type="button" class="rx-type pe-scope${window._pe.scope === 'own' ? ' on' : ''}" data-v="own" onclick="_pe.scope='own'; payEditSync()">담당 거래처 (영업)</button><button type="button" class="rx-type pe-scope${window._pe.scope === 'all' ? ' on' : ''}" data-v="all" onclick="_pe.scope='all'; payEditSync()">가게 전체 (창고·배송 등)</button></div>
     <div id="pe-fields">
       <div class="pe-f" data-for="yard count"><label class="rx-l" id="pe-rate-l">단가</label><input id="pe-rate" inputmode="decimal" value="${v('rate')}"></div>
       <div class="pe-f" data-for="yard-own"><label class="rx-l">신규 거래처 단가 (원/y)</label><input id="pe-newrate" inputmode="decimal" value="${v('newRate')}" placeholder="비우면 기존과 같음"><label class="rx-l">신규로 치는 기간 (개월)</label><input id="pe-newm" inputmode="numeric" value="${v('newMonths', 12)}"></div>
       <div class="pe-f" data-for="salesPct profitPct"><label class="rx-l">비율 (%)</label><input id="pe-pct" inputmode="decimal" value="${v('pct')}"></div>
-      <div class="pe-f" data-for="yard salesPct profitPct count"><label class="rx-l">기본급 (월, 선택)</label><input id="pe-base" inputmode="numeric" value="${v('base')}" placeholder="없으면 비움">
+      <div class="pe-f" data-for="salary yard salesPct profitPct count"><label class="rx-l" id="pe-base-l">기본급 (월, 선택)</label><input id="pe-base" inputmode="numeric" value="${v('base')}" placeholder="없으면 비움"></div>
+      <div class="pe-f" data-for="yard salesPct profitPct count">
         <label class="rx-l">계산 기준</label><div class="rx-types"><button type="button" class="rx-type pe-basis${window._pe.basis === 'paid' ? ' on' : ''}" onclick="_pe.basis='paid'; payEditSync()">입금된 것만</button><button type="button" class="rx-type pe-basis${window._pe.basis === 'ship' ? ' on' : ''}" onclick="_pe.basis='ship'; payEditSync()">출고 기준</button></div>
-        <label class="rx-l">목표 보너스 (선택) - 월 출고 y 이상이면</label><div style="display:flex;gap:6px;"><input id="pe-bmin" inputmode="numeric" value="${v('bonusMin')}" placeholder="예: 5000 (y)"><input id="pe-bamt" inputmode="numeric" value="${v('bonusAmt')}" placeholder="보너스 (원)"></div>
+        <label class="rx-l">목표 보너스 (선택) - 월 출고 y 이상이면</label><div style="display:flex;gap:6px;"><input id="pe-bmin" inputmode="numeric" value="${v('bonusMin')}" placeholder="예: 5000 (y)"><input id="pe-bamt" inputmode="numeric" value="${v('bonusAmt')}" placeholder="보너스 (원)"></div></div>
+      <div class="pe-f" data-for="salary yard salesPct profitPct count">
         <label class="rx-l">고정 수당 (선택)</label><div style="display:flex;gap:6px;"><input id="pe-xname" value="${cur ? escAttr(cur.extraName || '') : ''}" placeholder="예: 식대·차량"><input id="pe-xamt" inputmode="numeric" value="${v('extraAmt')}" placeholder="원/월"></div>
         <label class="rx-l">공제율 (%) - 세후 계산 (선택)</label><input id="pe-tax" inputmode="decimal" value="${v('taxPct')}" placeholder="예: 3.3"></div>
+      <label class="rx-l">근무 기간 (선택) - 이 기간 밖의 달엔 급여가 안 잡힘</label><div style="display:flex;gap:6px;align-items:center;"><input id="pe-start" type="month" value="${p && p.start ? '20' + p.start.replace('.', '-') : ''}" style="flex:1;"><span>-</span><input id="pe-end" type="month" value="${p && p.end ? '20' + p.end.replace('.', '-') : ''}" style="flex:1;"></div>
     </div>
     ${p ? `<div class="pay-sub" style="margin-top:10px;">저장하면 <b>${monthKeyLabel(mk)}부터</b> 이 조건으로 계산합니다. 지난달 정산은 그대로입니다.</div>` : ''}
     <div class="rx-acts">${p ? `<button type="button" class="ui-btn ui-btn-sub" style="color:var(--danger);" onclick="payDelete(${i})">삭제</button>` : `<button type="button" class="ui-btn ui-btn-sub" onclick="document.getElementById('payModal').remove()">취소</button>`}<button type="button" class="ui-btn ui-btn-main" onclick="payEditSave()">저장</button></div></div>`;
@@ -18764,6 +18876,8 @@ function payEditSync() {
   document.querySelectorAll('#payModal .pe-scope').forEach(b => b.classList.toggle('on', b.dataset.v === P.scope));
   document.querySelectorAll('#payModal .pe-basis').forEach((b, k) => b.classList.toggle('on', (k === 0 ? 'paid' : 'ship') === P.basis));
   document.querySelectorAll('#payModal .pe-f').forEach(f => { const fr = f.dataset.for.split(' '); f.style.display = fr.includes(P.type) || (fr.includes('yard-own') && P.type === 'yard' && P.scope === 'own') ? '' : 'none'; });
+  const bl = document.getElementById('pe-base-l'); if (bl) bl.textContent = P.type === 'salary' ? '월급 (기본급)' : '기본급 (월, 선택)';
+  document.querySelectorAll('#payModal .pe-scope').forEach(b => { b.parentElement.style.display = P.type === 'salary' ? 'none' : ''; if (b.parentElement.previousElementSibling) b.parentElement.previousElementSibling.style.display = P.type === 'salary' ? 'none' : ''; });
   const rl = document.getElementById('pe-rate-l'); if (rl) rl.textContent = P.type === 'count' ? '출고 1건당 (원)' : P.scope === 'own' ? '기존 거래처 단가 (원/y)' : '출고 1y당 (원)';
 }
 async function payEditSave() {
@@ -18774,14 +18888,18 @@ async function payEditSave() {
   if (!plan.newRate) plan.newRate = plan.rate;
   if ((P.type === 'yard' || P.type === 'count') && !(plan.rate > 0)) { showToast('단가를 입력해 주세요'); return; }
   if ((P.type === 'salesPct' || P.type === 'profitPct') && !(plan.pct > 0)) { showToast('비율을 입력해 주세요'); return; }
+  if (P.type === 'salary' && !(plan.base > 0)) { showToast('월급을 입력해 주세요'); return; }
+  const mkOf = id => { const v = (document.getElementById(id) || {}).value || ''; const m = v.match(/^20(\d\d)-(\d\d)$/); return m ? `${m[1]}.${m[2]}` : ''; };
+  const start = mkOf('pe-start'), end = mkOf('pe-end');
+  if (start && end && end < start) { showToast('근무 기간을 확인해 주세요'); return; }
   const list = JSON.parse(JSON.stringify(payPeople()));
-  if (P.i == null) list.push({ id: 'p' + Date.now().toString(36), name, customers: [], plans: [{ ...plan, from: '00.01' }] });
-  else { const p = list[P.i]; p.name = name; const mk = payMk(payOffset); plan.from = (p.plans || []).length ? mk : '00.01'; p.plans = (p.plans || []).filter(x => x.from !== plan.from).concat([plan]); }
-  if (await paySave(list)) { const m = document.getElementById('payModal'); if (m) m.remove(); if (P.i == null && plan.scope === 'own') payPickOpen = list.length - 1; render(); showToast(P.i == null ? `${name} 추가 완료` : '수당 방식 저장 완료'); }
+  if (P.i == null) list.push({ id: 'p' + Date.now().toString(36), name, customers: [], plans: [{ ...plan, from: '00.01' }], ...(start ? { start } : {}), ...(end ? { end } : {}) });
+  else { const p = list[P.i]; p.name = name; if (start) p.start = start; else delete p.start; if (end) p.end = end; else delete p.end; const mk = payMk(payOffset); plan.from = (p.plans || []).length ? mk : '00.01'; p.plans = (p.plans || []).filter(x => x.from !== plan.from).concat([plan]); }
+  if (await paySave(list)) { const m = document.getElementById('payModal'); if (m) m.remove(); if (P.i == null && plan.scope === 'own') payPickOpen = list.length - 1; render(); showToast(P.i == null ? `${name} 추가 완료` : '급여 · 수당 저장 완료'); }
 }
 async function payDelete(i) {
   const list = JSON.parse(JSON.stringify(payPeople())); const p = list[i]; if (!p) return;
-  if (!(await uiConfirm(`${p.name}을(를) 직원 수당에서 삭제하시겠습니까?\n담당 거래처 지정도 같이 지워집니다. 매출 기록은 그대로입니다.`))) return;
+  if (!(await uiConfirm(`${p.name}을(를) 직원 급여에서 삭제하시겠습니까?\n담당 거래처 지정도 같이 지워집니다. 매출 기록은 그대로입니다.`))) return;
   list.splice(i, 1);
   if (await paySave(list)) { const m = document.getElementById('payModal'); if (m) m.remove(); payPickOpen = null; render(); showToast('삭제 완료'); }
 }
@@ -18820,7 +18938,14 @@ function monthKeyLabel(mk) {
   const [y, m] = String(mk).split('.');
   return `20${y}년 ${parseInt(m)}월`;
 }
-function getFixedCostsForMonth(mk) {
+function getFixedCostsForMonth(mk) { // 리포트용: 적어 둔 고정비 + 「직원 급여」 자동 줄 (켠 달부터)
+  const raw = fcRaw(mk);
+  if (!payToFixedOn(mk)) return raw;
+  let T; try { T = payMonthTotal(mk); } catch (e) { return raw; }
+  if (!(T.total > 0)) return raw;
+  return raw.concat([{ label: '직원 급여', amount: T.total, auto: true, sub: `${T.n}명 · 기본급 ${T.base.toLocaleString()}${T.comm ? ` + 수당 ${T.comm.toLocaleString()}` : ''}${T.bonus ? ` + 보너스 ${T.bonus.toLocaleString()}` : ''}` }]);
+}
+function fcRaw(mk) {
   // 그 달에 따로 저장한 고정비가 있으면 그걸 쓰고, 없으면 "그 달보다 앞선 달 중 가장 최근에 저장한 것"을 이어서 씀 (매달 안 바뀌면 다시 안 적어도 됨).
   // 앞선 저장이 하나도 없으면 예전에 한 번에 저장해둔 고정비(settings.fixedCosts)를 씀 - 그래서 과거 달 숫자는 안 바뀜
   const by = settings.fixedCostsByMonth || {};
@@ -18849,8 +18974,9 @@ function openFixedCostModal(mk) {
     <div style="flex:1; text-align:center; font-size:15px; font-weight:700;">${monthKeyLabel(fixedCostModalMonth)}<div style="font-size:11px; font-weight:400; color:var(--muted);">${hasOwn ? '이 달에 따로 저장된 고정비' : '앞선 달 고정비를 이어서 쓰는 중'}</div></div>
     <button onclick="shiftFixedCostMonth(1)" style="border:none;background:var(--b-sub);color:#555;border-radius:8px;padding:6px 12px;font-size:13px;">▶</button>`;
   // 줄을 누르면 수정·삭제 (작은 글자 링크 대신), 맨 아래 합계
-  listEl.innerHTML = items.length === 0 ? '<div class="empty">아직 등록된 고정비가 없습니다</div>' : items.map((c, i) => `
-    <div class="ex-row" onclick="fcItemOpen(${i})"><span class="t">${esc(c.label)}</span><span class="a">${c.amount.toLocaleString()}원</span></div>`).join('')
+  listEl.innerHTML = (items.length === 0 ? '<div class="empty">아직 등록된 고정비가 없습니다</div>' : items.map((c, i) => c.auto ? `
+    <div class="ex-row" onclick="closeFixedCostModal(); showPayView()"><span class="t">${esc(c.label)} <b class="fc-auto">자동</b><small style="display:block;color:var(--muted);font-size:11px;">${esc(c.sub || '')}</small></span><span class="a">${c.amount.toLocaleString()}원</span></div>` : `
+    <div class="ex-row" onclick="fcItemOpen(${i})"><span class="t">${esc(c.label)}</span><span class="a">${c.amount.toLocaleString()}원</span></div>`).join('')) + fcPayLinkHtml(fixedCostModalMonth)
     + `<div class="ex-row" style="cursor:default;background:none;border-bottom:none;"><span class="t" style="font-weight:700;">월 합계</span><span class="a">${items.reduce((s, c) => s + (Number(c.amount) || 0), 0).toLocaleString()}원</span></div>`;
   document.getElementById('fixed-cost-label').value = '';
   document.getElementById('fixed-cost-amount').value = '';
@@ -18868,7 +18994,7 @@ async function fcAddOpen() {
   await addFixedCost();
 }
 function fcItemOpen(i) {
-  const c = getFixedCostsForMonth(fixedCostModalMonth)[i]; if (!c) return;
+  const c = fcRaw(fixedCostModalMonth)[i]; if (!c) return;
   let ov = document.getElementById('fcItemModal');
   if (!ov) { ov = document.createElement('div'); ov.id = 'fcItemModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', ev => { if (ev.target === ov) ov.remove(); }); }
   ov.innerHTML = `<div class="sm-box rx-box"><div class="rx-top"><h3>${esc(c.label)} · ${Number(c.amount).toLocaleString()}원</h3><button type="button" class="rx-close" onclick="document.getElementById('fcItemModal').remove()">✕</button></div>
@@ -18880,13 +19006,13 @@ async function addFixedCost() {
   const amount = parseFloat(document.getElementById('fixed-cost-amount').value);
   if (!label) { showToast('항목을 적어 주세요'); return; }
   if (!amount || amount <= 0) { showToast('금액을 확인해 주세요'); return; }
-  const items = getFixedCostsForMonth(fixedCostModalMonth).slice();
+  const items = fcRaw(fixedCostModalMonth).slice();
   items.push({ label, amount });
   await saveFixedCostsForMonth(fixedCostModalMonth, items);
   fcRefresh();
 }
 async function editFixedCost(idx) {
-  const items = getFixedCostsForMonth(fixedCostModalMonth).slice();
+  const items = fcRaw(fixedCostModalMonth).slice();
   const cur = items[idx];
   if (!cur) return;
   const _ff = await askForm('고정비 수정', [{ label: '항목 이름', value: cur.label }, { label: `${monthKeyLabel(fixedCostModalMonth)} 월 금액(원)`, value: cur.amount, numeric: true }]);
@@ -18901,9 +19027,9 @@ async function editFixedCost(idx) {
   fcRefresh();
 }
 async function deleteFixedCost(idx) {
-  const _it = getFixedCostsForMonth(fixedCostModalMonth)[idx];
+  const _it = fcRaw(fixedCostModalMonth)[idx];
   if (_it && !(await uiConfirm(`${_it.label} 고정비를 ${monthKeyLabel(fixedCostModalMonth)}부터 삭제하시겠습니까?`))) return;
-  const items = getFixedCostsForMonth(fixedCostModalMonth).slice();
+  const items = fcRaw(fixedCostModalMonth).slice();
   items.splice(idx, 1);
   await saveFixedCostsForMonth(fixedCostModalMonth, items);
   fcRefresh();
@@ -20210,9 +20336,9 @@ function renderUnpaidSummaryList() {
   listEl.innerHTML = (shown.length === 0 ? `<div class="empty">${rows.length === 0 ? '받을 미수금이 없습니다' : '찾는 거래처가 없습니다'}</div>` : `<div class="sv-card">${shown.map(rowHtml).join('')}</div>`) + memoHtml;
 }
 
-// ===== 리포트 (요약 · 거래처 순위 · 품목별 출고 · 고정비 · 직원 수당) - 위쪽 기간(월/연)을 모든 탭이 같이 씀 =====
+// ===== 리포트 (요약 · 거래처 순위 · 품목별 출고 · 고정비 · 직원 급여) - 위쪽 기간(월/연)을 모든 탭이 같이 씀 =====
 let rpMode = 'month', rpM = 0, rpY = 0, rpSort = 'sale', rpItemSearch = '', _rpItemsLoaded = false;
-const RP_TABS = [['summary', '요약'], ['ranking', '거래처 순위'], ['items', '품목별 출고'], ['fixed', '고정비'], ['pay', '직원 수당']];
+const RP_TABS = [['summary', '요약'], ['ranking', '거래처 순위'], ['items', '품목별 출고'], ['fixed', '고정비'], ['pay', '직원 급여']];
 function rpTabOK(t) { if (t === 'summary' || t === 'fixed') return can('report'); if (t === 'pay') return featureOn('payroll') && isOwner(); return can('sales'); }
 function rpTabOf(v) { return { monthlyReport: 'summary', yearlyReport: 'summary', reportMenu: 'summary', customerRanking: 'ranking', itemMonthly: 'items', fixedCost: 'fixed', repComm: 'pay' }[v] || null; }
 function rpSync() { monthlyReportOffset = rpM; customerRankingOffset = rpM; payOffset = rpM; yearlyReportOffset = rpY; }
@@ -20434,9 +20560,35 @@ function renderFixedCostTab() {
   fixedCostModalMonth = P.key;
   const items = getFixedCostsForMonth(P.key), own = !!(settings.fixedCostsByMonth || {})[P.key];
   list.insertAdjacentHTML('beforeend', `<div class="rp-note">${own ? '이 달에 따로 저장한 고정비입니다' : '앞선 달 고정비를 그대로 쓰고 있습니다. 고치면 이 달부터 바뀝니다'}</div>
-    <div class="sv-card">${items.length === 0 ? '<div class="sv-row"><div class="n"><small>아직 등록한 고정비가 없습니다. 직원 월급·임대료처럼 매달 나가는 돈을 넣으면 리포트의 「진짜 순이익」에 반영됩니다</small></div></div>' : items.map((c, i) => `<div class="sv-row" style="cursor:pointer;" onclick="fcItemOpen(${i})"><div class="n"><b style="font-size:14.5px;">${esc(c.label)}</b></div><span class="v">${svN(c.amount)}원</span><span style="color:var(--muted);">›</span></div>`).join('')}
+    <div class="sv-card">${items.length === 0 ? '<div class="sv-row"><div class="n"><small>아직 등록한 고정비가 없습니다. 직원 월급·임대료처럼 매달 나가는 돈을 넣으면 리포트의 「진짜 순이익」에 반영됩니다</small></div></div>' : items.map((c, i) => c.auto ? `<div class="sv-row" style="cursor:pointer;background:#f4f8fb;" onclick="showPayView()"><div class="n"><b style="font-size:14.5px;">${esc(c.label)}</b> <b class="fc-auto">자동</b><small>${esc(c.sub || '')}</small></div><span class="v">${svN(c.amount)}원</span><span style="color:var(--muted);">›</span></div>` : `<div class="sv-row" style="cursor:pointer;" onclick="fcItemOpen(${i})"><div class="n"><b style="font-size:14.5px;">${esc(c.label)}</b></div><span class="v">${svN(c.amount)}원</span><span style="color:var(--muted);">›</span></div>`).join('')}
     ${items.length ? `<div class="sv-row"><div class="n"><b style="font-size:14.5px;">월 합계</b></div><span class="v">${svN(items.reduce((s, c) => s + (Number(c.amount) || 0), 0))}원</span></div>` : ''}</div>
+    ${fcPayLinkHtml(P.key)}
     <button type="button" class="ui-btn ui-btn-main" style="width:100%;" onclick="fcAddOpen()">+ 고정비 추가</button>`);
+}
+function fcPayLinkHtml(mk) { // 직원 급여를 고정비에 자동으로 넣기 (켜기 · 끄기)
+  if (!featureOn('payroll') || !isOwner()) return '';
+  const on = payToFixedOn(mk), people = payPeople().filter(p => { const pl = payPlanFor(p, mk); return pl && pl.type !== 'none'; });
+  if (on) return `<div class="fc-link">「직원 급여」는 직원 급여 화면의 기본급 · 영업 수당 · 보너스를 달마다 그대로 더한 금액입니다 (${monthKeyLabel(settings.payToFixedFrom)}부터). <a href="#" onclick="event.preventDefault(); fcPayLinkOff()">자동으로 넣지 않기</a></div>`;
+  if (!people.length) return '';
+  return `<div class="fc-link on"><b>직원 급여를 고정비에 자동으로 넣기</b><br>직원 급여에 등록한 ${people.length}명의 기본급 · 영업 수당 · 보너스가 달마다 자동으로 들어갑니다. 보너스 달은 저절로 늘어납니다.<button type="button" class="ui-btn ui-btn-main" style="width:100%;margin-top:8px;" onclick="fcPayLinkOn('${mk}')">${monthKeyLabel(mk)}부터 자동으로 넣기</button></div>`;
+}
+async function fcPayLinkOn(mk) {
+  if (!isOwner()) return;
+  const raw = fcRaw(mk), dup = raw.filter(c => /급여|월급|인건비|직원|알바|상여|보너스/.test(String(c.label)));
+  let drop = false;
+  if (dup.length) drop = await uiConfirm(`고정비에 직접 적어 둔 ${dup.map(c => `「${c.label} ${Number(c.amount).toLocaleString()}원」`).join(', ')}이(가) 있습니다.\n자동 「직원 급여」와 두 번 빠지지 않게 ${monthKeyLabel(mk)}부터 이 줄을 지우시겠습니까?\n(지난달 고정비는 그대로입니다)`, { ok: '지우고 켜기', cancel: '그대로 두고 켜기' });
+  const before = settings;
+  const by = { ...(settings.fixedCostsByMonth || {}) };
+  if (drop) by[mk] = raw.filter(c => !dup.includes(c));
+  settings = { ...settings, payToFixedFrom: mk, fixedCostsByMonth: by };
+  if (await persistSettings() === false) { settings = before; showToast('저장하지 못했습니다'); return; }
+  fcRefresh(); showToast('직원 급여를 고정비에 자동으로 넣습니다');
+}
+async function fcPayLinkOff() {
+  if (!(await uiConfirm('고정비에 직원 급여를 자동으로 넣지 않습니다. 필요하면 고정비에 직접 적어 주세요.'))) return;
+  const before = settings; const st = { ...settings }; delete st.payToFixedFrom; settings = st;
+  if (await persistSettings() === false) { settings = before; showToast('저장하지 못했습니다'); return; }
+  fcRefresh();
 }
 function fcRefresh() { if (salesSpecialView === 'fixedCost') render(); else openFixedCostModal(fixedCostModalMonth); }
 
