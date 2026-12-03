@@ -381,6 +381,35 @@
   .sm-ov .sm-row .nm { flex: 1; }
   .sm-ov .sm-row .nm small { display: block; color: var(--muted); font-size: 12px; }
   .sm-ov select, .sm-ov input { padding: 8px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+  .mp-sub { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: 2px 0 10px; }
+  .mp-back { border: none; background: #eef1f4; border-radius: 9px; width: 34px; height: 34px; font-size: 18px; color: #444; cursor: pointer; flex: none; }
+  .mp-it { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-bottom: 7px; cursor: pointer; }
+  .mp-it b { display: block; font-size: 14.5px; } .mp-it s { text-decoration: none; display: block; font-size: 11.5px; color: var(--muted); }
+  .mp-it .ck { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #cfd6dc; flex: none; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff; font-weight: 800; }
+  .mp-it .ck.on { background: #2f8a57; border-color: #2f8a57; } .mp-it .go { font-size: 12.5px; font-weight: 700; color: var(--primary); white-space: nowrap; }
+  .mp-how { font-size: 12px; color: var(--muted); background: #f4f6f8; border-radius: 10px; padding: 9px 11px; margin-top: 4px; line-height: 1.6; } .mp-how b { color: var(--text); }
+  .mp-src { display: block; border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px; margin-bottom: 8px; cursor: pointer; }
+  .mp-src b { display: block; font-size: 14.5px; } .mp-src s { text-decoration: none; display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+  .mp-src.main { background: var(--primary); border-color: var(--primary); } .mp-src.main b, .mp-src.main s { color: #fff; } .mp-src.main s { opacity: .85; }
+  .mp-fn { font-size: 12.5px; background: #f3f5f7; border-radius: 8px; padding: 7px 10px; }
+  .mp-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .mp-tb { border-collapse: collapse; font-size: 12px; min-width: 100%; } .mp-tb td, .mp-tb th { border: 1px solid var(--border); padding: 5px 7px; white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+  .mp-tb th { background: #f6f4ef; color: var(--muted); font-weight: 600; font-size: 11px; } .mp-tb td.off { color: #b8bec4; } .mp-map td { background: #eef5fa; padding: 4px; }
+  .sm-ov .mp-sel { font-size: 12px; font-weight: 800; color: var(--primary-dark); border: 1.5px solid var(--primary); border-radius: 7px; padding: 4px 2px; min-width: 64px; width: 100%; background: #fff; }
+  .sm-ov .mp-sel.x { border-color: #cfd6dc; color: #9aa2a9; font-weight: 600; }
+  #importModal .sv-chips { flex-wrap: wrap; overflow: visible; }
+  .mp-vl { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .mp-vr { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--border); } .mp-vr:last-child { border-bottom: none; }
+  .mp-vr b { display: block; font-size: 13px; } .mp-vr s { text-decoration: none; display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sm-ov .mp-vr .mp-sel { width: 118px; flex: none; }
+  .mp-vr.on { background: #eef5fa; } .mp-vr:not(.on) b { color: #9aa2a9; }
+  .mp-opts { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; line-height: 1.5; } .mp-opts label { display: flex; gap: 6px; align-items: flex-start; } .mp-opts span { color: var(--muted); }
+  .sm-ov .mp-opts select { padding: 3px 6px; font-size: 12.5px; }
+  .mp-miss { margin-top: 10px; background: var(--danger-bg); color: var(--danger); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-weight: 600; }
+  .mp-grid { font-size: 13px; } .mp-gh, .mp-gr { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
+  .mp-gh span { font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 2px 2px 4px; } .mp-gh i { font-style: normal; font-weight: 500; }
+  .mp-gr { margin-bottom: 4px; } .sm-ov .mp-gr input { width: 100%; box-sizing: border-box; padding: 8px 7px; font-size: 14px; min-width: 0; }
+  .sm-ov .sm-btn:disabled { opacity: .45; }
   .sm-ov .sm-btn { border: none; border-radius: 8px; padding: 9px 12px; font-size: 13px; font-weight: 600; background: var(--primary); color: #fff; }
   .sm-ov .sm-btn:disabled { opacity: .4; cursor: default; }
   #lock-box a { color: var(--primary); }
@@ -2774,7 +2803,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-q"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-r"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3435,7 +3464,7 @@ function settingsSections() {
     own && ['발', '발주처', '발주처별 통화·도착 요일', sup ? `${sup}곳` : '', 'openSupplierModal()'],
   ]);
   sec('데이터', [
-    own && ['엑', '장부 넣기', '쓰던 엑셀에서 거래처·미수금·재고 붙여넣기', '', 'openImportModal()'],
+    own && ['엑', '기존 장부 옮기기', '쓰던 엑셀 · 다른 프로그램 · 수기 장부', '', 'openImportModal()'],
     mgr && can('sales') && ['백', '백업·복구', '자동 백업 목록에서 되돌리기', '', go('sales', 'showAvailableBackups()')],
     can('sales') && ['저', '지금 백업', '', '', 'manualBackupNow()'],
     mgr && can('sales') && ['매', '매출장부 내보내기·정리', '오래된 매출 기록을 파일로 받고 정리', '', go('sales', 'archiveOldSalesLog()')],
@@ -4130,34 +4159,357 @@ async function impPasteGo() { // 붙여 넣은 줄 → 양식과 같은 시트 �
 }
 function impSetMode(m) { _impMode = m; openImportModal(true); }
 function impSetKind(k) { _impKind = k; openImportModal(true); }
+// ===== 기존 장부 옮기기: 쓰던 엑셀·다른 프로그램 파일 그대로 / 붙여넣기 / 직접 입력(수기 장부) → 칸 맞추기 → 양식 시트로 바꿔 같은 검사·미리보기·합계 확인 =====
+const MP_KINDS = { // 넣을 종류마다 칸 (필수 1)
+  unpaid: { lbl: '거래처별 미수금', f: [['c', '거래처', 1], ['amt', '미수금', 1], ['date', '기준일', 0]] },
+  rolls: { lbl: '재고', f: [['item', '품목', 1], ['color', '컬러', 1], ['qty', '야드', 1], ['tang', '탕', 0], ['date', '입고일', 0]] },
+  orders: { lbl: '출고 안 된 이월', f: [['date', '주문일', 0], ['c', '거래처', 1], ['fac', '공장·배송지', 0], ['item', '품목', 1], ['color', '컬러', 0], ['qty', '수량', 1], ['unit', '단위', 0], ['note', '메모', 0]] },
+  custs: { lbl: '거래처 목록', f: [['c', '거래처', 1]] },
+  costs: { lbl: '원가', f: [['item', '품목', 1], ['type', '수입/국내', 0], ['price', '원가', 1], ['mix', '혼용률', 0]] },
+  prices: { lbl: '매장 판매가', f: [['item', '품목', 1], ['price', '판매가', 1]] },
+  pbook: { lbl: '거래처별 단가', f: [['c', '거래처', 1], ['item', '품목', 1], ['color', '컬러', 0], ['price', '단가', 1]] },
+  items: { lbl: '품목·컬러', f: [['item', '품목', 1], ['color', '컬러', 1], ['ord', '스왓치 순번', 0]] },
+};
+const MP_ORDER = ['custs', 'unpaid', 'rolls', 'orders', 'costs', 'prices', 'pbook', 'items'];
+const MP_SYN = { // 제목 칸 글자로 짝짓기 (앞에 있을수록 먼저)
+  c: /^(거래처|거래처명|상호|상호명|업체|업체명|고객|고객명|매출처|거래선|회사|회사명|주문처|customer|client)$/i,
+  amt: /(미수|잔액|잔고|외상|받을|채권|미입금|미결제|미수금액|현재잔|balance)/i,
+  date: /(일자|날짜|기준일|주문일|발주일|입고일|등록일|^date$)/i,
+  item: /^(품목|품번|품명|상품|상품명|제품|제품명|원단|원단명|아이템|item|품목명|모델)$/i,
+  color: /(컬러|칼라|색상|^색$|color)/i,
+  qty: /(수량|야드|마수|^y$|^yd|재고량|재고|잔량|미출고|주문량|발주량|qty|길이)/i,
+  tang: /^(탕|lot|로트|롯트|차수)$/i,
+  unit: /^(단위|unit)$/i,
+  fac: /(공장|배송|배달|주소|연락처|전화|핸드폰|휴대폰|도착지|납품처)/,
+  note: /(메모|비고|참고|note|특이)/i,
+  type: /^(구분|수입\/?국내|원산지|매입구분)$/,
+  price: /(단가|가격|원가|판매가|매장가|price)/i,
+  mix: /(혼용|혼율|조성|소재|composition)/i,
+  ord: /(순번|스왓치|^no\.?$|^번호$)/i,
+};
+const MP_SKIPROW = /^(합\s*계|총\s*계|소\s*계|누\s*계|계|합계금액|총합계|total|sum)$/i;
+let _mp = null;
+function mpS(v) { return v == null ? '' : (v instanceof Date ? v : String(v).replace(/\s+/g, ' ').trim()); }
+function mpNumLike(v) { if (typeof v === 'number') return true; const t = String(v == null ? '' : v).replace(/[,\s원]/g, ''); return /^[-△▲(]?\d+(\.\d+)?\)?[yY]?$/.test(t); }
+function mpHeadRow(aoa) { // 제목 줄 찾기: 위쪽 20줄 중 아는 제목 글자가 가장 많은 줄 (2개 미만이면 제목 없음)
+  let best = -1, bn = 1;
+  for (let i = 0; i < Math.min(20, aoa.length); i++) {
+    const n = (aoa[i] || []).filter(c => { const t = mpS(c); return t && typeof t === 'string' && t.length <= 14 && Object.values(MP_SYN).some(re => re.test(t)); }).length;
+    if (n > bn) { bn = n; best = i; }
+  }
+  return best;
+}
+function mpGuessKind(heads, sheetName) {
+  const has = f => heads.some(h => h && MP_SYN[f].test(h));
+  const sn = String(sheetName || '');
+  if (/미수|잔액|채권|외상/.test(sn) || (has('c') && has('amt') && !has('item'))) return 'unpaid';
+  if (/미출고|이월|주문|발주/.test(sn) || (has('c') && has('item') && has('qty'))) return 'orders';
+  if (/단가/.test(sn) && has('c')) return 'pbook';
+  if (has('c') && has('item') && has('price')) return 'pbook';
+  if (/원가|매입/.test(sn) || (has('item') && heads.some(h => /원가|매입/.test(h || '')))) return 'costs';
+  if (/판매가|매장가/.test(sn) || (has('item') && heads.some(h => /판매가|매장가|소매/.test(h || '')))) return 'prices';
+  if (/재고/.test(sn) || (has('item') && has('qty'))) return 'rolls';
+  if (has('item') && has('color')) return 'items';
+  if (has('c') && !has('item')) return 'custs';
+  return null;
+}
+function mpGuessMap(kind, heads, rows) { // 칸마다 넣을 곳 (''=안 씀)
+  const F = MP_KINDS[kind].f.map(x => x[0]), map = heads.map(() => '');
+  const used = new Set();
+  // 1) 제목 글자
+  for (const f of F) {
+    let at = -1;
+    heads.forEach((h, i) => { if (at < 0 && !map[i] && h && MP_SYN[f].test(h)) at = i; });
+    if (f === 'amt' && at < 0) heads.forEach((h, i) => { if (at < 0 && !map[i] && h && /(금액|합계|잔$)/.test(h)) at = i; });
+    if (f === 'qty' && kind === 'orders' && at < 0) heads.forEach((h, i) => { if (at < 0 && !map[i] && h && /(절|롤)/.test(h)) at = i; });
+    if (at >= 0) { map[at] = f; used.add(f); }
+  }
+  // 2) 제목이 없거나 못 맞춘 필수 칸은 내용으로: 글자 칸 → 거래처·품목·컬러 차례, 숫자 칸 → 금액·야드·단가
+  const sample = rows.slice(0, 30), cols = heads.map((_, i) => i).filter(i => !map[i] && sample.some(r => mpS(r[i]) !== ''));
+  const numCol = i => { const v = sample.map(r => r[i]).filter(x => mpS(x) !== ''); return v.length && v.filter(mpNumLike).length / v.length > 0.8; };
+  const textCols = cols.filter(i => !numCol(i)), numCols = cols.filter(numCol);
+  for (const f of F) {
+    if (used.has(f)) continue;
+    const req = MP_KINDS[kind].f.find(x => x[0] === f)[2]; if (!req) continue;
+    const pool = ['amt', 'qty', 'price'].includes(f) ? numCols : textCols;
+    const i = pool.find(j => !map[j]); if (i != null) { map[i] = f; used.add(f); }
+  }
+  return map;
+}
+function mpSheetsFromWb(X, wb) {
+  return wb.SheetNames.map(n => ({ name: n, aoa: X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' }) })).filter(s => s.aoa.some(r => r.some(c => mpS(c) !== '')));
+}
+async function mpPickFile(input) {
+  const f = input.files && input.files[0]; input.value = ''; if (!f) return;
+  let X; try { X = await loadXlsxLib(); } catch (e) { showToast('엑셀 도구를 못 불러왔습니다. 인터넷 연결을 확인해 주세요'); return; }
+  let wb;
+  try {
+    const buf = new Uint8Array(await f.arrayBuffer());
+    if (/\.(csv|txt|tsv)$/i.test(f.name || '') && typeof TextDecoder !== 'undefined') { // 다른 프로그램이 내려준 CSV: 한글이 깨지지 않게 (UTF-8이 아니면 EUC-KR로 읽음)
+      let text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { text = new TextDecoder('euc-kr').decode(buf); }
+      wb = X.read(text.replace(/^﻿/, ''), { type: 'string', raw: false });
+    } else if (/\.(csv|txt|tsv)$/i.test(f.name || '')) wb = X.read(buf, { type: 'array', codepage: 949 });
+    else wb = X.read(buf, { type: 'array', cellDates: true });
+  } catch (e) { showToast('파일을 읽지 못했습니다. 엑셀(.xlsx · .xls)이나 CSV 파일인지 확인해 주세요'); return; }
+  const isForm = Object.values(IMPORT_SHEETS).some(dd => { const ws = wb.Sheets[dd.name]; if (!ws) return false; const r0 = (X.utils.sheet_to_json(ws, { header: 1, defval: '' })[0] || []).map(c => String(c).trim()); return r0[0] === dd.head[0] && (dd.head.length < 2 || r0[1] === dd.head[1]); });
+  if (isForm) { // 야드북 양식으로 채운 파일이면 바로 양식 검사로 (시트 이름 · 제목 줄이 양식과 같을 때만)
+    _mp.screen = 'form'; mpRender();
+    let buf = null; try { buf = await f.arrayBuffer(); } catch (e) { buf = null; }
+    await importFromWorkbook(X, wb, f.name || '첫세팅.xlsx', buf, false); return;
+  }
+  const sheets = mpSheetsFromWb(X, wb);
+  if (!sheets.length) { showToast('파일에 내용이 없습니다'); return; }
+  mpStart({ name: f.name || '파일', sheets });
+}
+function mpPasteGo() {
+  const t = (document.getElementById('mp-paste') || {}).value || '';
+  const lines = t.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
+  if (!lines.length) { showToast('붙여 넣은 내용이 없습니다'); return; }
+  // 엑셀 복사는 탭으로 나뉨. 띄어쓰기로 적은 줄은 두 칸 이상 띄운 곳에서, 아니면 한 칸씩 나눈 뒤 다른 줄과 칸 수를 맞춤 (「마바 섬유 2,040,500」 → 이름이 두 칸이면 앞을 붙임)
+  const tabL = lines.filter(l => l.includes('\t')).map(l => l.split('\t'));
+  const sp = lines.filter(l => !l.includes('\t')).map(l => /\S\s{2,}\S/.test(l) ? l.trim().split(/\s{2,}/) : l.trim().split(/\s+/));
+  const n = tabL.length ? Math.max(2, Math.min(...tabL.map(t => t.filter(c => c.trim() !== '').length))) : Math.min(...sp.map(t => t.length));
+  const fit = t => t.length > n ? [t.slice(0, t.length - n + 1).join(' '), ...t.slice(t.length - n + 1)] : t;
+  const aoa = lines.map(l => l.includes('\t') ? l.split('\t') : fit(/\S\s{2,}\S/.test(l) ? l.trim().split(/\s{2,}/) : l.trim().split(/\s+/)));
+  mpStart({ name: '붙여넣기', sheets: [{ name: '붙여넣기', aoa }], paste: true });
+}
+function mpStart(src) {
+  _mp.src = src; _mp.si = 0;
+  if (_mp.want && src.sheets.length > 1) { const i = src.sheets.findIndex(sh => mpGuessKind((sh.aoa[mpHeadRow(sh.aoa)] || []).map(c => String(mpS(c))), sh.name) === _mp.want); if (i > 0) _mp.si = i; } // 고른 종류에 맞는 시트부터
+  mpSheetInit(); _mp.screen = 'map'; mpRender();
+}
+function mpSheetInit() { // 시트를 고르면 제목 줄 · 종류 · 칸을 새로 맞춤 (한 번 맞춘 모양이면 기억한 대로)
+  const sh = _mp.src.sheets[_mp.si]; const hr = mpHR(sh);
+  const width = Math.max(...sh.aoa.slice(0, 200).map(r => r.length), 1);
+  const heads = Array.from({ length: width }, (_, i) => hr >= 0 ? String(mpS(sh.aoa[hr][i]) || '') : '');
+  _mp.hr = hr; _mp.heads = heads;
+  const sig = 'yb_mp_' + heads.join('|');
+  let mem = null; try { mem = hr >= 0 ? JSON.parse(localStorage.getItem(sig) || 'null') : null; } catch (e) { mem = null; }
+  const guess = mpGuessKind(heads, sh.name);
+  const kind = (mem && MP_KINDS[mem.kind] && mem.kind) || guess || (_mp.want === 'costs' ? 'costs' : _mp.want) || 'unpaid';
+  _mp.kind = kind; _mp.remembered = !!(mem && mem.map && mem.map.length === width && mem.kind === kind);
+  _mp.map = _mp.remembered ? mem.map.slice() : mpGuessMap(kind, heads, mpDataRows(true));
+  const sameN = _mp.src.sheets.filter((s, i) => i !== _mp.si && mpHeadSig(s) === mpHeadSig(sh)).length;
+  _mp.opts = { fill: true, sheetItem: false, same: sameN > 0 && hr >= 0, unit: 'y', ctype: 'domestic', ...(mem && mem.opts ? mem.opts : {}) };
+  if (!_mp.map.includes('item') && MP_KINDS[kind].f.some(x => x[0] === 'item') && _mp.src.sheets.length > 1) _mp.opts.sheetItem = true; // 품목마다 시트를 나눠 쓴 엑셀
+}
+function mpHR(sh) { return sh.hr != null ? sh.hr : mpHeadRow(sh.aoa); } // 직접 입력은 첫 줄이 제목
+function mpHeadSig(sh) { const hr = mpHR(sh); return hr < 0 ? '' : (sh.aoa[hr] || []).map(c => String(mpS(c))).join('|'); }
+function mpDataRows(raw) { // 제목 줄 아래 내용 줄 (빈 줄 · 합계 줄 · 제목 반복 줄 빼고). raw=true면 첫 시트만 · 짝짓기용
+  const one = sh => {
+    const hr = mpHR(sh), head = hr >= 0 ? (sh.aoa[hr] || []).map(c => String(mpS(c))) : null, out = [];
+    sh.aoa.forEach((r, i) => {
+      if (i <= hr) return;
+      const cells = r.map(mpS);
+      if (!cells.some(c => c !== '')) return;
+      if (cells.some(c => typeof c === 'string' && MP_SKIPROW.test(c))) return;
+      if (head && cells.every((c, j) => String(c) === (head[j] || ''))) return;
+      out.push({ r, line: i + 1, sheet: sh.name });
+    });
+    return out;
+  };
+  const cur = _mp.src.sheets[_mp.si];
+  if (raw || !_mp.opts.same) return one(cur).map(x => raw ? x.r : x);
+  const sig = mpHeadSig(cur);
+  return _mp.src.sheets.filter(s => s === cur || mpHeadSig(s) === sig).flatMap(one);
+}
+function mpRollQtys(v) { // 「52/48/55」「52, 48」「52 48」「55y」 → [52,48,55] / 절 수만 적힌 것 → null
+  if (typeof v === 'number') return [v];
+  const t = String(v == null ? '' : v).trim(); if (!t) return [];
+  if (/절|롤/.test(t) && !/\d\s*(y|yd|야드|마)/i.test(t)) return null;
+  const y = t.match(/(\d+(?:\.\d+)?)\s*(?:y|yd|야드|마)\b/i); if (y && !/[\/,+]/.test(t)) return [parseFloat(y[1])];
+  const ns = t.replace(/(y|yd|야드|마)/gi, '').split(/[\/,+·\s]+/).filter(Boolean);
+  return ns.every(n => /^\d+(\.\d+)?$/.test(n)) ? ns.map(Number) : [NaN];
+}
+function mpOrderQty(v, unitCell, defUnit) { // 「3절」「150y」「150마」「2롤」 → {q, unit}
+  if (typeof v === 'number') { const u = String(unitCell || '').trim(); return { q: v, unit: /절|롤/.test(u) ? '절' : (u && !/^(y|yd|야드|마)$/i.test(u) ? null : (u ? 'y' : defUnit)) }; }
+  const t = String(v == null ? '' : v).replace(/,/g, '').trim();
+  let m = t.match(/^(\d+(?:\.\d+)?)\s*(절|롤)$/); if (m) return { q: parseFloat(m[1]), unit: '절' };
+  m = t.match(/^(\d+(?:\.\d+)?)\s*(y|yd|yds|야드|마)?$/i); if (m) { const u = m[2] ? 'y' : (/절|롤/.test(String(unitCell || '')) ? '절' : (String(unitCell || '').trim() ? 'y' : defUnit)); return { q: parseFloat(m[1]), unit: u }; }
+  return { q: NaN, unit: null };
+}
+function mpBuild() { // 맞춘 칸 → 양식 시트 줄(aoa) + 원래 줄 번호
+  const K = _mp.kind, M = _mp.map, O = _mp.opts, rows = mpDataRows(false), out = [], lines = [], notes = [];
+  const col = f => M.indexOf(f);
+  const last = {}; let filled = 0;
+  const get = (r, f, fillable) => {
+    const i = col(f); let v = i >= 0 ? r[i] : '';
+    if (fillable && O.fill) { if (mpS(v) === '' && last[f] != null) { v = last[f]; filled++; } else if (mpS(v) !== '') last[f] = v; }
+    return v;
+  };
+  const neg = v => (typeof v === 'string' && /^\s*[△▲]|^\s*\(.*\)\s*$/.test(v)) ? '-' + v.replace(/[△▲()]/g, '') : v;
+  let curSheet = null;
+  for (const { r, line, sheet } of rows) {
+    if (sheet !== curSheet) { curSheet = sheet; for (const k in last) delete last[k]; } // 시트가 바뀌면 위 줄 채우기 새로
+    const item = O.sheetItem && col('item') < 0 ? sheet : get(r, 'item', true);
+    const push = row => { out.push(row); lines.push({ sheet, line }); };
+    if (K === 'unpaid') push([get(r, 'c'), neg(get(r, 'amt')), get(r, 'date')]);
+    else if (K === 'custs') push([get(r, 'c')]);
+    else if (K === 'rolls') {
+      const qs = mpRollQtys(get(r, 'qty'));
+      if (qs === null) { push([item, get(r, 'color', true), get(r, 'tang'), '절 수 말고 절마다 야드', get(r, 'date', true)]); continue; }
+      if (!qs.length) continue; // 수량 빈 줄 = 재고 없음
+      for (const q of qs) push([item, get(r, 'color', true), get(r, 'tang'), q, get(r, 'date', true)]);
+    } else if (K === 'orders') {
+      const { q, unit } = mpOrderQty(get(r, 'qty'), get(r, 'unit'), O.unit);
+      let d = get(r, 'date', true); if (mpS(d) === '') d = todayStr();
+      push([d, get(r, 'c', true), get(r, 'fac', true), item, get(r, 'color'), isNaN(q) ? String(get(r, 'qty')) : q, unit || String(get(r, 'unit') || '?'), get(r, 'note')]);
+    } else if (K === 'costs') {
+      const t0 = String(get(r, 'type') || '').trim();
+      const type = /수입|중국|china|import|해외/i.test(t0) ? '수입' : /국내|국산|한국|domestic/i.test(t0) ? '국내' : (t0 ? t0 : (O.ctype === 'import' ? '수입' : '국내'));
+      push([item, type, get(r, 'price'), get(r, 'mix')]);
+    } else if (K === 'prices') push([item, get(r, 'price')]);
+    else if (K === 'pbook') push([get(r, 'c', true), item, get(r, 'color'), get(r, 'price')]);
+    else if (K === 'items') push([item, get(r, 'color'), get(r, 'ord')]);
+  }
+  if (filled && O.fill) notes.push(`빈 칸 ${filled}개는 바로 위 줄 값으로 채웠습니다`);
+  return { aoa: out, lines, notes };
+}
+async function mpNext() {
+  const K = _mp.kind, miss = MP_KINDS[K].f.filter(x => x[2] && !_mp.map.includes(x[0]) && !(x[0] === 'item' && _mp.opts.sheetItem));
+  if (miss.length) { showToast(`「${miss.map(x => x[1]).join(' · ')}」 칸을 골라 주세요`); return; }
+  try { if (_mp.hr >= 0) localStorage.setItem('yb_mp_' + _mp.heads.join('|'), JSON.stringify({ kind: K, map: _mp.map, opts: _mp.opts })); } catch (e) { /* 기억 못 해도 그대로 진행 */ }
+  const { aoa, lines, notes } = mpBuild();
+  if (!aoa.length) { showToast('넣을 줄이 없습니다'); return; }
+  await mpToPreview(K, aoa, n => { const L = lines[n - 2]; if (!L) return `${n - 1}번째 줄`; return _mp.src.paste ? `붙여 넣은 ${L.line}번째 줄` : `「${L.sheet}」 시트 ${L.line}번째 줄`; }, notes, _mp.src.name);
+}
+async function mpToPreview(K, aoa, lineLabel, notes, name) {
+  let X; try { X = await loadXlsxLib(); } catch (e) { showToast('엑셀 도구를 못 불러왔습니다. 인터넷 연결을 확인해 주세요'); return; }
+  const wb = X.utils.book_new(), d = IMPORT_SHEETS[K];
+  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([d.head, ...aoa]), d.name);
+  _mp.back = _mp.screen; _mp.screen = 'check'; mpRender();
+  await importFromWorkbook(X, wb, `${name} (${MP_KINDS[K].lbl})`, null, true, lineLabel, notes);
+}
+function mpAfterSave(ok) { // 넣은 뒤: 목록으로 돌아가는 버튼
+  const b = document.getElementById('imp-body'); if (!b || !_mp) return;
+  b.insertAdjacentHTML('beforeend', `<button class="sm-btn" style="width:100%;margin-top:12px;" onclick="mpHome()">${ok ? '옮기기 목록으로 (다음 것 넣기)' : '옮기기 목록으로'}</button>`);
+}
+function mpHome() { _mp.screen = 'home'; _mp.want = null; mpRender(); }
+function mpSet(k, v) { _mp[k] = v; mpRender(); }
+function mpSetKind(k) { _mp.kind = k; _mp.map = mpGuessMap(k, _mp.heads, mpDataRows(true)); if (!_mp.map.includes('item') && MP_KINDS[k].f.some(x => x[0] === 'item') && _mp.src.sheets.length > 1) _mp.opts.sheetItem = true; mpRender(); }
+function mpSetSheet(i) { _mp.si = i; _mp.want = null; mpSheetInit(); mpRender(); }
+function mpSetCol(i, f) { if (f) _mp.map = _mp.map.map(x => x === f ? '' : x); _mp.map[i] = f; mpRender(); }
+function mpOpt(k, v) { _mp.opts[k] = v; mpRender(); }
+function mpStatus() { // 옮기기 목록: 지금 장부에 들어 있는 것
+  const carry = shipmentLog.filter(e => e.item === '이월 미수금' && !e.isPrepay), sum = carry.reduce((a, e) => a + (Number(e.saleAmount) || 0), 0);
+  const sp = Object.keys(settings.storePrices || {}).length;
+  return {
+    custs: customerList.length ? `${customerList.length.toLocaleString()}곳` : '',
+    unpaid: carry.length ? `${carry.length}곳 · 합계 ${Math.round(sum).toLocaleString()}원` : '',
+    rolls: rolls.length ? `${rolls.length.toLocaleString()}절 · ${Math.round(rolls.reduce((a, r) => a + (Number(r.qty) || 0), 0)).toLocaleString()}y` : '',
+    orders: orders.filter(o => !o.done).length ? `진행 중 ${orders.filter(o => !o.done).length}건` : '',
+    costs: costs.length || sp ? `원가 ${costs.length} · 판매가 ${sp}` : '',
+    pbook: priceBook.length ? `${priceBook.length.toLocaleString()}줄` : '',
+  };
+}
+const MP_HOME = [['custs', '거래처', '거래처 이름 목록 · 미수금·이월을 넣으면 같이 들어감', 1], ['unpaid', '거래처별 미수금', '「오늘 기준」 받을 돈 · 거래처마다 한 줄', 1], ['rolls', '재고', '품목 · 컬러 · 절(야드)', 1],
+  ['orders', '출고 안 된 이월 주문', '거래처 · 품목 · 컬러 · 수량', 1], ['costs', '원가 · 매장 판매가', '품목별 · 나중에 해도 됨', 0], ['pbook', '거래처별 단가', '이 거래처는 얼마에 주는지 · 나중에 해도 됨', 0]];
+function mpGridInit(k) { _mp.grid = { kind: k, rows: Array.from({ length: 12 }, () => MP_KINDS[k].f.map(() => '')) }; }
+function mpGridCols(k) { return MP_KINDS[k].f.filter(x => x[2] || ['date', 'tang', 'color', 'unit'].includes(x[0]) && k !== 'unpaid').filter(x => !(k === 'orders' && x[0] === 'unit')); }
+function mpGridHtml() {
+  const g = _mp.grid, cols = mpGridCols(g.kind), idx = cols.map(c => MP_KINDS[g.kind].f.findIndex(x => x[0] === c[0]));
+  const num = f => ['amt', 'qty', 'price', 'tang'].includes(f);
+  const sum = g.kind === 'unpaid' ? g.rows.reduce((a, r) => { const v = impNum(r[1]); return a + (v && !isNaN(v) ? v : 0); }, 0) : 0;
+  const ph = { c: '가온상사', amt: '1,250,000', item: '머핀', color: '43검정', qty: g.kind === 'orders' ? '3절 · 150y' : '52/48/55', date: '오늘이면 비움', tang: '1', price: '3,300' };
+  return `<div class="mp-grid" style="--n:${cols.length}"><div class="mp-gh">${cols.map(c => `<span>${c[1]}${c[2] ? '' : ' <i>(선택)</i>'}</span>`).join('')}</div>
+    ${g.rows.map((r, ri) => `<div class="mp-gr">${idx.map((fi, ci) => `<input value="${escAttr(r[fi] || '')}" ${num(cols[ci][0]) && !(g.kind === 'orders' && cols[ci][0] === 'qty') && !(g.kind === 'rolls' && cols[ci][0] === 'qty') ? 'inputmode="decimal"' : ''} placeholder="${ri === 0 ? escAttr(ph[cols[ci][0]] || '') : ''}" data-r="${ri}" data-f="${fi}" oninput="mpGridIn(this)" onkeydown="mpGridKey(event,this)">`).join('')}</div>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;"><button type="button" class="sm-btn gray" onclick="mpGridMore()">+ 10줄</button>${g.kind === 'unpaid' ? `<span id="mp-gsum" style="font-size:13px;">합계 <b>${Math.round(sum).toLocaleString()}원</b></span>` : ''}</div>`;
+}
+function mpGridIn(el) {
+  _mp.grid.rows[+el.dataset.r][+el.dataset.f] = el.value;
+  if (_mp.grid.kind === 'unpaid') { const s = _mp.grid.rows.reduce((a, r) => { const v = impNum(r[1]); return a + (v && !isNaN(v) ? v : 0); }, 0); const b = document.getElementById('mp-gsum'); if (b) b.innerHTML = `합계 <b>${Math.round(s).toLocaleString()}원</b>`; }
+}
+function mpGridKey(ev, el) { // 엔터 = 다음 칸 (줄 끝이면 다음 줄 첫 칸)
+  if (ev.key !== 'Enter') return; ev.preventDefault();
+  const all = [...document.querySelectorAll('.mp-grid input')], i = all.indexOf(el);
+  if (i === all.length - 1) { mpGridMore(); setTimeout(() => { const a2 = document.querySelectorAll('.mp-grid input'); if (a2[i + 1]) a2[i + 1].focus(); }, 0); } else if (all[i + 1]) all[i + 1].focus();
+}
+function mpGridMore() { const n = MP_KINDS[_mp.grid.kind].f.length; for (let i = 0; i < 10; i++) _mp.grid.rows.push(Array(n).fill('')); const box = document.getElementById('mp-gridbox'); if (box) box.innerHTML = mpGridHtml(); }
+async function mpGridGo() {
+  const g = _mp.grid, F = MP_KINDS[g.kind].f.map(x => x[0]);
+  const rows = g.rows.map((r, i) => ({ r, i })).filter(x => x.r.some(v => String(v).trim() !== ''));
+  if (!rows.length) { showToast('입력한 줄이 없습니다'); return; }
+  _mp.src = { name: '직접 입력', sheets: [{ name: '직접 입력', hr: 0, aoa: [F.map(f => f), ...rows.map(x => x.r)] }], paste: true };
+  _mp.si = 0; _mp.hr = 0; _mp.heads = F; _mp.kind = g.kind; _mp.map = F.slice(); _mp.opts = { fill: false, sheetItem: false, same: false, unit: 'y', ctype: g.ctype || 'domestic' };
+  const { aoa, lines, notes } = mpBuild();
+  _mp.screen = 'grid';
+  await mpToPreview(g.kind, aoa, n => { const L = lines[n - 2]; return L ? `${L.line - 1}번째 줄` : `${n - 1}번째 줄`; }, notes, '직접 입력');
+}
+function mpRender() {
+  const ov = document.getElementById('importModal'); if (!ov || !_mp) return;
+  const S = _mp.screen, st = mpStatus();
+  const box = ov.querySelector('.sm-box'); if (box) box.style.maxWidth = (S === 'map' || S === 'grid') ? '760px' : '';
+  const top = (t, back) => `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">${back ? `<button type="button" class="mp-back" onclick="${back}">‹</button>` : ''}<h3 style="flex:1;margin:0;">${t}</h3><button type="button" class="mp-back" onclick="if(!_impSaving){document.getElementById('importModal').remove();_mp=null;}">✕</button></div>`;
+  let h = '';
+  if (S === 'home') {
+    const fresh = rolls.length === 0 && shipmentLog.length === 0 && customerList.length === 0;
+    h = top('기존 장부 옮기기') + `<div class="mp-sub">${fresh ? '과거 거래를 다 옮길 필요 없습니다. 「오늘 기준」 미수금 · 재고 · 이월만 있으면 바로 쓸 수 있습니다.' : '빠뜨린 것만 더 넣을 수 있습니다. 이미 장부에 있는 건 <b>바뀌지 않고</b> 새 것만 들어갑니다.'}</div>
+      ${MP_HOME.map(([k, t, d]) => `<div class="mp-it" onclick="mpSet('want','${k === 'costs' ? 'costs' : k}'); mpSet('screen','src')"><span class="ck${st[k] ? ' on' : ''}">${st[k] ? '✓' : ''}</span><div style="flex:1;min-width:0;"><b>${t}</b><s>${st[k] ? esc(st[k]) : d}</s></div><span class="go">${st[k] ? '더 넣기' : '넣기'} ›</span></div>`).join('')}
+      <div class="mp-how"><b>어떤 장부든 됩니다</b> · 쓰던 엑셀 그대로 · 다른 프로그램에서 내려받은 엑셀/CSV · 수기 장부는 「직접 입력」</div>
+      <div id="imp-history">${importHistoryHtml()}</div>`;
+  } else if (S === 'src') {
+    const k = _mp.want, nm = (MP_HOME.find(x => x[0] === k) || [])[1] || '장부';
+    h = top(nm + ' 넣기', 'mpHome()') + `<div class="mp-sub">가지고 계신 장부 모양에 맞는 걸 골라 주세요</div>
+      <label class="mp-src main"><input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="mpPickFile(this)" style="display:none;"><b>엑셀 · CSV 파일 올리기</b><s>쓰던 엑셀 그대로, 또는 다른 프로그램(장부 · ERP)에서 「엑셀로 내려받기」 한 파일. 칸은 알아서 찾습니다</s></label>
+      <div class="mp-src" onclick="mpSet('screen','paste')"><b>복사해서 붙여넣기</b><s>엑셀 · 구글시트 · 카톡에 정리한 목록을 줄째로 복사</s></div>
+      <div class="mp-src" onclick="mpGridInit('${k === 'costs' ? 'prices' : k}'); mpSet('screen','grid')"><b>직접 입력</b><s>수기 장부를 보면서 한 줄씩 · 엔터로 다음 칸</s></div>
+      <div class="mp-src" onclick="mpSet('screen','form')"><b>야드북 양식으로</b><s>양식을 받아 채운 뒤 올리기 · 여러 종류를 한 파일로</s></div>
+      <div class="mp-sub" style="margin-top:10px;">다른 프로그램을 쓰셨다면: 그 프로그램의 「거래처별 미수금(채권 잔액)」 · 「재고 현황」 · 「미출고(수주 잔량)」 화면에서 엑셀로 내려받아 올리면 됩니다.</div>`;
+  } else if (S === 'paste') {
+    h = top('복사해서 붙여넣기', "mpSet('screen','src')") + `<div class="mp-sub">엑셀에서 제목 줄까지 같이 복사하면 칸을 더 잘 찾습니다. 칸 순서는 상관없습니다.</div>
+      <textarea id="mp-paste" rows="9" placeholder="상호&#9;잔액&#10;가온상사&#9;1,250,000&#10;나래패션&#9;380,000" style="width:100%;box-sizing:border-box;border:1.5px dashed #9fc3d6;background:#f6fafc;border-radius:10px;padding:10px;font-size:13.5px;font-family:inherit;"></textarea>
+      <button class="sm-btn" style="width:100%;margin-top:8px;padding:12px;" onclick="mpPasteGo()">다음 · 칸 맞추기</button>`;
+  } else if (S === 'map') {
+    const sh = _mp.src.sheets[_mp.si], rows = mpDataRows(false), K = _mp.kind, F = MP_KINDS[K].f, M = _mp.map;
+    const showCols = M.map((_, i) => i).filter(i => M[i] || rows.slice(0, 50).some(x => mpS(x.r[i]) !== '') || _mp.heads[i]);
+    const miss = F.filter(x => x[2] && !M.includes(x[0]) && !(x[0] === 'item' && _mp.opts.sheetItem));
+    const sameN = _mp.src.sheets.filter(s => s !== sh && mpHeadSig(s) === mpHeadSig(sh)).length;
+    const blanksBelow = ['item', 'c', 'date'].some(f => { const i = M.indexOf(f); if (i < 0) return false; let seen = false; return rows.slice(0, 200).some(x => { const e = mpS(x.r[i]) === ''; if (!e) seen = true; return e && seen; }); });
+    const opts = [];
+    if (sameN) opts.push(`<label><input type="checkbox" ${_mp.opts.same ? 'checked' : ''} onchange="mpOpt('same',this.checked)"> 같은 모양 시트 ${sameN}개도 같이 넣기</label>`);
+    if (F.some(x => x[0] === 'item') && !M.includes('item')) opts.push(`<label><input type="checkbox" ${_mp.opts.sheetItem ? 'checked' : ''} onchange="mpOpt('sheetItem',this.checked)"> 품목 칸이 없음 → 시트 이름(「${esc(sh.name)}」)을 품목으로</label>`);
+    if (blanksBelow) opts.push(`<label><input type="checkbox" ${_mp.opts.fill ? 'checked' : ''} onchange="mpOpt('fill',this.checked)"> 비어 있는 품목 · 거래처 · 날짜 칸은 바로 위 줄 값으로 (한 번만 적고 아래는 비워 둔 장부)</label>`);
+    if (K === 'orders' && !M.includes('unit')) opts.push(`<label>숫자만 적힌 수량의 단위 <select onchange="mpOpt('unit',this.value)"><option value="y" ${_mp.opts.unit === 'y' ? 'selected' : ''}>y(야드)</option><option value="절" ${_mp.opts.unit === '절' ? 'selected' : ''}>절</option></select> · 「3절」「150y」「150마」는 알아서 읽음</label>`);
+    if (K === 'costs' && !M.includes('type')) opts.push(`<label>원가 구분 <select onchange="mpOpt('ctype',this.value)"><option value="domestic" ${_mp.opts.ctype !== 'import' ? 'selected' : ''}>국내 (원/y)</option><option value="import" ${_mp.opts.ctype === 'import' ? 'selected' : ''}>수입 (위안)</option></select></label>`);
+    if (K === 'rolls') opts.push('<span>「52/48/55」처럼 한 칸에 여러 절을 적었으면 절마다 나눠 넣습니다</span>');
+    const sel = i => `<select class="mp-sel${M[i] ? '' : ' x'}" onchange="mpSetCol(${i},this.value)"><option value="">안 씀</option>${F.map(x => `<option value="${x[0]}" ${M[i] === x[0] ? 'selected' : ''}>${x[1]}${x[2] ? '' : ' (선택)'}</option>`).join('')}</select>`;
+    h = top('칸 맞추기', "mpSet('screen','src')") + `<div class="mp-fn">📄 <b>${esc(_mp.src.name)}</b>${_mp.src.sheets.length > 1 ? ` · 시트 ${_mp.src.sheets.length}개` : ''}</div>
+      ${_mp.src.sheets.length > 1 ? `<div class="sv-chips" style="margin:4px 0 8px;">${_mp.src.sheets.map((s, i) => `<button type="button" class="${i === _mp.si ? 'on' : ''}" onclick="mpSetSheet(${i})">${esc(s.name)}</button>`).join('')}</div>` : ''}
+      <div style="font-size:13px;font-weight:700;margin:6px 0 4px;">이 ${_mp.src.paste ? '내용' : '시트'}은</div>
+      <div class="sv-chips" style="margin:0 0 8px;">${MP_ORDER.map(k => `<button type="button" class="${k === K ? 'on' : ''}" onclick="mpSetKind('${k}')">${MP_KINDS[k].lbl}</button>`).join('')}</div>
+      <div class="mp-sub" style="margin:0 0 6px;">${_mp.remembered ? '지난번에 맞춘 대로 칸을 골랐습니다. ' : ''}${_mp.hr >= 0 ? `제목 줄: ${_mp.hr + 1}번째 줄 · ` : '제목 줄이 없어서 내용을 보고 골랐습니다 · '}틀린 칸만 바꿔 주세요</div>
+      ${window.innerWidth < 640 ? `<div class="mp-vl">${showCols.map(i => { const sm = rows.slice(0, 4).map(x => { const v = x.r[i]; return v instanceof Date ? `${v.getMonth() + 1}/${v.getDate()}` : (typeof v === 'number' && Math.abs(v) >= 1000 ? v.toLocaleString() : String(mpS(v))); }).filter(Boolean); return `<div class="mp-vr${M[i] ? ' on' : ''}"><div style="flex:1;min-width:0;"><b>${esc(_mp.heads[i] || `${i + 1}번째 칸`)}</b><s>${esc(sm.join(' · ') || '(비어 있음)')}</s></div>${sel(i)}</div>`; }).join('')}</div>` : `<div class="mp-wrap"><table class="mp-tb"><tr class="mp-map">${showCols.map(i => `<td>${sel(i)}</td>`).join('')}</tr>
+        ${_mp.hr >= 0 ? `<tr>${showCols.map(i => `<th>${esc(_mp.heads[i] || '')}</th>`).join('')}</tr>` : ''}
+        ${rows.slice(0, 8).map(x => `<tr>${showCols.map(i => { const v = x.r[i]; const t = v instanceof Date ? `${v.getFullYear()}-${v.getMonth() + 1}-${v.getDate()}` : (typeof v === 'number' && Math.abs(v) >= 1000 ? v.toLocaleString() : String(mpS(v))); return `<td class="${M[i] ? '' : 'off'}">${esc(t)}</td>`; }).join('')}</tr>`).join('')}</table></div>`}
+      <div class="mp-sub" style="margin:4px 0 0;">${window.innerWidth < 640 ? '칸마다 위 4줄 내용 · ' : ''}${rows.length.toLocaleString()}줄${rows.length > 8 && window.innerWidth >= 640 ? ' 중 8줄만 보입니다' : ''} · 빈 줄 · 「합계」 줄은 뺍니다</div>
+      ${opts.length ? `<div class="mp-opts">${opts.join('')}</div>` : ''}
+      ${miss.length ? `<div class="mp-miss">「${miss.map(x => x[1]).join(' · ')}」 칸을 위에서 골라 주세요</div>` : ''}
+      <button class="sm-btn" style="width:100%;margin-top:10px;padding:12px;font-size:14px;" onclick="mpNext()" ${miss.length ? 'disabled' : ''}>다음 · ${rows.length.toLocaleString()}줄 확인</button>`;
+  } else if (S === 'grid') {
+    const g = _mp.grid;
+    h = top('직접 입력', "mpSet('screen','src')") + `<div class="sv-chips" style="margin:2px 0 8px;">${['unpaid', 'custs', 'rolls', 'orders', 'prices', 'pbook'].map(k => `<button type="button" class="${k === g.kind ? 'on' : ''}" onclick="mpGridInit('${k}'); mpRender()">${MP_KINDS[k].lbl}</button>`).join('')}</div>
+      <div class="mp-sub">수기 장부를 보면서 한 줄씩 적어 주세요. 엔터를 누르면 다음 칸으로 갑니다.${g.kind === 'orders' ? ' 수량은 「3절」 「150y」처럼.' : g.kind === 'rolls' ? ' 한 칸에 「52/48/55」처럼 여러 절을 적어도 됩니다.' : ''}</div>
+      <div id="mp-gridbox">${mpGridHtml()}</div>
+      <button class="sm-btn" style="width:100%;margin-top:10px;padding:12px;font-size:14px;" onclick="mpGridGo()">다음 · 확인하기</button>`;
+  } else if (S === 'form') {
+    h = top('야드북 양식으로', "mpSet('screen','src')") + `<div class="mp-sub">거래처 · 미수금 · 재고 · 이월 · 원가 · 판매가 · 거래처 단가를 한 파일로 한 번에 넣을 때 씁니다.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="sm-btn gray" onclick="downloadImportTemplate()">1. 양식 내려받기</button>
+      <label class="sm-btn" style="cursor:pointer;">2. 채운 파일 올리기<input type="file" accept=".xlsx,.xls" onchange="importPick(this)" style="display:none;"></label></div>`;
+  } else if (S === 'check') {
+    h = top('확인하고 넣기', `mpSet('screen','${_mp.back === 'grid' ? 'grid' : 'map'}')`);
+  }
+  const keepBody = S === 'check' || S === 'form';
+  const old = document.getElementById('imp-body'), oldHtml = keepBody && old ? old.innerHTML : '';
+  ov.querySelector('.sm-box').innerHTML = h + `<div id="imp-body" style="margin-top:12px;">${oldHtml}</div>`;
+}
 async function openImportModal(keep) {
   if (!isOwner()) return;
   let ov = document.getElementById('importModal');
   if (!ov) { ov = document.createElement('div'); ov.id = 'importModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); }
+  ov.innerHTML = '<div class="sm-box"></div>';
   _imp = null;
-  if (!keep) { _impMode = 'paste'; _impKind = 'unpaid'; }
-  const fresh = rolls.length === 0 && shipmentLog.length === 0 && customerList.length === 0;
-  const P = IMP_PASTE[_impKind];
-  const pasteBody = `<div style="font-size:13px;font-weight:700;margin-top:4px;">넣을 내용을 골라 주세요</div>
-    <div class="sv-chips" style="margin:6px 0 8px;">${Object.keys(IMP_PASTE).map(k => `<button type="button" class="${k === _impKind ? 'on' : ''}" onclick="impSetKind('${k}')">${IMP_PASTE[k].lbl}</button>`).join('')}</div>
-    <div style="font-size:12.5px;color:var(--muted);line-height:1.6;">쓰던 엑셀(또는 다른 프로그램에서 내려받은 표)에서 <b style="color:var(--text);">${P.cols}</b> 칸을 줄째로 복사해서 아래에 붙여 넣어 주세요${P.opt}</div>
-    <textarea id="imp-paste" rows="5" placeholder="${P.ex.replace(/\n/g, '&#10;').replace(/\t/g, '    ')}" oninput="impPastePreview()" style="width:100%;box-sizing:border-box;margin-top:8px;border:1.5px dashed #9fc3d6;background:#f6fafc;border-radius:10px;padding:10px;font-size:13.5px;font-family:inherit;resize:vertical;"></textarea>
-    <div id="imp-paste-pv"></div>`;
-  const fileBody = `<div style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:4px 0 8px;">거래처·미수금·재고·이월·원가를 한 파일로 한 번에 넣을 때 씁니다.</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <button class="sm-btn gray" onclick="downloadImportTemplate()">1. 양식 내려받기</button>
-      <label class="sm-btn" style="cursor:pointer;">2. 채운 파일 올리기<input type="file" accept=".xlsx,.xls" onchange="importPick(this)" style="display:none;"></label>
-    </div>`;
-  ov.innerHTML = `<div class="sm-box">
-    <h3>장부 넣기</h3>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.6;">${fresh ? '지금 쓰던 거래처·미수금·재고를 옮깁니다. 과거 거래 내역은 옮기지 않아도 되고, 「오늘 기준」 잔액과 재고만 있으면 시작할 수 있습니다.' : '처음 세팅 때 빠뜨린 거래처·미수금·품목·원가를 더 넣을 수 있습니다.'}
-      이미 장부에 있는 건 <b>절대 바뀌지 않고</b>, 새 것만 들어갑니다.</div>
-    <div class="sv-seg"><button type="button" class="${_impMode === 'paste' ? 'on' : ''}" onclick="impSetMode('paste')">붙여넣기</button><button type="button" class="${_impMode === 'file' ? 'on' : ''}" onclick="impSetMode('file')">양식 파일</button></div>
-    ${_impMode === 'paste' ? pasteBody : fileBody}
-    <div id="imp-body" style="margin-top:12px;"></div>
-    <div id="imp-history">${importHistoryHtml()}</div>
-    <div style="text-align:right;margin-top:12px;"><button class="sm-btn gray" onclick="if(!_impSaving)document.getElementById('importModal').remove()">닫기</button></div>
-  </div>`;
+  if (!keep || !_mp) _mp = { screen: 'home', want: null };
+  mpRender();
 }
 async function importPick(input) {
   const f = input.files && input.files[0]; input.value = ''; if (!f) return;
@@ -4169,10 +4521,12 @@ async function importPick(input) {
   let buf = null; try { buf = await f.arrayBuffer(); } catch (e) { buf = null; }
   await importFromWorkbook(X, wb, f.name || '첫세팅.xlsx', buf, false);
 }
-async function importFromWorkbook(X, wb, fileName, fileBuf, fromPaste) {
+async function importFromWorkbook(X, wb, fileName, fileBuf, fromPaste, lineLabel, extraNotes) {
   const body = document.getElementById('imp-body'); if (!body) return;
   const parsed = parseImportWorkbook(X, wb);
-  if (fromPaste) parsed.errs = parsed.errs.map(m => m.replace(/^\[[^\]]* (\d+)번째 줄\]/, (x, n) => `[붙여 넣은 ${Number(n) - 1}번째 줄]`)); // 시트 줄(제목 포함) → 붙여 넣은 줄 번호
+  if (lineLabel) parsed.errs = parsed.errs.map(m => m.replace(/^\[[^\]]* (\d+)번째 줄\]/, (x, n) => `[${lineLabel(Number(n))}]`)); // 양식 줄 번호 → 원래 엑셀 · 붙여 넣은 줄 번호
+  else if (fromPaste) parsed.errs = parsed.errs.map(m => m.replace(/^\[[^\]]* (\d+)번째 줄\]/, (x, n) => `[붙여 넣은 ${Number(n) - 1}번째 줄]`)); // 시트 줄(제목 포함) → 붙여 넣은 줄 번호
+  if (extraNotes && extraNotes.length) parsed.notes = extraNotes.concat(parsed.notes);
   parsed.fileName = fileName; parsed.fileBuf = fileBuf; parsed.fromPaste = !!fromPaste;
   body.innerHTML = '장부와 비교하는 중...';
   parsed.plan = await planImport(parsed.out);
@@ -4283,6 +4637,7 @@ async function importSave() {
   _imp = null;
   { const t = document.getElementById('imp-paste'), pv = document.getElementById('imp-paste-pv'); if (t && done.length) t.value = ''; if (pv && done.length) pv.innerHTML = ''; } // 붙여넣기 칸 비움 (같은 걸 또 넣지 않게)
   const hist = document.getElementById('imp-history'); if (hist) hist.innerHTML = importHistoryHtml();
+  if (typeof mpAfterSave === 'function') mpAfterSave(done.length > 0);
 }
 
 // ----- 엑셀 세팅 되돌리기 (대표만, 7일 안, 올린 뒤 손대지 않았을 때만, 묶음 통째로) -----
@@ -7223,7 +7578,7 @@ function gsSteps() {
   return [
     { k: 'biz', t: '가게 정보 입력', d: '명세서에 들어갈 상호·계좌', done: !!(S.bizOwner || S.bizNumber || S.bizAddress || S.bankInfo), btn: '입력', fn: 'openBizInfoModal()' },
     { k: 'feat', t: '기능 선택', d: '해외 수입·후가공 사용 여부', done: !!(S.features && typeof S.features === 'object') || hasData, btn: '선택', fn: 'openFeatureModal()' },
-    { k: 'import', t: '기존 장부 옮기기', d: '쓰던 엑셀에서 거래처·미수금·재고 복사해 붙여넣기', done: hasData, btn: '넣기', fn: 'openImportModal()' },
+    { k: 'import', t: '기존 장부 옮기기', d: '쓰던 엑셀 · 다른 프로그램 파일 · 수기 장부 그대로', done: hasData, btn: '넣기', fn: 'openImportModal()' },
     { k: 'cost', t: '품번·원가 등록', d: '원가가 있어야 순이익이 계산됩니다', done: costs.length > 0, btn: '원가 등록', fn: "switchTab('cost'); openAddModal()" },
     { k: 'staff', t: '직원 초대', d: '매니저·직원 계정 만들기', opt: true, done: (_gsStaffN || 0) > 0, btn: '초대', fn: 'openStaffModal()' },
   ];
