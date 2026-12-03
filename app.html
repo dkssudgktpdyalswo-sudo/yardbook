@@ -2803,7 +2803,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-r"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-s"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3473,6 +3473,7 @@ function settingsSections() {
   ]);
   sec('점검 도구', [
     mgr && can('sales') && ['점', '중복 점검', '같은 출고가 두 번 들어갔는지', '', go('sales', 'showDuplicateCheck()')],
+    own && ['원', '원가 단위 점검', '원 칸에 위안 단가를 적은 절 · 출고', (() => { try { const c = cnyFixLists(); return c.rl.length + c.el.length ? `${c.rl.length + c.el.length}건` : ''; } catch (e) { return ''; } })(), 'openCnyFixModal()'],
     mgr && can('sales') && ['단', '단가 복구', '거래처 단가표를 예전 기록에서 되살리기', '', 'restorePriceBookFromHistory()'],
     mgr && can('cost') && ['원', '원가 고정 저장', '지난 매출의 원가를 지금 값으로 고정', '', 'freezeCostsNow()'],
   ]);
@@ -6235,6 +6236,53 @@ function openNoPriceModal() {
     <div style="max-height:55vh;overflow:auto;">${rows}</div>
     <div class="rx-acts"><button type="button" class="ui-btn ui-btn-main" onclick="document.getElementById('noPriceModal').remove()">닫기</button></div></div>`;
 }
+// ===== 원가 단위 점검: 원(₩) 칸에 위안 단가를 적은 절 · 그 원가로 고정된 출고 (순이익이 부풀려짐) =====
+function cnyFixLists() {
+  const isImp = item => { const c = costs.find(x => String(x.item).trim() === String(item).trim() && x.color == null); return !c || c.type !== 'domestic'; }; // 국내 원단은 원가가 낮을 수 있어 빼고 봄
+  const rl = rolls.filter(r => Number(r.costPerY) > 0 && Number(r.costPerY) < COST_WON_MIN && isImp(r.item));
+  const el = shipmentLog.filter(e => !e.isReturn && !e.isDefect && isImp(e.item) && ((Number(e.fcost) > 0 && Number(e.fcost) < COST_WON_MIN) || (Number(e.manualCostPerY) > 0 && Number(e.manualCostPerY) < COST_WON_MIN)));
+  return { rl, el };
+}
+let _cnyChk = new Map(); // 줄마다 체크 (안 건드린 줄은 기본값: 계산되고 위안으로 볼 만한 값이면 체크)
+function cnyOn(id, def) { return _cnyChk.has(id) ? _cnyChk.get(id) : def; }
+function cnyWon(item, cny, rateOverride) { const v = unitPriceToCost(unitCalcDefault(item), Number(cny), rateOverride || null); return v != null && isFinite(v) ? Math.round(v) : null; }
+function openCnyFixModal() {
+  if (!isOwner()) { showToast('원가 점검은 대표님만 할 수 있습니다'); return; }
+  let ov = document.getElementById('cnyFixModal');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'cnyFixModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); }
+  const { rl, el } = cnyFixLists();
+  const groups = new Map(); // 품목 · 컬러 · 탕 · 값이 같은 절끼리
+  for (const r of rl) { const k = [r.item, r.color, r.tang, r.costPerY].join('|'); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+  const chk = (id, def) => `<input type="checkbox" ${cnyOn(id, def) ? 'checked' : ''} onchange="_cnyChk.set('${id}', this.checked)">`;
+  const gRows = [...groups.entries()].map(([k, rs]) => { const r = rs[0], w = cnyWon(r.item, r.costPerY), id = 'g:' + k;
+    return `<label class="np-row" style="cursor:pointer;"><span style="display:flex;gap:8px;align-items:flex-start;min-width:0;">${chk(id, w != null)}<span style="min-width:0;"><b>${esc(r.item)} ${esc(r.color || '')}</b> <span style="color:var(--muted);font-size:12px;">탕${esc(r.tang)} · ${rs.length}절${rs.some(x => Number(x.qty) > 0) ? '' : ' (다 나감)'}</span></span></span><span style="white-space:nowrap;font-size:13px;"><s style="color:var(--muted);">${r.costPerY}</s> → <b>${w != null ? w.toLocaleString() + '원' : '계산 불가'}</b></span></label>`; }).join('');
+  const eRows = el.map(e => { const cny = Number(e.manualCostPerY) > 0 && Number(e.manualCostPerY) < COST_WON_MIN ? e.manualCostPerY : e.fcost, w = cnyWon(e.item, cny, e.rateSnapshot), id = 'e:' + e.id, def = w != null && cny >= 3;
+    return `<label class="np-row" style="cursor:pointer;"><span style="display:flex;gap:8px;align-items:flex-start;min-width:0;">${chk(id, def)}<span style="min-width:0;"><b>${esc(e.customer || '')}</b> <span style="color:var(--muted);font-size:12px;">${esc(e.date)} · ${esc(e.item)} ${esc(e.color || '')} · ${Number(e.yardsShipped || 0).toLocaleString()}y${cny < 3 ? ' · 위안으로 보기엔 너무 작음 — 확인 필요' : ''}</span></span></span><span style="white-space:nowrap;font-size:13px;"><s style="color:var(--muted);">${cny}</s> → <b>${w != null ? w.toLocaleString() + '원' : '계산 불가'}</b></span></label>`; }).join('');
+  const none = !rl.length && !el.length;
+  ov.innerHTML = `<div class="sm-box rx-box"><div class="rx-top"><h3>원가 단위 점검</h3><button type="button" class="rx-close" onclick="document.getElementById('cnyFixModal').remove()">✕</button></div>
+    <div class="rx-help">y당 원가가 ${COST_WON_MIN}원보다 낮은 수입 원단은 원(₩) 칸에 <b>위안 단가</b>를 적은 것으로 봅니다. 이대로면 그 원단으로 나간 매출의 순이익이 부풀려집니다. 체크한 것을 지금 환율 설정(출고 기록은 그 매출이 찍힌 날의 환율)으로 원 단위로 바꿉니다. 매출 · 미수금 금액은 바뀌지 않고 원가 · 순이익만 바뀝니다.</div>
+    ${none ? '<div style="color:var(--muted);font-size:13px;padding:10px 0;">위안으로 적힌 원가가 없습니다</div>' : `
+    ${groups.size ? `<div style="font-weight:700;font-size:13.5px;margin:6px 0 2px;">재고 절 ${rl.length}개</div><div>${gRows}</div>` : ''}
+    ${el.length ? `<div style="font-weight:700;font-size:13.5px;margin:12px 0 2px;">이미 나간 출고 ${el.length}건 <span style="font-weight:500;color:var(--muted);font-size:12px;">· 순이익 다시 계산</span></div><div>${eRows}</div>` : ''}`}
+    <div class="rx-acts">${none ? '' : '<button type="button" class="ui-btn" onclick="document.getElementById(\'cnyFixModal\').remove()">닫기</button><button type="button" class="ui-btn ui-btn-main" onclick="cnyFixApply()">체크한 것 원 단위로 바꾸기</button>'}${none ? '<button type="button" class="ui-btn ui-btn-main" onclick="document.getElementById(\'cnyFixModal\').remove()">닫기</button>' : ''}</div></div>`;
+}
+async function cnyFixApply() {
+  if (!isOwner()) return;
+  const { rl, el } = cnyFixLists();
+  const rFix = rl.map(r => ({ r, w: cnyWon(r.item, r.costPerY) })).filter(x => x.w != null && cnyOn('g:' + [x.r.item, x.r.color, x.r.tang, x.r.costPerY].join('|'), true));
+  const eFix2 = el.map(e => { const manual = Number(e.manualCostPerY) > 0 && Number(e.manualCostPerY) < COST_WON_MIN, cny = Number(manual ? e.manualCostPerY : e.fcost); return { e, manual, cny, w: cnyWon(e.item, cny, e.rateSnapshot) }; })
+    .filter(x => x.w != null && cnyOn('e:' + x.e.id, x.cny >= 3));
+  if (!rFix.length && !eFix2.length) { showToast('바꿀 줄을 체크해 주세요'); return; }
+  if (!(await uiConfirm(`재고 절 ${rFix.length}개 · 출고 ${eFix2.length}건의 원가를 원 단위로 바꿉니다.\n매출 · 미수금은 그대로이고 원가 · 순이익만 바뀝니다.`))) return;
+  const rb = rolls.slice(), sb = shipmentLog.slice();
+  if (rFix.length) { const m = new Map(rFix.map(x => [x.r.id, x.w])); rolls = rolls.map(r => m.has(r.id) ? { ...r, costPerY: m.get(r.id), cnyFixed: r.costPerY } : r); }
+  if (eFix2.length) { const m = new Map(eFix2.map(x => [x.e.id, x])); shipmentLog = shipmentLog.map(e => { const x = m.get(e.id); if (!x) return e; const n = { ...e, cnyFixed: x.cny }; if (x.manual) n.manualCostPerY = x.w; else n.fcost = x.w; n.deductBreakdown = (e.deductBreakdown || []).map(b => Number(b.costPerY) > 0 && Number(b.costPerY) < COST_WON_MIN ? { ...b, costPerY: x.w } : b); return n; }); }
+  let ok = true;
+  if (rFix.length) ok = (await persistRolls()) !== false;
+  if (ok && eFix2.length) ok = (await persistShipmentLog()) !== false;
+  if (!ok) { rolls = rb; shipmentLog = sb; showToast('저장하지 못했습니다. 새로고침 후 다시 해 주세요'); return; }
+  render(); openCnyFixModal(); showToast(`원가를 원 단위로 바꿨습니다 (절 ${rFix.length} · 출고 ${eFix2.length})`);
+}
 function openFeatureModal() {
   if (!isOwner()) { showToast('기능 설정은 대표님만 바꿀 수 있습니다'); return; }
   let ov = document.getElementById('featureModal');
@@ -7673,6 +7721,7 @@ function renderToday() {
   const scAsk = scAskCount(); if (scAsk) todo.push({ k: 'scask', dot: 'var(--danger)', label: '재고 확인 요청', sub: '창고', n: scAsk, red: true, go: `showStockCheck('${scLatestAskDate() || ''}')` });
   if (money) todo.push({ k: 'pay', dot: 'var(--danger)', label: '수금 한 달 넘음', n: oldN, red: true, go: "todayGoUnpaid('30')" });
   if (money) { const np = noPriceList().length; if (np) todo.push({ k: 'noprice', dot: '#c77d1a', label: '단가 미입력 출고', n: np, red: true, go: 'openNoPriceModal()' }); } // 있을 때만 줄을 보여줌
+  if (isOwner()) { try { const c = cnyFixLists(), n = c.rl.length + c.el.length; if (n) todo.push({ k: 'cnyfix', dot: '#c77d1a', label: '위안으로 적힌 원가', n, red: true, go: 'openCnyFixModal()' }); } catch (e) { /* 점검 실패해도 홈은 그대로 */ } }
   if (featureOn('warehouse') && whqDrafts.length) todo.unshift({ k: 'whqd', dot: '#c9a43a', label: '창고 노트 준비 중', sub: '아직 안 보냄', n: whqDrafts.length, go: 'whqDraftPreview()' });
   if (featureOn('warehouse') && whqItems.length) todo.unshift({ k: 'whq', dot: '#7a5bb0', label: '창고에서 온 출고·반품', n: whqItems.length, go: 'whqListOpen()' });
   if (money && isPremium()) todo.push({ k: 'req', dot: '#7a5bb0', label: '손님 요청', n: rqOpenCount(), go: "switchTab('promo'); promoSeg('req')" });
