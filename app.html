@@ -401,6 +401,11 @@
   .pcv-day .m small.vat { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); line-height: 1.1; }
   .fc-auto { font-size: 10.5px; background: var(--b-info); color: #1c4f86; border-radius: 5px; padding: 1px 6px; margin-left: 4px; font-weight: 700; }
   .fc-link { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 8px 0; } .fc-link.on { background: #f4f8fb; border: 1px solid #d6e4ee; border-radius: 10px; padding: 10px 12px; color: var(--text); } .fc-link a { color: var(--primary); }
+  .pay-ch { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); font-weight: 700; padding: 6px 0 4px; }
+  .pay-cl { max-height: 240px; overflow-y: auto; -webkit-overflow-scrolling: touch; border-top: 1px solid var(--border); } .pay-cl .pay-li.zero span:first-child { color: var(--muted); }
+  .pay-old { font-size: 10.5px; color: var(--muted); background: #f1f1f1; border-radius: 5px; padding: 1px 5px; }
+  .pay-unreg { border-color: #e9c9a8; background: #fffaf4; } .pay-set { border: none; background: var(--primary); color: #fff; border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .fc-link.warn { background: #fbeee6; color: #a1441e; border-radius: 10px; padding: 9px 11px; }
   .pay-mo { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 7px; margin-bottom: 8px; }
   .pay-mo button { border: none; background: none; font-size: 11.5px; color: var(--muted); padding: 4px 0 3px; border-radius: 7px; cursor: pointer; font-family: inherit; } .pay-mo button i { display: block; width: 6px; height: 6px; border-radius: 50%; margin: 3px auto 0; }
   .pay-mo button.b i { background: #c77d1a; } .pay-mo button.on { background: var(--primary); color: #fff; font-weight: 700; } .pay-mo button.on.b i { background: #fff; }
@@ -2815,7 +2820,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-03-v"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-03-w"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -18617,6 +18622,25 @@ async function paySave(list) {
   if (await persistSettings() === false) { settings = before; showToast('저장하지 못했습니다 (인터넷 연결을 확인해 주세요)'); return false; }
   return true;
 }
+// ----- 직원 계정(직원 관리)과 직원 급여 잇기: 계정은 있는데 급여를 안 정한 사람 -----
+let _payMembers = null, _payMembersAt = 0;
+async function payLoadMembers(force) {
+  if (!useFirebase || !SHOP_ID) return _payMembers || [];
+  if (_payMembers && !force && Date.now() - _payMembersAt < 60000) return _payMembers;
+  try { const snap = await shopCol('members').get(); const L = []; snap.forEach(d => { const m = d.data() || {}; if (m.role !== 'owner' && m.active === true) L.push({ uid: d.id, name: String(m.name || '').trim(), role: m.role }); }); _payMembers = L; _payMembersAt = Date.now(); }
+  catch (e) { /* 못 불러오면 등록 안 된 직원 안내만 빠짐 */ }
+  return _payMembers || [];
+}
+function payUnregistered(mk) { // 직원 계정 중 급여(직원 급여)에 없는 사람
+  const people = payPeople(), uids = new Set(people.map(p => p.uid).filter(Boolean)), names = new Set(people.map(p => String(p.name || '').trim()));
+  return (_payMembers || []).filter(m => !uids.has(m.uid) && !names.has(m.name));
+}
+async function payAutoLink() { // 직원 급여를 쓰는 가게는 고정비 자동 연결을 기본으로 켬 (이번 달부터 · 끄면 다시 안 켬)
+  if (!isOwner() || !featureOn('payroll') || settings.payToFixedFrom || settings.payToFixedOff) return;
+  const mk = payMk(0); if (!payPeople().some(p => { const pl = payPlanFor(p, mk); return pl && pl.type !== 'none'; })) return;
+  const before = settings; settings = { ...settings, payToFixedFrom: mk };
+  if (await persistSettings() === false) settings = before;
+}
 // ----- 보너스: 정기(매년 고른 달) · 이번 달만 / 금액 또는 기본급의 % -----
 function payMonthOf(mk) { return Number(String(mk).split('.')[1]) || 0; }
 function payPrevMk(mk) { const [y, m] = String(mk).split('.').map(Number); const t = new Date(2000 + y, m - 2, 1); return `${String(t.getFullYear()).slice(2)}.${String(t.getMonth() + 1).padStart(2, '0')}`; }
@@ -18710,7 +18734,12 @@ async function renderPayView() {
   const mk = payMk(payOffset); const people = payPeople();
   const top = document.createElement('div'); top.className = 'pay-top';
   list.appendChild(rpHead('pay'));
+  const hadM = !!_payMembers; await payLoadMembers(); if (myToken !== _reportRenderToken) return; // 직원 계정 목록 (급여 미등록 안내용)
+  payAutoLink();
+  const unreg = payUnregistered(mk);
+  const unregHtml = unreg.length ? `<div class="pay-card pay-unreg"><div class="pay-name" style="font-size:14.5px;">급여 미등록 ${unreg.length}명</div><div class="pay-sub" style="margin:2px 0 6px;">직원 관리에 계정이 있는데 급여를 정하지 않았습니다. 정하면 이 달부터 급여 합계와 고정비에 들어갑니다.</div>${unreg.map(m => `<div class="pay-li"><span>${esc(m.name)} <small style="color:var(--muted);">${m.role === 'manager' ? '매니저' : '직원'}</small></span><button type="button" class="pay-set" onclick="payEdit(null, { name: '${escAttr(m.name)}', uid: '${escAttr(m.uid)}' })">급여 정하기</button></div>`).join('')}</div>` : '';
   if (!people.length) {
+    if (unregHtml) list.insertAdjacentHTML('beforeend', unregHtml);
     list.insertAdjacentHTML('beforeend', `<div class="pay-card"><div style="font-weight:800;font-size:15px;">아직 등록한 직원이 없습니다</div><div class="pay-sub" style="margin-top:4px;line-height:1.6;">영업 담당 거래처 출고량, 가게 전체 출고량(창고·배송), 매출·순이익 비율, 고정 수당까지 직원마다 다르게 계산합니다.</div><button class="pay-add" onclick="payEdit(null)">+ 직원 추가</button></div>`);
     return;
   }
@@ -18743,13 +18772,22 @@ async function renderPayView() {
       ${rows}
       <div class="pay-acts"><button onclick="payEdit(${i})">급여 · 수당</button>${plan.type !== 'none' ? `<button class="bo" onclick="payBonusOpen(${i})">보너스</button>` : ''}${plan.scope !== 'all' && plan.type !== 'salary' ? `<button onclick="payPickOpen = payPickOpen === ${i} ? null : ${i}; paySearch=''; render()">담당 거래처 ${(p.customers || []).length}곳 ${payPickOpen === i ? '▲' : '▼'}</button>` : ''}</div>`;
     if (plan.scope !== 'all' && payPickOpen === i) card.appendChild(payPicker(i));
-    if (R.r.perCust.size && plan.scope !== 'all' && plan.type !== 'salary') { const d = document.createElement('div'); d.className = 'pay-cust'; d.innerHTML = [...R.r.perCust.entries()].sort((a, b) => b[1].y - a[1].y).map(([c, v]) => `<div class="pay-li"><span>${esc(c)}${v.isNew ? ' <small class="pay-new">신규</small>' : ''}</span><span>${Math.round(v.y).toLocaleString()}y</span></div>`).join(''); card.appendChild(d); }
+    if ((p.customers || []).length && plan.scope !== 'all' && plan.type !== 'salary' && payPickOpen !== i) { // 담당 거래처 전체 (이번 달 출고 없는 곳도) · 신규/기존 · 많으면 안에서 넘겨 봄
+      const nm = plan.newMonths || 12, cs = (p.customers || []).map(c => { const v = R.r.perCust.get(c.name) || { y: 0, sales: 0 }; const left = c.isNew && c.since ? nm - repMonthsBetween(c.since, `${mk}.28`) : null; return { c, v, nowNew: !!(c.isNew && c.since && left > 0) , left }; })
+        .sort((a, b) => b.v.y - a.v.y || (b.nowNew - a.nowNew) || a.c.name.localeCompare(b.c.name, 'ko'));
+      const nNew = cs.filter(x => x.nowNew).length, nShip = cs.filter(x => x.v.y > 0).length;
+      const d = document.createElement('div'); d.className = 'pay-cust';
+      d.innerHTML = `<div class="pay-ch"><span>담당 ${cs.length}곳 · 신규 ${nNew} · 기존 ${cs.length - nNew}</span><span>이번 달 출고 ${nShip}곳</span></div><div class="pay-cl">${cs.map(x => `<div class="pay-li${x.v.y > 0 ? '' : ' zero'}"><span>${esc(x.c.name)} ${x.nowNew ? `<small class="pay-new">신규${x.left != null ? ` · ${x.left}개월 남음` : ''}</small>` : '<small class="pay-old">기존</small>'}</span><span>${x.v.y > 0 ? Math.round(x.v.y).toLocaleString() + 'y' : '-'}</span></div>`).join('')}</div>`;
+      card.appendChild(d);
+    }
     list.appendChild(card);
   });
   if (assigned.size) { // 담당 없는 거래처 (가게 직거래) 실적
     let y = 0, sales = 0, n = 0; for (const e of entries) { if (assigned.has(String(e.customer || '').trim())) continue; y += e.yardsShipped || 0; sales += (e.supplyAmount != null ? e.supplyAmount : (e.saleAmount || 0)) - (e.discount || 0); n++; }
     list.insertAdjacentHTML('beforeend', `<div class="pay-card"><div class="pay-head"><div><div class="pay-name">담당 없음</div><div class="pay-sub">가게 직거래 · 실적만</div></div><div style="text-align:right;font-size:13px;">매출 ${won(sales)}<br>${Math.round(y).toLocaleString()}y · ${n}건</div></div></div>`);
   }
+  if (unregHtml) list.insertAdjacentHTML('beforeend', unregHtml);
+  if (payToFixedOn(mk) && fcRaw(mk).some(c => /급여|월급|인건비|직원|알바|상여|보너스/.test(String(c.label)))) list.insertAdjacentHTML('beforeend', `<div class="fc-link warn">고정비에 직접 적은 직원 월급 줄이 자동 「직원 급여」와 겹칩니다. <a href="#" onclick="event.preventDefault(); showReportHub('fixed')">고정비에서 정리하기</a></div>`);
   list.insertAdjacentHTML('beforeend', `<button class="pay-add" onclick="payEdit(null)">+ 직원 추가</button><div class="pay-sub" style="margin:6px 4px 14px;">반품·불량·샘플·추가금은 제외합니다. 급여 · 수당 · 정기 보너스를 바꾸면 그 달부터 적용되고 지난달 정산은 그대로 남습니다.${payToFixedOn(mk) ? ' 이 합계는 리포트 고정비의 「직원 급여」로 자동으로 들어갑니다.' : ''}</div>`);
 }
 // ----- 보너스 창 -----
@@ -18805,9 +18843,9 @@ function payPicker(i) {
   const people = payPeople(); const me = people[i];
   const owner = new Map(); people.forEach((p, j) => { if (j !== i) for (const c of (p.customers || [])) owner.set(c.name, p.name); });
   const names = [...new Set([...shipmentLog.map(e => String(e.customer || '').trim()), ...customerList.map(c => String(c).trim()), ...(me.customers || []).map(c => c.name)].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
-  const q = paySearch.trim(); const shown = names.filter(n => !q || matchesSearchWords(q, n));
+  const q = paySearch.trim(); const mineSet = new Set((me.customers || []).map(c => c.name)); const shown = names.filter(n => !q || matchesSearchWords(q, n)).sort((a, b) => (mineSet.has(b) - mineSet.has(a)) || a.localeCompare(b, 'ko')); // 담당 거래처 먼저
   box.innerHTML = `<input type="search" id="pay-pick-q" placeholder="거래처 검색" value="${escH(paySearch)}" oninput="paySearch=this.value; payPickRefresh(${i})">
-    <div class="pay-sub" style="margin:4px 0;">체크하면 담당 거래처. 직원이 새로 뚫은 거래처는 「신규」도 체크하고 첫거래일을 확인해 주세요.</div>
+    <div class="pay-sub" style="margin:4px 0;">체크하면 담당 거래처. 직원이 새로 뚫은 거래처는 「신규」도 체크하고 첫거래일을 확인해 주세요. 담당 거래처가 위에 먼저 나옵니다.</div>
     ${shown.length > 1 ? `<div class="selall"><button type="button" onclick="payPickAll(${i}, true)">보이는 거래처 모두 담당</button><button type="button" onclick="payPickAll(${i}, false)">모두 빼기</button><span class="cnt">${shown.length}곳${q ? ' (찾은 것)' : ''}</span></div>` : ''}
     <div class="pay-plist">${shown.map(n => { const mine = (me.customers || []).find(c => c.name === n); const other = owner.get(n);
       return `<div class="pay-prow"><label><input type="checkbox" ${mine ? 'checked' : ''} onchange="payToggleCust(${i}, ${JSON.stringify(n).replace(/"/g, '&quot;')}, this.checked)">${esc(n)}${other && !mine ? ` <small>· ${esc(other)} 담당</small>` : ''}</label>${mine ? `<label class="pay-new-l"><input type="checkbox" ${mine.isNew ? 'checked' : ''} onchange="payToggleNew(${i}, ${JSON.stringify(n).replace(/"/g, '&quot;')}, this.checked)">신규</label>${mine.isNew ? `<input class="pay-since" value="${escH(mine.since || '')}" placeholder="YY.MM.DD" onchange="paySetSince(${i}, ${JSON.stringify(n).replace(/"/g, '&quot;')}, this.value)">` : ''}` : ''}</div>`; }).join('') || '<div class="pay-sub" style="padding:8px 0;">거래처가 없습니다</div>'}</div>`;
@@ -18842,15 +18880,15 @@ function payToggleCust(i, n, on) {
 }
 function payToggleNew(i, n, on) { payUpdate(list => { list[i].customers = (list[i].customers || []).map(c => c.name === n ? { ...c, isNew: on, since: on ? (c.since || payFirstDate(n)) : c.since } : c); }); }
 function paySetSince(i, n, v) { v = String(v || '').trim(); if (!/^\d\d\.\d\d\.\d\d$/.test(v)) { showToast('첫거래일은 YY.MM.DD로 적어 주세요 (예: 26.11.05)'); render(); return; } payUpdate(list => { list[i].customers = list[i].customers.map(c => c.name === n ? { ...c, since: v } : c); }); }
-function payEdit(i) {
+function payEdit(i, pre) {
   const people = payPeople(); const p = i == null ? null : people[i]; const mk = payMk(payOffset);
   const cur = p ? payPlanFor(p, mk) : null;
-  window._pe = { i, type: cur ? cur.type : 'salary', scope: cur ? (cur.scope || 'own') : 'own', basis: cur ? (cur.basis || 'paid') : 'paid' };
+  window._pe = { i, pre: pre || null, type: cur ? cur.type : 'salary', scope: cur ? (cur.scope || 'own') : 'own', basis: cur ? (cur.basis || 'paid') : 'paid' };
   let ov = document.getElementById('payModal');
   if (!ov) { ov = document.createElement('div'); ov.id = 'payModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); }
   const v = (k, d) => cur && cur[k] != null && cur[k] !== 0 ? cur[k] : (d == null ? '' : d);
   ov.innerHTML = `<div class="sm-box rx-box"><div class="rx-top"><h3>${p ? `${esc(p.name)} 급여 · 수당` : '직원 추가'}</h3><button type="button" class="rx-close" onclick="document.getElementById('payModal').remove()">✕</button></div>
-    <label class="rx-l">이름</label><input id="pe-name" value="${p ? escAttr(p.name) : ''}" placeholder="예: 김영업, 창고 박○○">
+    <label class="rx-l">이름</label><input id="pe-name" value="${p ? escAttr(p.name) : (pre && pre.name ? escAttr(pre.name) : '')}" placeholder="예: 김영업, 창고 박○○">
     <label class="rx-l">급여 방식</label><div class="pe-types">${Object.entries(PAY_TYPES).map(([k, t]) => `<button type="button" class="pe-type${window._pe.type === k ? ' on' : ''}" onclick="_pe.type='${k}'; payEditSync()"><b>${t.name}</b><small>${t.desc}</small></button>`).join('')}</div>
     <label class="rx-l">대상</label><div class="rx-types"><button type="button" class="rx-type pe-scope${window._pe.scope === 'own' ? ' on' : ''}" data-v="own" onclick="_pe.scope='own'; payEditSync()">담당 거래처 (영업)</button><button type="button" class="rx-type pe-scope${window._pe.scope === 'all' ? ' on' : ''}" data-v="all" onclick="_pe.scope='all'; payEditSync()">가게 전체 (창고·배송 등)</button></div>
     <div id="pe-fields">
@@ -18893,7 +18931,7 @@ async function payEditSave() {
   const start = mkOf('pe-start'), end = mkOf('pe-end');
   if (start && end && end < start) { showToast('근무 기간을 확인해 주세요'); return; }
   const list = JSON.parse(JSON.stringify(payPeople()));
-  if (P.i == null) list.push({ id: 'p' + Date.now().toString(36), name, customers: [], plans: [{ ...plan, from: '00.01' }], ...(start ? { start } : {}), ...(end ? { end } : {}) });
+  if (P.i == null) list.push({ id: 'p' + Date.now().toString(36), name, ...(P.pre && P.pre.uid ? { uid: P.pre.uid } : {}), customers: [], plans: [{ ...plan, from: (P.pre && P.pre.uid) ? payMk(payOffset) : '00.01' }], ...(start ? { start } : {}), ...(end ? { end } : {}) });
   else { const p = list[P.i]; p.name = name; if (start) p.start = start; else delete p.start; if (end) p.end = end; else delete p.end; const mk = payMk(payOffset); plan.from = (p.plans || []).length ? mk : '00.01'; p.plans = (p.plans || []).filter(x => x.from !== plan.from).concat([plan]); }
   if (await paySave(list)) { const m = document.getElementById('payModal'); if (m) m.remove(); if (P.i == null && plan.scope === 'own') payPickOpen = list.length - 1; render(); showToast(P.i == null ? `${name} 추가 완료` : '급여 · 수당 저장 완료'); }
 }
@@ -20567,10 +20605,15 @@ function renderFixedCostTab() {
 }
 function fcPayLinkHtml(mk) { // 직원 급여를 고정비에 자동으로 넣기 (켜기 · 끄기)
   if (!featureOn('payroll') || !isOwner()) return '';
+  if (!settings.payToFixedFrom && !settings.payToFixedOff) { payAutoLink().then(() => { if (settings.payToFixedFrom) fcRefresh(); }); }
+  if (!_payMembers) payLoadMembers().then(L => { if (L.length) fcRefresh(); });
+  const unreg = payUnregistered(mk), dup = payToFixedOn(mk) ? fcRaw(mk).filter(c => /급여|월급|인건비|직원|알바|상여|보너스/.test(String(c.label))) : [];
+  const extra = (dup.length ? `<div class="fc-link warn">고정비에 직접 적은 ${dup.map(c => `「${esc(c.label)}」`).join(' ')}이(가) 자동 「직원 급여」와 겹쳐서 두 번 빠집니다. <button type="button" class="ui-btn ui-btn-main" style="width:100%;margin-top:6px;" onclick="fcPayDupDrop('${mk}')">${monthKeyLabel(mk)}부터 이 줄 지우기</button></div>` : '')
+    + (unreg.length ? `<div class="fc-link warn">급여 미등록 ${unreg.length}명 (${esc(unreg.map(m => m.name).join(' · '))}) - 직원 급여에서 급여를 정하면 여기에 들어갑니다. <a href="#" onclick="event.preventDefault(); showPayView()">급여 정하기</a></div>` : '');
   const on = payToFixedOn(mk), people = payPeople().filter(p => { const pl = payPlanFor(p, mk); return pl && pl.type !== 'none'; });
-  if (on) return `<div class="fc-link">「직원 급여」는 직원 급여 화면의 기본급 · 영업 수당 · 보너스를 달마다 그대로 더한 금액입니다 (${monthKeyLabel(settings.payToFixedFrom)}부터). <a href="#" onclick="event.preventDefault(); fcPayLinkOff()">자동으로 넣지 않기</a></div>`;
-  if (!people.length) return '';
-  return `<div class="fc-link on"><b>직원 급여를 고정비에 자동으로 넣기</b><br>직원 급여에 등록한 ${people.length}명의 기본급 · 영업 수당 · 보너스가 달마다 자동으로 들어갑니다. 보너스 달은 저절로 늘어납니다.<button type="button" class="ui-btn ui-btn-main" style="width:100%;margin-top:8px;" onclick="fcPayLinkOn('${mk}')">${monthKeyLabel(mk)}부터 자동으로 넣기</button></div>`;
+  if (on) return extra + `<div class="fc-link">「직원 급여」는 직원 급여 화면의 기본급 · 영업 수당 · 보너스를 달마다 그대로 더한 금액입니다 (${monthKeyLabel(settings.payToFixedFrom)}부터). <a href="#" onclick="event.preventDefault(); fcPayLinkOff()">자동으로 넣지 않기</a></div>`;
+  if (!people.length) return extra;
+  return extra + `<div class="fc-link on"><b>직원 급여를 고정비에 자동으로 넣기</b><br>직원 급여에 등록한 ${people.length}명의 기본급 · 영업 수당 · 보너스가 달마다 자동으로 들어갑니다. 보너스 달은 저절로 늘어납니다.<button type="button" class="ui-btn ui-btn-main" style="width:100%;margin-top:8px;" onclick="fcPayLinkOn('${mk}')">${monthKeyLabel(mk)}부터 자동으로 넣기</button></div>`;
 }
 async function fcPayLinkOn(mk) {
   if (!isOwner()) return;
@@ -20580,13 +20623,18 @@ async function fcPayLinkOn(mk) {
   const before = settings;
   const by = { ...(settings.fixedCostsByMonth || {}) };
   if (drop) by[mk] = raw.filter(c => !dup.includes(c));
-  settings = { ...settings, payToFixedFrom: mk, fixedCostsByMonth: by };
+  settings = { ...settings, payToFixedFrom: mk, fixedCostsByMonth: by }; delete settings.payToFixedOff;
   if (await persistSettings() === false) { settings = before; showToast('저장하지 못했습니다'); return; }
   fcRefresh(); showToast('직원 급여를 고정비에 자동으로 넣습니다');
 }
+async function fcPayDupDrop(mk) {
+  const raw = fcRaw(mk), dup = raw.filter(c => /급여|월급|인건비|직원|알바|상여|보너스/.test(String(c.label))); if (!dup.length) return;
+  if (!(await uiConfirm(`${dup.map(c => `「${c.label} ${Number(c.amount).toLocaleString()}원」`).join(', ')}을(를) ${monthKeyLabel(mk)}부터 고정비에서 지우시겠습니까?\n(지난달 고정비는 그대로입니다)`))) return;
+  await saveFixedCostsForMonth(mk, raw.filter(c => !dup.includes(c))); fcRefresh(); showToast('겹치던 줄을 지웠습니다');
+}
 async function fcPayLinkOff() {
   if (!(await uiConfirm('고정비에 직원 급여를 자동으로 넣지 않습니다. 필요하면 고정비에 직접 적어 주세요.'))) return;
-  const before = settings; const st = { ...settings }; delete st.payToFixedFrom; settings = st;
+  const before = settings; const st = { ...settings, payToFixedOff: true }; delete st.payToFixedFrom; settings = st;
   if (await persistSettings() === false) { settings = before; showToast('저장하지 못했습니다'); return; }
   fcRefresh();
 }
