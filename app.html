@@ -941,7 +941,7 @@
   .ro-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
   .ro-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; font-size: 13.5px; } .ro-sum { font-size: 12.5px; color: var(--muted); margin-left: 4px; } .ro-sum b.r { color: var(--danger); } .ro-sum b.o { color: #a1441e; }
   .ro-seg { display: flex; gap: 6px; margin: 10px 0 4px; } .ro-seg button { flex: 1; border: 1px solid var(--border); background: #fff; border-radius: 9px; padding: 8px 2px; font-size: 12.5px; font-weight: 700; color: #555; font-family: inherit; cursor: pointer; } .ro-seg button.on { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
-  .ro-list { display: grid; grid-template-columns: 1fr; gap: 0; align-items: start; max-height: 560px; overflow-y: auto; -webkit-overflow-scrolling: touch; } .td-wrap .ro-row:last-child { border-bottom: none; } @media (min-width: 900px) { .ro-list { grid-template-columns: 1fr 1fr; column-gap: 16px; } } @media (min-width: 1300px) { .ro-list { grid-template-columns: 1fr 1fr 1fr; } }
+  .ro-list { display: grid; grid-template-columns: 1fr; gap: 0; align-items: start; max-height: min(620px, 62vh); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; } .td-wrap .ro-row:last-child { border-bottom: none; } @media (min-width: 900px) { .ro-list { grid-template-columns: 1fr 1fr; column-gap: 16px; } } @media (min-width: 1300px) { .ro-list { grid-template-columns: 1fr 1fr 1fr; } }
   .ro-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid #f0ece5; cursor: pointer; font-size: 12.5px; line-height: 1.5; } .ro-row:active { background: #f7f5f1; }
   .ro-l { min-width: 0; } .ro-row .ro-nm { display: block; white-space: normal; font-size: 14.5px; font-weight: 800; } .ro-it { margin-right: 0; } .ro-sw { display: inline-block; font-size: 11px; font-weight: 700; color: #6b6458; background: #f1ede6; border-radius: 5px; padding: 1px 5px; margin-right: 4px; vertical-align: 1px; }
   .ro-row .ro-chip { margin-left: 2px; font-size: 11px; padding: 1px 6px; vertical-align: 1px; } .ro-chip.b { background: #eef3f8; color: var(--primary-dark); }
@@ -2926,7 +2926,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-04-p"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-04-q"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -9040,11 +9040,10 @@ function roCounts(al) { const need = al.filter(a => a.st === 'need').length; ret
 function renderLowStockAlerts(list) {
   const al = getLowStockAlerts(), c = roCounts(al), dl = settings.dismissedLowStock || [];
   if (!al.length && !dl.length) return;
-  const gk = 'lowstock-alert', isOpen = openGroups.has(gk), G = roGroups(al), N = window.innerWidth >= 900 ? 6 : 4, gs = _roMore ? G : G.slice(0, N);
+  const gk = 'lowstock-alert', isOpen = openGroups.has(gk), G = roGroups(al), gs = G; // 「더 보기」 없이 전부 · 상자 안에서 스크롤
   const box = document.createElement('div'); box.className = 'ro-box';
   box.innerHTML = `<div class="ro-top" onclick="toggleGroup('${gk}')"><span><b>재고 부족</b> ${al.length ? `<b class="ro-n">${G.length}품번 · ${al.length}컬러</b>` : ''}${!isOpen ? ` <span class="ro-sum">${al.length ? [c.need ? `발주 필요 ${c.need}` : '', c.proc ? `가공 필요 ${c.proc}` : '', c.ing ? `발주 중 ${c.ing}` : '', c.out ? `품절 ${c.out}` : ''].filter(Boolean).join(' · ') : '부족한 컬러 없음'}</span>` : ''}</span><span class="ro-m">${isOpen ? '접기 ▲' : '펼치기 ▼'}</span></div>
     ${isOpen ? `${al.length ? `<div class="ro-th"><span>품번 · 스왓치 · 컬러</span><span>남은 재고</span></div>` : ''}<div class="ro-list">${gs.map(g => roGroupHtml(g)).join('') || '<div class="ro-m" style="padding:10px 2px;">부족한 컬러가 없습니다</div>'}</div>
-      ${G.length > N ? `<button type="button" class="ro-more" onclick="_roMore = !_roMore; render()">${_roMore ? '접기 ▲' : `${G.length - N}품번 더 보기 ▼`}</button>` : ''}
       <div class="ro-foot"><span class="ro-m">누르면 판매 흐름 · 발주</span><span>${dl.length ? `<a href="#" onclick="event.preventDefault(); roDismissedOpen()">뺀 컬러 ${dl.length}</a> · ` : ''}<a href="#" onclick="event.preventDefault(); roCfgOpen()">기준</a></span></div>` : ''}`;
   list.appendChild(box);
 }
