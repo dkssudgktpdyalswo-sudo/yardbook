@@ -2926,7 +2926,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-04-m"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-04-n"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -13978,10 +13978,8 @@ const CAT_PER_PAGE_WIDE = 9; // 4:3 한 장에 3x3 타일
 const CAT_FMT = { promo: { W: 800, H: 600, per: 9, scale: 1.5, label: '4:3', kind: '채널' }, ig45: { W: 800, H: 1000, per: 6, cols: 2, rows: 3, scale: 1.35, label: '인스타 4:5 1080x1350', kind: '인스타', insta: true, maxImg: 20 }, ig34: { W: 800, H: 1067, per: 6, cols: 2, rows: 3, scale: 1.35, label: '인스타 3:4 1080x1440', kind: '인스타', insta: true, maxImg: 20 } }; // 3:4 = 인스타 프로필 격자 비율 (2025년부터) → 격자에서 안 잘림
 function catSplitGroups(it, wide, cols) { // cols: 한 줄 칸 수 (인스타/고객 페이지는 2) - 주면 앞 장은 줄이 꽉 차게(짝수) 나눔. 안 그러면 10컬러가 5+5로 나뉘어 1장이 5번에서 끊겨 보임 // 타일이 많으면 비슷한 개수로 나눠서 여러 장으로 (줄이 맞도록 짝수 개씩, 4:3은 3열이라 그냥 균등)
   const groups = catGroupsOf(it);
-  const P = Math.max(1, Math.ceil(groups.length / (wide ? (typeof wide === 'number' ? wide : CAT_PER_PAGE_WIDE) : (catItemHasColorPhoto(it) ? CAT_PER_PAGE_PHOTO : CAT_PER_PAGE))));
-  let per = Math.ceil(groups.length / P);
-  if (P > 1 && cols > 1 && per % cols) per += cols - (per % cols);
-  else if (!wide && P > 1 && per % 2) per++;
+  const cap = wide ? (typeof wide === 'number' ? wide : CAT_PER_PAGE_WIDE) : (catItemHasColorPhoto(it) ? CAT_PER_PAGE_PHOTO : CAT_PER_PAGE);
+  let per = cap; if (cols > 1 && per % cols) per = Math.max(cols, per - per % cols); // 앞 장은 빈칸 없이 꽉 채우고 남는 것만 다음 장으로 (예전: 7컬러를 4 + 3처럼 반씩 나눠 앞 장이 비어 보임)
   const out = [];
   for (let i = 0; i < groups.length; i += per) out.push(groups.slice(i, i + per));
   return out.length ? out : [[]];
