@@ -2926,7 +2926,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-04-o"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-04-p"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3092,7 +3092,7 @@ function logoScale(key) { // 옆으로 긴 글자 로고(가로가 세로의 4�
 }
 async function publishBrand() { // 고객 페이지·장부 링크가 읽는 공개 정보 (누구나 읽을 수 있는 곳이라 사업자번호·계좌는 안 넣음)
   try {
-    await shopCol('public').doc('brand').set({ name: shopDisplayName(), loc: settings.shopLoc || '', tel: settings.bizTel || '', kakaoUrl: settings.kakaoUrl || '', logo: BRAND_IMG.logoWeb || '', logoAR: Number(BRAND_IMG.logoWebAR) || 0, theme: curTheme(), req: !(settings && settings.reqOff), updatedAt: new Date().toISOString() });
+    await shopCol('public').doc('brand').set({ name: shopDisplayName(), loc: settings.shopLoc || '', tel: settings.bizTel || '', kakaoUrl: settings.kakaoUrl || '', nb: settings.ledgerNewOff ? 0 : 1, logo: BRAND_IMG.logoWeb || '', logoAR: Number(BRAND_IMG.logoWebAR) || 0, theme: curTheme(), req: !(settings && settings.reqOff), updatedAt: new Date().toISOString() });
   } catch (e) { showToast('고객 페이지용 가게 정보를 올리지 못했습니다'); }
 }
 function shopCol(name) { if (typeof db === 'undefined' || !db) throw new Error('nodb'); if (!SHOP_ID) throw new Error('noshop'); return db.collection('shops').doc(SHOP_ID).collection(name); }
@@ -7253,6 +7253,7 @@ function rqRender() {
     </div>`;
   const off = !!(settings && settings.reqOff);
   box.innerHTML = `<div class="rq-top"><span>고객 페이지 요청 버튼 <b style="color:${off ? '#b0601a' : '#1f7a3a'}">${off ? '꺼짐' : '켜짐'}</b></span>${isOwner() ? `<button type="button" class="cat-mini gray" onclick="rqToggleOn()">${off ? '켜기' : '끄기'}</button>` : ''}</div>
+    <div class="rq-top"><span>장부 링크 신상 배너 <b style="color:${settings.ledgerNewOff ? '#b0601a' : '#1f7a3a'}">${settings.ledgerNewOff ? '꺼짐' : '켜짐'}</b> <small class="mut">거래처 장부 잔액 아래 「신상 보기」</small></span>${isOwner() ? `<button type="button" class="cat-mini gray" onclick="lgNewToggle()">${settings.ledgerNewOff ? '켜기' : '끄기'}</button>` : ''}</div>
     ${_rqErr ? '<div class="rx-empty">요청을 불러오지 못했습니다. 보안 규칙(firestore.rules) 최신본을 게시했는지 확인해 주세요</div>' : ''}
     ${!_rqErr && !open.length ? `<div class="rx-empty">새 요청이 없습니다.<br><small>손님이 고객 페이지에서 컬러를 고르고 샘플감·스와치·문의를 보내면 여기에 쌓입니다.</small></div>` : ''}
     ${open.map(row).join('')}
@@ -7271,6 +7272,12 @@ async function rqDelete(id) {
   if (!isOwner()) return;
   if (!(await uiConfirm('이 요청을 지우시겠습니까?\n지우면 되돌릴 수 없습니다.'))) return;
   try { await shopCol('requests').doc(id).delete(); showToast('요청을 지웠습니다'); } catch (e) { showToast('지우지 못했습니다'); }
+}
+async function lgNewToggle() { // 거래처 장부 링크의 신상 배너 켜기/끄기 (가게 이름표 brand에 nb로)
+  if (!isOwner()) return;
+  const before = settings.ledgerNewOff; settings.ledgerNewOff = !before;
+  if ((await persistSettings()) === false) { settings.ledgerNewOff = before; return; }
+  await publishBrand(); rqRender(); showToast(settings.ledgerNewOff ? '장부 링크의 신상 배너를 껐습니다' : '장부 링크에 신상 배너를 보입니다 (고객 페이지에 올린 신상이 있을 때만)');
 }
 async function rqToggleOn() {
   if (!isOwner()) return;
@@ -7456,7 +7463,7 @@ function clDescribe(docId, added, removed, changed) {
   if (more > 0) lines.push(`${label} 외 ${more}건`);
   return lines;
 }
-const CL_SETTING = { procs: '가공 보내기', gsHidden: '시작하기 숨김', payPeople: '직원 급여', perms: '권한 설정', costMgr: '매니저 원가 보기', invDeleted: '재고 삭제 표시', catDesign: '홍보 이미지 디자인', shareLinks: '거래처 링크', shareGroups: '거래처 묶음', shareMsg: '보내기 문구', fabricInfo: '원단 정보', reqOff: '고객 페이지 요청 버튼', rate: '환율(위안)', yard: '야드환산', ship: '예상 운임', fx: '외화 환율', fxFeePct: '송금 수수료', suppliers: '발주처', processes: '가공비', processingTypes: '가공비', colorProcess: '컬러별 가공', features: '기능 설정', freightBatches: '운임 정산', bizName: '가게 정보', bizOwner: '가게 정보', bizNumber: '가게 정보', bizAddress: '가게 정보' };
+const CL_SETTING = { ledgerNewOff: '장부 링크 신상 배너', procs: '가공 보내기', gsHidden: '시작하기 숨김', payPeople: '직원 급여', perms: '권한 설정', costMgr: '매니저 원가 보기', invDeleted: '재고 삭제 표시', catDesign: '홍보 이미지 디자인', shareLinks: '거래처 링크', shareGroups: '거래처 묶음', shareMsg: '보내기 문구', fabricInfo: '원단 정보', reqOff: '고객 페이지 요청 버튼', rate: '환율(위안)', yard: '야드환산', ship: '예상 운임', fx: '외화 환율', fxFeePct: '송금 수수료', suppliers: '발주처', processes: '가공비', processingTypes: '가공비', colorProcess: '컬러별 가공', features: '기능 설정', freightBatches: '운임 정산', bizName: '가게 정보', bizOwner: '가게 정보', bizNumber: '가게 정보', bizAddress: '가게 정보' };
 function clDiffSettings(b, a) {
   const keys = new Set([...Object.keys(b || {}), ...Object.keys(a || {})]); const out = new Set(); const lines = [];
   for (const k of keys) {
@@ -14904,7 +14911,8 @@ async function ledgerBuild(customer, token) {
   const pack = o => ({ d: o.date || '', i: o.item || '', c: o.color || '', u: o.unit === '절' ? '절' : 'y', q: Number(o.orderQty) || 0, r: Number(o.received) || 0, s: orderStatus(o), sh: (shipBy.get(o.id) || []).slice().sort((a, b) => String(a.d).localeCompare(String(b.d))).slice(0, 20), ...(o.cmemo ? { m: String(o.cmemo).slice(0, 40) } : {}), ...(!o.done && dueValid(o.due) ? { dd: o.due } : {}) });
   const active = mine.filter(o => !o.done).map(pack).slice(0, 60);
   const done = mine.filter(o => o.done).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 40).map(pack);
-  return { v: 1, name: t_c, pin: await ledgerHash(token + ':' + ledgerPin()), acct: String(settings.bankInfo || ''), balance, credit, opening: Math.round(opening * 100) / 100, ev: evOut, active, done };
+  const shareTo = shTokenOf(t_c); // 장부 링크의 신상 배너를 눌렀을 때 고객 페이지 「본 기록」에 이 거래처로 남게
+  return { v: 1, name: t_c, pin: await ledgerHash(token + ':' + ledgerPin()), acct: String(settings.bankInfo || ''), balance, credit, opening: Math.round(opening * 100) / 100, ev: evOut, active, done, ...(shareTo ? { to: shareTo } : {}) };
 }
 async function ledgerPublish(customer) {
   const token = ledgerLinks()[customer]; if (!token) return false;

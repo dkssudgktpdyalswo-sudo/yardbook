@@ -21,6 +21,10 @@ button{font-family:inherit}
 .hero{margin:10px 14px 0;background:#fff;border:1px solid var(--hair);color:var(--ink);border-radius:12px;padding:12px 16px}
 .hero .l{font-size:12.5px;color:var(--muted)}.hero .n{font-size:22px;font-weight:800;letter-spacing:-.3px;margin-top:2px}.hero .n small{font-size:14px;font-weight:700;margin-left:2px}
 .hero .s{margin-top:6px;font-size:12px;color:var(--muted);line-height:1.5}
+.nbn{margin:10px 14px 0;border-radius:12px;background:var(--tint);padding:10px 12px;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.nbt{display:flex;gap:4px;flex:none}.nbt img,.nbt i{width:34px;height:34px;border-radius:7px;display:block;object-fit:cover}
+.nbx{flex:1;min-width:0}.nbx b{display:block;font-size:14px}.nbx span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nbg{font-size:13px;font-weight:800;color:var(--brand);white-space:nowrap}
 .acct{margin:10px 14px 0;background:#fff;border:1px solid var(--hair);border-radius:12px;padding:12px 14px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .acct .t{min-width:0;word-break:break-all}.acct small{display:block;font-size:12px;color:var(--muted)}.acct b{font-size:15px}
 .acct button{flex:none;font-size:12px;font-weight:700;background:var(--line3);border:none;border-radius:6px;padding:6px 10px;color:var(--ink)}
@@ -102,7 +106,7 @@ function applyTheme(id) { const t = THEMES[id] || THEMES.white; const r = docume
 let LOGO = ''; let LOGO_AR = 0; // 로고 가로세로 비율 (옆으로 긴 로고는 그대로, 정사각형에 가까우면 크게) // [새 시스템] 가게 로고 - 가게의 공개 정보(public/brand)에서 읽음
 let BRAND = { name: '', loc: '', tel: '', kakaoUrl: '' };
 async function loadBrand() { // 실패해도 페이지는 그대로 보이게
-  try { const d = await pubDocs().doc('brand').get(); if (d.exists) { const o = d.data(); BRAND = { name: String(o.name || ''), loc: String(o.loc || ''), tel: String(o.tel || ''), kakaoUrl: /^https:\/\//.test(o.kakaoUrl || '') ? o.kakaoUrl : '' }; LOGO = /^data:image\//.test(o.logo || '') ? o.logo : ''; LOGO_AR = Number(o.logoAR) || 0; const th = THEMES[o.theme] ? o.theme : 'pink'; applyTheme(th); try { localStorage.setItem('theme_' + SHOP_ID, th); } catch (e) { /* 저장 못 해도 괜찮음 */ } } } catch (e) { /* 기본값 */ }
+  try { const d = await pubDocs().doc('brand').get(); if (d.exists) { const o = d.data(); BRAND = { name: String(o.name || ''), loc: String(o.loc || ''), tel: String(o.tel || ''), kakaoUrl: /^https:\/\//.test(o.kakaoUrl || '') ? o.kakaoUrl : '', nb: o.nb !== 0 }; LOGO = /^data:image\//.test(o.logo || '') ? o.logo : ''; LOGO_AR = Number(o.logoAR) || 0; const th = THEMES[o.theme] ? o.theme : 'pink'; applyTheme(th); try { localStorage.setItem('theme_' + SHOP_ID, th); } catch (e) { /* 저장 못 해도 괜찮음 */ } } } catch (e) { /* 기본값 */ }
 }
 function askHtml(what) { // 문의 안내: 카톡 채널 → 없으면 전화번호 → 없으면 "가게로"
   if (BRAND.kakaoUrl) return `<a href="${esc(BRAND.kakaoUrl)}">채널로 문의</a>해 주세요`;
@@ -204,7 +208,19 @@ function viewA() {
     }).join('')}</div>`;
   }).join('');
   const pl = pills('a').replace('</div>', outKeys.length ? `<button class="expall" data-expall="1">${allOpen ? '전체 접기' : '전체 펼치기'}</button></div>` : '</div>');
-  return `<div class="asof">${esc(asOfText())}</div><div class="hero">${hero}${formula}</div>${acct}<div class="mon" style="padding-top:18px"><span class="m">${esc(rangeTitle(ranges.a))}</span><span class="t">${sCarry ? `이월 ${won(sCarry)} · ` : ''}출고 ${won(sOut)} · 입금 ${won(sIn)}</span></div>${pl}<div class="stmb"><button data-stm="1">${+stmMonth().slice(3)}월 거래명세서 저장</button></div>${rows || '<div class="empty" style="padding:30px 0">내역이 없어요</div>'}<div class="ft">금액이 다르다면 ${askHtml()}</div>`;
+  return `<div class="asof">${esc(asOfText())}</div><div class="hero">${hero}${formula}</div>${newBanner()}${acct}<div class="mon" style="padding-top:18px"><span class="m">${esc(rangeTitle(ranges.a))}</span><span class="t">${sCarry ? `이월 ${won(sCarry)} · ` : ''}출고 ${won(sOut)} · 입금 ${won(sIn)}</span></div>${pl}<div class="stmb"><button data-stm="1">${+stmMonth().slice(3)}월 거래명세서 저장</button></div>${rows || '<div class="empty" style="padding:30px 0">내역이 없어요</div>'}<div class="ft">금액이 다르다면 ${askHtml()}</div>`;
+}
+// [신상 배너] 잔액 바로 아래 한 줄: 가게가 고객 페이지에 올린 신상이 있을 때만 (가게가 끄면 안 보임)
+let NEW = null;
+async function loadNew() {
+  try { const d = await pubDocs().doc('pubIndex').get(); if (!d.exists) return; const o = JSON.parse(d.data().data || '{}'); const es = (Array.isArray(o.entries) ? o.entries : []).filter(e => e && e.sec === 'new'); if (!es.length) return; NEW = es; if (state === 'ok') render(); } catch (e) { /* 고객 페이지를 안 쓰는 가게 · 연결 문제 → 배너 없음 */ }
+}
+function newBanner() {
+  if (!NEW || !NEW.length || !BRAND.nb) return '';
+  const cols = NEW.reduce((t, e) => t + (Number(e.colors) || 0), 0), names = NEW.slice(0, 2).map(e => esc(e.item)).join(' · ') + (NEW.length > 2 ? ` 외 ${NEW.length - 2}품번` : '');
+  const th = NEW.slice(0, 3).map(e => /^data:image\//.test(e.thumb || '') ? `<img src="${e.thumb}" alt="">` : `<i style="background:${esc(/^#[0-9a-fA-F]{3,8}$/.test(e.tc || '') ? e.tc : '#eceae4')}"></i>`).join('');
+  const to = snap && /^[A-Za-z0-9]{8,16}$/.test(snap.to || '') ? '&to=' + snap.to : '';
+  return `<a class="nbn" href="customer.html?shop=${encodeURIComponent(SHOP_ID)}&p=new${to}"><span class="nbt">${th}</span><span class="nbx"><b>신상 ${NEW.length}품번${cols ? ` · ${cols}컬러` : ''}</b><span>${names}</span></span><span class="nbg">보기 ›</span></a>`;
 }
 // 거래명세서 이미지: 손님이 자기 장부 정리용으로 바로 저장 (가게에 따로 요청 안 해도 됨)
 function stmMonth() { return ranges.a === 'prev' ? prevKey() : nowKey(); }
@@ -376,6 +392,7 @@ async function boot() {
   try {
     if (!db) { firebase.initializeApp(cfg); db = firebase.firestore(); try { const cur = await new Promise(r => { const un = firebase.auth().onAuthStateChanged(u => { un(); r(u); }); }); if (!cur) await firebase.auth().signInAnonymously(); } catch (e) { /* 규칙이 열려 있으면 인증 없이도 읽힘 */ } /* 같은 컴퓨터에서 가게 앱에 로그인돼 있으면 그 로그인을 그대로 씀 (익명 로그인으로 바꾸면 가게 앱 로그인이 풀림) */ }
     await loadBrand();
+    loadNew(); // 신상 배너 (고객 페이지를 쓰는 가게만 · 실패해도 장부는 그대로)
     const d = await pubDocs().doc('ledger_' + TOKEN).get();
     if (!d.exists) { state = 'none'; render(); return; }
     const dd = d.data();
