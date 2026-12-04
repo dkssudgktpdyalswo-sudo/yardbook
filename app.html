@@ -471,6 +471,23 @@
   .sv-tb button { border: none; background: var(--b-sub); color: #333; border-radius: 7px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
   .sv-tb button.more { background: var(--b-info); color: var(--primary-dark); }
   .st-none { padding: 34px 16px; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.7; } .st-none b { display: block; color: var(--text); font-size: 14px; margin-bottom: 6px; }
+  .ai-mode { display: flex; background: #efece6; border-radius: 10px; padding: 3px; margin: 2px 0 10px; } .ai-mode button { flex: 1; border: none; background: none; padding: 8px; font: inherit; font-size: 13px; font-weight: 700; color: #777; border-radius: 8px; cursor: pointer; } .ai-mode button.on { background: #fff; color: var(--primary-dark); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .ai-top { margin: 8px 0 2px; font-size: 12px; min-height: 4px; } .ai-new { display: inline-block; background: #e6f2ea; color: #2f6b46; font-size: 11.5px; font-weight: 800; border-radius: 5px; padding: 2px 7px; }
+  .ai-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 8px; } .ai-opts.three { grid-template-columns: 1fr 1fr 1fr; } .ai-opts > div { min-width: 0; } .ai-opts label { font-size: 12px; margin-top: 0; } .ai-opts input { min-width: 0; width: 100%; }
+  .ai-seg { display: flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; height: 40px; } .ai-seg button { flex: 1; border: none; background: #fff; font: inherit; font-size: 13px; color: #777; cursor: pointer; } .ai-seg button.on { background: var(--primary); color: #fff; font-weight: 700; }
+  .ai-tb { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; } .ai-th, .ai-tr { display: grid; grid-template-columns: 42px 1.35fr .9fr 1.35fr; align-items: center; column-gap: 4px; padding: 0 4px; }
+  .ai-th { background: #f5f3ef; font-size: 11.5px; color: #777; font-weight: 700; padding-top: 7px; padding-bottom: 7px; } .ai-th span { padding: 0 4px; } .ai-th .ai-s, .ai-tr .ai-s { display: none; }
+  .ai-tr { border-top: 1px solid #eee8de; padding-top: 4px; padding-bottom: 4px; } .ai-tr input.ai-c { margin: 0; padding: 7px 7px; font-size: 14px; border: 1px solid transparent; background: #faf8f4; border-radius: 7px; min-width: 0; width: 100%; } .ai-tr input.ai-c:focus { border-color: var(--primary); background: #fff; }
+  .ai-tr .ai-n { text-align: center; font-weight: 800; color: var(--primary-dark); background: #eef3f8 !important; } .ai-tr .ai-n.auto { color: #6b8aa0; }
+  .ai-tag { grid-column: 2 / -1; } .ai-tag:empty { display: none; } .ai-old { font-style: normal; font-size: 11px; font-weight: 700; color: #8a6d2e; background: #f6efe0; border-radius: 5px; padding: 1px 6px; } .ai-bad { font-style: normal; color: var(--danger); }
+  @media (min-width: 700px) { .ai-th, .ai-tr { grid-template-columns: 52px 1.35fr .9fr 1.35fr 80px; } .ai-th .ai-s, .ai-tr .ai-s { display: block; text-align: right; font-size: 12px; color: #555; font-weight: 700; padding-right: 6px; } .ai-tag { grid-column: 2 / -1; } }
+  .ai-add { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; } .ai-add button { border: none; font: inherit; font-size: 12.5px; font-weight: 700; padding: 7px 11px; border-radius: 8px; background: #eef3f8; color: var(--primary-dark); cursor: pointer; } .ai-add button.g { background: #f0ede7; color: #555; }
+  .ai-paste textarea { width: 100%; margin-top: 8px; font: inherit; font-size: 13.5px; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
+  .ai-tip { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .ai-info { margin-top: 10px; border: 1px dashed #d8d2c6; border-radius: 10px; padding: 9px 11px; font-size: 13px; color: #555; } .ai-info summary { cursor: pointer; } .ai-info summary b { color: var(--primary-dark); }
+  #f-bulk .ai-chk { display: flex !important; align-items: center; justify-content: flex-start; gap: 8px; margin-top: 12px; font-size: 13.5px; font-weight: 700; color: var(--text); cursor: pointer; } #f-bulk .ai-chk input[type=checkbox] { width: 18px !important; height: 18px; margin: 0; padding: 0; flex: none; } #f-bulk .ai-chk small { color: #888; font-weight: 500; margin-left: 2px; }
+  @media (min-width: 760px) { #addModal .modal.ai-wide { max-width: 760px; width: 760px; } }
+  .ai-sum { margin-top: 10px; background: #eef3f8; border-radius: 9px; padding: 9px 11px; font-size: 12.5px; color: var(--primary-dark); line-height: 1.5; }
   .ctc-row { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.55; }
   .ctc-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .ctc-nm { font-size: 15px; font-weight: 800; color: var(--text); cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ctc-q { flex: none; border-radius: 7px; padding: 2px 8px; font-size: 12px; font-weight: 800; background: #fbeee6; color: #a1441e; white-space: nowrap; } .ctc-q.r { background: #fbeaea; color: var(--danger); }
@@ -1737,15 +1754,18 @@
 <div class="modal-overlay" id="addModal">
   <div class="modal">
     <h3>새 절 입고</h3>
-    <p style="font-size:12px;color:var(--muted);margin-top:-6px;">컬러는 여러 개를 한 번에 등록할 수 있습니다</p>
+    <div class="ai-mode"><button type="button" data-m="each" class="on" onclick="aiMode('each')">컬러별로</button><button type="button" data-m="bulk" onclick="aiMode('bulk')">표로 한꺼번에</button></div>
     <label>입고날짜</label>
     <input id="f-date" type="date">
     <label>품번</label>
-    <input id="f-item" placeholder="예: 350" autocomplete="off" oninput="showItemSuggestions(this); syncBlockFormWraps()" onfocus="showItemSuggestions(this)" onblur="hideItemSuggestionsDelayed()">
+    <input id="f-item" placeholder="예: 350" autocomplete="off" oninput="showItemSuggestions(this); syncBlockFormWraps(); aiItemChanged()" onchange="aiItemChanged()" onfocus="showItemSuggestions(this)" onblur="hideItemSuggestionsDelayed()">
 
+    <div id="f-each">
     <label style="margin-top:10px;">컬러별로 입고</label>
     <div id="f-color-blocks"></div>
     <button onclick="addColorBlock()" style="border:none;background:var(--b-warn);color:#a15c1e;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;margin-top:6px;">+ 컬러 추가</button>
+    </div>
+    <div id="f-bulk" class="hidden"></div>
 
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeAddModal()">취소</button>
@@ -2897,7 +2917,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-04-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-04-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -9814,6 +9834,7 @@ function openRollAddModal() {
   document.getElementById('f-item').value = '';
   document.getElementById('f-color-blocks').innerHTML = '';
   addColorBlock();
+  aiReset(); aiMode(aiLastMode(), true);
   document.getElementById('addModal').classList.add('open');
 }
 function openRollAddModalFor(item, color, prefChinaId) {
@@ -9822,6 +9843,7 @@ function openRollAddModalFor(item, color, prefChinaId) {
   document.getElementById('f-item').value = item;
   document.getElementById('f-color-blocks').innerHTML = '';
   addColorBlock(color);
+  aiReset(); aiMode('each', true); // 한 컬러를 골라서 들어온 입고는 컬러별로 (고른 방식 기억은 그대로)
   document.getElementById('addModal').classList.add('open');
 }
 let colorBlockSeq = 0;
@@ -9832,6 +9854,186 @@ function blockCostHint(el) {
   const item = (document.getElementById('f-item') || {}).value || '', color = el.closest('.f-color-block').querySelector('.f-block-color').value.trim();
   const std = item && color ? getCostPerYard(item.trim(), color) : null;
   h.textContent = `모든 절 y당 ${Math.round(v).toLocaleString()}원${std != null ? ` (원가표 ${Math.round(std).toLocaleString()}원)` : ''} · 이 원가로 넣은 절은 운임 정산에서 빠집니다`;
+}
+// ===== 입고 「표로 한꺼번에」: 새 품번 처음 입고 · 컬러 여러 개 추가를 한 줄에 한 컬러씩 (순번 · 컬러 · 중국품번 · 절 마수) =====
+// 저장은 표를 컬러별 입력칸으로 옮겨 기존 「입고 등록」(saveAdd)을 그대로 씀 → 발주 맞추기 · 원가 · 운임 · 스왓치 밀기 모두 같은 규칙
+let _aib = null;
+function aiLastMode() { try { return localStorage.getItem('aiMode') === 'bulk' ? 'bulk' : 'each'; } catch (e) { return 'each'; } }
+function aiNewRow() { return { ord: '', auto: true, color: '', china: '', rolls: '' }; }
+function aiReset() { _aib = { rows: Array.from({ length: 5 }, aiNewRow), season: null, cost: '', info: null, infoT: false, na: true, paste: false, item: '' }; }
+function aiMode(m, keep) {
+  if (!_aib) aiReset();
+  document.querySelectorAll('#addModal .ai-mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  document.getElementById('f-each').classList.toggle('hidden', m === 'bulk');
+  document.getElementById('f-bulk').classList.toggle('hidden', m !== 'bulk');
+  document.querySelector('#addModal .btn-save').setAttribute('onclick', m === 'bulk' ? 'aiSave()' : 'saveAdd()');
+  document.querySelector('#addModal .modal').classList.toggle('ai-wide', m === 'bulk');
+  _aib.mode = m; if (!keep) try { localStorage.setItem('aiMode', m); } catch (e) { /* 기억 못 해도 됨 */ }
+  if (m === 'bulk') { aiItemChanged(true); aiRender(); }
+}
+function aiItem() { return String((document.getElementById('f-item') || {}).value || '').trim(); }
+function aiFld() { return (_aib.season || itemSwSeasonDefault(aiItem())) === 'ss' ? 'orderSpring' : 'order'; }
+function aiExisting() { // 이 품번에 이미 있는 컬러 (재고 · 스왓치)
+  const t = aiItem(), set = new Set(); if (!t) return set;
+  for (const r of rolls) if (String(r.item).trim() === t) set.add(normalizeNameForMatch(String(r.color).trim()));
+  for (const x of swatchInfo) if (String(x.item).trim() === t && x.color != null) set.add(normalizeNameForMatch(String(x.color).trim()));
+  return set;
+}
+function aiItemChanged(force) {
+  if (!_aib || (_aib.mode !== 'bulk' && !force)) return;
+  const t = aiItem();
+  if (t !== _aib.item || force) {
+    _aib.item = t;
+    if (!_aib.infoT) { const o = fiGet(t); _aib.info = { mix: fiMixOf(t) || '', w: o.w || '', g: o.g || '' }; }
+    if (!force) aiRender();
+  }
+}
+function aiRenumber() { // 직접 적지 않은 순번: 새 컬러에만 그 책의 마지막 번호 다음부터 (이미 있는 컬러는 번호 그대로)
+  const t = aiItem(), fld = aiFld(), ex = aiExisting();
+  let base = 0; for (const x of swatchInfo) if (String(x.item).trim() === t && Number(x[fld]) > base) base = Number(x[fld]);
+  for (const r of _aib.rows) if (!r.auto && parseInt(r.ord) > base) base = parseInt(r.ord);
+  for (const r of _aib.rows) {
+    r.old = !!(r.color.trim() && ex.has(normalizeNameForMatch(r.color.trim())));
+    if (r.auto) r.ord = r.color.trim() && !r.old ? String(++base) : '';
+  }
+}
+function aiRollsOf(v) { const toks = String(v || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[yY야드]/g, ' ').split(/[\s,\/+· 　]+/).filter(Boolean); const n = toks.map(Number); return { toks, n, ok: n.every(x => !isNaN(x) && x >= 0) }; }
+function aiSumTxt(r) { const R = aiRollsOf(r.rolls); if (!R.toks.length) return ''; if (!R.ok) return '<em class="ai-bad">숫자만</em>'; const y = Math.round(R.n.reduce((a, b) => a + b, 0) * 100) / 100; return R.n.length === 1 && R.n[0] === 0 ? '컬러만' : `${R.n.length}절 ${y.toLocaleString()}y`; }
+function aiRowHtml(r, i) {
+  return `<div class="ai-tr" data-i="${i}">
+    <input class="ai-c ai-n${r.auto ? ' auto' : ''}" inputmode="numeric" value="${escH(r.ord)}" placeholder="${r.old ? '-' : ''}" oninput="aiSet(${i}, 'ord', this.value)" aria-label="순번">
+    <input class="ai-c" value="${escH(r.color)}" placeholder="컬러 이름" oninput="aiSet(${i}, 'color', this.value)" autocomplete="off" aria-label="컬러 이름">
+    <input class="ai-c" value="${escH(r.china)}" placeholder="-" oninput="aiSet(${i}, 'china', this.value)" autocomplete="off" aria-label="중국품번">
+    <input class="ai-c" value="${escH(r.rolls)}" placeholder="${i === 0 ? '예: 52 48 55' : ''}" inputmode="decimal" oninput="aiSet(${i}, 'rolls', this.value)" autocomplete="off" aria-label="절 마수">
+    <span class="ai-s">${aiSumTxt(r)}</span>
+    <div class="ai-tag">${r.old ? '<em class="ai-old">기존 컬러 · 절만 추가</em>' : ''}</div></div>`;
+}
+function aiTotals() {
+  let c = 0, n = 0, y = 0; const ords = [];
+  for (const r of _aib.rows) { if (!r.color.trim()) continue; const R = aiRollsOf(r.rolls); if (!R.toks.length || !R.ok) continue; c++; const real = R.n.filter(v => v > 0); n += real.length; y += real.reduce((a, b) => a + b, 0); if (parseInt(r.ord) > 0) ords.push(parseInt(r.ord)); }
+  return { c, n, y: Math.round(y * 100) / 100, ords: ords.sort((a, b) => a - b) };
+}
+function aiSumHtml() {
+  const T = aiTotals(), t = aiItem(); if (!T.c) return '<span class="mut">표에 컬러와 마수를 넣으면 여기에 합계가 나옵니다</span>';
+  const o = T.ords, rng = !o.length ? '' : ` · 스왓치 ${aiFld() === 'orderSpring' ? 'S/S' : 'F/W'} ${o.length === 1 ? o[0] + '번' : (o[o.length - 1] - o[0] + 1 === o.length ? `${o[0]}-${o[o.length - 1]}번` : o.join(', ') + '번')}`;
+  return `${esc(t || '품번')} · <b>${T.c}컬러 · ${T.n}절 · ${T.y.toLocaleString()}y</b> 입고${rng}`;
+}
+function aiRefresh() { // 입력 중엔 칸을 다시 그리지 않고 순번 · 합계 · 표시만 고침 (글자 쓰는 칸이 안 튀게)
+  aiRenumber();
+  document.querySelectorAll('#f-bulk .ai-tr').forEach(el => {
+    const r = _aib.rows[+el.dataset.i]; if (!r) return;
+    const n = el.querySelector('.ai-n'); if (r.auto && n !== document.activeElement) n.value = r.ord; n.classList.toggle('auto', r.auto); n.placeholder = r.old ? '-' : '';
+    el.querySelector('.ai-s').innerHTML = aiSumTxt(r);
+    el.querySelector('.ai-tag').innerHTML = r.old ? '<em class="ai-old">기존 컬러 · 절만 추가</em>' : '';
+  });
+  const sm = document.getElementById('ai-sum'); if (sm) sm.innerHTML = aiSumHtml();
+  const nc = document.getElementById('ai-na-n'); if (nc) nc.textContent = aiTotals().c ? `(${aiTotals().c}컬러)` : '';
+  const tg = document.getElementById('ai-newtag'); if (tg) tg.innerHTML = aiItem() && !aiExisting().size ? '<span class="ai-new">새 품번</span>' : aiItem() ? `<span class="mut">기존 품번 · 컬러 ${aiExisting().size}개</span>` : '';
+}
+function aiSet(i, k, v) {
+  const r = _aib.rows[i]; if (!r) return; r[k] = v;
+  if (k === 'ord') r.auto = String(v).trim() === '';
+  if (i === _aib.rows.length - 1 && String(v).trim()) { _aib.rows.push(aiNewRow()); aiRefresh(); document.getElementById('ai-rows').insertAdjacentHTML('beforeend', aiRowHtml(_aib.rows[i + 1], i + 1)); } // 마지막 줄에 쓰면 빈 줄 하나 더
+  aiRefresh();
+}
+function aiMore() { for (let k = 0; k < 5; k++) _aib.rows.push(aiNewRow()); aiRender(); }
+function aiSeason(s) { _aib.season = s; aiRender(); }
+function aiRender() {
+  const box = document.getElementById('f-bulk'); if (!box || !_aib) return;
+  aiRenumber();
+  const sea = aiFld() === 'orderSpring' ? 'ss' : 'fw', I = _aib.info || { mix: '', w: '', g: '' };
+  box.innerHTML = `<div class="ai-top"><span id="ai-newtag"></span></div>
+    <div class="ai-opts">${canSeeCost() ? `<div><label>원가 (원/y · 모든 컬러)</label><input id="ai-cost" type="number" step="1" min="0" value="${escH(_aib.cost)}" placeholder="비우면 원가표 기준" oninput="_aib.cost = this.value"></div>` : ''}
+      <div><label>스왓치 책</label><div class="ai-seg"><button type="button" class="${sea === 'fw' ? 'on' : ''}" onclick="aiSeason('fw')">F/W</button><button type="button" class="${sea === 'ss' ? 'on' : ''}" onclick="aiSeason('ss')">S/S</button></div></div></div>
+    <div class="ai-tb"><div class="ai-th"><span>순번</span><span>컬러 이름</span><span>중국품번</span><span>절 마수 (띄어서)</span><span class="ai-s">합계</span></div>
+      <div id="ai-rows">${_aib.rows.map(aiRowHtml).join('')}</div></div>
+    <div class="ai-add"><button type="button" onclick="aiMore()">+ 5줄 더</button><button type="button" class="g" onclick="aiPasteToggle()">엑셀·카톡에서 붙여넣기</button></div>
+    ${_aib.paste ? `<div class="ai-paste"><textarea id="ai-paste-t" rows="5" placeholder="한 줄에 한 컬러\n예) 1  #1 화이트  2040  52 48 55\n예) 화이트 52 48 55"></textarea><div class="ai-add"><button type="button" onclick="aiPasteGo()">표에 넣기</button><button type="button" class="g" onclick="aiPasteToggle()">닫기</button></div></div>` : ''}
+    <div class="ai-tip">순번은 비워 두면 그 품번 마지막 번호 다음부터 저절로 매겨집니다. 재고 없이 컬러만 등록하려면 마수에 0을 넣어 주세요.</div>
+    <details class="ai-info"${_aib.infoT ? ' open' : ''}><summary><b>원단 정보</b> (선택) · 혼용률 · 폭 · 중량</summary>
+      <div class="ai-opts three"><div><label>혼용률</label><input id="ai-mix" value="${escH(I.mix)}" placeholder="예: 면 100%" oninput="aiInfo('mix', this.value)"></div><div><label>폭</label><input id="ai-w" value="${escH(I.w)}" placeholder="예: 58인치" oninput="aiInfo('w', this.value)"></div><div><label>중량</label><input id="ai-g" value="${escH(I.g)}" placeholder="예: 320g/y" oninput="aiInfo('g', this.value)"></div></div>
+      <div class="ai-tip">한 번 적으면 이 품번 모든 컬러에 들어가고, 고객 페이지 원단 정보에도 쓰입니다.</div></details>
+    ${isPremium() ? `<label class="ai-chk"><input type="checkbox" ${_aib.na ? 'checked' : ''} onchange="_aib.na = this.checked"><span>신상 목록에도 넣기</span><small id="ai-na-n"></small></label>` : ''}
+    <div class="ai-sum" id="ai-sum"></div>`;
+  aiRefresh();
+}
+function aiInfo(k, v) { _aib.infoT = true; if (!_aib.info) _aib.info = { mix: '', w: '', g: '' }; _aib.info[k] = v; }
+function aiPasteToggle() { _aib.paste = !_aib.paste; aiRender(); if (_aib.paste) setTimeout(() => { const t = document.getElementById('ai-paste-t'); if (t) t.focus(); }, 30); }
+function aiParseLine(line) { // 「1 · #1 화이트 · 2040 · 52 48 55」 (엑셀 칸 = 탭) 또는 「화이트 52 48 55」
+  const L = String(line).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).trim(); if (!L) return null;
+  const isRolls = x => /^[\d.\s,\/yY+]+$/.test(x) && /\d/.test(x), isInt = x => /^\d{1,3}$/.test(x);
+  let cells = L.split('\t').map(x => x.trim());
+  if (cells.length > 1) {
+    cells = cells.filter((x, i) => x !== '' || i === 0);
+    const r = { ord: '', color: '', china: '', rolls: '' };
+    if (cells.length >= 2 && isInt(cells[0]) && cells.length >= 3) r.ord = cells.shift();
+    else if (cells[0] === '') cells.shift();
+    if (cells.length > 1 && isRolls(cells[cells.length - 1])) r.rolls = cells.pop().replace(/[,\/+]/g, ' ').replace(/\s+/g, ' ').trim();
+    r.color = cells.shift() || ''; r.china = cells.join(' ').trim();
+    return r.color ? r : null;
+  }
+  const tk = L.split(/\s+/); const r = { ord: '', color: '', china: '', rolls: '' };
+  if (tk.length >= 2 && isInt(tk[0]) && !/^\d/.test(tk[1]) ) r.ord = tk.shift();
+  const rl = []; while (tk.length > 1 && /^\d+(\.\d+)?y?$/i.test(tk[tk.length - 1])) rl.unshift(tk.pop().replace(/y$/i, ''));
+  r.rolls = rl.join(' '); r.color = tk.join(' ');
+  return r.color ? r : null;
+}
+function aiPasteGo() {
+  const t = document.getElementById('ai-paste-t'); const lines = String(t ? t.value : '').split(/\r?\n/);
+  const got = lines.map(aiParseLine).filter(Boolean); if (!got.length) { showToast('넣을 줄을 찾지 못했습니다. 한 줄에 한 컬러씩 붙여넣어 주세요'); return; }
+  const keep = _aib.rows.filter(r => r.color.trim() || r.rolls.trim() || r.china.trim());
+  _aib.rows = keep.concat(got.map(g => ({ ord: g.ord, auto: !g.ord, color: g.color, china: g.china, rolls: g.rolls }))); _aib.rows.push(aiNewRow());
+  _aib.paste = false; aiRender(); showToast(`${got.length}줄을 표에 넣었습니다. 확인 후 「입고 등록」을 눌러 주세요`);
+}
+async function aiSave() {
+  if (!_aib) return;
+  const item = aiItem(); if (!item) { showToast('품번을 확인해 주세요'); document.getElementById('f-item').focus(); return; }
+  aiRenumber();
+  const rows = _aib.rows.filter(r => r.color.trim() || r.rolls.trim() || r.china.trim());
+  if (!rows.length) { showToast('표에 컬러와 마수를 넣어 주세요'); return; }
+  const seen = new Set();
+  for (const r of rows) {
+    const c = r.color.trim(), R = aiRollsOf(r.rolls), at = `${_aib.rows.indexOf(r) + 1}번째 줄`;
+    if (!c) { showToast(`${at}: 컬러 이름을 넣어 주세요`); return; }
+    if (!R.toks.length) { showToast(`${at} ${c}: 절 마수를 넣어 주세요 (재고 없이 컬러만 등록하려면 0)`); return; }
+    if (!R.ok) { showToast(`${at} ${c}: 절 마수는 숫자만 띄어서 적어 주세요 (예: 52 48 55)`); return; }
+    if (String(r.ord).trim() && !(parseInt(r.ord) >= 1 && String(parseInt(r.ord)) === String(r.ord).trim())) { showToast(`${at} ${c}: 순번은 1 이상의 정수입니다`); return; }
+    const k = normalizeNameForMatch(c); if (seen.has(k)) { showToast(`${c}이(가) 두 줄에 있습니다. 한 줄로 합쳐 주세요`); return; } seen.add(k);
+  }
+  const box = document.getElementById('f-color-blocks'); box.innerHTML = '';
+  const fld = aiFld(), cost = canSeeCost() && parseFloat(_aib.cost) > 0 ? String(Math.round(parseFloat(_aib.cost))) : '';
+  for (const r of rows) {
+    addColorBlock(r.color.trim()); const b = box.lastElementChild, R = aiRollsOf(r.rolls);
+    b.querySelector('.f-block-chinacode').value = r.china.trim();
+    b.querySelector('.f-block-swatch').value = r.old && r.auto ? '' : String(r.ord || '').trim();
+    const sel = b.querySelector('.f-block-swseason'); if (sel) { sel.value = fld === 'orderSpring' ? 'ss' : 'fw'; sel.dataset.touched = '1'; }
+    const ce = b.querySelector('.f-block-cost'); if (ce && cost) ce.value = cost;
+    const pos = R.n.filter(v => v > 0);
+    if (!pos.length) b.querySelector('.f-roll-qty').value = '0'; // 0 = 재고 없이 컬러만
+    else b.querySelector('.f-block-bulk').value = pos.join(' ');
+  }
+  const keys = rows.map(r => item + '|' + r.color.trim()), wantNa = isPremium() && _aib.na, info = _aib.infoT ? { ..._aib.info } : null;
+  const ok = await saveAdd();
+  if (ok !== true) return; // 저장 안 됨: 표는 그대로 (닫히지 않음)
+  let extra = [], changed = false;
+  if (info) {
+    const nk = normalizeNameForMatch(item), all = { ...fiAll() }, cur = fiClean(all[nk]), c = fiCostRow(item);
+    const nx = fiClean({ ...cur, mix: info.mix, w: info.w, g: info.g });
+    if (nx.mix && c && c.mix && nx.mix === String(c.mix).replace(/\s+/g, ' ').trim()) delete nx.mix;
+    if (!info.mix.trim()) delete nx.mix; if (!info.w.trim()) delete nx.w; if (!info.g.trim()) delete nx.g;
+    if (JSON.stringify(cur) !== JSON.stringify(nx)) { if (Object.keys(nx).length) all[nk] = nx; else delete all[nk]; settings = { ...settings, fabricInfo: all }; changed = true; extra.push('원단 정보'); }
+  }
+  if (wantNa) {
+    const cur = naList(), have = new Set(cur.map(x => x.k)), add = keys.filter(k => !have.has(k));
+    if (add.length) { settings = { ...settings, newArrivals: cur.concat(add.map(k => ({ k, at: todayStr() }))) }; add.forEach(k => _catSel.add(k)); changed = true; extra.push(`신상 ${add.length}컬러`); }
+  }
+  if (changed) {
+    const saved = await persistSettings();
+    if (saved === false) { showToast('입고는 등록됐습니다. 원단 정보 · 신상 목록은 저장하지 못했습니다'); return; }
+    if (info) { try { pubStockSchedule(); fiPatchPubIndex(item); } catch (e) { /* 고객 페이지 반영은 다음 올리기 때 */ } }
+    setTimeout(() => showToast(`입고 등록 · ${extra.join(' · ')}까지 넣었습니다${wantNa && isPremium() ? ' (고객 페이지엔 홍보 › 「고객 페이지에 올리기」 후 보입니다)' : ''}`), 1600);
+  }
+  return true;
 }
 function itemSwSeasonDefault(item) { // 새 컬러 스왓치 순번 기본 책: 그 품목에 S/S 번호 컬러가 F/W 번호 컬러보다 많으면 S/S
   const t = String(item || '').trim(); if (!t) return 'fw';
@@ -9911,7 +10113,7 @@ function rollKnownColors(item) { // 이 품번에 지금까지 쓴 컬러 (재�
   for (const o of chinaOrders) if (String(o.item).trim() === t && o.color) set.add(String(o.color).trim());
   return [...set].sort((a, b) => a.localeCompare(b, 'ko'));
 }
-function closeAddModal() { document.getElementById('addModal').classList.remove('open'); _rollAddPrefChinaId = null; }
+function closeAddModal() { document.getElementById('addModal').classList.remove('open'); _rollAddPrefChinaId = null; _aib = null; }
 function calcCostForRollEdit() {
   // 롤 수정 화면의 [원가 계산] 버튼 - 지금 입력창에 적힌 품번/컬러 기준
   const item = document.getElementById('roll-edit-item').value.trim();
@@ -10288,6 +10490,7 @@ async function saveAdd() {
     (await uiAlert('재고는 정상적으로 등록됐습니다.\n다만 발주 상태 반영은 서버 연결 문제로 실패했습니다 - 발주 탭에서 직접 처리해 주세요.'));
   }
   showToast(`입고 등록되었습니다 (컬러 ${totalColors}개 · 절 ${totalEntries}개)${chinaMatchDecisions.length > 0 && !chinaSyncFailed ? ' · 발주도 같이 처리했습니다' : ''}${frMsg ? ' · ' + frMsg : ''}`);
+  return true;
 }
 
 function openOutModal(id) {
