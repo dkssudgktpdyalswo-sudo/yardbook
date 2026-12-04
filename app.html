@@ -470,6 +470,7 @@
   .sv-tb { display: flex; gap: 5px; flex-wrap: wrap; }
   .sv-tb button { border: none; background: var(--b-sub); color: #333; border-radius: 7px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
   .sv-tb button.more { background: var(--b-info); color: var(--primary-dark); }
+  .st-none { padding: 34px 16px; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.7; } .st-none b { display: block; color: var(--text); font-size: 14px; margin-bottom: 6px; }
   .ctc-row { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.55; }
   .ctc-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .ctc-nm { font-size: 15px; font-weight: 800; color: var(--text); cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ctc-q { flex: none; border-radius: 7px; padding: 2px 8px; font-size: 12px; font-weight: 800; background: #fbeee6; color: #a1441e; white-space: nowrap; } .ctc-q.r { background: #fbeaea; color: var(--danger); }
@@ -2896,7 +2897,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-04-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-04-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -6982,7 +6983,7 @@ function stRender() {
   const box = document.getElementById('pm-stat'); if (!box) return;
   if (!isPremium()) { box.innerHTML = '<div class="sh-card"><div class="rx-empty">고객 페이지를 쓰는 가게에서 열립니다.</div></div>'; return; }
   if (_sh.err && !_sh.views.length) { box.innerHTML = '<div class="sh-card"><div class="rx-empty">방문 기록을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</div></div>'; return; }
-  if (_sh.loading && !_sh.loadedAt && useFirebase) { box.innerHTML = '<div class="sh-card"><div class="rx-empty">불러오는 중...</div></div>'; return; }
+  if (!_sh.loadedAt && useFirebase) { box.innerHTML = '<div class="sh-card"><div class="rx-empty">불러오는 중...</div></div>'; if (!_sh.loading) setTimeout(() => shLoad(true), 300); return; } // 아직 못 불러왔으면 0으로 그리지 않음
   const D = stData(), tot = D.tot, diff = (a, b, w) => { const d = a - b; return d === 0 ? `<i class="mut">${w} 같음</i>` : `<i class="${d > 0 ? 'up' : 'dn'}">${w}보다 ${d > 0 ? '+' : ''}${d}</i>`; };
   const max = Math.max(1, ...D.days.map(tot));
   const wk = ['일', '월', '화', '수', '목', '금', '토'];
@@ -6995,10 +6996,10 @@ function stRender() {
       <div class="st-k"><small>품번 본 횟수 (오늘)</small><b>${D.today.items}</b>${diff(D.today.items, D.yest.items, '어제')}</div>
       <div class="st-k"><small>본 거래처 (오늘)</small><b>${D.todayCust}곳</b><i class="mut">거래처별 링크로 들어온 곳</i></div>
       <div class="st-k"><small>최근 7일 방문</small><b>${D.w1}</b>${diff(D.w1, D.w0, '지난주')}</div></div>
-    <div class="sh-card"><h4>날짜별 방문 <small>최근 14일</small><button type="button" class="cat-mini gray r" onclick="shLoad(true)">새로고침</button></h4>
-      <div class="st-chart">${bars}</div>
-      <div class="st-lg"><span><i class="s1"></i>신상</span><span><i class="s2"></i>베스트</span><span><i class="s3"></i>재고</span><span><b class="st-sent">●</b> 링크 보낸 날</span></div>
-      <div class="st-note">페이지가 열린 횟수입니다. 같은 휴대폰이 같은 화면을 30분 안에 다시 열면 한 번으로 세고, 가게 앱으로 로그인한 휴대폰은 세지 않습니다.</div></div>
+    <div class="sh-card"><h4>날짜별 방문 <small>최근 14일 · ${_sh.loadedAt ? shWhen(_sh.loadedAt) + ' 불러옴' : ''}</small><button type="button" class="cat-mini gray r" onclick="shLoad(true)">새로고침</button></h4>
+      ${_sh.views.length || _sh.sends.length ? `<div class="st-chart">${bars}</div>` : `<div class="st-none"><b>최근 14일 방문 기록이 없습니다</b>거래처가 카톡 채널 메뉴나 보낸 링크로 고객 페이지를 열면 날짜별로 쌓입니다.<br>가게 앱으로 로그인한 휴대폰에서 연 건 세지 않습니다. 로그인하지 않은 다른 휴대폰으로 열어 본 뒤 「새로고침」으로 확인할 수 있습니다.</div>`}
+      ${_sh.views.length || _sh.sends.length ? `<div class="st-lg"><span><i class="s1"></i>신상</span><span><i class="s2"></i>베스트</span><span><i class="s3"></i>재고</span><span><b class="st-sent">●</b> 링크 보낸 날</span></div>
+      <div class="st-note">페이지가 열린 횟수입니다. 같은 휴대폰이 같은 화면을 30분 안에 다시 열면 한 번으로 세고, 가게 앱으로 로그인한 휴대폰은 세지 않습니다.</div>` : ''}</div>
     <div class="st-two">
       <div class="sh-card"><h4>많이 본 품번 <small>최근 7일 · 품번을 눌러 연 횟수</small></h4>
         ${D.items.length ? `<table class="st-t">${D.items.map(r => `<tr><td>${esc(r.i)}${tagOf(r)}<div class="st-bw"><i style="width:${Math.round(r.n / imax * 100)}%"></i></div></td><td class="n">${r.n}회</td><td class="mut">${r.cs.size ? `거래처 ${r.cs.size}곳` : ''}</td></tr>`).join('')}</table>` : '<div class="rx-empty">아직 품번을 연 기록이 없습니다</div>'}</div>
