@@ -482,7 +482,6 @@
   .ai-tag { grid-column: 2 / -1; } .ai-tag:empty { display: none; } .ai-old { font-style: normal; font-size: 11px; font-weight: 700; color: #8a6d2e; background: #f6efe0; border-radius: 5px; padding: 1px 6px; } .ai-bad { font-style: normal; color: var(--danger); }
   @media (min-width: 700px) { .ai-th, .ai-tr { grid-template-columns: 52px 1.35fr .9fr 1.35fr 80px; } .ai-th .ai-s, .ai-tr .ai-s { display: block; text-align: right; font-size: 12px; color: #555; font-weight: 700; padding-right: 6px; } .ai-tag { grid-column: 2 / -1; } }
   .ai-add { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; } .ai-add button { border: none; font: inherit; font-size: 12.5px; font-weight: 700; padding: 7px 11px; border-radius: 8px; background: #eef3f8; color: var(--primary-dark); cursor: pointer; } .ai-add button.g { background: #f0ede7; color: #555; }
-  .ai-paste textarea { width: 100%; margin-top: 8px; font: inherit; font-size: 13.5px; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
   .ai-tip { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
   .ai-info { margin-top: 10px; border: 1px dashed #d8d2c6; border-radius: 10px; padding: 9px 11px; font-size: 13px; color: #555; } .ai-info summary { cursor: pointer; } .ai-info summary b { color: var(--primary-dark); }
   #f-bulk .ai-chk { display: flex !important; align-items: center; justify-content: flex-start; gap: 8px; margin-top: 12px; font-size: 13.5px; font-weight: 700; color: var(--text); cursor: pointer; } #f-bulk .ai-chk input[type=checkbox] { width: 18px !important; height: 18px; margin: 0; padding: 0; flex: none; } #f-bulk .ai-chk small { color: #888; font-weight: 500; margin-left: 2px; }
@@ -2917,7 +2916,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-04-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-04-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -9860,7 +9859,7 @@ function blockCostHint(el) {
 let _aib = null;
 function aiLastMode() { try { return localStorage.getItem('aiMode') === 'bulk' ? 'bulk' : 'each'; } catch (e) { return 'each'; } }
 function aiNewRow() { return { ord: '', auto: true, color: '', china: '', rolls: '' }; }
-function aiReset() { _aib = { rows: Array.from({ length: 5 }, aiNewRow), season: null, cost: '', info: null, infoT: false, na: true, paste: false, item: '' }; }
+function aiReset() { _aib = { rows: Array.from({ length: 5 }, aiNewRow), season: null, cost: '', info: null, infoT: false, na: true, item: '' }; }
 function aiMode(m, keep) {
   if (!_aib) aiReset();
   document.querySelectorAll('#addModal .ai-mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
@@ -9936,7 +9935,7 @@ function aiSet(i, k, v) {
   if (i === _aib.rows.length - 1 && String(v).trim()) { _aib.rows.push(aiNewRow()); aiRefresh(); document.getElementById('ai-rows').insertAdjacentHTML('beforeend', aiRowHtml(_aib.rows[i + 1], i + 1)); } // 마지막 줄에 쓰면 빈 줄 하나 더
   aiRefresh();
 }
-function aiMore() { for (let k = 0; k < 5; k++) _aib.rows.push(aiNewRow()); aiRender(); }
+function aiMore() { _aib.rows.push(aiNewRow()); aiRender(); const c = document.querySelectorAll('#f-bulk .ai-tr .ai-c:nth-child(2)'); if (c.length) c[c.length - 1].focus(); }
 function aiSeason(s) { _aib.season = s; aiRender(); }
 function aiRender() {
   const box = document.getElementById('f-bulk'); if (!box || !_aib) return;
@@ -9947,8 +9946,7 @@ function aiRender() {
       <div><label>스왓치 책</label><div class="ai-seg"><button type="button" class="${sea === 'fw' ? 'on' : ''}" onclick="aiSeason('fw')">F/W</button><button type="button" class="${sea === 'ss' ? 'on' : ''}" onclick="aiSeason('ss')">S/S</button></div></div></div>
     <div class="ai-tb"><div class="ai-th"><span>순번</span><span>컬러 이름</span><span>중국품번</span><span>절 마수 (띄어서)</span><span class="ai-s">합계</span></div>
       <div id="ai-rows">${_aib.rows.map(aiRowHtml).join('')}</div></div>
-    <div class="ai-add"><button type="button" onclick="aiMore()">+ 5줄 더</button><button type="button" class="g" onclick="aiPasteToggle()">엑셀·카톡에서 붙여넣기</button></div>
-    ${_aib.paste ? `<div class="ai-paste"><textarea id="ai-paste-t" rows="5" placeholder="한 줄에 한 컬러\n예) 1  #1 화이트  2040  52 48 55\n예) 화이트 52 48 55"></textarea><div class="ai-add"><button type="button" onclick="aiPasteGo()">표에 넣기</button><button type="button" class="g" onclick="aiPasteToggle()">닫기</button></div></div>` : ''}
+    <div class="ai-add"><button type="button" onclick="aiMore()">+ 추가</button></div>
     <div class="ai-tip">순번은 비워 두면 그 품번 마지막 번호 다음부터 저절로 매겨집니다. 재고 없이 컬러만 등록하려면 마수에 0을 넣어 주세요.</div>
     <details class="ai-info"${_aib.infoT ? ' open' : ''}><summary><b>원단 정보</b> (선택) · 혼용률 · 폭 · 중량</summary>
       <div class="ai-opts three"><div><label>혼용률</label><input id="ai-mix" value="${escH(I.mix)}" placeholder="예: 면 100%" oninput="aiInfo('mix', this.value)"></div><div><label>폭</label><input id="ai-w" value="${escH(I.w)}" placeholder="예: 58인치" oninput="aiInfo('w', this.value)"></div><div><label>중량</label><input id="ai-g" value="${escH(I.g)}" placeholder="예: 320g/y" oninput="aiInfo('g', this.value)"></div></div>
@@ -9958,33 +9956,6 @@ function aiRender() {
   aiRefresh();
 }
 function aiInfo(k, v) { _aib.infoT = true; if (!_aib.info) _aib.info = { mix: '', w: '', g: '' }; _aib.info[k] = v; }
-function aiPasteToggle() { _aib.paste = !_aib.paste; aiRender(); if (_aib.paste) setTimeout(() => { const t = document.getElementById('ai-paste-t'); if (t) t.focus(); }, 30); }
-function aiParseLine(line) { // 「1 · #1 화이트 · 2040 · 52 48 55」 (엑셀 칸 = 탭) 또는 「화이트 52 48 55」
-  const L = String(line).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).trim(); if (!L) return null;
-  const isRolls = x => /^[\d.\s,\/yY+]+$/.test(x) && /\d/.test(x), isInt = x => /^\d{1,3}$/.test(x);
-  let cells = L.split('\t').map(x => x.trim());
-  if (cells.length > 1) {
-    cells = cells.filter((x, i) => x !== '' || i === 0);
-    const r = { ord: '', color: '', china: '', rolls: '' };
-    if (cells.length >= 2 && isInt(cells[0]) && cells.length >= 3) r.ord = cells.shift();
-    else if (cells[0] === '') cells.shift();
-    if (cells.length > 1 && isRolls(cells[cells.length - 1])) r.rolls = cells.pop().replace(/[,\/+]/g, ' ').replace(/\s+/g, ' ').trim();
-    r.color = cells.shift() || ''; r.china = cells.join(' ').trim();
-    return r.color ? r : null;
-  }
-  const tk = L.split(/\s+/); const r = { ord: '', color: '', china: '', rolls: '' };
-  if (tk.length >= 2 && isInt(tk[0]) && !/^\d/.test(tk[1]) ) r.ord = tk.shift();
-  const rl = []; while (tk.length > 1 && /^\d+(\.\d+)?y?$/i.test(tk[tk.length - 1])) rl.unshift(tk.pop().replace(/y$/i, ''));
-  r.rolls = rl.join(' '); r.color = tk.join(' ');
-  return r.color ? r : null;
-}
-function aiPasteGo() {
-  const t = document.getElementById('ai-paste-t'); const lines = String(t ? t.value : '').split(/\r?\n/);
-  const got = lines.map(aiParseLine).filter(Boolean); if (!got.length) { showToast('넣을 줄을 찾지 못했습니다. 한 줄에 한 컬러씩 붙여넣어 주세요'); return; }
-  const keep = _aib.rows.filter(r => r.color.trim() || r.rolls.trim() || r.china.trim());
-  _aib.rows = keep.concat(got.map(g => ({ ord: g.ord, auto: !g.ord, color: g.color, china: g.china, rolls: g.rolls }))); _aib.rows.push(aiNewRow());
-  _aib.paste = false; aiRender(); showToast(`${got.length}줄을 표에 넣었습니다. 확인 후 「입고 등록」을 눌러 주세요`);
-}
 async function aiSave() {
   if (!_aib) return;
   const item = aiItem(); if (!item) { showToast('품번을 확인해 주세요'); document.getElementById('f-item').focus(); return; }
