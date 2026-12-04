@@ -374,7 +374,7 @@ async function boot() {
   state = 'load'; render();
   if (!SHOP_ID || !TOKEN || TOKEN.length < 16) { state = 'none'; render(); return; } // 가게 코드나 링크 번호가 빠진 주소
   try {
-    if (!db) { firebase.initializeApp(cfg); db = firebase.firestore(); try { await firebase.auth().signInAnonymously(); } catch (e) { /* 규칙이 열려 있으면 인증 없이도 읽힘 */ } }
+    if (!db) { firebase.initializeApp(cfg); db = firebase.firestore(); try { const cur = await new Promise(r => { const un = firebase.auth().onAuthStateChanged(u => { un(); r(u); }); }); if (!cur) await firebase.auth().signInAnonymously(); } catch (e) { /* 규칙이 열려 있으면 인증 없이도 읽힘 */ } /* 같은 컴퓨터에서 가게 앱에 로그인돼 있으면 그 로그인을 그대로 씀 (익명 로그인으로 바꾸면 가게 앱 로그인이 풀림) */ }
     await loadBrand();
     const d = await pubDocs().doc('ledger_' + TOKEN).get();
     if (!d.exists) { state = 'none'; render(); return; }

@@ -2897,7 +2897,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-04-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-04-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -4087,6 +4087,8 @@ function bootRetryNow() { clearTimeout(_bootTimer); if (_bootUser && !_booted) o
 window.addEventListener('online', () => { if (_bootUser && !_booted && _bootTry) bootRetryNow(); });
 function bootWait(p, ms) { return Promise.race([p, new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), ms))]); }
 async function onAuthChanged(user) {
+  if (user && user.isAnonymous) { try { await firebase.auth().signOut(); } catch (e) { /* 아래에서 로그인 화면 */ } if (_booted) { location.reload(); return; } user = null; } // 가게 앱은 익명 로그인을 쓰지 않음 (예전 고객 페이지가 같은 컴퓨터 로그인을 익명으로 바꿔 놓은 경우)
+  if (_booted && (!user || (_bootUser && user.uid !== _bootUser.uid))) { location.reload(); return; } // 쓰는 중에 로그인이 풀리거나 다른 계정으로 바뀌면 빈 화면 대신 처음부터 다시
   if (!user) { _bootUser = null; showLockPane('login'); lgStaffPrefill(); return; }
   if (_booted) return;
   _bootUser = user; clearTimeout(_bootTimer);
@@ -5295,6 +5297,11 @@ function parseDocData(raw) { // 서버에서 받은 문서 글자를 읽어서 �
 }
 
 // ---------- 데이터 로드/저장 (Firestore doc 3개: rolls / costs / settings) ----------
+function liveLost(err) { // 쓰는 중에 서버 연결(권한)이 끊김: 빈 화면·저장 안 되는 상태로 두지 않고 막은 뒤 다시 불러오게
+  if (window.__liveLost) return; window.__liveLost = true;
+  try { errReport && errReport('liveLost', String(err && (err.code || err.message) || err)); } catch (e) { /* 무시 */ }
+  uiAlert('서버 연결이 끊겼습니다.\n확인을 누르면 다시 불러옵니다. (저장된 장부는 그대로 있습니다)').then(() => location.reload(), () => location.reload());
+}
 async function loadAll() {
   if (useFirebase) {
     return new Promise((resolve) => {
@@ -5318,7 +5325,7 @@ async function loadAll() {
           else console.warn('rolls 문서를 못 찾았어요 - 아직 서버 확인 전이라 잠시 기다립니다');
         }
         loaded.rolls = true; scheduleRender(); checkDone();
-      }, (err) => { console.error(err); useFirebase = false; fallbackLoadAll().then(resolve); });
+      }, (err) => { console.error(err); if (loaded.rolls) { liveLost(err); return; } useFirebase = false; fallbackLoadAll().then(resolve); }); // 이미 불러온 뒤 끊긴 거면 빈 재고를 보여 주지 않음
 
       shopCol('data').doc('costs').onSnapshot((doc) => {
         if (doc.exists && doc.data().data) {

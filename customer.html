@@ -454,7 +454,7 @@ async function boot() {
   if (!SHOP_ID) { document.getElementById('app').innerHTML = '<div class="msg">주소가 올바르지 않아요.<br>가게에서 받은 링크를 다시 눌러 주세요.</div>'; const bar = document.getElementById('bar'); if (bar) bar.style.display = 'none'; return; } // 가게 코드 없는 주소
   loadErr = false; idx = null; sIdx = null; sErr = false; render();
   try {
-    if (!db) { firebase.initializeApp(cfg); db = firebase.firestore(); try { await firebase.auth().signInAnonymously(); } catch (e) { /* 규칙이 열려 있으면 인증 없이도 읽힘 */ } }
+    if (!db) { firebase.initializeApp(cfg); db = firebase.firestore(); try { const cur = await new Promise(r => { const un = firebase.auth().onAuthStateChanged(u => { un(); r(u); }); }); if (!cur) await firebase.auth().signInAnonymously(); } catch (e) { /* 규칙이 열려 있으면 인증 없이도 읽힘 */ } /* 같은 컴퓨터에서 가게 앱에 로그인돼 있으면 그 로그인을 그대로 씀 (익명 로그인으로 바꾸면 가게 앱 로그인이 풀림) */ }
     await loadBrand();
     { const bar = document.getElementById('bar'); const tel = BRAND.tel.replace(/[^0-9]/g, ''); bar.innerHTML = (tel ? `<a href="tel:${tel}">📞 전화하기</a>` : '') + (BRAND.kakaoUrl ? `<a class="ch" href="${esc(BRAND.kakaoUrl)}">💬 채널로 돌아가기</a>` : ''); if (!bar.innerHTML) bar.style.display = 'none'; }
     const d = await pubDocs().doc('pubIndex').get();
