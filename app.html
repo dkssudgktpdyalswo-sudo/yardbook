@@ -2896,7 +2896,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-04-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-04-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -9432,7 +9432,7 @@ async function procRecv() {
         : { procFrEmb: Math.round(supplierEstShip(frSp) * (procTargetCost(b) != null ? r.qty * (1 - (Number(b.lossPct) || 0) / 100) : r.qty) / q * 100) / 100 };
       if (!nr) {
         if (!tmap.has(r.tang)) { let t = Number(r.tang) || 1; if (used.has(t)) t = ++next; else next = Math.max(next, t); tmap.set(r.tang, t); used.add(t); }
-        nr = { id: nextId++, cat, item: toItem, color: toColor, tang: tmap.get(r.tang), qty: q, inQty: q, inDate: r.inDate || date, costPerY: cost, procSent: r.qty, ...frInfo, note: r.note || '', rollNote: [r.rollNote || '', `${b.procName} 가공 ${String(date).slice(3)} (${b.color} ${r.qty}y→${q}y)`].filter(Boolean).join(' · '), procRef: ref, procFrom: { item: b.item, color: b.color, tang: r.tang, qty: r.qty, sent: b.sentDate, back: date, name: b.procName, vendor: b.vendor } };
+        nr = { id: nextId++, cat, item: toItem, color: toColor, tang: tmap.get(r.tang), qty: q, inQty: q, inDate: r.inDate || date, costPerY: cost, procSent: r.qty, ...frInfo, note: r.note || '', rollNote: [r.rollNote || '', `${b.procName} 가공 ${String(date).slice(3)} · ${r.qty == q ? q + 'y' : r.qty + 'y→' + q + 'y'}`].filter(Boolean).join(' · '), procRef: ref, procFrom: { item: b.item, color: b.color, tang: r.tang, qty: r.qty, sent: b.sentDate, back: date, name: b.procName, vendor: b.vendor } };
         rolls.push(nr); made.push(nr);
       }
       backRecs.push({ from: r.id, id: nr.id, sent: r.qty, qty: nr.qty, cost: nr.costPerY, tang: nr.tang, otang: r.tang, ...(r.inQty != null ? { inQty: r.inQty } : {}), ...(r.inDate ? { inDate: r.inDate } : {}) });
@@ -9520,7 +9520,7 @@ function invFillRolls(rollsDiv, g, carry) { // 펼친 컬러 안의 탕·절 줄
               rr.innerHTML = `
                 <div style="display:flex; align-items:center; gap:8px;">
                   <input type="checkbox" class="roll-bulk-checkbox" data-roll-id="${r.id}" style="width:auto; margin:0;" onclick="event.stopPropagation();">
-                  <div>${isNandan(r) ? '<span class="nandan-l" title="' + nandanY() + 'y 미만으로 남은 절">난단</span>' : '절'} <span class="yd">${r.qty}y</span>${r.inDate ? `<span style="font-size:11px;color:var(--muted);margin-left:6px;">${esc(r.inDate)} 입고</span>` : ''}${r.rollNote ? `<div style="margin-top:3px;display:inline-block;background:#e8f0fb;color:var(--primary-dark);font-weight:600;border-radius:5px;padding:2px 7px;font-size:12px;">${esc(r.rollNote)}</div>` : ''}${(canSeeCost() && r.costPerY != null && !isTangCostUniform(tangRolls)) ? `<div class="inv-cost">이 절 ${Math.round(r.costPerY).toLocaleString()}원</div>` : ''}</div>
+                  <div>${isNandan(r) ? '<span class="nandan-l" title="' + nandanY() + 'y 미만으로 남은 절">난단</span>' : '절'} <span class="yd">${r.qty}y</span>${r.inDate ? `<span style="font-size:11px;color:var(--muted);margin-left:6px;">${esc(r.inDate)} 입고</span>` : ''}${r.rollNote ? `<div style="margin-top:3px;display:inline-block;background:#e8f0fb;color:var(--primary-dark);font-weight:600;border-radius:5px;padding:2px 7px;font-size:12px;">${esc(rollNoteView(r))}</div>` : ''}${(canSeeCost() && r.costPerY != null && !isTangCostUniform(tangRolls)) ? `<div class="inv-cost">이 절 ${Math.round(r.costPerY).toLocaleString()}원</div>` : ''}</div>
                 </div>
                 <div class="btns">
                   <button class="btn-out" onclick="event.stopPropagation(); openOutModal(${r.id})">빼기</button>
@@ -10396,6 +10396,11 @@ async function saveTangNote(item, color, tang, v) {
 }
 function openTangNoteModal(item, color, tang) {
   openNoteModal('탕 메모', `${item} · ${color} · 탕${tang} (이 탕 전체에 붙는 메모입니다. 이 탕이 다 나가면 같이 사라집니다)`, getTangNote(item, color, tang), (v) => saveTangNote(item, color, tang, v));
+}
+// 가공 갔다 온 절 메모: 예전 「기모 가공 12.04 (#98베이지 57y→57y)」는 컬러가 이미 위에 보이니 「기모 가공 12.04 · 57y」로 짧게
+function rollNoteView(r) {
+  const n = String(r.rollNote || ''); if (!r.procFrom) return n;
+  return n.replace(/ 가공 (\d\d\.\d\d) \(.*? ([\d.]+)y→([\d.]+)y\)/, (m, d, a, b) => ` 가공 ${d} · ${Number(a) === Number(b) ? b + 'y' : a + 'y→' + b + 'y'}`);
 }
 async function saveRollNote(id, v) {
   // 절(롤) 메모는 탕 메모(note)와 섞이지 않게 별도 항목(rollNote)에 저장 - 그 롤 하나에만 붙음
