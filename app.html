@@ -948,7 +948,7 @@
   .ro-q { text-align: right; } .ro-q b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -.3px; line-height: 1.2; } .ro-q b.r { color: var(--danger); } .ro-q b.o { color: #c05a16; } .ro-q small { display: block; font-size: 11px; color: var(--muted); }
   .ro-th { display: flex; justify-content: space-between; font-size: 11.5px; color: #999; font-weight: 700; padding: 8px 2px 5px; border-bottom: 1px solid #eee8de; } .ro-n { color: var(--danger); margin-left: 4px; }
   .ro-g { border-bottom: 1px solid #e8e2d7; padding: 4px 0 2px; } .ro-g:last-child { border-bottom: none; } .ro-g .ro-row { padding: 8px 2px 8px 10px; border-bottom: 1px dashed #f0ebe2; } .ro-g .ro-row:last-child { border-bottom: none; }
-  .ro-gh { display: flex; align-items: center; gap: 8px; padding: 8px 2px 4px; } .ro-gn { font-size: 15.5px; font-weight: 800; color: var(--text); } .ro-gc { font-size: 12px; color: var(--muted); flex: 1; min-width: 0; } .ro-gc b.r { color: var(--danger); } .ro-gh .ro-b1 { padding: 5px 12px; }
+  .ro-gh { display: flex; align-items: center; gap: 8px; padding: 8px 2px 4px; cursor: pointer; } .ro-gh:active { background: #f7f5f1; } .ro-go { font-style: normal; color: var(--muted); font-weight: 600; } .ro-gn { font-size: 15.5px; font-weight: 800; color: var(--text); } .ro-gc { font-size: 12px; color: var(--muted); flex: 1; min-width: 0; } .ro-gc b.r { color: var(--danger); } .ro-gc b.o { color: #c05a16; } .ro-gh .ro-b1 { padding: 5px 12px; }
   .ro-g .ro-row .ro-nm { font-size: 14px; } .ro-gmore { padding: 2px 10px 6px; }
   .ro-more { display: block; width: 100%; border: none; background: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--primary-dark); padding: 10px 0 2px; cursor: pointer; }
   .ro-big { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 10px; } .ro-big > div { background: #f7f5f1; border-radius: 9px; padding: 8px 10px; } .ro-big small { display: block; font-size: 11.5px; color: var(--muted); } .ro-big b { font-size: 18px; font-weight: 800; }
@@ -2926,7 +2926,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-04-i"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-04-m"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -8250,7 +8250,11 @@ function sanitizeRollsInMemory() {
     if (typeof r.qty === 'string') { const q = parseFloat(r.qty); r.qty = isNaN(q) ? 0 : q; }
   }
 }
-function render() { _roCache = null; whqEnsure(); const r = _renderMain(); if (_wh.open) whRender(); else whMaybeAuto(); if (document.body.classList.contains('st-open')) { const pg = document.getElementById('settingsPage'); const y = pg ? pg.scrollTop : 0; openSettings(); if (pg) pg.scrollTop = y; } setTimeout(updateSelBar, 60); setTimeout(maybeOnboard, 400); return r; }
+let _lastRenderTab = null;
+function render() { _roCache = null; whqEnsure(); const _y = window.scrollY || 0, _same = _lastRenderTab === currentTab, _pl = document.querySelector('.pcv-left'), _pr = document.querySelector('.pcv-right'), _ply = _pl ? _pl.scrollTop : 0, _pry = _pr ? _pr.scrollTop : 0; const r = _renderMain(); _lastRenderTab = currentTab;
+  if (_same) { const pl = document.querySelector('.pcv-left'), pr = document.querySelector('.pcv-right'); if (pl && _ply && pl !== _pl) pl.scrollTop = _ply; if (pr && _pry && pr !== _pr) pr.scrollTop = _pry; } /* 컴퓨터 표: 다시 그려도 왼쪽 목록 · 오른쪽 자세히가 맨 위로 안 튀게 (품번을 고르면 오른쪽만 맨 위로) */
+  if (_same && _y > 0 && Math.abs((window.scrollY || 0) - _y) > 1) window.scrollTo(0, _y); /* 다시 그리는 동안 목록이 잠깐 비면서 화면이 맨 위로 튀던 것 막기 (같은 탭 안에서만) */
+  if (_wh.open) whRender(); else whMaybeAuto(); if (document.body.classList.contains('st-open')) { const pg = document.getElementById('settingsPage'); const y = pg ? pg.scrollTop : 0; openSettings(); if (pg) pg.scrollTop = y; } setTimeout(updateSelBar, 60); setTimeout(maybeOnboard, 400); return r; }
 function _renderMain() {
   document.body.classList.toggle('no-cost', !canSeeCost()); document.body.classList.toggle('no-sales', !canSeeSales());
   for (const k of ['stock', 'order', 'carry', 'promo', 'pay', 'del', 'link', 'report']) document.body.classList.toggle('no-' + k, !can(k)); // 다른 기기에서 권한을 바꿔도 바로 반영
@@ -8819,82 +8823,151 @@ function getLowStockAlerts() {
   const coIdx = new Map(); // 발주 기록을 컬러별로 한 번만 묶어 둠 (컬러마다 전체를 다시 훑지 않게)
   for (const o of chinaOrders) { const nk = chinaOrderMatchKey(String(o.item).trim(), String(o.color).trim()); if (!coIdx.has(nk)) coIdx.set(nk, []); coIdx.get(nk).push(o); }
   const lastOrdersOf = (item, color) => (coIdx.get(chinaOrderMatchKey(item, color)) || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 3).map(o => ({ date: o.date, qty: o.qty }));
-  const alerts = [], RANK = { late: 0, now: 1, week: 2, out: 3, watch: 4 };
-  for (const [k, qty] of stockMap) {
-    const n56 = ship.n56.get(k) || 0, s56 = ship.s56.get(k) || 0;
-    if (n56 < 2 || !(s56 > 0)) continue; // 최근 8주에 2번 이상 나간 컬러만
-    if (dismissed.has(k)) continue;
-    if (snooze[k] && String(snooze[k]) > todayK) continue;
-    const [item, ...cr] = k.split('|'); const color = cr.join('|');
-    const P = roPattern([...(evMap.get(k) || new Map()).values()], span); if (!P) continue; // 한 번 크게 나간 것 말고는 거의 안 나감 · 5주 넘게 안 나감 → 알림 안 함
-    const r56 = P.base, r14 = P.rec, base = P.rate;
-    let seasonF = 1; const ly0 = ship.ly0.get(k) || 0, ly1 = ship.ly1.get(k) || 0;
-    if (cfg.season && ly0 >= 60 && ly1 > 0) { const f = (ly1 / H) / (ly0 / 56); seasonF = Math.round(Math.min(2.5, Math.max(0.6, f)) * 10) / 10; if (Math.abs(seasonF - 1) < 0.15) seasonF = 1; }
-    const perDay = base * seasonF; if (!(perDay >= 1)) continue; // 하루 1y(한 달 30y)도 안 나가면 알림 안 함
-    const L = lenMap.get(k), avgLen = L && L.n ? L.s / L.n : 40;
+  const alerts = [], RANK = { late: 0, now: 1, week: 2, out: 3, watch: 4, proc: 1 };
+  // ── 재고 · 판매를 컬러마다 따로 계산 (판매가 거의 없으면 sales = null) ──
+  const itemLen = new Map(); for (const [lk, L] of lenMap) { const it = lk.split('|')[0], o = itemLen.get(it) || { s: 0, n: 0 }; o.s += L.s; o.n += L.n; itemLen.set(it, o); }
+  const lenOf = (k, item) => { const L = lenMap.get(k); if (L && L.n) return L.s / L.n; const I = itemLen.get(item); return I && I.n ? I.s / I.n : 40; }; // 「2절」 발주를 y로 셀 때: 그 컬러 절 평균 → 없으면 그 품번 절 평균 → 40y
+  const pendTxt = (list) => { let j = 0, y = 0; for (const o of list) { const q = String(o && o.qty || ''), v = parseFloat(q.replace(/,/g, '')); if (!(v > 0)) continue; if (/절/.test(q)) j += v; else y += v; } return [j ? `${Math.round(j * 10) / 10}절` : '', y ? `${Math.round(y).toLocaleString()}y` : ''].filter(Boolean).join(' + '); }; // 발주한 그대로 (2절은 2절로)
+  const stockOf = (k, item, color) => {
+    const avgLen = lenOf(k, item);
     const jeol = jeolMap.get(k) || 0, nan = nanMap.get(k) || 0;
     const cy = carry.byColor.get(normalizeNameForMatch(item) + '|' + normalizeNameForMatch(color));
     const carryY = cy ? cy.y + cy.jeol * avgLen : 0;
-    const sellable = Math.max(0, jeol + nan * cfg.nandan - carryY);
-    const daysLeft = sellable / perDay, outMs = T0 + Math.floor(daysLeft) * 864e5;
+    return { avgLen, jeol, nan, cy, carryY, sellable: Math.max(0, jeol + nan * cfg.nandan - carryY) };
+  };
+  const salesOf = (k) => {
+    const n56 = ship.n56.get(k) || 0, s56 = ship.s56.get(k) || 0;
+    if (n56 < 2 || !(s56 > 0)) return null; // 최근 8주에 2번 이상 나간 컬러만
+    const P = roPattern([...(evMap.get(k) || new Map()).values()], span); if (!P) return null; // 한 번 크게 나간 것 말고는 거의 안 나감 · 5주 넘게 안 나감
+    let seasonF = 1; const ly0 = ship.ly0.get(k) || 0, ly1 = ship.ly1.get(k) || 0;
+    if (cfg.season && ly0 >= 60 && ly1 > 0) { const f = (ly1 / H) / (ly0 / 56); seasonF = Math.round(Math.min(2.5, Math.max(0.6, f)) * 10) / 10; if (Math.abs(seasonF - 1) < 0.15) seasonF = 1; }
+    return { P, seasonF, r56: P.base, r14: P.rec, base: P.rate, perDay: P.rate * seasonF };
+  };
+  const procLead = (() => { const xs = procList().filter(b => b && b.status === 'done' && b.sentDate && b.doneDate).map(b => { const a = parseKDate(b.sentDate), d = parseKDate(b.doneDate); return a && d ? Math.round((d - a) / 864e5) : null; }).filter(d => d != null && d >= 1 && d <= 30).sort((x, y) => x - y); return xs.length >= 2 ? xs[Math.floor(xs.length / 2)] : 5; })();
+  // ── 기모 · 무지: 가공 컬러(따로 발주한 적 없는 것)는 무지 컬러 한 묶음으로 봄 ──
+  // 무지 쪽 판매량 = 무지로 나간 것 + 가공 컬러로 나간 것, 남은 재고 = 무지 + 가공 컬러 + 가공 중
+  // 가공 컬러만 모자라고 무지가 있으면 「가공 필요」 (발주가 아니라 가공 보내기)
+  const liveByNorm = new Map(); for (const lk of stockMap.keys()) { const [li, ...lc] = lk.split('|'); liveByNorm.set(normalizeNameForMatch(li) + '|' + normalizeNameForMatch(lc.join('|')), lk); }
+  const fam = new Map(), varKeys = new Set();
+  for (const [k, qty] of stockMap) {
+    const [item, ...cr] = k.split('|'); const color = cr.join('|');
+    const baseColor = getProcessingBaseColor(color); if (!baseColor) continue;
+    if (lastOrdersOf(item, color).length) continue; // 가공된 채로 따로 발주한 적이 있으면 따로 봄
+    const bk = liveByNorm.get(normalizeNameForMatch(item) + '|' + normalizeNameForMatch(baseColor)) || `${item}|${baseColor}`;
+    varKeys.add(k);
+    const pr = procColorParse(color), kind = pr && pr.kinds && pr.kinds.length ? pr.kinds.join('') : '가공';
+    const inProc = procOut().filter(b => String(b.item).trim() === item && normalizeNameForMatch(String(b.toColor || '')) === normalizeNameForMatch(color)).reduce((t, b) => t + procSumY(b.rolls) * (1 - (Number(b.lossPct) || 0) / 100), 0);
+    const st = stockOf(k, item, color), sa = salesOf(k);
+    if (!fam.has(bk)) fam.set(bk, { vars: [], demand: 0, stock: 0, qty: 0, proc: 0 });
+    const f = fam.get(bk); f.vars.push({ k, item, color, kind, qty, st, sa, inProc: Math.round(inProc) }); f.demand += sa ? sa.perDay : 0; f.stock += st.sellable; f.qty += qty; f.proc += inProc;
+  }
+  for (const bk of fam.keys()) if (!stockMap.has(bk)) stockMap.set(bk, 0); // 무지 재고가 0이어도 가공 컬러가 팔리면 무지 쪽으로 알림
+  const sumWeeks = (list) => { const W = Array.from({ length: 8 }, () => ({ y: 0, big: 0 })); for (const P of list) if (P) (P.weeks || []).forEach((w, i) => { W[i].y += w.y; W[i].big += w.big; }); return W; };
+  for (const [k, qty] of stockMap) {
+    if (varKeys.has(k)) continue;
+    if (dismissed.has(k)) continue;
+    if (snooze[k] && String(snooze[k]) > todayK) continue;
+    const [item, ...cr] = k.split('|'); const color = cr.join('|');
+    const F = fam.get(k), own = salesOf(k), st = stockOf(k, item, color);
+    if (!own && !(F && F.demand > 0)) continue;
+    const perDay = (own ? own.perDay : 0) + (F ? F.demand : 0); if (!(perDay >= 1)) continue; // 하루 1y(한 달 30y)도 안 나가면 알림 안 함
+    const { avgLen, jeol, nan, cy, carryY } = st;
+    // 가공 컬러 재고는 가공 컬러 판매에만 쓰임: 가공 컬러가 다 떨어진 날부터 그 판매가 무지에서 빠져나감
+    const vs = F ? F.vars.map(v => ({ V: v.st.sellable + v.inProc, pv: v.sa ? v.sa.perDay : 0 })) : [], pp = own ? own.perDay : 0;
+    const famDays = (B) => { let t = 0, rate = pp, left = B; const ev = vs.filter(x => x.pv > 0).map(x => ({ t: x.V / x.pv, pv: x.pv })).sort((x, y) => x.t - y.t);
+      for (const e of ev) { if (rate > 0 && left <= rate * (e.t - t)) return t + left / rate; left -= rate * (e.t - t); t = e.t; rate += e.pv; }
+      return rate > 0 ? t + left / rate : 999; };
+    const daysLeft = Math.min(999, famDays(st.sellable)), outMs = T0 + Math.floor(daysLeft) * 864e5;
+    const supply = st.sellable + vs.reduce((t, x) => t + Math.min(x.V, x.pv * daysLeft), 0), sellable = Math.round(supply); // 화면용: 실제로 쓰일 재고
     const spId = spOfItem.get(normalizeNameForMatch(item)) || ((sps.find(s => itemBelongsToSupplier(item, s)) || {}).id) || '';
     const sp = spId ? supplierById(spId) : null, lm = leadMap.get(spId) || (spId ? null : leadMap.get(''));
     const spDays = sp && sp.arrival && sp.arrival.mode !== 'manual' && parseInt(sp.arrival.days) > 0 ? parseInt(sp.arrival.days) : null;
     const lead = lm && lm.n >= 2 ? lm.days : (spDays || cfg.lead), leadSrc = lm && lm.n >= 2 ? `기록 ${lm.n}번 가운데값` : spDays ? '발주처 도착 규칙' : '기본값';
-    let pending = pendingMap.get(normKey(k)) || [], pendingViaBase = false;
-    const baseColor = getProcessingBaseColor(color);
+    const pending = pendingMap.get(normKey(k)) || [], pendingViaBase = false;
     const lastOrders = lastOrdersOf(item, color);
-    if (baseColor && !lastOrders.length) continue; // 기모 같은 가공 컬러는 무지로 가공해서 만듦 → 무지 컬러 쪽 알림으로 (따로 발주한 적이 있으면 그대로 봄)
-    if (!pending.length && baseColor) { pending = pendingMap.get(normKey(`${item}|${baseColor}`)) || []; if (pending.length) pendingViaBase = true; }
     const pendingY = pending.reduce((s, o) => s + roQtyY(o, avgLen), 0);
     const arr = pending.map(o => o.arrivalDate).filter(Boolean).sort()[0] || null;
     const toOrder = daysLeft - lead - cfg.buffer;
+    const totQty = qty + (F ? F.qty : 0);
     let level = null;
     if (pendingY > 0) {
       const arrMs = arr && parseKDate(arr) ? parseKDate(arr).getTime() : null;
       if (arrMs && arrMs > outMs + 864e5 * 0.5 && daysLeft < 60) level = 'late';
-      else if ((sellable + pendingY) / perDay - lead - cfg.buffer <= 0) level = 'now'; // 발주한 양으로도 모자람
-      else continue;
-    } else if (!(qty > 0)) level = 'out'; // 재고 0인데 최근에 나감: 현물로 나갔거나 다 팔린 것 → 「품절」로 따로 (지금 발주와 안 섞음)
-    else if (toOrder <= 0) level = 'now'; else if (toOrder <= 7) level = 'week'; else continue; // 3주 뒤까지 여유 있는 「지켜보기」는 보여 주지 않음 (정보가 많아 헷갈려서)
-    const recQty = Math.max(0, Math.ceil((perDay * (lead + cfg.weeks * 7) - sellable - pendingY) / 10) * 10);
+      else if (famDays(st.sellable + pendingY) - lead - cfg.buffer <= 0) level = 'now'; // 발주한 양으로도 모자람
+    } else if (!(totQty > 0)) level = 'out'; // 재고 0인데 최근에 나감: 현물로 나갔거나 다 팔린 것 → 「품절」로 따로
+    else if (toOrder <= 0) level = 'now'; else if (toOrder <= 7) level = 'week';
     const sw = findSwatchFor(catMap.get(k), item, color);
-    alerts.push({ key: k, item, color, level, qty: Math.round(qty * 100) / 100, shippedRecently: Math.round((ship.s30.get(k) || 0) * 100) / 100,
-      perDay: Math.round(perDay * 10) / 10, r56: Math.round(r56 * 10) / 10, r14: Math.round(r14 * 10) / 10, base: Math.round(base * 10) / 10, seasonF,
-      jeol: Math.round(jeol), nan: Math.round(nan), nanF: cfg.nandan, carryY: Math.round(carryY), carryList: cy ? cy.list || [] : [], sellable: Math.round(sellable),
-      daysLeft: Math.floor(daysLeft), outDate: kd(outMs), orderBy: kd(T0 + Math.floor(toOrder) * 864e5), lead, leadSrc, buffer: cfg.buffer, weeks: cfg.weeks, spName: sp ? sp.name : '',
-      recQty, pendingY: Math.round(pendingY), arrival: arr, lastOrders,
-      swOrder: sw && sw.order != null ? sw.order : null, swNum: sw ? (sw.order != null ? Number(sw.order) : sw.orderSpring != null ? Number(sw.orderSpring) : null) : null, swText: swLabel(sw), pending, pendingViaBase, baseStockQty: 0,
-      st: level === 'out' ? 'out' : pendingY > 0 ? 'ing' : 'need', pat: P.label, patWhy: P.why, bursts: P.bursts, wk: P.weeks, activeWeeks: P.activeWeeks, topCust: P.topCust, span });
+    const pats = [own ? own.P : null, ...(F ? F.vars.map(v => v.sa ? v.sa.P : null) : [])];
+    const mainP = own ? own.P : (F.vars.filter(v => v.sa).sort((a, b) => b.sa.perDay - a.sa.perDay)[0] || {}).sa.P;
+    const famInfo = F ? { vars: F.vars.map(v => ({ color: v.color, kind: v.kind, qty: Math.round(v.qty), perDay: v.sa ? Math.round(v.sa.perDay * 10) / 10 : 0, inProc: v.inProc })), proc: Math.round(F.proc), ownPerDay: own ? Math.round(own.perDay * 10) / 10 : 0, ownQty: Math.round(qty) } : null;
+    if (level) {
+      const Hz = lead + cfg.weeks * 7, needY = pp * Hz + vs.reduce((t, x) => t + Math.max(0, x.pv * Hz - x.V), 0);
+      const recQty = Math.max(0, Math.ceil((needY - st.sellable - pendingY) / 10) * 10);
+      alerts.push({ key: k, item, color, level, qty: Math.round(totQty * 100) / 100, shippedRecently: Math.round(((ship.s30.get(k) || 0) + (F ? F.vars.reduce((t, v) => t + (ship.s30.get(v.k) || 0), 0) : 0)) * 100) / 100,
+        perDay: Math.round(perDay * 10) / 10, r56: Math.round(((own ? own.r56 : 0) + (F ? F.vars.reduce((t, v) => t + (v.sa ? v.sa.r56 : 0), 0) : 0)) * 10) / 10, r14: Math.round(((own ? own.r14 : 0) + (F ? F.vars.reduce((t, v) => t + (v.sa ? v.sa.r14 : 0), 0) : 0)) * 10) / 10, base: Math.round(((own ? own.base : 0) + (F ? F.vars.reduce((t, v) => t + (v.sa ? v.sa.base : 0), 0) : 0)) * 10) / 10, seasonF: own ? own.seasonF : 1,
+        jeol: Math.round(jeol), nan: Math.round(nan), nanF: cfg.nandan, carryY: Math.round(carryY), carryList: cy ? cy.list || [] : [], sellable,
+        daysLeft: Math.floor(daysLeft), outDate: kd(outMs), orderBy: kd(T0 + Math.floor(toOrder) * 864e5), lead, leadSrc, buffer: cfg.buffer, weeks: cfg.weeks, spName: sp ? sp.name : '',
+        recQty, pendingY: Math.round(pendingY), pendingTxt: pendTxt(pending), arrival: arr, lastOrders,
+        swOrder: sw && sw.order != null ? sw.order : null, swNum: sw ? (sw.order != null ? Number(sw.order) : sw.orderSpring != null ? Number(sw.orderSpring) : null) : null, swText: swLabel(sw), pending, pendingViaBase, baseStockQty: 0,
+        st: level === 'out' ? 'out' : pendingY > 0 ? 'ing' : 'need', pat: mainP.label, patWhy: mainP.why, bursts: pats.flatMap(p => p ? p.bursts : []), wk: sumWeeks(pats), activeWeeks: mainP.activeWeeks, topCust: own ? own.P.topCust : null, span, fam: famInfo });
+    }
+    // 가공 컬러만 모자라고 무지가 남아 있으면 「가공 필요」
+    if (F) for (const v of F.vars) {
+      if (!v.sa || dismissed.has(v.k) || (snooze[v.k] && String(snooze[v.k]) > todayK)) continue;
+      const vSup = v.st.sellable + v.inProc, vDays = vSup / v.sa.perDay;
+      if (vDays >= procLead + cfg.buffer || !(st.sellable >= Math.min(30, v.sa.perDay * procLead))) continue;
+      const sendQty = Math.min(Math.round(st.sellable), Math.max(0, Math.ceil((v.sa.perDay * (procLead + 14) - vSup) / 10) * 10));
+      const vsw = findSwatchFor(catMap.get(v.k), item, v.color) || sw;
+      alerts.push({ key: v.k, item, color: v.color, level: 'proc', st: 'proc', qty: Math.round(v.qty * 100) / 100, shippedRecently: Math.round((ship.s30.get(v.k) || 0) * 100) / 100,
+        perDay: Math.round(v.sa.perDay * 10) / 10, r56: Math.round(v.sa.r56 * 10) / 10, r14: Math.round(v.sa.r14 * 10) / 10, base: Math.round(v.sa.base * 10) / 10, seasonF: v.sa.seasonF,
+        jeol: Math.round(v.st.jeol), nan: Math.round(v.st.nan), nanF: cfg.nandan, carryY: Math.round(v.st.carryY), carryList: v.st.cy ? v.st.cy.list || [] : [], sellable: Math.round(vSup),
+        daysLeft: Math.floor(vDays), outDate: kd(T0 + Math.floor(vDays) * 864e5), orderBy: '', lead: procLead, leadSrc: '가공 기간', buffer: cfg.buffer, weeks: 2, spName: '',
+        recQty: sendQty, pendingY: 0, arrival: null, lastOrders: [], swOrder: vsw && vsw.order != null ? vsw.order : null, swNum: vsw ? (vsw.order != null ? Number(vsw.order) : vsw.orderSpring != null ? Number(vsw.orderSpring) : null) : null, swText: swLabel(vsw), pending: [], pendingViaBase: false, baseStockQty: Math.round(qty),
+        pat: v.sa.P.label, patWhy: v.sa.P.why, bursts: v.sa.P.bursts, wk: v.sa.P.weeks, activeWeeks: v.sa.P.activeWeeks, topCust: v.sa.P.topCust, span, baseColor: color, baseSellable: Math.round(st.sellable), inProc: v.inProc, kind: v.kind });
+    }
   }
-  const SR = { need: 0, ing: 1, out: 2 };
+  const SR = { need: 0, proc: 1, ing: 2, out: 3 };
   alerts.sort((a, b) => SR[a.st] - SR[b.st] || (a.st === 'out' ? b.perDay - a.perDay : a.daysLeft - b.daysLeft || b.perDay - a.perDay));
   _roCache = { t: Date.now(), sig, v: alerts };
   return alerts;
 }
-function roActive() { return getLowStockAlerts().filter(a => a.level !== 'watch' && a.level !== 'out'); } // 재고 표 「부족」 표시 · 발주 화면 「부족」 묶음용
+function roActive() { return getLowStockAlerts().filter(a => a.level !== 'watch' && a.level !== 'out' && a.level !== 'proc'); } // 재고 표 「부족」 표시 · 발주 화면 「부족」 묶음용
 function roMd(k) { const d = parseKDate(k); return d ? `${d.getMonth() + 1}/${d.getDate()}` : ''; }
 function roChip(a) {
   if (a.st === 'out') return '<span class="ro-chip g">품절</span>';
-  if (a.st === 'ing') return `<span class="ro-chip b">${a.arrival ? roMd(a.arrival) + ' 도착 ' : '발주 중 '}${a.pendingY.toLocaleString()}y</span>`;
+  if (a.st === 'proc') return '<span class="ro-chip o">가공 필요</span>';
+  if (a.st === 'ing') return `<span class="ro-chip b">${a.arrival ? roMd(a.arrival) + ' 도착 ' : '발주 중 '}${a.pendingTxt || a.pendingY.toLocaleString() + 'y'}</span>`;
   return '<span class="ro-chip r">발주 필요</span>';
 }
 function roDaysTxt(a) { return a.st === 'out' ? '' : a.daysLeft <= 0 ? '오늘 바닥' : `${a.daysLeft}일분`; }
 function roRowHtml(a, inGroup) {
-  const red = a.st === 'out' || a.daysLeft <= a.lead, sub = a.st === 'out' ? `최근 한 달 ${Math.round(a.shippedRecently).toLocaleString()}y 나감` : `하루 약 ${a.perDay >= 10 ? Math.round(a.perDay) : a.perDay}y · ${roDaysTxt(a)}${a.pat === '큰 주문 빼고' || a.pat === '최근 늘어남' || a.pat === '최근 뜸함' ? ` · ${a.pat}` : ''}`;
+  const pd = `하루 약 ${a.perDay >= 10 ? Math.round(a.perDay) : a.perDay}y`, famK = a.fam ? [...new Set(a.fam.vars.map(v => v.kind))].join('·') : '';
+  const red = a.st === 'out' || a.daysLeft <= a.lead, sub = a.st === 'out' ? `최근 한 달 ${Math.round(a.shippedRecently).toLocaleString()}y 나감`
+    : a.st === 'proc' ? `${pd} · ${roDaysTxt(a)}${a.inProc ? ` · 가공 중 ${a.inProc.toLocaleString()}y` : ''} · 무지 ${a.baseSellable.toLocaleString()}y 있음`
+    : `${pd}${famK ? ` (${esc(famK)} 포함)` : ''} · ${roDaysTxt(a)}${a.pat === '큰 주문 빼고' || a.pat === '최근 늘어남' || a.pat === '최근 뜸함' ? ` · ${a.pat}` : ''}`;
+  const famLine = a.fam && a.st !== 'out' ? `<small>무지 ${a.fam.ownQty.toLocaleString()} · ${a.fam.vars.map(v => `${esc(v.kind)} ${v.qty.toLocaleString()}`).join(' · ')}${a.fam.proc ? ` · 가공 중 ${a.fam.proc.toLocaleString()}` : ''}</small>` : '';
   return `<div class="ro-row" onclick="roDetail('${escAttr(a.key)}')">
     <div class="ro-l"><div class="ro-nm">${inGroup ? '' : `<span class="ro-it">${esc(a.item)}</span> `}${a.swText ? `<span class="ro-sw">${esc(a.swText)}</span> ` : ''}${esc(a.color)} ${inGroup && a.st === 'need' ? '' : roChip(a)}</div><div class="ro-m">${sub}</div></div>
-    <div class="ro-q"><b class="${red ? 'r' : 'o'}">${Math.round(a.qty).toLocaleString()}y</b>${a.carryY > 0 && a.st !== 'out' ? `<small>이월 잡힌 것 ${a.carryY.toLocaleString()}y</small>` : ''}</div></div>`;
+    <div class="ro-q"><b class="${red ? 'r' : 'o'}">${Math.round(a.qty).toLocaleString()}y</b>${famLine}${a.carryY > 0 && a.st !== 'out' ? `<small>이월 잡힌 것 ${a.carryY.toLocaleString()}y</small>` : ''}</div></div>`;
 }
 function roSwNum(a) { return a.swNum == null || isNaN(a.swNum) ? 9999 : a.swNum; }
 function roGroups(al) { // 품번별로 묶음: 급한 컬러가 있는 품번 먼저 (목록 순서 = 발주 필요 → 발주 중 → 품절, 급한 순), 품번 안에서는 스왓치 번호 순
   const m = new Map(); for (const a of al) { if (!m.has(a.item)) m.set(a.item, []); m.get(a.item).push(a); }
-  return [...m].map(([item, list]) => ({ item, list: list.slice().sort((x, y) => roSwNum(x) - roSwNum(y) || x.daysLeft - y.daysLeft), need: list.filter(a => a.st === 'need'), ing: list.filter(a => a.st === 'ing').length, out: list.filter(a => a.st === 'out').length }));
+  return [...m].map(([item, list]) => ({ item, list: list.slice().sort((x, y) => roSwNum(x) - roSwNum(y) || x.daysLeft - y.daysLeft), need: list.filter(a => a.st === 'need'), proc: list.filter(a => a.st === 'proc').length, ing: list.filter(a => a.st === 'ing').length, out: list.filter(a => a.st === 'out').length }));
 }
 function roGroupHtml(g, maxN) {
-  const rows = maxN ? g.list.slice(0, maxN) : g.list, cnt = [g.need.length ? `<b class="r">발주 필요 ${g.need.length}</b>` : '', g.ing ? `발주 중 ${g.ing}` : '', g.out ? `품절 ${g.out}` : ''].filter(Boolean).join(' · ');
-  return `<div class="ro-g"><div class="ro-gh"><span class="ro-gn">${esc(g.item)}</span><span class="ro-gc">${cnt}</span>${can('order') && (g.need.length || g.out) ? `<button type="button" class="ro-b1" onclick="event.stopPropagation(); roOrderItem('${escAttr(g.item)}')">발주</button>` : ''}</div>
+  const rows = maxN ? g.list.slice(0, maxN) : g.list, cnt = [g.need.length ? `<b class="r">발주 필요 ${g.need.length}</b>` : '', g.proc ? `<b class="o">가공 필요 ${g.proc}</b>` : '', g.ing ? `발주 중 ${g.ing}` : '', g.out ? `품절 ${g.out}` : ''].filter(Boolean).join(' · ');
+  return `<div class="ro-g"><div class="ro-gh" onclick="roGoItem('${escAttr(g.item)}')" title="이 품번 재고 보기"><span class="ro-gn">${esc(g.item)} <i class="ro-go">›</i></span><span class="ro-gc">${cnt}</span>${can('order') && (g.need.length || g.out) ? `<button type="button" class="ro-b1" onclick="event.stopPropagation(); roOrderItem('${escAttr(g.item)}')">발주</button>` : ''}</div>
     ${rows.map(a => roRowHtml(a, true)).join('')}${maxN && g.list.length > maxN ? `<div class="ro-m ro-gmore">외 ${g.list.length - maxN}컬러</div>` : ''}</div>`;
+}
+function roGoItem(item) { // 품번 줄을 누르면 그 품번 재고로 (폰: 그 품번만 검색해서 펼침 · 컴퓨터 표: 그 품번을 골라 오른쪽에 컬러)
+  const t = String(item).trim(), r = rolls.find(x => String(x.item).trim() === t), cat = r ? r.cat : autoDeriveCat(t), ik = 'item:' + cat + '|' + t;
+  const m = document.getElementById('roModal'); if (m) m.remove();
+  if (currentTab !== 'inv') switchTab('inv');
+  searchTerm = t; activeCat = null; document.getElementById('search').value = t;
+  openGroups = new Set([ik]); _pcvSel.inv = ik;
+  render(); window.scrollTo(0, 0);
+  showToast(`${t} 재고`);
 }
 function roOrderItem(item) { // 그 품번에서 발주 필요한 컬러를 추천 양으로 한 번에 채워서 발주 등록
   const lines = getLowStockAlerts().filter(a => a.item === item && (a.st === 'need' || a.st === 'out')).map(a => ({ color: a.color, qty: a.recQty }));
@@ -8904,17 +8977,19 @@ function roOrder(key) { const a = getLowStockAlerts().find(x => x.key === key); 
 function roDetail(key) {
   const a = getLowStockAlerts().find(x => x.key === key); if (!a) return;
   const box = dpBox('roModal', '');
+  if (a.st === 'proc') { roProcDetail(a, box); return; }
   const lo = a.lastOrders.map(o => `${roMd(o.date)} ${esc(String(o.qty))}`).join(' · ');
   const cl = (a.carryList || []).slice(0, 3).map(x => esc(x.customer || x.c || '')).filter(Boolean).join(' · ');
   box.querySelector('.sm-box').innerHTML = `<div class="rx-top"><h3>${esc(a.item)} ${a.swText ? `<span class="ro-sw">${esc(a.swText)}</span>` : ''}${esc(a.color)}</h3><button type="button" class="rx-close" onclick="document.getElementById('roModal').remove()">✕</button></div>
     <div style="margin:4px 0 10px;">${roChip(a)} <span class="ro-m">${a.level === 'out' ? '전산 재고 0 · 최근 8주에 나감' : a.level === 'late' ? `${roMd(a.arrival)} 도착 예정인데 ${roMd(a.outDate)}쯤 바닥` : a.st === 'ing' ? '발주한 양으로는 모자람' : a.level === 'now' ? `${roMd(a.orderBy)}까지 발주했어야 합니다` : `${roMd(a.orderBy)}까지 발주`}</span></div>
     <div class="ro-big"><div><small>남은 재고</small><b>${Math.round(a.qty).toLocaleString()}y</b></div><div><small>하루 약</small><b>${a.perDay >= 10 ? Math.round(a.perDay) : a.perDay}y</b></div><div><small>버티는 날</small><b>${a.st === 'out' ? '-' : a.daysLeft <= 0 ? '오늘' : a.daysLeft + '일'}</b></div></div>
     <div class="ro-calc">
-      <div class="k">팔 수 있는 재고</div>절 <b>${a.jeol.toLocaleString()}y</b>${a.nan ? ` + 난단 ${a.nan.toLocaleString()}y${a.nanF === 1 ? '' : a.nanF === 0 ? '(안 침)' : '의 절반'}` : ''}${a.carryY ? ` − 이월장부 미출고 <b>${a.carryY.toLocaleString()}y</b>${cl ? ` (${cl})` : ''}` : ''} = <b>${a.sellable.toLocaleString()}y</b>
+      ${a.fam ? `<div class="k">무지 · 가공 함께 봄</div>무지 <b>${a.fam.ownQty.toLocaleString()}y</b>${a.fam.vars.map(v => ` + ${esc(v.color)} <b>${v.qty.toLocaleString()}y</b>`).join('')}${a.fam.proc ? ` + 가공 중 <b>${a.fam.proc.toLocaleString()}y</b>` : ''}<br><span class="ro-m">하루: 무지 ${a.fam.ownPerDay}y${a.fam.vars.map(v => ` + ${esc(v.kind)} ${v.perDay}y`).join('')} = ${a.perDay}y · 가공 컬러는 무지로 만들어서 무지 발주로 같이 계산</span><div class="ln"></div>` : ''}
+      <div class="k">팔 수 있는 재고${a.fam ? ' (무지)' : ''}</div>절 <b>${a.jeol.toLocaleString()}y</b>${a.nan ? ` + 난단 ${a.nan.toLocaleString()}y${a.nanF === 1 ? '' : a.nanF === 0 ? '(안 침)' : '의 절반'}` : ''}${a.carryY ? ` − 이월장부 미출고 <b>${a.carryY.toLocaleString()}y</b>${cl ? ` (${cl})` : ''}` : ''} = <b>${a.sellable.toLocaleString()}y</b>
       <div class="ln"></div><div class="k">판매 흐름 · ${esc(a.pat)}</div>${roWeeksHtml(a)}<span class="ro-m">${esc(a.patWhy)}</span>${(a.bursts || []).map(x => `<br><span class="ro-m">큰 주문: ${roMd(roAgoK(x.a))} ${esc(x.c || '')} ${x.y.toLocaleString()}y (평소 판매량에서 뺌)</span>`).join('')}${a.topCust ? `<br><span class="ro-m">${a.topCust.share}%가 ${esc(a.topCust.c)} 한 곳 → 그 거래처 주문에 따라 크게 달라짐</span>` : ''}
       <div class="ln"></div><div class="k">하루 판매량</div>평소 ${a.r56}y · 최근 2주 ${a.r14}y → <b>${a.base}y</b>${a.seasonF !== 1 ? ` × 작년 이맘때 흐름 <b>${a.seasonF}배</b>` : ''} = <b>${a.perDay}y/일</b>${a.span < 56 ? ` <span class="ro-m">(장부 쓴 ${a.span}일 기준)</span>` : ''}
       <div class="ln"></div><div class="k">발주 시점</div>바닥 ${roMd(a.outDate)} − 입고 기간 <b>${a.lead}일</b> (${esc(a.spName ? a.spName + ' · ' : '')}${a.leadSrc}) − 여유 ${a.buffer}일 = <b>${roMd(a.orderBy)}</b>
-      ${a.pendingY ? `<div class="ln"></div><div class="k">발주 중</div><b>${a.pendingY.toLocaleString()}y</b>${a.arrival ? ` · ${roMd(a.arrival)} 도착 예정` : ''}${a.pendingViaBase ? ' (무지로 발주)' : ''}` : ''}
+      ${a.pendingY ? `<div class="ln"></div><div class="k">발주 중</div><b>${a.pendingTxt || a.pendingY.toLocaleString() + 'y'}</b>${/절/.test(a.pendingTxt || '') ? ` <span class="ro-m">(약 ${a.pendingY.toLocaleString()}y로 계산)</span>` : ''}${a.arrival ? ` · ${roMd(a.arrival)} 도착 예정` : ''}${a.pendingViaBase ? ' (무지로 발주)' : ''}` : ''}
       <div class="ln"></div><div class="k">추천 양</div>${a.perDay}y × (입고 ${a.lead}일 + ${a.weeks}주) − ${a.sellable.toLocaleString()}y${a.pendingY ? ` − 발주 중 ${a.pendingY.toLocaleString()}y` : ''} = <b>약 ${a.recQty.toLocaleString()}y</b>${lo ? `<br><span class="ro-m">지난 발주: ${lo}</span>` : ''}
     </div>
     <div class="rx-acts" style="flex-direction:column;gap:8px;margin-top:14px;">
@@ -8928,6 +9003,20 @@ function roWeeksHtml(a) { // 최근 8주 주별 판매 (왼쪽이 오래된 주)
   const W = a.wk || [], mx = Math.max(1, ...W.map(w => w.y + w.big));
   return `<div class="ro-wk">${W.map((w, i) => `<div title="${8 - i}주 전 ${Math.round(w.y + w.big)}y"><i style="height:${Math.round(w.y / mx * 40)}px"></i>${w.big ? `<i class="big" style="height:${Math.round(w.big / mx * 40)}px"></i>` : ''}<span>${i === 7 ? '이번 주' : ''}</span></div>`).join('')}</div>`;
 }
+function roProcDetail(a, box) { // 가공 컬러만 모자람 → 무지를 가공 보내기
+  box.querySelector('.sm-box').innerHTML = `<div class="rx-top"><h3>${esc(a.item)} ${a.swText ? `<span class="ro-sw">${esc(a.swText)}</span>` : ''}${esc(a.color)}</h3><button type="button" class="rx-close" onclick="document.getElementById('roModal').remove()">✕</button></div>
+    <div style="margin:4px 0 10px;">${roChip(a)} <span class="ro-m">무지(${esc(a.baseColor)})가 있으니 발주 대신 가공 보내기</span></div>
+    <div class="ro-big"><div><small>남은 재고</small><b>${Math.round(a.qty).toLocaleString()}y</b></div><div><small>하루 약</small><b>${a.perDay >= 10 ? Math.round(a.perDay) : a.perDay}y</b></div><div><small>버티는 날</small><b>${a.daysLeft <= 0 ? '오늘' : a.daysLeft + '일'}</b></div></div>
+    <div class="ro-calc">
+      <div class="k">${esc(a.kind)} 재고</div>${esc(a.color)} <b>${Math.round(a.qty).toLocaleString()}y</b>${a.inProc ? ` + 가공 중 <b>${a.inProc.toLocaleString()}y</b>` : ''} → 하루 ${a.perDay}y면 <b>${a.daysLeft}일</b>
+      <div class="ln"></div><div class="k">판매 흐름 · ${esc(a.pat)}</div>${roWeeksHtml(a)}<span class="ro-m">${esc(a.patWhy)}</span>
+      <div class="ln"></div><div class="k">가공 보낼 양</div>가공 기간 <b>${a.lead}일</b> + 2주치 − 지금 있는 것 = <b>약 ${a.recQty.toLocaleString()}y</b><br><span class="ro-m">무지 ${esc(a.baseColor)} 팔 수 있는 재고 ${a.baseSellable.toLocaleString()}y (전체 ${a.baseStockQty.toLocaleString()}y)</span>
+    </div>
+    <div class="rx-acts" style="flex-direction:column;gap:8px;margin-top:14px;">
+      <button type="button" class="ui-btn ui-btn-main" onclick="roGoItem('${escAttr(a.item)}')">재고에서 가공 보내기</button>
+      <div style="display:flex;gap:8px;"><button type="button" class="ui-btn ui-btn-sub" style="flex:1;" onclick="roSnooze('${escAttr(a.key)}')">2주 뒤 다시</button><button type="button" class="ui-btn ui-btn-sub" style="flex:1;" onclick="roDismiss('${escAttr(a.key)}')">알림에서 빼기</button></div>
+    </div>`;
+}
 async function roSnooze(key) {
   const d = new Date(); d.setDate(d.getDate() + 14); const until = `${String(d.getFullYear()).slice(2)}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
   const today = todayStr(), sn = Object.fromEntries(Object.entries(settings.reorderSnooze || {}).filter(([, v]) => String(v) > today)); sn[key] = until;
@@ -8940,13 +9029,13 @@ async function roDismiss(key) {
   const m = document.getElementById('roModal'); if (m) m.remove(); await dismissLowStockAlert(key); _roCache = null;
 }
 let _roMore = false;
-function roCounts(al) { const need = al.filter(a => a.st === 'need').length; return { need, ing: al.filter(a => a.st === 'ing').length, out: al.filter(a => a.st === 'out').length, all: al.length, now: need, week: 0 }; }
+function roCounts(al) { const need = al.filter(a => a.st === 'need').length; return { need, proc: al.filter(a => a.st === 'proc').length, ing: al.filter(a => a.st === 'ing').length, out: al.filter(a => a.st === 'out').length, all: al.length, now: need, week: 0 }; }
 function renderLowStockAlerts(list) {
   const al = getLowStockAlerts(), c = roCounts(al), dl = settings.dismissedLowStock || [];
   if (!al.length && !dl.length) return;
   const gk = 'lowstock-alert', isOpen = openGroups.has(gk), G = roGroups(al), N = window.innerWidth >= 900 ? 6 : 4, gs = _roMore ? G : G.slice(0, N);
   const box = document.createElement('div'); box.className = 'ro-box';
-  box.innerHTML = `<div class="ro-top" onclick="toggleGroup('${gk}')"><span><b>재고 부족</b> ${al.length ? `<b class="ro-n">${G.length}품번 · ${al.length}컬러</b>` : ''}${!isOpen ? ` <span class="ro-sum">${al.length ? [c.need ? `발주 필요 ${c.need}` : '', c.ing ? `발주 중 ${c.ing}` : '', c.out ? `품절 ${c.out}` : ''].filter(Boolean).join(' · ') : '부족한 컬러 없음'}</span>` : ''}</span><span class="ro-m">${isOpen ? '접기 ▲' : '펼치기 ▼'}</span></div>
+  box.innerHTML = `<div class="ro-top" onclick="toggleGroup('${gk}')"><span><b>재고 부족</b> ${al.length ? `<b class="ro-n">${G.length}품번 · ${al.length}컬러</b>` : ''}${!isOpen ? ` <span class="ro-sum">${al.length ? [c.need ? `발주 필요 ${c.need}` : '', c.proc ? `가공 필요 ${c.proc}` : '', c.ing ? `발주 중 ${c.ing}` : '', c.out ? `품절 ${c.out}` : ''].filter(Boolean).join(' · ') : '부족한 컬러 없음'}</span>` : ''}</span><span class="ro-m">${isOpen ? '접기 ▲' : '펼치기 ▼'}</span></div>
     ${isOpen ? `${al.length ? `<div class="ro-th"><span>품번 · 스왓치 · 컬러</span><span>남은 재고</span></div>` : ''}<div class="ro-list">${gs.map(g => roGroupHtml(g)).join('') || '<div class="ro-m" style="padding:10px 2px;">부족한 컬러가 없습니다</div>'}</div>
       ${G.length > N ? `<button type="button" class="ro-more" onclick="_roMore = !_roMore; render()">${_roMore ? '접기 ▲' : `${G.length - N}품번 더 보기 ▼`}</button>` : ''}
       <div class="ro-foot"><span class="ro-m">누르면 판매 흐름 · 발주</span><span>${dl.length ? `<a href="#" onclick="event.preventDefault(); roDismissedOpen()">뺀 컬러 ${dl.length}</a> · ` : ''}<a href="#" onclick="event.preventDefault(); roCfgOpen()">기준</a></span></div>` : ''}`;
