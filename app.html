@@ -2926,7 +2926,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-04-n"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-04-o"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -10011,7 +10011,7 @@ function blockCostHint(el) {
 let _aib = null;
 function aiLastMode() { try { return localStorage.getItem('aiMode') === 'bulk' ? 'bulk' : 'each'; } catch (e) { return 'each'; } }
 function aiNewRow() { return { ord: '', auto: true, color: '', china: '', rolls: '' }; }
-function aiReset() { _aib = { rows: Array.from({ length: 5 }, aiNewRow), season: null, cost: '', info: null, infoT: false, na: true, item: '' }; }
+function aiReset() { _aib = { rows: Array.from({ length: 5 }, aiNewRow), season: null, cost: '', info: null, infoT: false, item: '' }; }
 function aiMode(m, keep) {
   if (!_aib) aiReset();
   document.querySelectorAll('#addModal .ai-mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
@@ -10078,7 +10078,6 @@ function aiRefresh() { // 입력 중엔 칸을 다시 그리지 않고 순번 ·
     el.querySelector('.ai-tag').innerHTML = r.old ? '<em class="ai-old">기존 컬러 · 절만 추가</em>' : '';
   });
   const sm = document.getElementById('ai-sum'); if (sm) sm.innerHTML = aiSumHtml();
-  const nc = document.getElementById('ai-na-n'); if (nc) nc.textContent = aiTotals().c ? `(${aiTotals().c}컬러)` : '';
   const tg = document.getElementById('ai-newtag'); if (tg) tg.innerHTML = aiItem() && !aiExisting().size ? '<span class="ai-new">새 품번</span>' : aiItem() ? `<span class="mut">기존 품번 · 컬러 ${aiExisting().size}개</span>` : '';
 }
 function aiSet(i, k, v) {
@@ -10103,7 +10102,6 @@ function aiRender() {
     <details class="ai-info"${_aib.infoT ? ' open' : ''}><summary><b>원단 정보</b> (선택) · 혼용률 · 폭 · 중량</summary>
       <div class="ai-opts three"><div><label>혼용률</label><input id="ai-mix" value="${escH(I.mix)}" placeholder="예: 면 100%" oninput="aiInfo('mix', this.value)"></div><div><label>폭</label><input id="ai-w" value="${escH(I.w)}" placeholder="예: 58인치" oninput="aiInfo('w', this.value)"></div><div><label>중량</label><input id="ai-g" value="${escH(I.g)}" placeholder="예: 320g/y" oninput="aiInfo('g', this.value)"></div></div>
       <div class="ai-tip">한 번 적으면 이 품번 모든 컬러에 들어가고, 고객 페이지 원단 정보에도 쓰입니다.</div></details>
-    ${isPremium() ? `<label class="ai-chk"><input type="checkbox" ${_aib.na ? 'checked' : ''} onchange="_aib.na = this.checked"><span>신상 목록에도 넣기</span><small id="ai-na-n"></small></label>` : ''}
     <div class="ai-sum" id="ai-sum"></div>`;
   aiRefresh();
 }
@@ -10135,7 +10133,7 @@ async function aiSave() {
     if (!pos.length) b.querySelector('.f-roll-qty').value = '0'; // 0 = 재고 없이 컬러만
     else b.querySelector('.f-block-bulk').value = pos.join(' ');
   }
-  const keys = rows.map(r => item + '|' + r.color.trim()), wantNa = isPremium() && _aib.na, info = _aib.infoT ? { ..._aib.info } : null;
+  const info = _aib.infoT ? { ..._aib.info } : null;
   const ok = await saveAdd();
   if (ok !== true) return; // 저장 안 됨: 표는 그대로 (닫히지 않음)
   let extra = [], changed = false;
@@ -10146,15 +10144,11 @@ async function aiSave() {
     if (!info.mix.trim()) delete nx.mix; if (!info.w.trim()) delete nx.w; if (!info.g.trim()) delete nx.g;
     if (JSON.stringify(cur) !== JSON.stringify(nx)) { if (Object.keys(nx).length) all[nk] = nx; else delete all[nk]; settings = { ...settings, fabricInfo: all }; changed = true; extra.push('원단 정보'); }
   }
-  if (wantNa) {
-    const cur = naList(), have = new Set(cur.map(x => x.k)), add = keys.filter(k => !have.has(k));
-    if (add.length) { settings = { ...settings, newArrivals: cur.concat(add.map(k => ({ k, at: todayStr() }))) }; add.forEach(k => _catSel.add(k)); changed = true; extra.push(`신상 ${add.length}컬러`); }
-  }
   if (changed) {
     const saved = await persistSettings();
     if (saved === false) { showToast('입고는 등록됐습니다. 원단 정보 · 신상 목록은 저장하지 못했습니다'); return; }
     if (info) { try { pubStockSchedule(); fiPatchPubIndex(item); } catch (e) { /* 고객 페이지 반영은 다음 올리기 때 */ } }
-    setTimeout(() => showToast(`입고 등록 · ${extra.join(' · ')}까지 넣었습니다${wantNa && isPremium() ? ' (고객 페이지엔 홍보 › 「고객 페이지에 올리기」 후 보입니다)' : ''}`), 1600);
+    setTimeout(() => showToast(`입고 등록 · ${extra.join(' · ')}까지 넣었습니다`), 1600);
   }
   return true;
 }
