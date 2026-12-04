@@ -470,6 +470,19 @@
   .sv-tb { display: flex; gap: 5px; flex-wrap: wrap; }
   .sv-tb button { border: none; background: var(--b-sub); color: #333; border-radius: 7px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
   .sv-tb button.more { background: var(--b-info); color: var(--primary-dark); }
+  .ctc-row { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.55; }
+  .ctc-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .ctc-nm { font-size: 15px; font-weight: 800; color: var(--text); cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ctc-q { flex: none; border-radius: 7px; padding: 2px 8px; font-size: 12px; font-weight: 800; background: #fbeee6; color: #a1441e; white-space: nowrap; } .ctc-q.r { background: #fbeaea; color: var(--danger); }
+  .ctc-m { color: var(--muted); font-size: 12px; } .ctc-it { color: #444; font-size: 12.5px; margin-top: 2px; }
+  .ctc-new { display: inline-block; background: #e6f2ea; color: #1e6b3d; border-radius: 5px; padding: 0 5px; font-size: 11px; font-weight: 800; margin-left: 3px; }
+  .ctc-pay { display: inline-block; background: #fbeaea; color: var(--danger); border-radius: 5px; padding: 0 6px; font-size: 11px; font-weight: 800; margin-left: 4px; } .ctc-pay.s { background: #f3f0ea; color: #7a6a55; }
+  @media (min-width: 760px) { .ctc-acts { justify-content: flex-end; } .ctc-acts > .ctc-b1 { flex: 0 0 180px !important; } }
+  .ctc-acts { display: flex; gap: 6px; margin-top: 8px; } .ctc-acts > * { border: none; border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 800; font-family: inherit; text-align: center; text-decoration: none; cursor: pointer; }
+  .ctc-b1 { flex: 1; background: var(--primary); color: #fff; } .ctc-b2 { background: var(--b-sub); color: #444; } .ctc-b3 { background: var(--b-info); color: var(--primary-dark); }
+  .ctc-res { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; } .ctc-res button { border: 1.5px solid var(--border); background: #fff; border-radius: 9px; padding: 10px 6px; font-size: 13px; font-weight: 700; color: #333; font-family: inherit; cursor: pointer; } .ctc-res button.on { border-color: var(--primary-dark); background: #eef4f8; color: var(--primary-dark); }
+  .ctc-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: -2px 0 10px; font-size: 13px; } .ctc-tel { color: var(--primary-dark); font-weight: 800; text-decoration: none; background: var(--b-info); border-radius: 7px; padding: 5px 10px; }
+  .ctc-edit { border: none; background: none; color: var(--primary); font-size: 12.5px; font-weight: 700; font-family: inherit; cursor: pointer; padding: 4px; }
+  .ctc-logs { width: 100%; font-size: 12px; color: #555; } .ctc-logs summary { cursor: pointer; color: var(--muted); } .ctc-logs div { padding: 2px 0 2px 10px; border-left: 2px solid var(--border); }
   .more-pop .mh { font-size: 11px; color: var(--muted); padding: 8px 12px 2px; }
   .more-pop .mh.sep { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 9px; }
   body.sv-on #list { max-width: 980px; margin-left: auto; margin-right: auto; }
@@ -1692,6 +1705,7 @@
     <div class="sv-tb">
       <button type="button" onclick="showCustomerLedger()">거래처 원장</button>
       <button type="button" onclick="showUnpaidSummary()">수금</button>
+      <button type="button" onclick="showCallList()">연락</button>
       <button type="button" onclick="showReportHub()">리포트</button>
       <button type="button" class="more" data-menu="[[&quot;#기록 보기&quot;],[&quot;지출·입금 내역&quot;,&quot;openExpenseModal()&quot;],[&quot;샘플 내역서&quot;,&quot;openSampleStmt()&quot;],[&quot;창고 노트 기록&quot;,&quot;whLogOpen()&quot;],[&quot;장부 링크 관리&quot;,&quot;llmOpen()&quot;],[&quot;#등록&quot;],[&quot;+ 새 매출&quot;,&quot;openSaleAddModal('')&quot;],[&quot;+ 반품·불량&quot;,&quot;openCustomerPicker('__retx__')&quot;],[&quot;+ 거래처 추가&quot;,&quot;addCustomerName()&quot;]]" onclick="event.stopPropagation(); openMoreMenu(this)">더보기 ▾</button>
     </div>
@@ -2882,7 +2896,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-04-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-04-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -8011,6 +8025,7 @@ function unlockTodayAdmin() {
 }
 function lockTodayAdmin() { salesAdminUnlocked = false; render(); }
 function todayGoInv() { switchTab('inv'); openRollAddModal(); }
+function todayGoCall() { switchTab('sales'); showCallList(); }
 function todayGoLowStock(seg) { switchTab('inv'); openGroups.add('lowstock-alert'); if (seg) _roSeg = seg; render(); window.scrollTo(0, 0); }
 function todayGoSales() { if (!salesAdminUnlocked) return; switchTab('sales'); openSaleAddModal(); }
 function todayGoUnpaid(f) { if (!salesAdminUnlocked) return; if (f) collectSort = f; switchTab('sales'); showUnpaidSummary(); } // 홈 「수금 한 달 넘음」 → 입금 한 달 넘은 곳만
@@ -8132,6 +8147,7 @@ function renderToday() {
   ];
   const scAsk = scAskCount(); if (scAsk) todo.push({ k: 'scask', dot: 'var(--danger)', label: '재고 확인 요청', sub: '창고', n: scAsk, red: true, go: `showStockCheck('${scLatestAskDate() || ''}')` });
   if (money) todo.push({ k: 'pay', dot: 'var(--danger)', label: '수금 한 달 넘음', n: oldN, red: true, go: "todayGoUnpaid('30')" });
+  if (money) todo.push({ k: 'call', dot: '#a1441e', label: '연락할 거래처', n: getCallList().length, go: 'todayGoCall()' }); // 평소 주문 간격보다 확 조용해진 거래처
   if (money) { const np = noPriceList().length; if (np) todo.push({ k: 'noprice', dot: '#c77d1a', label: '단가 미입력 출고', n: np, red: true, go: 'openNoPriceModal()' }); } // 있을 때만 줄을 보여줌
   if (isOwner()) { try { const c = cnyFixLists(), n = c.rl.length + c.el.length; if (n) todo.push({ k: 'cnyfix', dot: '#c77d1a', label: '위안으로 적힌 원가', n, red: true, go: 'openCnyFixModal()' }); } catch (e) { /* 점검 실패해도 홈은 그대로 */ } }
   if (featureOn('warehouse') && whqDrafts.length) todo.unshift({ k: 'whqd', dot: '#c9a43a', label: '창고 노트 준비 중', sub: '아직 안 보냄', n: whqDrafts.length, go: 'whqDraftPreview()' });
@@ -16898,6 +16914,123 @@ function exitPaymentLedger() {
   render();
 }
 let _prevSalesSpecialView = null; // 원장에 들어가기 전 어느 화면에 있었는지 기억해서, 나갈 때 그 화면으로 정확히 돌아가기 위함
+// ───── [연락할 거래처] 평소 주문 간격보다 확 조용해진 거래처 → 전화 목록 ─────
+// 평소 간격 = 최근 1년 주문한 날(매출 · 이월장부 주문) 사이 간격의 가운데값(최근 12번). 「평소 간격 × 2 + 7일」 넘게 조용하면 목록에(120일 넘으면 뺌)
+// 순서 = 한 달 평균 매출(최근 6개월) × 늦어진 정도. 이야깃거리 = 최근 90일 자주 사던 원단 2개 + 그 원단이 마지막으로 산 뒤 재입고됐는지
+// 「연락함」 결과: 주문 예정 · 지금은 필요 없음 → 평소 간격 뒤 다시 / 통화 안 됨 → 내일 / 다른 데서 삼 → 30일 뒤. 그 전에 주문하면 저절로 빠짐
+const CALL_RES = { order: ['주문 예정', null], none: ['지금은 필요 없음', null], noans: ['통화 안 됨', 1], other: ['다른 데서 삼', 30] };
+function custInfo(c) { return ((settings.custInfo || {})[String(c || '').trim()]) || {}; }
+let _callCache = null;
+function getCallList() {
+  const sig = [shipmentLog.length, orders.length, rolls.length, JSON.stringify(settings.callNext || ''), JSON.stringify(settings.custInfo || '').length, todayStr()].join('|');
+  if (_callCache && _callCache.sig === sig && _callCache.t > Date.now() - 10000) return _callCache.v;
+  const T0 = parseKDate(todayStr()).getTime(), ago = ds => { const d = parseKDate(ds); return d ? Math.round((T0 - d.getTime()) / 864e5) : null; };
+  const by = new Map(), get = c => { if (!by.has(c)) by.set(c, { days: new Set(), amt: 0, items: new Map(), last: new Map() }); return by.get(c); };
+  for (const e of shipmentLog) {
+    if (!e || !e.customer || e.isReturn || e.isDefect || e.isFee || e.isSample || e.isPrepay || e.manualClose || e.item === '이월 미수금' || !(Number(e.saleAmount) > 0) || !e.date) continue;
+    const a = ago(e.date); if (a == null || a < 0 || a > 365) continue;
+    const o = get(String(e.customer).trim()); o.days.add(String(e.date));
+    if (a <= 182) o.amt += Number(e.saleAmount) || 0;
+    if (a <= 90 && e.item) { const k = `${String(e.item).trim()}|${String(e.color || '').trim()}`; o.items.set(k, (o.items.get(k) || 0) + (Number(e.yardsShipped || e.amount) || 0)); if (!o.last.has(k) || String(e.date) > o.last.get(k)) o.last.set(k, String(e.date)); }
+  }
+  for (const o of orders) { if (!o || !o.customer || !o.date) continue; const a = ago(o.date); if (a == null || a < 0 || a > 365) continue; get(String(o.customer).trim()).days.add(String(o.date)); } // 이월장부 주문도 「주문한 날」
+  const lastIn = new Map(); for (const r of rolls) { if (!r.inDate || r.defective) continue; const k = `${String(r.item).trim()}|${String(r.color).trim()}`; if (!lastIn.has(k) || String(r.inDate) > lastIn.get(k)) lastIn.set(k, String(r.inDate)); }
+  const next = settings.callNext || {}, today = todayStr();
+  let unpaidOld = new Map();
+  try { const { rows } = collectUnpaidData(); for (const r of rows) unpaidOld.set(r.customer, { unpaid: r.unpaid, oldest: r.saleAge }); } catch (e) { /* 미수금 계산 실패해도 목록은 */ }
+  const out = [];
+  for (const [c, o] of by) {
+    const ci = custInfo(c); if (ci.noCall) continue;
+    const ds = [...o.days].sort(); if (ds.length < 4) continue;
+    const gaps = []; for (let i = Math.max(1, ds.length - 12); i < ds.length; i++) gaps.push(Math.round((parseKDate(ds[i]) - parseKDate(ds[i - 1])) / 864e5));
+    const g = Math.max(1, gaps.sort((a, b) => a - b)[Math.floor(gaps.length / 2)]);
+    const since = ago(ds[ds.length - 1]), lim = g * 2 + 7;
+    if (since < lim || since > 120) continue;
+    const monthly = Math.round(o.amt / 6); if (monthly < 100000) continue;
+    if (next[c] && String(next[c]) > today) continue;
+    const items = [...o.items.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => { const [item, ...cr] = k.split('|'); const li = lastIn.get(k); return { item, color: cr.join('|'), restock: !!(li && li > (o.last.get(k) || '') && ago(li) <= 30) }; });
+    const up = unpaidOld.get(c) || { unpaid: 0, oldest: null };
+    out.push({ customer: c, g, since, lim, monthly, items, unpaid: up.unpaid || 0, oldest: up.oldest, payFirst: (up.unpaid || 0) > 0 && (up.oldest || 0) > 60, tel: ci.tel || '', lastLog: ((settings.callLog || {})[c] || [])[0] || null, score: monthly * since / lim });
+  }
+  out.sort((a, b) => b.score - a.score);
+  _callCache = { sig, t: Date.now(), v: out };
+  return out;
+}
+function telHref(t) { return 'tel:' + String(t || '').replace(/[^0-9+]/g, ''); }
+let _callSeg = 'all';
+function showCallList() { salesSpecialView = 'callList'; openGroups = new Set(); render(); window.scrollTo(0, 0); }
+function renderCallListView() {
+  const list = document.getElementById('list'), all = getCallList();
+  const pf = all.filter(r => r.payFirst), rows = _callSeg === 'pay' ? pf : all;
+  const won = n => n >= 10000 ? `${Math.round(n / 10000).toLocaleString()}만` : `${n.toLocaleString()}원`;
+  list.innerHTML = `<div class="sv-page"><div class="sv-head"><button type="button" class="sv-back" onclick="salesSpecialView = null; render()">← 돌아가기</button><h2>연락할 거래처</h2></div>
+    <div class="sv-seg"><button type="button" class="${_callSeg !== 'pay' ? 'on' : ''}" onclick="_callSeg='all'; render()">전체 ${all.length}</button><button type="button" class="${_callSeg === 'pay' ? 'on' : ''}" onclick="_callSeg='pay'; render()">수금 먼저 ${pf.length}</button></div>
+    <div class="dp-note" style="margin:6px 2px 10px;">평소 주문 간격보다 확 조용해진 거래처입니다 (평소 간격 × 2 + 7일 넘게). 많이 사던 곳 · 많이 늦은 곳이 위로</div>
+    <div class="ctc-list">${rows.map(r => `<div class="ctc-row">
+      <div class="ctc-h"><b class="ctc-nm" onclick="showCustomerLedger('${escAttr(r.customer)}')">${esc(r.customer)}</b><span class="ctc-q${r.since >= r.lim * 2 ? ' r' : ''}">${r.g}일마다 → ${r.since}일째</span></div>
+      <div class="ctc-m">월 ${won(r.monthly)}${r.unpaid > 0 ? ` <span class="ctc-pay${r.payFirst ? '' : ' s'}">미수 ${won(r.unpaid)}${r.oldest ? ` · ${r.oldest}일` : ''}</span>` : ''}${r.lastLog ? ` · 지난 연락 ${roMd(r.lastLog.d)} ${esc(CALL_RES[r.lastLog.r] ? CALL_RES[r.lastLog.r][0] : '')}` : ''}</div>
+      ${r.payFirst ? '<div class="ctc-m" style="color:var(--danger);">주문 전화보다 수금 먼저</div>' : r.items.length ? `<div class="ctc-it">자주 사던 것: ${r.items.map(x => `${esc(x.item)} ${esc(x.color)}${x.restock ? '<span class="ctc-new">재입고</span>' : ''}`).join(' · ')}</div>` : ''}
+      <div class="ctc-acts">${r.tel ? `<a class="ctc-b3" href="${telHref(r.tel)}">전화</a>` : `<button type="button" class="ctc-b3" onclick="custTelEdit('${escAttr(r.customer)}')">번호 등록</button>`}${r.payFirst ? `<button type="button" class="ctc-b1" onclick="showCustomerLedger('${escAttr(r.customer)}')">원장 보기</button>` : `<button type="button" class="ctc-b1" onclick="callLogOpen('${escAttr(r.customer)}')">연락함</button>`}<button type="button" class="ctc-b2" onclick="callSkip('${escAttr(r.customer)}')">넘김</button></div>
+    </div>`).join('') || '<div class="empty">지금 연락할 거래처가 없습니다</div>'}</div>
+    <div class="dp-note" style="margin:10px 2px;">「넘김」은 이번엔 연락 안 함 (평소 간격 뒤에 다시) · 거래가 끝난 곳은 거래처 원장 「⋯ › 연락 목록에서 빼기」</div></div>`;
+}
+function callNextDate(days) { const d = new Date(); d.setDate(d.getDate() + Math.max(1, days)); return `${String(d.getFullYear()).slice(2)}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; }
+async function callSave(c, nextDays, log) {
+  const today = todayStr(), nx = Object.fromEntries(Object.entries(settings.callNext || {}).filter(([, v]) => String(v) > today));
+  nx[c] = callNextDate(nextDays);
+  const patch = { callNext: nx };
+  if (log) { const L = { ...(settings.callLog || {}) }; L[c] = [log, ...(L[c] || [])].slice(0, 10); patch.callLog = L; }
+  const before = settings; settings = { ...settings, ...patch };
+  if (await persistSettings() === false) { settings = before; return false; }
+  _callCache = null; return true;
+}
+async function callSkip(c) { const r = getCallList().find(x => x.customer === c); if (await callSave(c, r ? r.g : 7)) { render(); showToast(`${c} · ${roMd(callNextDate(r ? r.g : 7))}쯤 다시 목록에 올라옵니다`); } }
+let _clRes = 'order';
+function callLogOpen(c) {
+  _clRes = 'order';
+  const box = dpBox('callModal', ''); box.dataset.c = c;
+  const r = getCallList().find(x => x.customer === c) || { g: 7 };
+  const draw = () => { box.querySelector('.sm-box').innerHTML = `<div class="rx-top"><h3>${esc(c)} · 연락함</h3><button type="button" class="rx-close" onclick="document.getElementById('callModal').remove()">✕</button></div>
+    <div class="rx-help">${roMd(todayStr())} · ${esc((ME && ME.name) || '')}</div>
+    <div class="ctc-res">${Object.entries(CALL_RES).map(([k, v]) => `<button type="button" class="${_clRes === k ? 'on' : ''}" data-k="${k}">${v[0]}</button>`).join('')}</div>
+    <input class="rx-in" id="ctc-memo" placeholder="메모 (선택) 예: 다음 주 화요일 샘플 보고 결정" maxlength="80">
+    <div class="dp-note" style="margin-top:8px;">다음 연락: <b>${roMd(callNextDate(CALL_RES[_clRes][1] || r.g))}</b>쯤 다시 목록에 · 그 전에 주문하면 저절로 빠짐</div>
+    <div class="rx-acts"><button type="button" class="ui-btn ui-btn-main" style="flex:1;" onclick="callLogSave()">저장</button></div>`;
+    box.querySelectorAll('.ctc-res button').forEach(b => b.onclick = () => { const m = document.getElementById('ctc-memo').value; _clRes = b.dataset.k; draw(); document.getElementById('ctc-memo').value = m; }); };
+  draw();
+}
+async function callLogSave() {
+  const box = document.getElementById('callModal'); if (!box) return; const c = box.dataset.c;
+  const r = getCallList().find(x => x.customer === c) || { g: 7 };
+  const memo = (document.getElementById('ctc-memo').value || '').trim().slice(0, 80);
+  const log = { d: todayStr(), r: _clRes, ...(memo ? { m: memo } : {}), by: String((ME && ME.name) || '').slice(0, 20) };
+  if (!(await callSave(c, CALL_RES[_clRes][1] || r.g, log))) return;
+  box.remove(); render(); showToast('연락 기록을 남겼습니다');
+}
+async function custInfoSet(c, patch) {
+  const k = String(c || '').trim(); if (!k) return false;
+  const all = { ...(settings.custInfo || {}) }, cur = { ...(all[k] || {}), ...patch };
+  Object.keys(cur).forEach(x => { if (cur[x] === '' || cur[x] == null || cur[x] === false) delete cur[x]; });
+  if (Object.keys(cur).length) all[k] = cur; else delete all[k];
+  const before = settings; settings = { ...settings, custInfo: all };
+  if (await persistSettings() === false) { settings = before; return false; }
+  _callCache = null; return true;
+}
+async function custTelEdit(c) {
+  const res = await askForm(`${c} · 전화번호`, [{ label: '전화번호 (비우면 지움)', value: custInfo(c).tel || '', placeholder: '예: 010-1234-5678', type: 'tel' }]);
+  if (!res) return; const t = String(res[0] || '').trim();
+  if (t && !/^[0-9+\-\s()]{7,20}$/.test(t)) { showToast('전화번호를 확인해 주세요'); return; }
+  if (await custInfoSet(c, { tel: t })) { render(); showToast(t ? '전화번호를 저장했습니다' : '전화번호를 지웠습니다'); }
+}
+async function custNoCallToggle(c) {
+  const on = !custInfo(c).noCall;
+  if (on && !(await uiConfirm(`${c}를 연락할 거래처 목록에서 빼시겠습니까?\n(거래 끝난 곳 · 다시 넣으려면 같은 메뉴)`))) return;
+  if (await custInfoSet(c, { noCall: on })) { render(); showToast(on ? '연락 목록에서 뺐습니다' : '연락 목록에 다시 넣었습니다'); }
+}
+function custContactLine(c) { // 거래처 원장 머리: 전화 · 연락 기록
+  const ci = custInfo(c), logs = (settings.callLog || {})[c] || [];
+  return `<div class="ctc-contact">${ci.tel ? `<a href="${telHref(ci.tel)}" class="ctc-tel">전화 ${esc(ci.tel)}</a><button type="button" class="ctc-edit" onclick="custTelEdit('${escAttr(c)}')">수정</button>` : `<button type="button" class="ctc-edit" onclick="custTelEdit('${escAttr(c)}')">+ 전화번호</button>`}${ci.noCall ? '<span class="ctc-m"> · 연락 목록에서 뺌</span>' : ''}${logs.length ? `<details class="ctc-logs"><summary>연락 기록 ${logs.length}</summary>${logs.map(l => `<div>${roMd(l.d)} ${esc(l.by || '')} · <b>${esc(CALL_RES[l.r] ? CALL_RES[l.r][0] : '')}</b>${l.m ? ` · ${esc(l.m)}` : ''}</div>`).join('')}</details>` : ''}</div>`;
+}
 function showCustomerLedger(customer) {
   if (salesSpecialView !== 'customerLedger') _prevSalesSpecialView = salesSpecialView;
   salesSpecialView = 'customerLedger';
@@ -16997,8 +17130,8 @@ function renderCustomerLedgerView() {
   if (!ledgerCustomer) { renderLedgerPickList(list); return; }
   const c = String(ledgerCustomer).trim();
   const back = ledgerFromList ? `<button type="button" class="sv-back" onclick="ledgerBackToList()">← 거래처 목록</button>` : `<button type="button" class="sv-back" onclick="exitCustomerLedger()">← 돌아가기</button>`;
-  const menu = [['이름 수정', `renameCustomer(${JSON.stringify(c)})`]]; if (!ledgerFromList) menu.push(['거래처 목록', 'ledgerBackToList()']);
-  list.insertAdjacentHTML('beforeend', `<div class="sv-head">${back}<h2>${esc(c)}</h2>${moreBtn(menu)}</div>
+  const menu = [['이름 수정', `renameCustomer(${JSON.stringify(c)})`], ['전화번호', `custTelEdit(${JSON.stringify(c)})`], [custInfo(c).noCall ? '연락 목록에 다시 넣기' : '연락 목록에서 빼기', `custNoCallToggle(${JSON.stringify(c)})`]]; if (!ledgerFromList) menu.push(['거래처 목록', 'ledgerBackToList()']);
+  list.insertAdjacentHTML('beforeend', `<div class="sv-head">${back}<h2>${esc(c)}</h2>${moreBtn(menu)}</div>${custContactLine(c)}
     <input type="hidden" id="ledger-customer" value="${svH(c)}">
     <div class="sv-seg"><button type="button" class="${ledgerTab !== 'price' ? 'on' : ''}" onclick="ledgerTab='ledger'; render()">원장</button><button type="button" class="${ledgerTab === 'price' ? 'on' : ''}" onclick="ledgerTab='price'; render()">단가</button></div>`);
   if (ledgerTab === 'price') {
@@ -20542,7 +20675,7 @@ async function renameCustomer(oldName) {
   if (String(ledgerCustomer || '').trim() === t_old) ledgerCustomer = newName;
   { // 거래처 장부 링크·비밀번호·열쇠도 새 이름으로 옮김 (예전엔 이름을 바꾸면 링크 설정이 끊겼음 - 링크 주소는 그대로)
     let mv = false; const nx = {};
-    for (const f of ['ledgerLinks', 'ledgerPins', 'ledgerKeys']) { const m = settings[f]; if (m && typeof m === 'object' && m[t_old] != null && m[newName] == null) { const o = { ...m }; o[newName] = o[t_old]; delete o[t_old]; nx[f] = o; mv = true; } }
+    for (const f of ['ledgerLinks', 'ledgerPins', 'ledgerKeys', 'custInfo', 'callLog', 'callNext']) { const m = settings[f]; if (m && typeof m === 'object' && m[t_old] != null && m[newName] == null) { const o = { ...m }; o[newName] = o[t_old]; delete o[t_old]; nx[f] = o; mv = true; } }
     if (mv) { settings = { ...settings, ...nx }; try { await persistSettings(); } catch (e) { console.error(e); } }
   }
 
@@ -20710,7 +20843,7 @@ function shiftSalesDayFilter(delta) {
 }
 // ===== 매출·수금 조회 화면 (수금 · 리포트 · 거래처 원장) 공통 =====
 // 화면 배치·이름만 정리함. 잔액·미수금 계산은 예전 함수(getCustomerTrueUnpaidAll 등)를 그대로 씀
-const SV_HUB = ['unpaidSummary', 'paymentLedger', 'customerLedger', 'monthlyReport', 'yearlyReport', 'customerRanking', 'itemMonthly', 'fixedCost', 'repComm', 'priceList', 'reportMenu'];
+const SV_HUB = ['callList', 'unpaidSummary', 'paymentLedger', 'customerLedger', 'monthlyReport', 'yearlyReport', 'customerRanking', 'itemMonthly', 'fixedCost', 'repComm', 'priceList', 'reportMenu'];
 function svA(s) { return JSON.stringify(String(s == null ? '' : s)).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); } // onclick="fn(${svA(x)})" 안에 넣는 안전한 글자
 function svH(s) { return esc(s == null ? '' : s).replace(/"/g, '&quot;'); }
 function svPad(n) { return String(n).padStart(2, '0'); }
@@ -21224,6 +21357,11 @@ function renderSales() {
   if (salesSpecialView === 'unpaidSummary') {
     document.getElementById('stats').innerHTML = '';
     renderUnpaidSummaryView();
+    return;
+  }
+  if (salesSpecialView === 'callList') {
+    document.getElementById('stats').innerHTML = '';
+    renderCallListView();
     return;
   }
   if (salesSpecialView === 'customerRanking') {
