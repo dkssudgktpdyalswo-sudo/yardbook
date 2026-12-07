@@ -209,7 +209,7 @@ function cardHtml(e, p, s) {
   const tag = p === 'best' ? '<span class="tag">★ BEST</span>' : (p === 'new' && isRecent(e.date) ? '<span class="tag">NEW</span>' : '');
   const sub = [e.mix, e.colors ? `컬러 ${e.colors}` : ''].filter(Boolean).join(' · ');
   const go_ = { p, i: e.id }; if (s) go_.s = s;
-  return `<a class="card" href="${url(go_)}" data-go='${JSON.stringify(go_)}'>${th}<div class="meta">${tag}<div class="nm">${esc(e.item)}</div>${e.info && typeof e.info.desc === 'string' && e.info.desc ? `<div class="ds2">${esc(e.info.desc)}</div>` : ''}<div class="ds">${esc(sub)}${p === 'new' && e.date ? `${sub ? ' · ' : ''}${esc(shortDate(e.date))} 입고` : ''}</div></div><span class="chev">›</span></a>`;
+  return `<a class="card" href="${url(go_)}" data-go='${JSON.stringify(go_)}'>${th}<div class="meta">${tag}<div class="nm">${esc(e.item)}</div>${e.info && typeof e.info.desc === 'string' && e.info.desc ? `<div class="ds2">${esc(e.info.desc)}</div>` : ''}<div class="ds">${esc(sub)}</div></div><span class="chev">›</span></a>`;
 }
 function infoHtml(info, mix) { // 원단 소개·용도·특징·스펙 (가게에서 적은 것만, 빈 칸은 안 보임)
   const o = (info && typeof info === 'object') ? info : {};
@@ -246,7 +246,7 @@ function swGrid(o) {
 function stockDetailBody(o) {
   const nOut = o.cols.filter(c => c.s > 0).length;
   const fi = hasInfo(o.info) ? infoHtml(o.info, o.mix) : ''; // 원단 정보가 있으면 혼용률은 그 안에 같이 보임
-  const sub = [fi ? '' : o.mix, `컬러 ${o.cols.length}`, o.date ? `${shortDate(o.date)} 입고` : ''].filter(Boolean).join(' · ');
+  const sub = [fi ? '' : o.mix, `컬러 ${o.cols.length}`].filter(Boolean).join(' · '); // 「MM.DD 입고」는 안 보임
   return (o.p ? `<img class="mat" src="${o.p}" alt="${esc(o.item)}">` : '') + fi + `<div style="padding:10px 16px 0;font-size:13.5px;color:var(--muted)">${esc(sub)}</div>`
     + (nOut > 0 ? `<div class="tog"><button type="button" id="hideBtn"><span>품절 컬러 숨기기</span><span class="sv${hideOut ? ' on' : ''}"></span></button><span style="font-size:12px;color:var(--muted)">품절 ${nOut}</span></div>` : '')
     + (rqOn() ? '<div class="rqhint">컬러를 눌러 고르면 샘플감·스와치를 요청할 수 있어요. 품절 컬러는 재입고 알림을 받을 수 있어요.</div>' : '')
