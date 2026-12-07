@@ -1315,7 +1315,10 @@
   .cat-sec-h { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--primary-dark); }
   .cat-sec-h small { font-weight: 500; color: var(--muted); margin-left: 4px; }
   .cat-mini { border: none; background: var(--b-info); color: var(--primary-dark); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; flex: none; }
-  .du-tag { font-size: 12px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+  .du-tag { font-size: 12px; font-weight: 700; color: var(--primary); margin-top: 4px; } .du-tag.ed { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; } .du-tag.ed:hover { color: var(--primary-dark); }
+  .du-add { border: 1px dashed #c9c2b6; background: none; color: var(--muted); font: inherit; font-size: 11.5px; font-weight: 700; border-radius: 6px; padding: 2px 8px; margin-top: 4px; cursor: pointer; } .du-add:hover { border-color: var(--primary); color: var(--primary); }
+  .pcv-notes .du-add { margin: 0 6px 0 0; padding: 1px 7px; }
+  .du-pop { position: fixed; z-index: 1300; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.16); padding: 10px 12px 12px; max-width: 330px; } .du-pop-h { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px; } .du-pop .du-chips { display: flex; flex-wrap: wrap; gap: 6px; } .du-chip.on { background: var(--primary); color: #fff; border-color: var(--primary); } .du-chip.del { color: var(--danger); }
   .du-tag.late { color: var(--danger); }
   .du-bar { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; font-size: 13px; cursor: pointer; }
   .du-bar b { font-size: 14px; } .du-bar span { color: #3d4f6b; font-weight: 600; } .du-bar .late { color: var(--danger); font-weight: 800; } .du-bar .mut { color: var(--muted); font-weight: 400; } .du-bar em { margin-left: auto; font-style: normal; color: var(--muted); font-size: 16px; }
@@ -2926,7 +2929,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-04-q"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-07-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -16163,10 +16166,34 @@ function dueState(o) { if (!o || o.done || !dueValid(o.due)) return 'none'; cons
 function dueOpen() { return orders.filter(o => o && !o.done && !o.isSample); }
 function whOpenOrders() { return orders.filter(o => o && !o.done); } // 창고 출고 목록: 샘플 주문도 (절에서 잘라 주는 일이 많음)
 function dueCounts() { const n = { today: 0, tomorrow: 0, late: 0, none: 0, set: 0 }; for (const o of dueOpen()) n[dueState(o)]++; return n; }
-function dueTagHtml(o) {
-  const st = dueState(o); if (st === 'none') return '';
-  return st === 'late' ? `<div class="du-tag late">⚠ 출고 예정일 지남 (${esc(dueLabel(o.due))})</div>` : `<div class="du-tag">출고 예정 ${esc(dueLabel(o.due))}${st === 'today' ? ' · 오늘' : st === 'tomorrow' ? ' · 내일' : ''}</div>`;
+function dueTagHtml(o) { // 이월장부 줄에서 바로 예정일 넣기 · 바꾸기 (누르면 오늘 · 내일 · 모레 · 날짜 · 지우기)
+  const st = dueState(o), edit = o && !o.done && !o.isSample, oc = edit ? ` onclick="duePop(event, ${o.id})" title="예정일 바꾸기"` : '';
+  if (st === 'none') return edit ? `<button type="button" class="du-add" onclick="duePop(event, ${o.id})">+ 예정일</button>` : '';
+  return st === 'late' ? `<div class="du-tag late${edit ? ' ed' : ''}"${oc}>⚠ 출고 예정일 지남 (${esc(dueLabel(o.due))})</div>` : `<div class="du-tag${edit ? ' ed' : ''}"${oc}>출고 예정 ${esc(dueLabel(o.due))}${st === 'today' ? ' · 오늘' : st === 'tomorrow' ? ' · 내일' : ''}</div>`;
 }
+function duePop(ev, id) {
+  ev.stopPropagation(); const o = orders.find(x => x && x.id === id); if (!o || o.done) return;
+  let p = document.getElementById('duePop'); if (p) p.remove();
+  const d = n => dueKey(n), on = v => o.due === v ? ' on' : '', wd = n => dueLabel(d(n)).replace(/^.*\(/, '(');
+  p = document.createElement('div'); p.id = 'duePop'; p.className = 'du-pop';
+  p.innerHTML = `<div class="du-pop-h">${esc(o.item)} ${esc(o.color || '')} 출고 예정</div><div class="du-chips">
+    <button type="button" class="du-chip${on(d(0))}" onclick="duePick(${id}, '${d(0)}')">오늘 ${wd(0)}</button><button type="button" class="du-chip${on(d(1))}" onclick="duePick(${id}, '${d(1)}')">내일 ${wd(1)}</button><button type="button" class="du-chip${on(d(2))}" onclick="duePick(${id}, '${d(2)}')">모레 ${wd(2)}</button>
+    <button type="button" class="du-chip" onclick="duePickCal(${id})">날짜 고르기</button>${o.due ? `<button type="button" class="du-chip del" onclick="duePick(${id}, '')">지우기</button>` : ''}</div>`;
+  document.body.appendChild(p);
+  const r = ev.currentTarget.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+  let x = Math.min(Math.max(8, r.left), window.innerWidth - w - 8), y = r.bottom + 6; if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 6);
+  p.style.left = x + 'px'; p.style.top = y + 'px';
+  setTimeout(() => document.addEventListener('click', duePopOff, true), 0);
+}
+function duePopOff(e) { const p = document.getElementById('duePop'); if (p && p.contains(e.target)) return; if (p) p.remove(); document.removeEventListener('click', duePopOff, true); }
+async function duePick(id, v) {
+  const p = document.getElementById('duePop'); if (p) p.remove(); document.removeEventListener('click', duePopOff, true);
+  const o = orders.find(x => x && x.id === id); if (!o) return;
+  if (!v && !o.due) return;
+  if (v && o.due === v) return; // 같은 날 다시 누름: 그대로
+  await dueSet(id, v); render();
+}
+function duePickCal(id) { const o = orders.find(x => x && x.id === id); const p = document.getElementById('duePop'); if (p) p.remove(); document.removeEventListener('click', duePopOff, true); dpOpen(o && o.due || '', v => duePick(id, v)); }
 function dueBarHtml() {
   if (!dueOpen().length) return '';
   const n = dueCounts();
