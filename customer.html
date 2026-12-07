@@ -209,7 +209,7 @@ function cardHtml(e, p, s) {
   const tag = p === 'best' ? '<span class="tag">★ BEST</span>' : (p === 'new' && isRecent(e.date) ? '<span class="tag">NEW</span>' : '');
   const sub = [e.mix, e.colors ? `컬러 ${e.colors}` : ''].filter(Boolean).join(' · ');
   const go_ = { p, i: e.id }; if (s) go_.s = s;
-  return `<a class="card" href="${url(go_)}" data-go='${JSON.stringify(go_)}'>${th}<div class="meta">${tag}<div class="nm">${esc(e.item)}</div>${e.info && typeof e.info.desc === 'string' && e.info.desc ? `<div class="ds2">${esc(e.info.desc)}</div>` : ''}<div class="ds">${esc(sub)}</div></div><span class="chev">›</span></a>`;
+  return `<a class="card" href="${url(go_)}" data-go='${JSON.stringify(go_)}'>${th}<div class="meta">${tag}<div class="nm">${esc(e.item)}</div><div class="ds">${esc(sub)}</div>${e.info && typeof e.info.desc === 'string' && e.info.desc ? `<div class="ds2">${esc(e.info.desc)}</div>` : ''}</div><span class="chev">›</span></a>`;
 }
 function infoHtml(info, mix) { // 원단 소개·용도·특징·스펙 (가게에서 적은 것만, 빈 칸은 안 보임)
   const o = (info && typeof info === 'object') ? info : {};
