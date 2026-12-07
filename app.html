@@ -1317,7 +1317,10 @@
   .cat-mini { border: none; background: var(--b-info); color: var(--primary-dark); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; flex: none; }
   .du-tag { font-size: 12px; font-weight: 700; color: var(--primary); margin-top: 4px; } .du-tag.ed { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; } .du-tag.ed:hover { color: var(--primary-dark); }
   .du-add { border: 1px dashed #c9c2b6; background: none; color: var(--muted); font: inherit; font-size: 11.5px; font-weight: 700; border-radius: 6px; padding: 2px 8px; margin-top: 4px; cursor: pointer; } .du-add:hover { border-color: var(--primary); color: var(--primary); }
-  .pcv-notes .du-add { margin: 0 6px 0 0; padding: 1px 7px; }
+  .pcv-notes .du-add { margin: 0 6px 0 0; padding: 1px 7px; } .du-line { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; } .du-line:empty { display: none; }
+  .pcv-onote.ed, .order-note.ed { cursor: pointer; } .pcv-onote.ed:hover, .order-note.ed:hover { color: var(--primary-dark); text-decoration: underline dotted; }
+  @media (hover: hover) { .pcv-row .du-add.nt { visibility: hidden; } .pcv-row:hover .du-add.nt { visibility: visible; } } /* 컴퓨터: 「+ 메모」는 그 줄에 마우스를 올렸을 때만 */
+  .du-pop.nt { width: 300px; } .du-pop textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; resize: vertical; }
   .du-pop { position: fixed; z-index: 1300; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.16); padding: 10px 12px 12px; max-width: 330px; } .du-pop-h { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px; } .du-pop .du-chips { display: flex; flex-wrap: wrap; gap: 6px; } .du-chip.on { background: var(--primary); color: #fff; border-color: var(--primary); } .du-chip.del { color: var(--danger); }
   .du-tag.late { color: var(--danger); }
   .du-bar { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; font-size: 13px; cursor: pointer; }
@@ -2929,7 +2932,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-07-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-07-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -9429,7 +9432,7 @@ function orderPcvRender(list2) { // 이월장부 컴퓨터 표 보기: 왼쪽 �
       <button type="button" class="pcv-btn s g" onclick="openOrderAddModal('${noCust ? '' : escAttr(cust)}', '${fkey === '(연락처 미입력)' ? '' : escAttr(fkey)}')">+ 추가</button>${moreBtn([[`공장/연락처 일괄수정 (${allIds.length}건)`, `renameFactoryForOrders(${JSON.stringify(fkey)}, [${allIds.join(',')}])`], ...(notDoneIds.length ? [['추가금 (이 공장건 전체)', `openReturnForFactoryGroup(${JSON.stringify(cust)}, [${notDoneIds.join(',')}])`]] : [])])}</div>`);
     for (const o of fItems) {
       const s0 = orderStatus(o), remain = remOf(o), u = o.unit || 'y', wd = getWeekdayKorean(o.date);
-      det.insertAdjacentHTML('beforeend', `<div class="pcv-row pcv-o${o.done ? ' done' : ''}"><span>${!o.done && !o.isSample ? `<input type="checkbox" class="preship-item-check" data-id="${o.id}" title="선수금 명세서에 포함">` : ''}</span><span class="mut" title="${escH((o.date || '') + (wd ? `(${wd})` : ''))}">${esc(o.date || '')}</span><span class="nm ell" title="${escH(o.item)}">${o.isSample ? '<em class="pcv-tag w">샘플</em> ' : ''}${esc(o.item)}</span><span class="ell" title="${escH(o.color || '')}">${esc(o.color || '')}</span><span class="r num pcv-rem"${o.received > 0 && o.orderQty ? ` title="${escH(`주문 ${o.orderQty.toLocaleString()}${u} 중 ${(o.received || 0).toLocaleString()}${u} 나감`)}"` : ''}>${o.done ? '<span class="mut">완료</span>' : remain > 0 ? `<b>${remain.toLocaleString()}${u}</b>${o.received > 0 ? `<small>${o.orderQty ? `${o.orderQty.toLocaleString()} 중 ${(o.received || 0).toLocaleString()} 나감` : `${(o.received || 0).toLocaleString()} 나감`}</small>` : ''}` : (o.orderQty ? '<span class="mut">다 나감</span>' : '-')}</span><span class="pcv-notes one"${o.note ? ` title="${escH(o.note)}"` : ''}>${dueTagHtml(o)}${o.note ? `<span class="pcv-onote">${esc(o.note)}</span>` : ''}</span><span class="b">${!o.done ? `<button class="btn-receive pcv-btn s i" onclick="openOrderReceiveModal(${o.id})">출고</button>` : `<button class="btn-out pcv-btn s" onclick="reopenOrder(${o.id})">다시 열기</button>`}<button class="btn-out pcv-btn s" onclick="openOrderEditModal(${o.id})">수정</button>${moreBtn([...(o.isSample ? [['샘플 추가금 (퀵비 등)', `openRetX(${JSON.stringify(o.customer || '')}, 'extra', { sampleFor: ${o.id} })`], ['샘플 내역서 (이 건)', `openSampleStmtFor(${o.id})`]] : []), ['삭제', `deleteOrder(${o.id})`, 1]])}</span></div>`);
+      det.insertAdjacentHTML('beforeend', `<div class="pcv-row pcv-o${o.done ? ' done' : ''}"><span>${!o.done && !o.isSample ? `<input type="checkbox" class="preship-item-check" data-id="${o.id}" title="선수금 명세서에 포함">` : ''}</span><span class="mut" title="${escH((o.date || '') + (wd ? `(${wd})` : ''))}">${esc(o.date || '')}</span><span class="nm ell" title="${escH(o.item)}">${o.isSample ? '<em class="pcv-tag w">샘플</em> ' : ''}${esc(o.item)}</span><span class="ell" title="${escH(o.color || '')}">${esc(o.color || '')}</span><span class="r num pcv-rem"${o.received > 0 && o.orderQty ? ` title="${escH(`주문 ${o.orderQty.toLocaleString()}${u} 중 ${(o.received || 0).toLocaleString()}${u} 나감`)}"` : ''}>${o.done ? '<span class="mut">완료</span>' : remain > 0 ? `<b>${remain.toLocaleString()}${u}</b>${o.received > 0 ? `<small>${o.orderQty ? `${o.orderQty.toLocaleString()} 중 ${(o.received || 0).toLocaleString()} 나감` : `${(o.received || 0).toLocaleString()} 나감`}</small>` : ''}` : (o.orderQty ? '<span class="mut">다 나감</span>' : '-')}</span><span class="pcv-notes one"${o.note ? ` title="${escH(o.note)}"` : ''}>${dueTagHtml(o)}${o.note ? `<span class="pcv-onote ed" onclick="notePop(event, ${o.id})">${esc(o.note)}</span>` : `<button type="button" class="du-add nt" onclick="notePop(event, ${o.id})">+ 메모</button>`}</span><span class="b">${!o.done ? `<button class="btn-receive pcv-btn s i" onclick="openOrderReceiveModal(${o.id})">출고</button>` : `<button class="btn-out pcv-btn s" onclick="reopenOrder(${o.id})">다시 열기</button>`}<button class="btn-out pcv-btn s" onclick="openOrderEditModal(${o.id})">수정</button>${moreBtn([...(o.isSample ? [['샘플 추가금 (퀵비 등)', `openRetX(${JSON.stringify(o.customer || '')}, 'extra', { sampleFor: ${o.id} })`], ['샘플 내역서 (이 건)', `openSampleStmtFor(${o.id})`]] : []), ['삭제', `deleteOrder(${o.id})`, 1]])}</span></div>`);
     }
   }
 }
@@ -11725,8 +11728,8 @@ function renderOrderCard(o, showItemAsTitle) {
         ? `<span style="color:var(--danger);font-weight:700;">이월 ${remain}${o.unit || 'y'}</span>${o.received > 0 ? `<span style="color:var(--muted);font-size:12px;"> (주문 ${o.orderQty}${o.unit || 'y'} 중 ${o.received}${o.unit || 'y'} 나감)</span>` : ''}`
         : (o.orderQty ? `주문 ${o.orderQty}${o.unit || 'y'} 전량 처리완료` : `처리 ${o.received}${o.unit || 'y'}`)}
     </div>
-    ${dueTagHtml(o)}
-    ${o.note ? `<div class="order-note">${esc(o.note)}</div>` : ''}
+    <div class="du-line">${dueTagHtml(o)}${o.note ? '' : `<button type="button" class="du-add nt" onclick="notePop(event, ${o.id})">+ 메모</button>`}</div>
+    ${o.note ? `<div class="order-note ed" onclick="notePop(event, ${o.id})">${esc(o.note)}</div>` : ''}
     <div class="order-btns">
       ${!o.done ? `<button class="btn-receive" onclick="openOrderReceiveModal(${o.id})">출고</button>` : ''}
       <button class="btn-out" onclick="openOrderEditModal(${o.id})">수정</button>
@@ -12032,7 +12035,7 @@ function renderOrders() {
     list2 = list2.filter(o => String(o.customer).toLowerCase().includes(t) || String(o.item).toLowerCase().includes(t));
   }
   if (featureOn('warehouse') && whqItems.length) list.insertAdjacentHTML('beforeend', `<button type="button" class="whq-bar" onclick="whqListOpen()"><span><span class="dot"></span>창고에서 온 출고·반품 <b>${whqItems.length}건</b></span><span>보기 ›</span></button>`);
-  if (!orderDayFilter && !searchTerm.trim()) list.insertAdjacentHTML('beforeend', dueBarHtml());
+  // (이월장부 맨 위 「출고 예정」 한 줄은 뺌: 줄마다 바로 예정일을 넣고, 모아 보기는 홈 「오늘 할 일」에서)
   if (list2.length === 0) { list.insertAdjacentHTML('beforeend', orders.length === 0 && !searchTerm.trim() ? emptyGuideHtml('order') : '<div class="empty">해당 조건의 주문이 없습니다</div>'); return; }
 
   if (orderGroupMode === 'customer') {
@@ -16192,6 +16195,31 @@ async function duePick(id, v) {
   if (!v && !o.due) return;
   if (v && o.due === v) return; // 같은 날 다시 누름: 그대로
   await dueSet(id, v); render();
+}
+function notePop(ev, id) { // 이월장부 줄에서 바로 메모 넣기 · 고치기
+  ev.stopPropagation(); const o = orders.find(x => x && x.id === id); if (!o) return;
+  let p = document.getElementById('duePop'); if (p) p.remove();
+  p = document.createElement('div'); p.id = 'duePop'; p.className = 'du-pop nt';
+  p.innerHTML = `<div class="du-pop-h">${esc(o.item)} ${esc(o.color || '')} 메모</div><textarea id="np-t" rows="2" maxlength="200" placeholder="예: 오후 퀵 · 공장 직접 수령">${esc(o.note || '')}</textarea>
+    <div class="du-chips" style="justify-content:flex-end;margin-top:8px;">${o.note ? `<button type="button" class="du-chip del" onclick="noteSave(${id}, '')">지우기</button>` : ''}<button type="button" class="du-chip on" onclick="noteSave(${id})">저장</button></div>`;
+  document.body.appendChild(p);
+  const r = ev.currentTarget.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+  let x = Math.min(Math.max(8, r.left), window.innerWidth - w - 8), y = r.bottom + 6; if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 6);
+  p.style.left = x + 'px'; p.style.top = y + 'px';
+  const t = document.getElementById('np-t'); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+  t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); noteSave(id); } else if (e.key === 'Escape') duePopOff({ target: document.body }); };
+  setTimeout(() => document.addEventListener('click', duePopOff, true), 0);
+}
+async function noteSave(id, v) {
+  const t = document.getElementById('np-t'); if (v === undefined) v = t ? t.value : '';
+  v = String(v).replace(/\s+/g, ' ').trim().slice(0, 200);
+  const p = document.getElementById('duePop'); if (p) p.remove(); document.removeEventListener('click', duePopOff, true);
+  const o = orders.find(x => x && x.id === id); if (!o || (o.note || '') === v) return;
+  const before = o.note; if (v) o.note = v; else delete o.note;
+  let ok = false; try { ok = await persistOrders(); } catch (e) { ok = false; }
+  if (!ok) { if (before) o.note = before; else delete o.note; showToast('저장하지 못했습니다 (인터넷 연결을 확인해 주세요)'); }
+  else showToast(v ? '메모를 저장했습니다' : '메모를 지웠습니다');
+  render();
 }
 function duePickCal(id) { const o = orders.find(x => x && x.id === id); const p = document.getElementById('duePop'); if (p) p.remove(); document.removeEventListener('click', duePopOff, true); dpOpen(o && o.due || '', v => duePick(id, v)); }
 function dueBarHtml() {
