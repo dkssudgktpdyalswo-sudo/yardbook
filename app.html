@@ -2983,7 +2983,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-07-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-09-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -15282,10 +15282,19 @@ function whqNoteHtml(q) {
     ${fx.length ? `<label style="display:flex;gap:6px;align-items:flex-start;margin:6px 0 0;padding-top:6px;border-top:1px dashed #b9a6dc;font-weight:700;color:#4e3a78;"><input type="checkbox" id="wh-fix-apply" checked style="width:auto;margin-top:2px;"><span>실마수 다름 ${fx.length}건 · 재고 마수도 실마수로 고침<br><span style="font-weight:500;">${fx.map(whqFixText).map(esc).join('<br>')}</span></span></label>` : ''}</div>`;
 }
 let _whqRollPlan = null; // 주문 없이 나간 건 → 매출 창에서 창고가 누른 절에서 빼기 {total, plan:[{rollId, v}]}
-function whqPlan(q) { // 절별로 합침 + 절 모르는 야드
-  const plan = new Map(); let loose = 0;
-  whqPieces(q).forEach(p => { if (p.roll != null && rolls.some(r => String(r.id) === String(p.roll))) plan.set(String(p.roll), whR2((plan.get(String(p.roll)) || 0) + p.v)); else loose = whR2(loose + p.v); });
-  return { plan, loose };
+function whqPlan(q) { // 절별로 합침 + 절 모르는 야드 (조각 목록도)
+  const plan = new Map(); let loose = 0; const looseCuts = [];
+  whqPieces(q).forEach(p => { if (p.roll != null && rolls.some(r => String(r.id) === String(p.roll))) plan.set(String(p.roll), whR2((plan.get(String(p.roll)) || 0) + p.v)); else { loose = whR2(loose + p.v); if (p.v > 0) looseCuts.push(p.v); } });
+  return { plan, loose, looseCuts };
+}
+// 창고가 절을 안 누르고 야드만 적은 조각 → 재고에 길이가 같은 절이 있으면 그 절이 통째로 나간 것 (롤째 출고가 많음)
+// 1) 길이가 똑같은 절 2) 1y 안으로 조금 긴 절(가장 가까운 것). 못 찾은 조각만 예전처럼 앞 절부터. cands [{id, cap}] 은 앞 절 순서
+function whqMatchCuts(cuts, cands) {
+  const pick = new Map(), free = cands.filter(c => c.cap > 0.001), rest = [], left = [];
+  const take = (v, c) => { pick.set(String(c.id), v); free.splice(free.indexOf(c), 1); };
+  for (const v of cuts) { const c = free.find(c => Math.abs(c.cap - v) < 0.05); if (c) take(v, c); else left.push(v); }
+  for (const v of [...left].sort((a, b) => b - a)) { let best = null; for (const c of free) if (c.cap >= v && c.cap - v <= 1 && (!best || c.cap < best.cap)) best = c; if (best) take(v, best); else rest.push(v); }
+  return { pick, rest };
 }
 // 묶음 출고(같은 거래처·공장·품번·컬러 주문 여러 건을 창고가 한 번에 보냄): 먼저 들어온 주문부터 보낸 때 남은 양만큼 채우고, 넘치는 건 마지막 주문에
 // 절 단위 주문은 절 개수로, y 주문은 야드로 나눔 (한 절이 두 주문에 걸치면 그 절을 나눠서 양쪽에) · 다 못 채운 주문은 그대로 이월
@@ -15391,17 +15400,20 @@ async function whqProcess(id) {
   document.querySelectorAll('#wh-note').forEach(n => n.remove());
   const fixA = {}; (q.fixes || []).forEach(f => { fixA[String(f.r)] = f.a; });
   const FQ = whqFoundPrepare(q, id); // 전산에 없는 절 → 「현물 확인」 절로 재고에 먼저 넣음 (저장 안 하고 닫으면 다시 뺌)
-  const { plan, loose } = whqPlan(FQ.q);
+  const { plan, loose, looseCuts } = whqPlan(FQ.q);
   if (o) {
     if (!can('carry')) { permDeny('carry'); return; }
     switchTab('order'); openOrderReceiveModal(o.id); _whqPending = id;
     document.getElementById('or-desc').insertAdjacentHTML('afterend', whqNoteHtml(q) + FQ.html);
     if (q.sample) { document.getElementById('or-sample-mode').checked = true; onSampleModeChange(); }
     if (q.memo) orNoteAddBase(q.memo);
-    const fill = (ins) => { // 창고가 누른 절은 그대로, 절 모르는 야드는 앞 절부터
-      let need = loose;
+    const fill = (ins) => { // 창고가 누른 절은 그대로, 절 모르는 야드는 길이가 같은 절 통째로 → 남은 것만 앞 절부터
       ins.forEach(inp => { const v = plan.get(String(inp.dataset.rollId)); inp.value = v ? v : 0; });
-      ins.forEach(inp => { if (need <= 0.001 || plan.has(String(inp.dataset.rollId))) return; const r = rolls.find(x => String(x.id) === String(inp.dataset.rollId)); const cap = r ? (fixA[String(r.id)] != null ? fixA[String(r.id)] : r.qty) : 0; const take = Math.min(cap, need); if (take > 0) { inp.value = whR2(take); need = whR2(need - take); } });
+      const capOf = id => { const r = rolls.find(x => String(x.id) === String(id)); return r ? (fixA[String(r.id)] != null ? fixA[String(r.id)] : r.qty) : 0; };
+      const M = whqMatchCuts(looseCuts, ins.filter(inp => !plan.has(String(inp.dataset.rollId))).map(inp => ({ id: inp.dataset.rollId, cap: capOf(inp.dataset.rollId) })));
+      ins.forEach(inp => { const v = M.pick.get(String(inp.dataset.rollId)); if (v) inp.value = whR2(v); });
+      let need = whR2(M.rest.reduce((t, v) => t + v, 0));
+      ins.forEach(inp => { if (need <= 0.001 || plan.has(String(inp.dataset.rollId)) || M.pick.has(String(inp.dataset.rollId))) return; const r = rolls.find(x => String(x.id) === String(inp.dataset.rollId)); const cap = r ? (fixA[String(r.id)] != null ? fixA[String(r.id)] : r.qty) : 0; const take = Math.min(cap, need); if (take > 0) { inp.value = whR2(take); need = whR2(need - take); } });
       const missing = [...plan.keys()].filter(k => !ins.some(i => String(i.dataset.rollId) === k));
       if (missing.length) need = whR2(need + missing.reduce((s, k) => s + plan.get(k), 0));
       return need;
@@ -15427,7 +15439,10 @@ async function whqProcess(id) {
     document.getElementById('sale-edit-desc').insertAdjacentHTML('afterend', whqNoteHtml(q) + FQ.html);
     const memo = [q.sample ? '샘플' : '', q.memo || ''].filter(Boolean).join(' · '); if (memo) document.getElementById('sale-edit-note').value = memo;
     if (q.sample) { document.getElementById('sale-edit-sample').checked = true; saleSampleToggle(); } // 창고에서 「샘플」로 보낸 건 → 매출 0원 샘플로
-    _whqRollPlan = { item: q.item, color: q.color, total: tot, plan: [...plan.entries()].map(([k, v]) => ({ rollId: k, v })) };
+    const it = resolveInventoryItem(q.item), co = resolveInventoryColor(q.item, q.color); // 절 모르는 조각 → 길이가 같은 절 통째로 (못 찾은 것만 저장할 때 앞 절부터)
+    const cands = rolls.filter(r => r.item === it && r.color === co && !r.procRef && !plan.has(String(r.id))).sort((a, b) => (Number(a.tang) || 0) - (Number(b.tang) || 0)).map(r => ({ id: r.id, cap: fixA[String(r.id)] != null ? fixA[String(r.id)] : r.qty }));
+    const M = whqMatchCuts(looseCuts, cands);
+    _whqRollPlan = { item: q.item, color: q.color, total: tot, plan: [...plan.entries(), ...M.pick.entries()].map(([k, v]) => ({ rollId: k, v })) };
   }
 }
 function whqPreSave() { // 저장 직전: 체크돼 있으면 재고 마수를 실마수로 (저장이 안 되면 되돌림)
