@@ -1299,6 +1299,22 @@
   @media (max-width: 480px) { .ss.idle .ss-t { display: none; } }
   .cl-list { margin-top: 10px; }
   .cl-day { font-size: 12px; font-weight: 700; color: var(--primary-dark); margin: 12px 0 4px; }
+  .cl-tabs { display: inline-flex; background: #eee9e1; border-radius: 10px; padding: 3px; margin-left: auto; margin-right: 8px; }
+  .cl-tabs button { border: none; background: none; font-size: 12.5px; font-weight: 700; color: #6b655b; padding: 5px 11px; border-radius: 8px; }
+  .cl-tabs button.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .cl-pers { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 8px; }
+  .cl-pers > button { border: 1px solid #e2ddd4; background: #fff; color: #555; border-radius: 20px; padding: 5px 11px; font-size: 12.5px; font-weight: 600; }
+  .cl-pers > button.on { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
+  .cl-range { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); } .cl-range .rx-in { width: 128px; padding: 4px 6px; font-size: 12px; }
+  .cl-auto { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #555; margin-top: 6px; } .cl-auto input { width: auto; }
+  .cl-act { font-size: 11px; font-weight: 800; border-radius: 6px; padding: 1px 7px; background: #f0eee9; color: #6b655b; }
+  .cl-act.b { background: var(--b-info); color: var(--primary-dark); } .cl-act.g { background: var(--b-ok); color: #1a7a4a; } .cl-act.r { background: #fbe9e7; color: #c0392b; }
+  .cl-t { font-size: 14px; font-weight: 800; line-height: 1.45; margin: 2px 0 2px; }
+  .cl-item.auto { background: #faf9f7; border-style: dashed; } .cl-item.auto .cl-t { font-size: 13px; color: #666; font-weight: 700; }
+  .cl-more { border: none; background: none; color: var(--primary-dark); font-size: 12px; font-weight: 700; padding: 2px 0; }
+  .cl-bk-warn { background: #fbe9e7; color: #8a2a1e; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.55; font-weight: 600; margin-top: 8px; }
+  .cl-bk { margin-top: 8px; } .cl-bk-row { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f1ede6; padding: 9px 2px; font-size: 13px; }
+  .cl-bk-row > div:first-child { width: 150px; flex: none; } .cl-bk-k { flex: 1; color: #555; font-size: 12.5px; }
   .cl-item { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; background: #fff; }
   .cl-h { font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
   .cl-role { font-size: 11px; color: var(--muted); }
@@ -2983,7 +2999,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-09-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-09-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7543,6 +7559,8 @@ function clDiffSettings(b, a) {
   for (const x of out) lines.push(`${x} 변경`);
   return lines;
 }
+let _clAct = '', _clAuto = '', _clAutoDepth = 0; // 이번 묶음이 어디서 한 작업인지 (「창고 노트 출고 처리」 등) · 사람이 안 하고 저절로 바뀐 것
+function clActSet(t) { if (t && !_clAct) _clAct = String(t).slice(0, 30); }
 const _clShadow = {}; // 문서 → { packed: 서버 값, map: 줄별 글자 } (다른 사람이 그 사이 저장했으면 다시 만듦)
 function clShadowFrom(packed) {
   let arr = []; try { arr = (packed && packed !== CONFIRMED_EMPTY) ? JSON.parse(unpackDoc(packed)) : []; } catch (e) { arr = []; }
@@ -7568,7 +7586,7 @@ function clQueue(docId, prevPacked, newPacked, dataArray) {
       if (d.added.length || d.removed.length || ch.length) { _clRecs.push({ d: docId, a: d.added, r: d.removed, c: ch }); if (!ls.length) ls = [{ hidden: true }]; }
       if (_clNoUndoDepth > 0) _clNoUndo = _clNoUndo || _clNoUndoWhy;
     }
-    for (const l of ls) _clQueue.push(typeof l === 'string' ? { d: docId, t: l } : l.hidden ? { d: docId, t: '', hidden: true } : { d: docId, t: l.t, qtyOnly: true });
+    const au = _clAutoDepth > 0 ? _clAuto : ''; for (const l of ls) _clQueue.push({ ...(typeof l === 'string' ? { d: docId, t: l } : l.hidden ? { d: docId, t: '', hidden: true } : { d: docId, t: l.t, qtyOnly: true }), au });
   } catch (e) { _clNoUndo = _clNoUndo || '기록을 다 못 남김'; return; } // 기록 만들기 실패해도 본 저장에는 영향 없음 (그 묶음은 되돌리기 없음)
   if (_clQueue.length) { clearTimeout(_clTimer); const t0 = Date.now(); const tick = () => { if (pendingWriteCount > 0 && Date.now() - t0 < 60000) { _clTimer = setTimeout(tick, 700); return; } clFlush(); }; _clTimer = setTimeout(tick, 4000); } // 저장이 아직 진행 중이면 기다렸다가 한 묶음으로 (느린 휴대폰에서 매출과 재고가 따로 기록되던 문제)
 }
@@ -7578,9 +7596,10 @@ function clWarmShadows() { // 앱을 열고 한가할 때 큰 장부의 그림�
 async function clFlush() {
   clearTimeout(_clTimer);
   let lines = _clQueue; _clQueue = [];
-  const recs = _clRecs, sk = [..._clSetKeys], uof = _clUndoOf; let nu = _clNoUndo;
-  _clRecs = []; _clSetKeys = new Set(); _clNoUndo = ''; _clUndoOf = null;
+  const recs = _clRecs, sk = [..._clSetKeys], uof = _clUndoOf; let nu = _clNoUndo; const act = _clAct;
+  _clRecs = []; _clSetKeys = new Set(); _clNoUndo = ''; _clUndoOf = null; _clAct = '';
   if (!lines.length) return;
+  const auto = lines.every(l => l.au) ? lines[0].au : ''; // 묶음 전체가 저절로 바뀐 것일 때만 「자동」
   // 같은 묶음에 매출·수금 변화가 있으면, 출고로 줄어든 재고 마수 변화는 빼고(매출 줄에 이미 나옴)
   if (lines.some(l => l.d === 'shipmentLog')) lines = lines.filter(l => !l.qtyOnly);
   const PRI = { shipmentLog: 0, orders: 1, rolls: 2 };
@@ -7600,7 +7619,7 @@ async function clFlush() {
   }
   const n = lines.length;
   try {
-    await shopCol('logs').add({ at: firebase.firestore.FieldValue.serverTimestamp(), by: firebase.auth().currentUser ? firebase.auth().currentUser.uid : '', name: String((ME && ME.name) || '').slice(0, 30), role: ROLE || '', lines: lines.slice(0, 40), n, v: 1 });
+    await shopCol('logs').add({ at: firebase.firestore.FieldValue.serverTimestamp(), by: firebase.auth().currentUser ? firebase.auth().currentUser.uid : '', name: String((ME && ME.name) || '').slice(0, 30), role: ROLE || '', lines: lines.slice(0, 40), n, v: 1, ...(act && !auto ? { act } : {}), ...(auto ? { auto } : {}) });
   } catch (e) { /* 규칙이 아직 없거나 연결 문제면 조용히 넘어감 */ }
 }
 window.addEventListener('pagehide', () => { if (_clQueue.length) clFlush(); });
@@ -7609,13 +7628,25 @@ window.addEventListener('pagehide', () => { if (_clQueue.length) clFlush(); });
   const orig = window[fn]; if (typeof orig !== 'function') return;
   window[fn] = async function (...args) { _clNoUndoDepth++; _clNoUndoWhy = why; try { return await orig.apply(this, args); } finally { _clNoUndoDepth--; } };
 });
+// 어디서 한 작업인지 (변경 기록 카드 위 표시)
+[['confirmOrderReceive', () => _whqPending ? '창고 노트 출고 처리' : '이월장부 출고'], ['confirmSaleEdit', () => _whqPending ? '창고 노트 매출 처리' : pendingSaleEditId == null ? '매출 등록' : '매출 수정'], ['deleteSaleEntry', '매출 삭제'], ['cancelShipmentLogEntry', '출고 취소'],
+ ['saveAdd', '입고'], ['rxSave', '반품·불량'], ['whqApplyFixOnly', '창고 실마수 고침'], ['scFixApply', '재고 화면에서 직접 고침'], ['confirmPaymentModal', '입금'], ['resetPayment', '입금 취소'], ['resetGroupPayment', '입금 취소'],
+ ['procSend', '가공 보내기'], ['procRecv', '가공 받기'], ['poSave', '발주'], ['saveCost', '원가'], ['undoImportBatch', '엑셀 넣기 취소'], ['importSave', '엑셀로 넣기']].forEach(([fn, lab]) => {
+  const orig = window[fn]; if (typeof orig !== 'function') return;
+  window[fn] = function (...args) { clActSet(typeof lab === 'function' ? lab() : lab); return orig.apply(this, args); };
+});
+// 사람이 안 했는데 저절로 바뀌는 것 → 「자동」 (기본으로 숨김)
+[['chinaAutoCleanMaybe', '오래된 발주 자동 정리'], ['autoArchiveCheck', '오래된 매출 자동 보관']].forEach(([fn, why]) => {
+  const orig = window[fn]; if (typeof orig !== 'function') return;
+  window[fn] = async function (...args) { _clAutoDepth++; _clAuto = why; try { return await orig.apply(this, args); } finally { _clAutoDepth--; } };
+});
 // 보기 (대표만)
 let _clView = null;
 async function openChangeLog() {
   if (!isOwner()) { showToast('변경 기록은 대표님만 볼 수 있습니다'); return; }
   let ov = document.getElementById('changeLogModal');
   if (!ov) { ov = document.createElement('div'); ov.id = 'changeLogModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); }
-  _clView = { items: [], last: null, done: false, who: '', kind: '', q: '', loading: false, err: '', names: {} };
+  _clView = { items: [], last: null, done: false, who: '', kind: '', q: '', loading: false, err: '', names: {}, per: 'week', from: '', to: '', hideAuto: true, tab: 'log', bk: null };
   clRender();
   try { const ms = await shopCol('members').get(); ms.forEach(d => { const m = d.data() || {}; if (m.name) _clView.names[d.id] = m.name; }); } catch (e) { /* 이름은 기록에 남은 것으로 */ }
   await clLoadMore();
@@ -7624,7 +7655,9 @@ async function clLoadMore() {
   if (!_clView || _clView.loading || _clView.done) return;
   _clView.loading = true; clRender();
   try {
-    let ref = shopCol('logs').orderBy('at', 'desc').limit(60);
+    let ref = shopCol('logs'); const R = clPerRange(_clView);
+    if (R && typeof firebase !== 'undefined' && firebase.firestore && firebase.firestore.Timestamp) ref = ref.where('at', '>=', firebase.firestore.Timestamp.fromDate(R[0])).where('at', '<', firebase.firestore.Timestamp.fromDate(R[1]));
+    ref = ref.orderBy('at', 'desc').limit(60);
     if (_clView.last) ref = ref.startAfter(_clView.last);
     const snap = await ref.get();
     snap.docs.forEach(d => _clView.items.push({ id: d.id, ...d.data() }));
@@ -7633,6 +7666,18 @@ async function clLoadMore() {
   } catch (e) { _clView.err = '변경 기록을 불러오지 못했습니다. ' + errHint(e); _clView.done = true; }
   _clView.loading = false; clRender();
 }
+function clPerRange(v) { // [시작, 끝) - 없으면 전체
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  if (v.per === 'today') return [d0, add(d0, 1)];
+  if (v.per === 'yday') return [add(d0, -1), d0];
+  if (v.per === 'week') { const m = add(d0, -((d0.getDay() + 6) % 7)); return [m, add(d0, 1)]; } // 월요일부터
+  if (v.per === 'month') return [new Date(d0.getFullYear(), d0.getMonth(), 1), add(d0, 1)];
+  if (v.per === 'custom' && v.from) { const f = new Date(v.from + 'T00:00:00'), t = v.to ? add(new Date(v.to + 'T00:00:00'), 1) : add(d0, 1); return isNaN(f) ? null : [f, t]; }
+  return null;
+}
+function clSetPer(p) { if (!_clView) return; _clView.per = p; if (p === 'custom' && !_clView.from) { const d = new Date(); d.setDate(d.getDate() - 6); _clView.from = d.toISOString().slice(0, 10); _clView.to = new Date().toISOString().slice(0, 10); } _clView.items = []; _clView.last = null; _clView.done = false; clRender(); clLoadMore(); }
+function clSetRange(k, val) { if (!_clView) return; _clView[k] = val; _clView.per = 'custom'; _clView.items = []; _clView.last = null; _clView.done = false; clRender(); clLoadMore(); }
+const CL_ACT_TONE = t => /삭제|취소/.test(t) ? 'r' : /입금/.test(t) ? 'g' : /출고|매출/.test(t) ? 'b' : '';
 function clRender() {
   const ov = document.getElementById('changeLogModal'); if (!ov || !_clView) return;
   const v = _clView;
@@ -7642,7 +7687,9 @@ function clRender() {
   const q = v.q.trim();
   const undone = new Map(); v.items.forEach(it => { const f = (it.lines || [])[0]; if (f && f.ud && !undone.has(f.ud)) undone.set(f.ud, it); });
   const rows = []; let lastDay = '';
+  let autoN = 0;
   for (const it of v.items) {
+    if (it.auto && v.hideAuto) { autoN++; continue; }
     if (v.who && nm(it) !== v.who) continue;
     let ls = (it.lines || []).filter(l => (!v.kind || l.d === v.kind || (v.kind === 'costs' && l.d === 'costs')) && (!q || String(l.t).includes(q)));
     if (!ls.length) continue;
@@ -7650,11 +7697,20 @@ function clRender() {
     const day = at ? `${at.getFullYear()}.${String(at.getMonth() + 1).padStart(2, '0')}.${String(at.getDate()).padStart(2, '0')}` : '방금';
     if (day !== lastDay) { rows.push(`<div class="cl-day">${esc(day)}</div>`); lastDay = day; }
     const tm = at ? `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` : '';
-    rows.push(`<div class="cl-item"><div class="cl-h"><b>${esc(nm(it))}</b> <span class="cl-role">${esc(ROLE_LABEL[it.role] || '')}</span><span class="cl-tm">${tm}</span></div>${ls.map(l => `<div class="cl-l"><span class="cl-tag">${esc(CL_DOC_LABEL[l.d] || '')}</span>${esc(l.t)}</div>`).join('')}${it.n > (it.lines || []).length ? `<div class="cl-l" style="color:var(--muted);">외 ${it.n - it.lines.length}건</div>` : ''}${clItemActs(it, undone)}</div>`);
+    const und = ls[0] && ls[0].d === 'undo', head = ls[0] || {}, rest = ls.slice(1), opened = v.lines === it.id;
+    const act = it.auto ? '' : (it.act || (und ? '되돌리기' : String(head.t || '').split(' · ')[0]));
+    const more = rest.length > 2 && !opened;
+    rows.push(`<div class="cl-item${it.auto ? ' auto' : ''}"><div class="cl-h">${it.auto ? `<span class="cl-act">자동</span><span class="cl-role">${esc(it.auto)}</span>` : `<b>${esc(nm(it))}</b> <span class="cl-role">${esc(ROLE_LABEL[it.role] || '')}</span>${act ? `<span class="cl-act ${CL_ACT_TONE(act)}">${esc(act)}</span>` : ''}`}<span class="cl-tm">${tm}</span></div>`
+      + `<div class="cl-t">${esc(head.t || '')}</div>${(more ? rest.slice(0, 2) : rest).map(l => `<div class="cl-l"><span class="cl-tag">${esc(CL_DOC_LABEL[l.d] || '')}</span>${esc(l.t)}</div>`).join('')}`
+      + `${more ? `<button type="button" class="cl-more" onclick="_clView.lines='${escAttr(it.id)}'; clRender()">외 ${rest.length - 2}줄 더 보기</button>` : ''}${it.n > (it.lines || []).length ? `<div class="cl-l" style="color:var(--muted);">외 ${it.n - it.lines.length}건</div>` : ''}${clItemActs(it, undone)}</div>`);
   }
   const focus = document.activeElement && document.activeElement.id === 'cl-q';
-  htmlKeepInput(ov, `<div class="sm-box rx-box" style="max-width:640px;"><div class="rx-top"><h3>변경 기록</h3><button type="button" class="rx-close" onclick="document.getElementById('changeLogModal').remove()">✕</button></div>
-    <div class="rx-help">누가 언제 무엇을 바꿨는지 자동으로 남습니다. 기록은 고치거나 지울 수 없습니다. 「되돌리기」는 그 작업 하나만 거꾸로 돌립니다.</div>
+  const tabs = `<div class="cl-tabs"><button type="button" class="${v.tab === 'log' ? 'on' : ''}" onclick="_clView.tab='log'; clRender()">작업 기록</button><button type="button" class="${v.tab === 'bk' ? 'on' : ''}" onclick="clBkOpen()">날짜별 백업</button></div>`;
+  if (v.tab === 'bk') { ov.innerHTML = `<div class="sm-box rx-box" style="max-width:640px;"><div class="rx-top"><h3>변경 기록</h3>${tabs}<button type="button" class="rx-close" onclick="document.getElementById('changeLogModal').remove()">✕</button></div>${clBkHtml()}</div>`; return; }
+  const perBtns = [["today", "오늘"], ["yday", "어제"], ["week", "이번 주"], ["month", "이번 달"], ["all", "전체"]].map(([k, t]) => `<button type="button" class="${v.per === k ? 'on' : ''}" onclick="clSetPer('${k}')">${t}</button>`).join('');
+  htmlKeepInput(ov, `<div class="sm-box rx-box" style="max-width:640px;"><div class="rx-top"><h3>변경 기록</h3>${tabs}<button type="button" class="rx-close" onclick="document.getElementById('changeLogModal').remove()">✕</button></div>
+    <div class="cl-pers">${perBtns}<span class="cl-range"><input type="date" class="rx-in" value="${esc(v.per === 'custom' ? v.from : '')}" onchange="clSetRange('from', this.value)"> - <input type="date" class="rx-in" value="${esc(v.per === 'custom' ? v.to : '')}" onchange="clSetRange('to', this.value)"></span></div>
+    <label class="cl-auto"><input type="checkbox" ${v.hideAuto ? 'checked' : ''} onchange="_clView.hideAuto=this.checked; clRender()"> 자동 변경 숨기기${v.hideAuto && autoN ? ` (${autoN}건)` : ''}</label>
     <div style="display:flex;gap:6px;margin-top:8px;"><select class="rx-in" style="flex:1;" onchange="_clView.who=this.value; clRender()"><option value="">모든 사람</option>${whos.map(w => `<option ${w === v.who ? 'selected' : ''}>${esc(w)}</option>`).join('')}</select><select class="rx-in" style="flex:1;" onchange="_clView.kind=this.value; clRender()">${kinds.map(([k, l]) => `<option value="${k}" ${k === v.kind ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <input id="cl-q" class="rx-in" style="margin-top:6px;" placeholder="거래처·품번 검색" value="${esc(v.q)}" oninput="_clView.q=this.value; clRender()">
     <div class="cl-list">${rows.join('') || (v.loading ? '' : `<div class="rx-empty">${esc(v.err || '기록이 없습니다')}</div>`)}</div>
@@ -7663,6 +7719,29 @@ function clRender() {
   if (focus) refocusEnd('cl-q');
 }
 
+// ── 날짜별 백업 탭 (예전 매출 탭 「백업·복구」와 같은 백업 · 되돌리기는 거기 기능 그대로) ──
+async function clBkOpen() {
+  if (!_clView) return; _clView.tab = 'bk'; if (_clView.bk && !_clView.bk.err) { clRender(); return; }
+  _clView.bk = { loading: true, list: [] }; clRender();
+  const keyLabels = { rolls: '재고', orders: '이월장부', shipmentLog: '매출·수금', swatchInfo: '스왓치', settings: '설정', costs: '원가', priceBook: '단가장부', depositMemos: '선입금 메모', chinaOrders: '발주' };
+  try {
+    const snap = await shopCol('backups').get(); const by = new Map();
+    snap.forEach(doc => { const id = doc.id, k = Object.keys(keyLabels).find(k => id.startsWith(k + '_')); if (!k) return; const rest = id.slice(k.length + 1), m = rest.match(/^(.*)_chunk\d+$/), label = m ? m[1] : rest;
+      if (!by.has(label)) by.set(label, { label, savedAt: '', keys: new Set(), ids: [] }); const g = by.get(label); g.keys.add(keyLabels[k]); g.ids.push(id); const sa = (doc.data() || {}).savedAt; if (sa && sa > g.savedAt) g.savedAt = sa; });
+    _clView.bk = { list: [...by.values()].sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt))) };
+  } catch (e) { _clView.bk = { err: '백업 목록을 불러오지 못했습니다. ' + errHint(e), list: [] }; }
+  clRender();
+}
+function clBkHtml() {
+  const B = _clView.bk || {};
+  const warn = '<div class="cl-bk-warn">그날 처음 저장하기 직전 상태입니다. 되돌리면 그 뒤 작업(매출 · 입금 · 출고)이 전부 사라집니다. 한 건만 잘못됐으면 「작업 기록」에서 그 작업만 되돌려 주세요.</div>';
+  if (B.loading) return warn + '<div class="rx-empty">불러오는 중…</div>';
+  if (B.err) return warn + `<div class="rx-empty">${esc(B.err)}</div>`;
+  if (!B.list.length) return warn + '<div class="rx-empty">아직 백업이 없습니다</div>';
+  return warn + `<div class="cl-bk">${B.list.slice(0, 60).map(g => `<div class="cl-bk-row"><div><b>${esc(g.label)}</b><div class="cl-role">${esc(formatSavedAtLocal(g.savedAt))}</div></div><div class="cl-bk-k">${esc([...g.keys].join(' · '))}</div><button type="button" class="cat-mini" onclick="clBkRestore('${escAttr(g.label)}')">이 날로 되돌리기</button></div>`).join('')}</div>
+    <button type="button" class="ui-btn ui-btn-sub" style="width:100%;margin-top:8px;" onclick="document.getElementById('changeLogModal').remove(); switchTab('sales'); showAvailableBackups()">백업 관리 (장부별 보기 · 지우기)</button>`;
+}
+function clBkRestore(label) { const g = ((_clView.bk || {}).list || []).find(x => x.label === label); if (!g) return; restoreBackupMoment(label, JSON.stringify(g.ids)); }
 // ── 자세히 · 되돌리기 ──
 function clItemWhen(it) { const at = it.at && it.at.toDate ? it.at.toDate() : null; return at ? `${at.getMonth() + 1}/${at.getDate()} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` : ''; }
 function clHead(it) { const ls = (it.lines || []).filter(l => l.d !== 'undo'); const f = (it.lines || [])[0] || {}; return f.d === 'undo' ? String(f.t || '') : String(((ls.find(l => l.d === 'shipmentLog') || ls[0]) || {}).t || ''); }
@@ -12695,7 +12774,7 @@ function saleSampleToggle() { // 새 매출 「샘플 제공」: 단가 칸은 �
   if (on) pr.value = '';
 }
 function openSaleAddModal(customer) {
-  _whqPending = null; _whqRollPlan = null; document.querySelectorAll('#wh-note').forEach(n => n.remove());
+  _whqPending = null; _whNearIds = new Set(); _whqRollPlan = null; document.querySelectorAll('#wh-note').forEach(n => n.remove());
   pendingSaleEditId = null;
   pendingSaleAddCustomer = customer;
   document.getElementById('sale-edit-title').textContent = customer ? '품목 추가' : '새 매출 등록';
@@ -12747,7 +12826,7 @@ async function confirmSaleEdit(keepOpen) {
     _saveSaleInProgress = false; // 성공/실패/중간에 뭘 하든, 함수가 끝나는 순간 바로 풀림 (다음 저장을 막지 않게)
     if (shipmentLog.length === n0) whBack();
   }
-  if (_whqPending && shipmentLog.length > n0) { _whqFound = null; const id = _whqPending; _whqPending = null; document.querySelectorAll('#wh-note').forEach(n => n.remove()); await whqPartSaved(id); }
+  if (_whqPending && shipmentLog.length > n0) { _whqFound = null; const id = _whqPending; _whqPending = null; _whNearIds = new Set(); document.querySelectorAll('#wh-note').forEach(n => n.remove()); await whqPartSaved(id); }
 }
 async function confirmSaleEditInner(keepOpen) {
   const isNew = pendingSaleEditId === null;
@@ -15307,11 +15386,24 @@ function whqPlan(q) { // 절별로 합침 + 절 모르는 야드 (조각 목록�
 // 창고가 절을 안 누르고 야드만 적은 조각 → 재고에 길이가 같은 절이 있으면 그 절이 통째로 나간 것 (롤째 출고가 많음)
 // 1) 길이가 똑같은 절 2) 1y 안으로 조금 긴 절(가장 가까운 것). 못 찾은 조각만 예전처럼 앞 절부터. cands [{id, cap}] 은 앞 절 순서
 function whqMatchCuts(cuts, cands) {
-  const pick = new Map(), free = cands.filter(c => c.cap > 0.001), rest = [], left = [];
-  const take = (v, c) => { pick.set(String(c.id), v); free.splice(free.indexOf(c), 1); };
+  const pick = new Map(), near = new Set(), free = cands.filter(c => c.cap > 0.001), rest = [], left = [];
+  const take = (v, c) => { pick.set(String(c.id), v); if (Math.abs(c.cap - v) >= 0.05) near.add(String(c.id)); free.splice(free.indexOf(c), 1); };
   for (const v of cuts) { const c = free.find(c => Math.abs(c.cap - v) < 0.05); if (c) take(v, c); else left.push(v); }
   for (const v of [...left].sort((a, b) => b - a)) { let best = null; for (const c of free) if (c.cap >= v && c.cap - v <= 1 && (!best || c.cap < best.cap)) best = c; if (best) take(v, best); else rest.push(v); }
-  return { pick, rest };
+  return { pick, rest, near }; // near: 1y 안으로 긴 절 → 통째로 나간 것 (남는 자투리는 0으로: whNearZero)
+}
+let _whNearIds = new Set(); // 이번 출고에서 「거의 같은 길이로 통째로 나간」 절 → 저장 때 1y 이하 자투리는 0
+function whNearZero(r) { if (r && _whNearIds.has(String(r.id)) && r.qty > 0 && r.qty <= 1.0001) r.qty = 0; }
+async function deductWholeFirst(item, color, y, used) { // 절 하나(실제 야드): 마수가 같은(1y 안) 절이 있으면 그 절 통째로, 없으면 앞 절부터
+  const t_item = resolveInventoryItem(item), t_color = String(resolveInventoryColor(item, color)).trim();
+  const cands = rolls.filter(r => String(r.item).trim() === t_item && String(r.color).trim() === t_color && !r.defective && r.qty > 0 && !used.has(String(r.id))).sort((a, b) => (a.tang - b.tang) || (a.id - b.id)).map(r => ({ id: r.id, cap: r.qty }));
+  const M = whqMatchCuts([y], cands), id = [...M.pick.keys()][0];
+  if (id == null) return deductFromInventory(item, color, y, null);
+  const r = rolls.find(x => String(x.id) === id); used.add(id);
+  const bd = { tang: r.tang, qty: whR2(y), rollId: r.id, ...rollSnapshot(r) };
+  r.qty = whR2(Math.max(0, r.qty - y)); if (M.near.has(id) && r.qty <= 1.0001) r.qty = 0;
+  await cleanupDepletedRolls(item, color, [r.id]); compactTangsForItemColor(item, color);
+  return { ok: true, deducted: whR2(y), shortBy: 0, breakdown: [bd] };
 }
 // 묶음 출고(같은 거래처·공장·품번·컬러 주문 여러 건을 창고가 한 번에 보냄): 먼저 들어온 주문부터 보낸 때 남은 양만큼 채우고, 넘치는 건 마지막 주문에
 // 절 단위 주문은 절 개수로, y 주문은 야드로 나눔 (한 절이 두 주문에 걸치면 그 절을 나눠서 양쪽에) · 다 못 채운 주문은 그대로 이월
@@ -15405,7 +15497,7 @@ async function whqProcess(id) {
     return;
   }
   const old = whqOlderBlocking(q); if (old) { await uiAlert(`먼저 온 창고 출고(${whqTime(old)} · ${old.item} ${old.color || ''})부터 처리해 주세요. 같은 절이 들어 있어서 순서가 바뀌면 남은 마수가 틀어집니다.`); return; }
-  _whqPart = null;
+  _whqPart = null; _whNearIds = new Set();
   if (Array.isArray(q.orderIds) && q.orderIds.length > 1 && q.kind !== 'ret') {
     const v = whqBundleView(q);
     if (!v) { await whqMark(id, 'done'); render(); return; }
@@ -15429,13 +15521,15 @@ async function whqProcess(id) {
       const capOf = id => { const r = rolls.find(x => String(x.id) === String(id)); return r ? (fixA[String(r.id)] != null ? fixA[String(r.id)] : r.qty) : 0; };
       const M = whqMatchCuts(looseCuts, ins.filter(inp => !plan.has(String(inp.dataset.rollId))).map(inp => ({ id: inp.dataset.rollId, cap: capOf(inp.dataset.rollId) })));
       ins.forEach(inp => { const v = M.pick.get(String(inp.dataset.rollId)); if (v) inp.value = whR2(v); });
+      _whNearIds = new Set(M.near);
+      over = [...plan.entries()].filter(([k, v]) => ins.some(i => String(i.dataset.rollId) === k) && v > capOf(k) + 0.05).map(([k, v]) => { const r = rolls.find(x => String(x.id) === k); return `탕${r ? r.tang : '?'} 전산 ${whR2(capOf(k))}y · 창고 ${v}y`; });
       let need = whR2(M.rest.reduce((t, v) => t + v, 0));
       ins.forEach(inp => { if (need <= 0.001 || plan.has(String(inp.dataset.rollId)) || M.pick.has(String(inp.dataset.rollId))) return; const r = rolls.find(x => String(x.id) === String(inp.dataset.rollId)); const cap = r ? (fixA[String(r.id)] != null ? fixA[String(r.id)] : r.qty) : 0; const take = Math.min(cap, need); if (take > 0) { inp.value = whR2(take); need = whR2(need - take); } });
       const missing = [...plan.keys()].filter(k => !ins.some(i => String(i.dataset.rollId) === k));
       if (missing.length) need = whR2(need + missing.reduce((s, k) => s + plan.get(k), 0));
       return need;
     };
-    let left = 0;
+    let left = 0, over = [];
     if ((o.unit || 'y') === '절') {
       document.getElementById('or-jeol-count').value = ps.length;
       const tangs = [...document.querySelectorAll('#or-jeol-tang-list input[data-roll-id]')];
@@ -15446,7 +15540,8 @@ async function whqProcess(id) {
       if (!document.getElementById('or-rolls-wrap').classList.contains('hidden') && ins.length) { left = fill(ins); updateOrderRollsTotal(); }
       else document.getElementById('or-qty').value = tot;
     }
-    if (left > 0.001) showToast(`${left}y는 재고 절에 못 넣었습니다. 절별 출고량을 확인해 주세요`);
+    if (over.length) uiAlert(`창고가 누른 절이 지금 전산 마수보다 많이 나갔습니다.\n${over.join('\n')}\n\n그 사이 다른 출고로 빠졌거나 실마수가 다릅니다. 확인하고 저장해 주세요 (저장하면 그 절은 0이 됩니다).`);
+    else if (left > 0.001) showToast(`${left}y는 재고 절에 못 넣었습니다. 절별 출고량을 확인해 주세요`);
   } else {
     if (!can('sales') || !salesAdminUnlocked) { showToast('주문이 없는 건은 매출로 넣어야 해서 대표님·매니저가 처리해 주세요'); return; }
     switchTab('sales'); openSaleAddModal(); _whqPending = id;
@@ -15458,8 +15553,10 @@ async function whqProcess(id) {
     if (q.sample) { document.getElementById('sale-edit-sample').checked = true; saleSampleToggle(); } // 창고에서 「샘플」로 보낸 건 → 매출 0원 샘플로
     const it = resolveInventoryItem(q.item), co = resolveInventoryColor(q.item, q.color); // 절 모르는 조각 → 길이가 같은 절 통째로 (못 찾은 것만 저장할 때 앞 절부터)
     const cands = rolls.filter(r => r.item === it && r.color === co && !r.procRef && !r.defective && Number(r.qty) > 0 && !plan.has(String(r.id))).sort((a, b) => (Number(a.tang) || 0) - (Number(b.tang) || 0)).map(r => ({ id: r.id, cap: fixA[String(r.id)] != null ? fixA[String(r.id)] : r.qty }));
-    const M = whqMatchCuts(looseCuts, cands);
+    const M = whqMatchCuts(looseCuts, cands); _whNearIds = new Set(M.near);
     _whqRollPlan = { item: q.item, color: q.color, total: tot, plan: [...plan.entries(), ...M.pick.entries()].map(([k, v]) => ({ rollId: k, v })) };
+    const over = [...plan.entries()].map(([k, v]) => [rolls.find(x => String(x.id) === k), v]).filter(([r, v]) => r && v > (fixA[String(r.id)] != null ? fixA[String(r.id)] : r.qty) + 0.05).map(([r, v]) => `탕${r.tang} 전산 ${r.qty}y · 창고 ${v}y`);
+    if (over.length) uiAlert(`창고가 누른 절이 지금 전산 마수보다 많이 나갔습니다.\n${over.join('\n')}\n\n그 사이 다른 출고로 빠졌거나 실마수가 다릅니다. 확인하고 저장해 주세요 (저장하면 그 절은 0이 됩니다).`);
   }
 }
 function whqPreSave() { // 저장 직전: 체크돼 있으면 재고 마수를 실마수로 (저장이 안 되면 되돌림)
@@ -15510,9 +15607,9 @@ async function whqDeductByPlan(item, color, yards) { // 매출 창(주문 없이
   const ids = [], breakdown = []; let left = yards;
   for (const e of P.plan) {
     const r = rolls.find(x => String(x.id) === String(e.rollId)); if (!r || left <= 0) continue;
-    const take = whR2(Math.min(e.v, r.qty, left)); if (take <= 0) continue;
+    const take = whR2(Math.min(e.v, left)); if (take <= 0) continue; // 창고가 그 절에서 잘랐으면 그 절에서만 (전산보다 많으면 0까지 · 주문 출고 창과 같음). 다른 절을 건드리지 않음
     breakdown.push({ tang: r.tang, qty: take, rollId: r.id, ...rollSnapshot(r) });
-    r.qty = whR2(r.qty - take); left = whR2(left - take); ids.push(r.id);
+    r.qty = whR2(Math.max(0, r.qty - take)); whNearZero(r); left = whR2(left - take); ids.push(r.id);
   }
   await cleanupDepletedRolls(item, resolveInventoryColor(item, color), ids);
   compactTangsForItemColor(item, resolveInventoryColor(item, color));
@@ -15524,7 +15621,7 @@ async function whqAfterSave(modalId) { // 출고 창이 저장돼 닫혔으면 �
   const m = document.getElementById(modalId);
   if (m && m.classList.contains('open')) return;
   _whqFound = null; // 저장됨 → 「현물 확인」 절은 그대로 둠
-  const id = _whqPending; _whqPending = null; document.querySelectorAll('#wh-note').forEach(n => n.remove());
+  const id = _whqPending; _whqPending = null; _whNearIds = new Set(); document.querySelectorAll('#wh-note').forEach(n => n.remove());
   await whqPartSaved(id);
 }
 // --- 창고 쪽 화면 ---
@@ -24135,7 +24232,7 @@ function findInventoryRolls(item, color) {
 function openOrderReceiveModal(id) {
   const o = orders.find(x => x.id === id);
   if (!o) return;
-  _whqPending = null; document.querySelectorAll('#wh-note, #wh-hint').forEach(n => n.remove());
+  _whqPending = null; _whNearIds = new Set(); document.querySelectorAll('#wh-note, #wh-hint').forEach(n => n.remove());
   setTimeout(() => { // 이 주문에 창고에서 보낸 게 있으면 알려 주고 그대로 채우기
     if (_whqPending || !featureOn('warehouse') || !document.getElementById('orderReceiveModal').classList.contains('open') || pendingReceiveOrderId !== o.id) return;
     const q = whqItems.find(x => String(x.orderId) === String(o.id)); if (!q) return;
@@ -24590,14 +24687,14 @@ async function confirmOrderReceiveInner(o) {
         if (qty > 0) { newTangYards += qty; newTangEntries.push({ tang, qty: Math.round(qty * 100) / 100, manualCostPerY }); }
       });
       yardsShipped = Math.round((allocations.reduce((s, a) => s + a.amt, 0) + newTangYards) * 100) / 100;
-      raw = allocations.length + newTangEntries.length; // "몇 절인지" 미리 입력했던 예상치가 아니라, 실제로 탕별로 채워서 뺀 조각 개수를 정확히 씀 (예상치랑 실제 채운 개수가 다르면 완료처리가 잘못될 수 있었음)
+      raw = allocations.length + newTangEntries.length; if (_whqPending && jeolCount && raw > jeolCount) raw = jeolCount; // 창고 노트: 한 절이 두 절에 걸쳐 빠졌어도 창고가 적은 절 수로 // "몇 절인지" 미리 입력했던 예상치가 아니라, 실제로 탕별로 채워서 뺀 조각 개수를 정확히 씀 (예상치랑 실제 채운 개수가 다르면 완료처리가 잘못될 수 있었음)
       const jeolBreakdown = [];
       for (const a of allocations) {
         const roll = rolls.find(r => r.id === a.rollId);
         if (!roll) continue;
         // 실제 실측이 재고 기록보다 많을 수 있음(적혀있던 것보다 더 나올 수 있음) - 입력한 양을 그대로 믿고 출고, 재고는 그만큼 빠짐(0 밑으로는 안 내려감)
         const take = a.amt;
-        roll.qty = Math.round(Math.max(0, roll.qty - take) * 100) / 100;
+        roll.qty = Math.round(Math.max(0, roll.qty - take) * 100) / 100; whNearZero(roll);
         if (take > 0) jeolBreakdown.push({ tang: roll.tang, qty: Math.round(take * 100) / 100, rollId: roll.id });
       }
       await cleanupDepletedRolls(o.item, resolveInventoryColor(o.item, o.color), allocations.map(a => a.rollId));
@@ -24621,8 +24718,9 @@ async function confirmOrderReceiveInner(o) {
       // 절(조각)마다 따로따로 재고에서 뺌 - 합쳐서 한번에 빼면, 나중에 취소할 때 어느 조각이 어디서 나갔는지 뒤섞여서 하나로 합쳐진 채 되돌아가는 문제가 있었음
       let combinedBreakdown = [];
       let totalDeducted = 0, totalShortBy = 0, anyOk = false, fullySucceededCount = 0;
+      const usedRolls = new Set(); // 절마다 실제 야드 → 마수가 같은 절이 있으면 그 절 통째로 (예전: 앞 절부터 빼서 난단·엉뚱한 절이 잘림)
       for (const y of yards) {
-        const r1 = await deductFromInventory(o.item, o.color, y, null);
+        const r1 = await deductWholeFirst(o.item, o.color, y, usedRolls);
         if (r1.ok) anyOk = true;
         if (r1.shortBy == null) r1.shortBy = r1.ok ? 0 : y; // 재고에 그 컬러가 아예 없으면 다 모자람 (예전엔 NaN이라 알림 없이 이월로 남았음)
         if (r1.shortBy <= 0.001) fullySucceededCount++; // 이 절만큼은 재고에서 정확히 다 빠짐 (부족분 없음) - "완료"로 셀 수 있는 절만 이렇게 셈
@@ -24666,7 +24764,7 @@ async function confirmOrderReceiveInner(o) {
         if (!roll) continue;
         // 실제 실측이 재고 기록보다 많을 수 있음 - 입력한 양을 그대로 믿고 출고, 재고는 그만큼 빠짐(0 밑으로는 안 내려감)
         const take = a.amt;
-        roll.qty = Math.round(Math.max(0, roll.qty - take) * 100) / 100;
+        roll.qty = Math.round(Math.max(0, roll.qty - take) * 100) / 100; whNearZero(roll);
         yardsShipped += take;
         deductedFromStock += take;
         if (take > 0) breakdown.push({ tang: roll.tang, qty: Math.round(take * 100) / 100, rollId: roll.id, ...rollSnapshot(roll) });
@@ -24966,7 +25064,7 @@ function _updateReturnRowTangHintBase(fromEl) {
   }
 }
 function resetReturnRows(item, color, unit, note) {
-  _whqPending = null; document.querySelectorAll('#wh-note').forEach(n => n.remove());
+  _whqPending = null; _whNearIds = new Set(); document.querySelectorAll('#wh-note').forEach(n => n.remove());
   document.getElementById('ret-multi-rows').innerHTML = '';
   { const tx = document.getElementById('ret-tax'); if (tx) tx.checked = false; }
   addReturnRow(item, color, unit, note);
