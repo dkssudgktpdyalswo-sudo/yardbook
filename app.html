@@ -1302,6 +1302,14 @@
   .swb-ex-bar { display: inline-flex; gap: 4px; flex-wrap: wrap; vertical-align: middle; margin-left: 6px; }
   .swb-ex-chip { border: 1px solid #e2d8c6; background: #faf6ef; color: #7a6a4f; border-radius: 14px; padding: 2px 9px; font-size: 11.5px; font-weight: 700; }
   .swb-ex-chip.add { border-style: dashed; background: #fff; }
+  .cc-big { background: #fdf1ef; border-radius: 10px; padding: 11px 12px; margin: 10px 0 4px; color: #8a2a1e; font-size: 13px; } .cc-big b { font-size: 19px; color: #c0392b; }
+  .cc-chips { display: flex; gap: 6px; } .cc-chips button { border: 1.5px solid #e2ddd4; background: #fff; border-radius: 18px; padding: 6px 13px; font-size: 13px; font-weight: 700; color: #555; }
+  .cc-chips button.on { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
+  .cc-info { background: #f5f3ef; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.6; color: #555; margin-top: 12px; }
+  .cc-go { background: #c0392b !important; color: #fff !important; }
+  .cc-tag { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 1px 7px; background: #f0eee9; color: #6b655b; margin-left: 6px; vertical-align: 1px; }
+  .cc-sec { margin: 14px 2px 6px; font-size: 13px; font-weight: 800; color: #6b655b; } .cc-bar { background: #f5f3ef; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; color: #555; margin: 6px 0; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .cc-bar .cc-tag { margin-left: 0; } .cc-re { margin-left: auto; border: none; background: var(--b-info); color: var(--primary-dark); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; }
   .cl-tabs { display: inline-flex; background: #eee9e1; border-radius: 10px; padding: 3px; margin-left: auto; margin-right: 8px; }
   .cl-tabs button { border: none; background: none; font-size: 12.5px; font-weight: 700; color: #6b655b; padding: 5px 11px; border-radius: 8px; }
   .cl-tabs button.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
@@ -3002,7 +3010,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-10-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -12841,6 +12849,7 @@ async function deleteSaleEntry() {
 }
 let _saveSaleInProgress = false;
 async function confirmSaleEdit(keepOpen) {
+  if (pendingSaleEditId == null) { const c0 = (document.getElementById('sale-edit-customer') || {}).value; if (c0 && custClosed(c0) && !(await custClosedGuard(c0.trim()))) return; } // 폐업 처리한 거래처에 새 매출
   if (_saveSaleInProgress) { showToast('처리 중입니다, 잠시만 기다려 주세요'); return; }
   _saveSaleInProgress = true;
   const n0 = shipmentLog.length;
@@ -13642,6 +13651,7 @@ function buildStatementHTMLInner(customerName, startDate, endDate, entryIdFilter
   options = options || {};
   taxOverrideIds = taxOverrideIds || null; // Set - 이 안에 있는 매출 건은 실제 기록은 안 건드리고 인쇄할 때만 부가세 10% 얹어서 보여줌
   const t_c = String(customerName).trim();
+  let _vatY = 0, _vatN = 0;
   const inRange = (d) => d && d >= startDate && d <= endDate;
   let custEntries;
   if (entryIdFilter) {
@@ -13696,7 +13706,8 @@ function buildStatementHTMLInner(customerName, startDate, endDate, entryIdFilter
     if (!e.isFee) totalQty += (e.yardsShipped || 0); // 추가금(운임비 등)은 원단이 아니므로 총수량에서 제외
     const swOrder = findSwatchOrderByItemColor(e.item, e.color);
     const descWithOrder = e.isFee ? (e.note || '추가금') : `${e.item} ${e.color || ''}${swOrder != null ? ` (${swOrder}번)` : ''}`;
-    saleRows.push({ date: e.date, desc: descWithOrder, note: e.isFee ? '' : (e.note || ''), qty: e.isFee ? '' : (e.unit === '절' ? `${e.yardsShipped}y` : `${e.amount}${e.unit}`), unitPrice: e.isFee ? '' : e.unitPrice.toLocaleString(), supply: rowSupply, tax: rowTax, amount: grossSale, color: 'black', isFeeRow: !!e.isFee });
+    if (!e.isFee && !e.isSample && rowSupply > 0) { if (rowTax > 0) _vatY++; else _vatN++; } // 부가세 포함/미포함 표시용
+    saleRows.push({ nt: !e.isFee && !e.isSample && rowSupply > 0 && !(rowTax > 0), date: e.date, desc: descWithOrder, note: e.isFee ? '' : (e.note || ''), qty: e.isFee ? '' : (e.unit === '절' ? `${e.yardsShipped}y` : `${e.amount}${e.unit}`), unitPrice: e.isFee ? '' : e.unitPrice.toLocaleString(), supply: rowSupply, tax: rowTax, amount: grossSale, color: 'black', isFeeRow: !!e.isFee });
 
     if (defectAmt > 0) {
       totalReturnDefect += defectAmt;
@@ -13773,7 +13784,7 @@ function buildStatementHTMLInner(customerName, startDate, endDate, entryIdFilter
         <td style="white-space:normal; word-break:keep-all; overflow-wrap:anywhere; line-height:1.2; font-size:${noteFontPx}px;${pad}">${esc(r.note || '')}</td>
         <td style="text-align:right;${pad}">${esc(r.unitPrice)}</td>
         <td style="text-align:right;${pad}">${fmt(r.supply)}</td>
-        <td style="text-align:right;${pad}">${fmt(r.tax)}</td>
+        <td style="text-align:right;${pad}">${r.nt && _vatY > 0 ? '<span style="color:#888;font-size:0.85em;">미포함</span>' : fmt(r.tax)}</td>
       </tr>`;
   }).join('');
 
@@ -13824,7 +13835,7 @@ function buildStatementHTMLInner(customerName, startDate, endDate, entryIdFilter
           <h2 style="margin:0; font-size:${sizes.titleSize}; letter-spacing:2px; color:#1a5f8a;">거 래 명 세 표</h2>
           <span style="font-size:${sizes.metaSize}; font-weight:700; border:1px solid #1a5f8a; color:#1a5f8a; padding:2px 10px; border-radius:4px;">${copyLabel}</span>
         </div>
-        <div style="color:#555; margin-bottom:${sizes.metaGap}; font-size:${sizes.metaSize};">${options.subtitle ? esc(options.subtitle) : `거래기간: ${esc(startDate)} - ${esc(endDate)}`} · 발행일: ${todayStr()}</div>
+        <div style="color:#555; margin-bottom:${sizes.metaGap}; font-size:${sizes.metaSize};">${options.subtitle ? esc(options.subtitle) : `거래기간: ${esc(startDate)} - ${esc(endDate)}`} · 발행일: ${todayStr()}${_vatY || _vatN ? ` · <b style="color:#1a5f8a;">${_vatY && _vatN ? `부가세 포함 ${_vatY}건 · 미포함 ${_vatN}건` : _vatY ? '부가세 포함' : '부가세 미포함'}</b>` : ''}</div>
         ${infoBox}
       </div>
       <div style="flex:1 1 auto; overflow:hidden; min-height:0;">
@@ -13840,7 +13851,7 @@ function buildStatementHTMLInner(customerName, startDate, endDate, entryIdFilter
           const items = [];
           items.push({ label: '공급가액 합계', value: `${totalSupply.toLocaleString()}원`, color: '#1a5f8a' });
           if (totalTax > 0) items.push({ label: '세액 합계', value: `${totalTax.toLocaleString()}원`, color: '#1a5f8a' });
-          items.push({ label: '합계금액', value: `${(totalSupply + totalTax).toLocaleString()}원`, color: '#1a5f8a' });
+          items.push({ label: `합계금액${_vatY && !_vatN ? ' (부가세 포함)' : _vatN && !_vatY ? ' (부가세 미포함)' : ''}`, value: `${(totalSupply + totalTax).toLocaleString()}원`, color: '#1a5f8a' });
           if (totalReturnDefect > 0) items.push({ label: '반품/불량 차감', value: `-${totalReturnDefect.toLocaleString()}원`, color: '#c0392b' });
           if (totalDiscount > 0) items.push({ label: '공제액', value: `${totalDiscount.toLocaleString()}원`, color: '#1a5f8a' });
           if (totalPaid > 0) items.push({ label: '입금 합계', value: `${totalPaid.toLocaleString()}원`, color: '#1a56db' });
@@ -17540,7 +17551,7 @@ function getCallList() {
   try { const { rows } = collectUnpaidData(); for (const r of rows) unpaidOld.set(r.customer, { unpaid: r.unpaid, oldest: r.saleAge }); } catch (e) { /* 미수금 계산 실패해도 목록은 */ }
   const out = [];
   for (const [c, o] of by) {
-    const ci = custInfo(c); if (ci.noCall) continue;
+    const ci = custInfo(c); if (ci.noCall || ci.closed) continue;
     const ds = [...o.days].sort(); if (ds.length < 4) continue;
     const gaps = []; for (let i = Math.max(1, ds.length - 12); i < ds.length; i++) gaps.push(Math.round((parseKDate(ds[i]) - parseKDate(ds[i - 1])) / 864e5));
     const g = Math.max(1, gaps.sort((a, b) => a - b)[Math.floor(gaps.length / 2)]);
@@ -17621,6 +17632,43 @@ async function custTelEdit(c) {
   if (!res) return; const t = String(res[0] || '').trim();
   if (t && !/^[0-9+\-\s()]{7,20}$/.test(t)) { showToast('전화번호를 확인해 주세요'); return; }
   if (await custInfoSet(c, { tel: t })) { render(); showToast(t ? '전화번호를 저장했습니다' : '전화번호를 지웠습니다'); }
+}
+// ── 폐업 · 연락 두절: 매출·잔액은 그대로 두고, 받을 돈 목록(홈 · 수금 · 연락할 거래처)에서만 빼서 「못 받은 돈」으로 따로 모음 ──
+function custClosed(c) { const x = custInfo(c).closed; return x && typeof x === 'object' ? x : null; }
+let _cc = null;
+function custCloseOpen(c) {
+  if (!can('sales') || !salesAdminUnlocked) { showToast('대표님·매니저만 할 수 있습니다'); return; }
+  const k = String(c || '').trim(); if (!k) return;
+  const u = Math.round(withFullArchiveMerged(() => getCustomerTrueUnpaidAll().get(k) || 0));
+  let lastSale = '', lastPay = '', n = 0, first = '';
+  withFullArchiveMerged(() => { for (const e of shipmentLog) { if (String(e.customer || '').trim() !== k) continue; if (e.saleAmount != null && !e.isReturn && !e.isDefect && e.item !== '이월 미수금') { n++; const d = String(e.date || ''); if (d > lastSale) lastSale = d; } for (const p of (e.payments || [])) if (p.amount > 0 && String(p.date) > lastPay) lastPay = String(p.date); } });
+  _cc = { c: k, why: '폐업', memo: '', u, lastSale, lastPay };
+  let ov = document.getElementById('custCloseModal'); if (!ov) { ov = document.createElement('div'); ov.id = 'custCloseModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); }
+  custCloseRender();
+}
+function custCloseRender() {
+  const ov = document.getElementById('custCloseModal'); if (!ov || !_cc) return; const S = _cc;
+  ov.innerHTML = `<div class="sm-box rx-box" style="max-width:440px;"><div class="rx-top"><h3>${esc(S.c)} · 폐업 처리</h3><button type="button" class="rx-close" onclick="document.getElementById('custCloseModal').remove()">✕</button></div>
+    <div class="rx-help">${S.lastSale ? `마지막 거래 ${svD(S.lastSale)}` : '거래 기록 없음'}${S.lastPay ? ` · 마지막 입금 ${svD(S.lastPay)}` : ' · 입금 기록 없음'}</div>
+    <div class="cc-big">${S.u > 0 ? `못 받은 돈 <b>${svN(S.u)}원</b>` : S.u < 0 ? `선수금 ${svN(-S.u)}원이 남아 있습니다` : '남은 미수금이 없습니다'}</div>
+    <label class="rx-l">사유</label><div class="cc-chips">${['폐업', '연락 두절', '기타'].map(w => `<button type="button" class="${S.why === w ? 'on' : ''}" onclick="_cc.why='${w}'; custCloseRender()">${w}</button>`).join('')}</div>
+    <label class="rx-l">메모</label><input class="rx-in" id="cc-memo" maxlength="80" placeholder="예: 9월 말 가게 정리, 전화 안 받음" value="${esc(S.memo)}" oninput="_cc.memo=this.value">
+    <div class="cc-info">미수 목록 · 홈 · 연락할 거래처에서 빠지고 「못 받은 돈」에 따로 모입니다.<br>매출과 잔액은 그대로 남아서, 나중에 받으면 평소처럼 입금하면 됩니다.</div>
+    <div style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="ui-btn ui-btn-sub" style="flex:1;" onclick="document.getElementById('custCloseModal').remove()">취소</button><button type="button" class="ui-btn cc-go" style="flex:1;" onclick="custCloseSave()">${esc(S.why === '기타' ? '거래 중단' : S.why)} 처리</button></div></div>`;
+}
+async function custCloseSave() {
+  const S = _cc; if (!S) return;
+  const ok = await custInfoSet(S.c, { closed: { why: S.why, memo: String(S.memo || '').trim().slice(0, 80), at: todayStr(), by: scWho(), u: S.u } });
+  if (!ok) return; document.getElementById('custCloseModal')?.remove(); _cc = null; render(); showToast(`${S.c}: ${S.why} 처리했습니다 (받을 돈 목록에서 빠짐)`);
+}
+async function custReopen(c) {
+  const x = custClosed(c); if (!x) return;
+  if (!(await uiConfirm(`${c}를 다시 거래 중으로 돌리시겠습니까?\n미수금이 받을 돈 목록에 다시 나옵니다.`, { ok: '다시 거래' }))) return;
+  if (await custInfoSet(c, { closed: null })) { render(); showToast(`${c}: 다시 거래 중으로 돌렸습니다`); }
+}
+async function custClosedGuard(c) { // 폐업 처리한 거래처에 매출·주문을 넣으려 하면 한 번 확인
+  const x = custClosed(c); if (!x) return true;
+  return await uiConfirm(`${c}는 ${svD(x.at)}에 「${x.why}」 처리한 거래처입니다.${x.memo ? `\n(${x.memo})` : ''}\n그래도 넣으시겠습니까?`, { ok: '그래도 넣기' });
 }
 async function custNoCallToggle(c) {
   const on = !custInfo(c).noCall;
@@ -17730,8 +17778,9 @@ function renderCustomerLedgerView() {
   if (!ledgerCustomer) { renderLedgerPickList(list); return; }
   const c = String(ledgerCustomer).trim();
   const back = ledgerFromList ? `<button type="button" class="sv-back" onclick="ledgerBackToList()">← 거래처 목록</button>` : `<button type="button" class="sv-back" onclick="exitCustomerLedger()">← 돌아가기</button>`;
-  const menu = [['이름 수정', `renameCustomer(${JSON.stringify(c)})`], ['전화번호', `custTelEdit(${JSON.stringify(c)})`], [custInfo(c).noCall ? '연락 목록에 다시 넣기' : '연락 목록에서 빼기', `custNoCallToggle(${JSON.stringify(c)})`]]; if (!ledgerFromList) menu.push(['거래처 목록', 'ledgerBackToList()']);
-  list.insertAdjacentHTML('beforeend', `<div class="sv-head">${back}<h2>${esc(c)}</h2>${moreBtn(menu)}</div>${custContactLine(c)}
+  const menu = [['이름 수정', `renameCustomer(${JSON.stringify(c)})`], ['전화번호', `custTelEdit(${JSON.stringify(c)})`], [custInfo(c).noCall ? '연락 목록에 다시 넣기' : '연락 목록에서 빼기', `custNoCallToggle(${JSON.stringify(c)})`], custClosed(c) ? ['다시 거래 중으로', `custReopen(${JSON.stringify(c)})`] : ['폐업·연락 두절 처리', `custCloseOpen(${JSON.stringify(c)})`]]; if (!ledgerFromList) menu.push(['거래처 목록', 'ledgerBackToList()']);
+  const _cx = custClosed(c);
+  list.insertAdjacentHTML('beforeend', `<div class="sv-head">${back}<h2>${esc(c)}</h2>${moreBtn(menu)}</div>${_cx ? `<div class="cc-bar"><span class="cc-tag">${esc(_cx.why)}</span> ${esc(svD(_cx.at || ''))} 처리${_cx.by ? ' · ' + esc(_cx.by) : ''}${_cx.memo ? ' · ' + esc(_cx.memo) : ''} · 받을 돈 목록에서 빠져 있습니다 <button type="button" class="cc-re" onclick="custReopen(${svA(c)})">다시 거래</button></div>` : ''}${custContactLine(c)}
     <input type="hidden" id="ledger-customer" value="${svH(c)}">
     <div class="sv-seg"><button type="button" class="${ledgerTab !== 'price' ? 'on' : ''}" onclick="ledgerTab='ledger'; render()">원장</button><button type="button" class="${ledgerTab === 'price' ? 'on' : ''}" onclick="ledgerTab='price'; render()">단가</button></div>`);
   if (ledgerTab === 'price') {
@@ -21592,7 +21641,8 @@ function collectUnpaidData() {
     }
     return out;
   });
-  return { rows, monthIn };
+  const closedRows = rows.filter(r => custClosed(r.customer)); // 폐업 · 연락 두절: 받을 돈 목록에서 빼고 따로
+  return { rows: rows.filter(r => !custClosed(r.customer)), closedRows, monthIn };
 }
 function renderUnpaidSummaryView() {
   ensureShipmentLogArchivedCacheLoaded(); // 백그라운드로 불러옴 - 완료되면 자동으로 다시 그려짐
@@ -21606,7 +21656,7 @@ function renderUnpaidSummaryList() {
   const topEl = document.getElementById('unpaid-top'), listEl = document.getElementById('unpaid-summary-list');
   if (!listEl) return;
   ensureShipmentLogArchivedCacheLoaded();
-  const { rows, monthIn } = collectUnpaidData();
+  const { rows, closedRows, monthIn } = collectUnpaidData();
   const total = rows.reduce((s, r) => s + r.unpaid, 0);
   const B = [0, 1, 2, 3].map(i => rows.reduce((s, r) => s + r.bk[i], 0));
   const cols = ['#9fc3d6', '#e8b98c', '#e39a8f', '#c0392b'], names = ['30일 이내', '31-60일', '61-90일', '90일 넘음'];
@@ -21622,13 +21672,15 @@ function renderUnpaidSummaryList() {
   shown.sort(collectSort === 'amt' ? (a, b) => b.unpaid - a.unpaid : (a, b) => (b.oldest || 0) - (a.oldest || 0) || b.unpaid - a.unpaid);
   const pill = r => r.oldest == null || r.oldest <= 30 ? '' : `<span class="sv-pill ${r.oldest > 90 ? 'r' : 'o'}">${r.noPay ? `입금 없이 ${r.oldest}일` : r.fresh ? `완불 뒤 출고 ${r.oldest}일` : `입금 ${r.oldest}일 전`}</span>`;
   const rowHtml = r => {
-    const menu = [['원장 보기', `showCustomerLedger(${JSON.stringify(r.customer)})`], ['선수금 받기', `prepayOpen(${JSON.stringify(r.customer)})`], ['미수금 직접 수정', `editCarryoverBalance(${JSON.stringify(r.customer)}, ${r.carryoverId != null ? r.carryoverId : 'null'})`]];
+    const menu = [['원장 보기', `showCustomerLedger(${JSON.stringify(r.customer)})`], ['선수금 받기', `prepayOpen(${JSON.stringify(r.customer)})`], ['폐업·연락 두절 처리', `custCloseOpen(${JSON.stringify(r.customer)})`], ['미수금 직접 수정', `editCarryoverBalance(${JSON.stringify(r.customer)}, ${r.carryoverId != null ? r.carryoverId : 'null'})`]];
     return `<div class="sv-row"><div class="n" onclick="showCustomerLedger(${svA(r.customer)})"><b>${esc(r.customer)}</b>${pill(r)}<small class="sv-lp">${r.lastPay ? `<span class="sv-lp-in">${svD(r.lastPay)} ${svN(r.lastPayAmt)} 입금완</span>` : '입금 기록 없음'}</small></div>
       <span class="v" style="color:var(--danger);">${svN(r.unpaid)}</span><button type="button" class="sv-btn btn-key" onclick="payCustomerUnpaid(${svA(r.customer)})">입금</button>${moreBtn(menu)}</div>`;
   };
   const memoHtml = `<div class="sv-card"><div class="sv-row" style="cursor:pointer;" onclick="collectMemoOpen=!collectMemoOpen; renderUnpaidSummaryList()"><div class="n"><b style="font-size:14px;">거래처 메모 ${depositMemos.length}건</b><small>선수금·약속 같은 메모 (거래처 원장에도 보입니다)</small></div><span style="color:var(--muted);">${collectMemoOpen ? '접기 ▴' : '펼치기 ▾'}</span></div>
     ${collectMemoOpen ? (depositMemos.length === 0 ? '<div class="sv-row"><div class="n"><small>아직 메모가 없습니다</small></div></div>' : depositMemos.slice().reverse().filter(m => svMatch(m.customer, collectSearch)).map(m => `<div class="sv-row"><div class="n" onclick="showCustomerLedger(${svA(m.customer)})"><b style="font-size:14px;">${esc(m.customer)}</b><small>${esc(m.date)} · ${esc(m.text)}</small></div>${moreBtn([['수정', `editDepositMemo(${m.id})`], ['삭제', `deleteDepositMemo(${m.id})`, 1]])}</div>`).join('')) : ''}</div>`;
-  listEl.innerHTML = (shown.length === 0 ? `<div class="empty">${rows.length === 0 ? '받을 미수금이 없습니다' : '찾는 거래처가 없습니다'}</div>` : `<div class="sv-card">${shown.map(rowHtml).join('')}</div>`) + memoHtml;
+  const cShown = (closedRows || []).filter(r => svMatch(r.customer, collectSearch)).sort((a, b) => b.unpaid - a.unpaid), cTot = (closedRows || []).reduce((t, r) => t + r.unpaid, 0);
+  const closedHtml = cShown.length ? `<div class="sv-sec cc-sec">못 받은 돈 · 폐업·연락 두절 ${closedRows.length}곳 · ${svN(cTot)}원</div><div class="sv-card">${cShown.map(r => { const x = custClosed(r.customer) || {}; return `<div class="sv-row"><div class="n" onclick="showCustomerLedger(${svA(r.customer)})"><b>${esc(r.customer)}</b><span class="cc-tag">${esc(x.why || '폐업')}</span><small class="sv-lp">${esc(svD(x.at || ''))} 처리${x.by ? ' · ' + esc(x.by) : ''}${x.memo ? ' · ' + esc(x.memo) : ''}</small></div><span class="v" style="color:var(--danger);">${svN(r.unpaid)}</span><button type="button" class="sv-btn" onclick="custReopen(${svA(r.customer)})">다시 거래</button></div>`; }).join('')}</div>` : '';
+  listEl.innerHTML = (shown.length === 0 ? `<div class="empty">${rows.length === 0 ? '받을 미수금이 없습니다' : '찾는 거래처가 없습니다'}</div>` : `<div class="sv-card">${shown.map(rowHtml).join('')}</div>`) + closedHtml + memoHtml;
 }
 
 // ===== 리포트 (요약 · 거래처 순위 · 품목별 출고 · 고정비 · 직원 급여) - 위쪽 기간(월/연)을 모든 탭이 같이 씀 =====
@@ -21716,8 +21768,8 @@ function rpSummaryCompute(P, all) {
     fixedItems = Array.from(byLabel, ([label, amount]) => ({ label, amount })); fixedNote = lastM === 12 ? '1-12월' : `1-${lastM}월`;
   } else fixedItems = getFixedCostsForMonth(P.key);
   const fixed = fixedItems.reduce((s, c) => s + c.amount, 0);
-  const unpaid = Math.round(withFullArchiveMerged(() => { let s = 0; for (const v of getCustomerTrueUnpaidAll().values()) s += v || 0; return s; }));
-  return { sale, profit, prevSale, prevProfit, cash, online, expense, income, fixed, fixedItems, fixedNote, unpaid, byMonth, top: Array.from(itemQty).sort((a, b) => b[1] - a[1]).slice(0, 5) };
+  let unpaidClosed = 0; const unpaid = Math.round(withFullArchiveMerged(() => { let s = 0; for (const [k, v] of getCustomerTrueUnpaidAll()) { if (custClosed(k)) { if (v > 0) unpaidClosed += v; continue; } s += v || 0; } return s; })); // 폐업 · 연락 두절은 따로
+  return { sale, profit, prevSale, prevProfit, cash, online, expense, income, fixed, fixedItems, fixedNote, unpaid, unpaidClosed: Math.round(unpaidClosed), byMonth, top: Array.from(itemQty).sort((a, b) => b[1] - a[1]).slice(0, 5) };
 }
 async function renderRpSummary() {
   const myToken = ++_reportRenderToken;
@@ -21753,7 +21805,7 @@ async function renderRpSummary() {
       <div class="ln tot"><span>진짜 순이익</span><b style="color:${trueNet >= 0 ? '#1a7a4a' : 'var(--danger)'};">${svN(trueNet)}</b></div>
     </div>
     ${monthsHtml}
-    <div class="sv-card rp-wf"><div class="ln"><span>지금 미수금 총액 <a onclick="showUnpaidSummary()">수금 보기</a></span><b style="color:var(--danger);">${svN(S.unpaid)}</b></div></div>
+    <div class="sv-card rp-wf"><div class="ln"><span>지금 미수금 총액 <a onclick="showUnpaidSummary()">수금 보기</a></span><b style="color:var(--danger);">${svN(S.unpaid)}</b></div>${S.unpaidClosed > 0 ? `<div class="ln" style="color:var(--muted);font-size:12.5px;"><span>못 받은 돈 (폐업·연락 두절, 위 금액에 안 들어감)</span><b>${svN(S.unpaidClosed)}</b></div>` : ''}<span style="display:none"></span></div>
     <div class="sv-card"><div class="rp-ct">가장 많이 나간 품목 <a onclick="rpGo('items')">전체 보기</a></div>${S.top.length === 0 ? '<div class="sv-row"><div class="n"><small>기록 없음</small></div></div>' : S.top.map(([it, q], i) => `<div class="sv-row"><span class="rk">${i + 1}</span><div class="n"><b style="font-size:14px;">${esc(it)}</b></div><span class="v">${svN(q)}y</span></div>`).join('')}</div>`;
 }
 function rpPrint() {
@@ -21925,7 +21977,7 @@ function renderLedgerPickRows() {
   const chip = (k, l) => `<button type="button" class="${ledgerListSort === k ? 'on' : ''}" onclick="ledgerListSort='${k}'; renderLedgerPickRows()">${l}</button>`;
   const bal = u => u > 0 ? `<span style="color:var(--danger);">미수금 ${svN(u)}원</span>` : u < 0 ? `<span style="color:#1a56db;">선수금 ${svN(-u)}원</span>` : '미수금 없음';
   host.innerHTML = `<div class="sv-chips">${chip('recent', '최근 거래 순')}${chip('unpaid', '미수금 큰 순')}${chip('name', '가나다 순')}</div>`
-    + (rows.length === 0 ? '<div class="empty">찾는 거래처가 없습니다</div>' : `<div class="sv-card">${rows.map(r => `<div class="sv-row" style="cursor:pointer;" onclick="ledgerPick(${svA(r.k)})"><div class="n"><b>${esc(r.k)}</b><small>${r.d ? `최근 거래 ${svD(r.d)}` : '거래 기록 없음'} · ${bal(r.u)}</small></div><span style="color:var(--muted);font-size:18px;">›</span></div>`).join('')}</div>`);
+    + (rows.length === 0 ? '<div class="empty">찾는 거래처가 없습니다</div>' : `<div class="sv-card">${rows.map(r => `<div class="sv-row" style="cursor:pointer;" onclick="ledgerPick(${svA(r.k)})"><div class="n"><b>${esc(r.k)}</b>${custClosed(r.k) ? `<span class="cc-tag">${esc(custClosed(r.k).why)}</span>` : ''}<small>${r.d ? `최근 거래 ${svD(r.d)}` : '거래 기록 없음'} · ${bal(r.u)}</small></div><span style="color:var(--muted);font-size:18px;">›</span></div>`).join('')}</div>`);
 }
 
 function renderSales() {
@@ -23925,6 +23977,7 @@ function updateOrderEditRemainHint(changedField) {
 function closeOrderAddModal() { document.getElementById('orderAddModal').classList.remove('open'); editingOrderId = null; }
 let _saveOrderInProgress = false;
 async function saveOrderAdd() {
+  { const c0 = (document.getElementById('o-customer') || {}).value; if (c0 && custClosed(c0) && !(await custClosedGuard(c0.trim()))) return; } // 폐업 처리한 거래처
   if (_saveOrderInProgress) { showToast('처리 중입니다, 잠시만 기다려 주세요'); return; }
   _saveOrderInProgress = true;
   try {
