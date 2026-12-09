@@ -3021,7 +3021,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-10-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -13828,7 +13828,7 @@ function buildStatementHTMLInner(customerName, startDate, endDate, entryIdFilter
         <td style="white-space:normal; word-break:keep-all; overflow-wrap:anywhere; line-height:1.2; font-size:${noteFontPx}px;${pad}">${esc(r.note || '')}</td>
         <td style="text-align:right;${pad}">${esc(r.unitPrice)}</td>
         <td style="text-align:right;${pad}">${fmt(r.supply)}</td>
-        <td style="text-align:right;${pad}">${r.nt && _vatY > 0 ? '<span style="color:#888;font-size:0.85em;">미포함</span>' : fmt(r.tax)}</td>
+        <td style="text-align:right;${pad}">${fmt(r.tax)}</td>
       </tr>`;
   }).join('');
 
@@ -18185,15 +18185,16 @@ async function buildLedgerImagePages(c, opts) {
   const cell = 'border-bottom:1px solid #eee; padding:5px 6px;';
   const thead = `<thead><tr style="background:#f3f1ea;">
     <th style="width:7%; border-bottom:1px solid #999; padding:5px 6px; text-align:left;">구분</th>
-    <th style="width:24%; border-bottom:1px solid #999; padding:5px 6px; text-align:left;">내용</th>
-    <th style="width:23%; border-bottom:1px solid #999; padding:5px 6px; text-align:left;">비고</th>
-    <th style="width:9%; border-bottom:1px solid #999; padding:5px 6px; text-align:right;">수량</th>
+    <th style="width:22%; border-bottom:1px solid #999; padding:5px 6px; text-align:left;">내용</th>
+    <th style="width:17%; border-bottom:1px solid #999; padding:5px 6px; text-align:left;">비고</th>
+    <th style="width:8%; border-bottom:1px solid #999; padding:5px 6px; text-align:right;">수량</th>
     <th style="width:9%; border-bottom:1px solid #999; padding:5px 6px; text-align:right;">단가</th>
-    <th style="width:14%; border-bottom:1px solid #999; padding:5px 6px; text-align:right;">금액</th>
-    <th style="width:14%; border-bottom:1px solid #999; padding:5px 6px; text-align:right;">잔액</th>
+    <th style="width:10%; border-bottom:1px solid #999; padding:5px 6px; text-align:right;">세액</th>
+    <th style="width:13.5%; border-bottom:1px solid #999; padding:5px 6px; text-align:right;">금액</th>
+    <th style="width:13.5%; border-bottom:1px solid #999; padding:5px 6px; text-align:right;">잔액</th>
   </tr></thead>`;
   const tableOpen = '<table style="width:100%; border-collapse:collapse; table-layout:fixed; border:1px solid #ccc;">';
-  const dateHdr = (d) => `<tr style="background:#f3f1ea;"><td class="dhdr" colspan="7" style="padding:2px 6px; font-weight:700; font-size:11px;">${esc(d)}</td></tr>`;
+  const dateHdr = (d) => `<tr style="background:#f3f1ea;"><td class="dhdr" colspan="8" style="padding:2px 6px; font-weight:700; font-size:11px;">${esc(d)}</td></tr>`;
   const trOf = (ev, idx) => {
     const isLastOfDay = idx === rows.length - 1 || rows[idx + 1].date !== ev.date;
     const color = ev.type === '입금' ? 'color:#1a56db;' : (ev.type === '불량' || ev.type === '반품' || ev.type === '공제') ? 'color:#c0392b;' : '';
@@ -18203,6 +18204,7 @@ async function buildLedgerImagePages(c, opts) {
       <td style="${cell} font-size:0.85em; color:#666;">${esc(ev.note || '')}</td>
       <td style="${cell} text-align:right; white-space:nowrap;">${esc(ev.qtyText || '')}</td>
       <td style="${cell} text-align:right; white-space:nowrap;${ev.priceMissing ? ' font-size:0.85em; color:#999;' : ''}">${esc(ledgerPriceText(ev))}</td>
+      <td style="${cell} text-align:right;">${ev.tax == null ? '' : `${ev.tax < 0 ? '-' : ''}${Math.abs(ev.tax).toLocaleString()}`}</td>
       <td style="${cell} text-align:right;">${ev.amount < 0 ? '-' : ''}${Math.abs(ev.amount).toLocaleString()}</td>
       <td style="${cell} text-align:right;${isLastOfDay ? ' background:#e8eef6;' : ''}">${ev._runningSnapshot.toLocaleString()}</td>
     </tr>`;
@@ -18281,7 +18283,7 @@ async function buildLedgerImagePages(c, opts) {
       if (rows[i].date !== ld) body += dateHdr(rows[i].date);
       body += trs[i]; ld = rows[i].date;
     });
-    const carry = isFirst ? `<tr style="background:#fafafa;"><td colspan="6" style="${cell}"><b>이월 잔액</b></td><td style="${cell} text-align:right;"><b>${c.openingBalance.toLocaleString()}</b></td></tr>` : '';
+    const carry = isFirst ? `<tr style="background:#fafafa;"><td colspan="7" style="${cell}"><b>이월 잔액</b></td><td style="${cell} text-align:right;"><b>${c.openingBalance.toLocaleString()}</b></td></tr>` : '';
     const summary = isLast ? `
       <div style="display:flex; justify-content:flex-end; margin-top:12px;">
         <table style="width:auto; font-size:13px;">
@@ -18383,7 +18385,7 @@ function buildCustomerLedgerEvents(t_c) {
     if (e.isSample) continue; // 샘플로 준 건(매출 0원)은 명세서랑 똑같이 원장에도 안 보이게 함
     if (e.isReturn || e.isDefect) {
       if (e.deductAmount != null) {
-        events.push({ id: e.id, date: e.date, type: e.isDefect ? '불량' : '반품', desc: `${e.item} ${e.color || ''}`, detail: `${rdQtyText(e)}${e.unitPrice ? ` × ${e.unitPrice.toLocaleString()}원` : ''}${e.deductTax > 0 ? ` (세액 ${e.deductTax.toLocaleString()}원 포함)` : ''}`, amount: -e.deductAmount, note: e.note || e.defectNote || '', qtyText: `${Math.abs(e.amount)}${e.unit || 'y'}`, unitPrice: e.unitPrice || null });
+        events.push({ tax: -(Number(e.deductTax) || 0), id: e.id, date: e.date, type: e.isDefect ? '불량' : '반품', desc: `${e.item} ${e.color || ''}`, detail: `${rdQtyText(e)}${e.unitPrice ? ` × ${e.unitPrice.toLocaleString()}원` : ''}${e.deductTax > 0 ? ` (세액 ${e.deductTax.toLocaleString()}원 포함)` : ''}`, amount: -e.deductAmount, note: e.note || e.defectNote || '', qtyText: `${Math.abs(e.amount)}${e.unit || 'y'}`, unitPrice: e.unitPrice || null });
       }
       continue;
     }
@@ -18395,7 +18397,7 @@ function buildCustomerLedgerEvents(t_c) {
       const detail = (isCarry || e.isFee) ? '' : `${qtyLabel}${breakdownText}${e.unitPrice ? ` × ${e.unitPrice.toLocaleString()}원` : ' (단가 미입력)'}`;
       // 원래 매출액은 절대 줄이지 않고 그대로 한 줄로 보여주고, 공제가 있으면 "공제" 라는 별도의 마이너스 줄을 따로 추가함
       // (예전엔 매출액에서 공제를 미리 뺀 값 하나만 보여줘서, 마치 원래 매출액 자체가 줄어든 것처럼 헷갈리게 보였음)
-      events.push({ id: e.id, date: e.date, type: '매출', desc: isCarry ? '이월 미수금' : (e.isFee ? `추가금${e.note ? ` - ${e.note}` : ''}` : `${e.item} ${e.color || ''}`), detail, amount: e.saleAmount, isCarry, note: isCarry || e.isFee ? '' : (e.note || ''),
+      events.push({ tax: isCarry ? null : (Number(e.taxAmount) || 0), id: e.id, date: e.date, type: '매출', desc: isCarry ? '이월 미수금' : (e.isFee ? `추가금${e.note ? ` - ${e.note}` : ''}` : `${e.item} ${e.color || ''}`), detail, amount: e.saleAmount, isCarry, note: isCarry || e.isFee ? '' : (e.note || ''),
         qtyText: (isCarry || e.isFee) ? '' : `${isJeolUnit ? (e.yardsShipped || '') : (e.yardsShipped || e.amount)}${(isJeolUnit && !e.yardsShipped) ? '' : (isJeolUnit ? 'y' : (e.unit || 'y'))}`, jeolCount: (isJeolUnit && !isCarry && !e.isFee) ? e.amount : null, unitPrice: (isCarry || e.isFee) ? null : (e.unitPrice || null), priceMissing: !(isCarry || e.isFee) && !e.unitPrice });
       if (e.discount > 0) {
         events.push({ id: e.id, date: e.discountDate || e.date, type: '공제', desc: '공제처리', detail: e.discountReason || '', amount: -e.discount, note: e.discountReason || '', discLabel: `${e.date} ${isCarry ? '이월 미수금' : (e.isFee ? '추가금' : `${e.item} ${e.color || ''}`)}` });
