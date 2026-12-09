@@ -1359,6 +1359,17 @@
   .sc-pg { display: flex; align-items: center; gap: 10px; margin: 4px 0 6px; } .sc-pb { flex: 1; height: 8px; background: #e4ded3; border-radius: 4px; overflow: hidden; } .sc-pb i { display: block; height: 8px; background: #2c7a5b; }
   .sc-pg span { font-size: 13px; font-weight: 700; color: #444; } .sc-chip { border: 1px solid #cfc8bc; background: #fff; border-radius: 14px; padding: 4px 10px; font-size: 12px; color: #555; } .sc-chip.on { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
   .sc-tip { font-size: 12.5px; color: #666; margin-bottom: 4px; } .sc-sec { font-size: 12px; font-weight: 800; color: #888; margin: 12px 2px 6px; }
+  .sc-title { font-size: 17px; font-weight: 800; margin-left: 4px; }
+  .sc-seg { display: flex; background: #e9e5dd; border-radius: 10px; padding: 3px; margin: 8px 0 4px; } .sc-seg button { flex: 1; border: none; background: none; font-size: 13px; padding: 8px 0; border-radius: 8px; font-weight: 700; color: #6b655b; }
+  .sc-seg button.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .sc-nav { margin-top: 6px; } .sc-pick { margin: 8px 0; }
+  .sc-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 6px; } .sc-kpi > div { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; }
+  .sc-kpi small { display: block; font-size: 11px; color: var(--muted); } .sc-kpi b { font-size: 16px; } .sc-kpi .r b { color: #c0392b; } .sc-kpi .g b { color: #1a7a4a; }
+  .sc-rolls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .sc-rl2 { border: 1.5px solid #e2ddd4; background: #fff; border-radius: 9px; padding: 6px 9px; font-size: 13px; font-weight: 700; min-width: 58px; color: var(--text); line-height: 1.25; }
+  .sc-rl2 small { display: block; font-size: 11px; color: #888; font-weight: 600; } .sc-rl2.cut { border-color: #d9a76a; } .sc-rl2.ok { border-color: #9fd0b2; background: #eef8f1; color: #1a7a4a; }
+  .sc-why { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 8px 0 2px; font-size: 12px; color: var(--muted); } .sc-why span { margin-right: 2px; font-weight: 700; }
+  .sc-why button { border: 1px solid #e2ddd4; background: #fff; border-radius: 14px; padding: 4px 10px; font-size: 12px; color: #555; } .sc-why button.on { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
   .sc-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px; margin-bottom: 9px; } .sc-card.done { opacity: .78; } .sc-card.done .sc-t { color: #2c7a5b; }
   .sc-t { font-size: 15px; font-weight: 800; } .sc-q { font-size: 14px; margin-top: 5px; } .sc-q b { font-size: 16px; } .sc-s { font-size: 12px; color: #999; margin-top: 3px; }
   .sc-tag { font-size: 11px; border-radius: 6px; padding: 2px 7px; font-weight: 700; vertical-align: 2px; margin-left: 2px; } .sc-tag.y { background: #fbeee6; color: #a15c1e; } .sc-tag.r { background: #fdecea; color: var(--danger); }
@@ -1785,7 +1796,7 @@
   <div class="chip-row" id="chipRow"></div>
   <div id="invTools" class="hidden" style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
     <button id="sortToggleBtn" onclick="toggleSortMode()" style="border:none;background:var(--b-info);color:var(--primary-dark);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;"></button>
-    <button id="scBtn" onclick="showStockCheck()" style="border:none;background:var(--b-warn);color:#a15c1e;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;">재고 확인</button>
+    <button id="scBtn" onclick="showStockCheck()" style="border:none;background:var(--b-warn);color:#a15c1e;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;">재고 실사</button>
     <button id="whInvBtn" class="hidden" onclick="whOpen()" style="border:none;background:var(--b-info);color:var(--primary-dark);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;">📦 창고 출고</button>
   </div>
   <div id="orderTools" class="hidden" style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center;">
@@ -3010,7 +3021,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-10-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3420,6 +3431,8 @@ let openGroups = new Set();
 let inventorySpecialView = null; // 'stockCheck'
 let stockCheckDate = null; // null이면 오늘
 let stockCheckHideDone = false;
+let stockCheckMode = 'day', stockCheckItem = ''; // 재고 실사: 오늘 출고분 · 품번별 · 오래 안 본 것
+const _scTick = new Map(); // 절마다 눌러 둔 ✓ (화면에서만 · 다 누르면 「확인」으로 저장)
 let pendingOut = null;
 let editingCostId = null;
 let editingOrderId = null;
@@ -7663,7 +7676,7 @@ window.addEventListener('pagehide', () => { if (_clQueue.length) clFlush(); });
 });
 // 어디서 한 작업인지 (변경 기록 카드 위 표시)
 [['confirmOrderReceive', () => _whqPending ? '창고 노트 출고 처리' : '이월장부 출고'], ['confirmSaleEdit', () => _whqPending ? '창고 노트 매출 처리' : pendingSaleEditId == null ? '매출 등록' : '매출 수정'], ['deleteSaleEntry', '매출 삭제'], ['cancelShipmentLogEntry', '출고 취소'],
- ['saveAdd', '입고'], ['rxSave', '반품·불량'], ['whqApplyFixOnly', '창고 실마수 고침'], ['scFixApply', '재고 화면에서 직접 고침'], ['confirmPaymentModal', '입금'], ['resetPayment', '입금 취소'], ['resetGroupPayment', '입금 취소'],
+ ['saveAdd', '입고'], ['rxSave', '반품·불량'], ['whqApplyFixOnly', '창고 실마수 고침'], ['scFixApply', '재고 실사 고침'], ['confirmPaymentModal', '입금'], ['resetPayment', '입금 취소'], ['resetGroupPayment', '입금 취소'],
  ['procSend', '가공 보내기'], ['procRecv', '가공 받기'], ['poSave', '발주'], ['saveCost', '원가'], ['undoImportBatch', '엑셀 넣기 취소'], ['importSave', '엑셀로 넣기']].forEach(([fn, lab]) => {
   const orig = window[fn]; if (typeof orig !== 'function') return;
   window[fn] = function (...args) { clActSet(typeof lab === 'function' ? lab() : lab); return orig.apply(this, args); };
@@ -9331,7 +9344,7 @@ function fmtCarry(c) { // {jeol, y} -> "3절 + 20y" / "3절" / "20y"
 }
 function renderInv() {
   document.getElementById('rateBar').classList.add('hidden');
-  const _scb = document.getElementById('scBtn'); if (_scb) _scb.textContent = '재고 확인' + scTodayProgress();
+  const _scb = document.getElementById('scBtn'); if (_scb) _scb.textContent = '재고 실사' + scTodayProgress();
   if (inventorySpecialView === 'stockCheck') {
     document.getElementById('stats').innerHTML = '';
     document.getElementById('chipRow').innerHTML = '';
@@ -10028,46 +10041,75 @@ function scKind(it, rs) {
   if (rs.some(r => r.qty <= 5)) return 'small';
   return '';
 }
+function scLastChecked() { // 품번|컬러 -> 마지막으로 확인한 때 (최근 30일 기록)
+  const m = new Map();
+  for (const [dk, day] of Object.entries(_sc || {})) for (const [k, r] of Object.entries(day || {})) { if (!r || r.s === 'ask') continue; const t = r.at || scDayTime(dk) || 0; if (t > (m.get(k) || 0)) m.set(k, t); }
+  return m;
+}
+function scModeItems(mode, date) {
+  if (mode === 'day') return getStockCheckItems(date);
+  const by = new Map();
+  for (const r of rolls) { if (r.defective || !(r.qty > 0)) continue; if (mode === 'item' && String(r.item).trim() !== String(stockCheckItem).trim()) continue; const k = `${String(r.item).trim()}|${String(r.color).trim()}`; let g = by.get(k); if (!g) by.set(k, g = { item: String(r.item).trim(), color: String(r.color).trim(), shippedQty: 0, touched: new Set(), y: 0 }); g.y += r.qty; }
+  let arr = [...by.values()];
+  if (mode === 'item') return arr.sort((a, b) => { const sa = findSwatchOrderByItemColor(a.item, a.color), sb = findSwatchOrderByItemColor(b.item, b.color); return ((sa ?? 9999) - (sb ?? 9999)) || a.color.localeCompare(b.color, 'ko'); });
+  const last = scLastChecked(), cut = Date.now() - 14 * 864e5; // 2주 넘게 안 본 컬러 · 재고 많은 것부터
+  arr = arr.filter(g => (last.get(scKey(g.item, g.color)) || 0) < cut).map(g => ({ ...g, last: last.get(scKey(g.item, g.color)) || 0 }));
+  return arr.sort((a, b) => b.y - a.y).slice(0, 30);
+}
+function scSetMode(m) { stockCheckMode = m; if (m !== 'day') stockCheckDate = null; render(); window.scrollTo(0, 0); }
+function scPickItem(v) { stockCheckItem = String(v || '').trim(); render(); }
 function renderStockCheckView() {
   const list = document.getElementById('list');
-  const date = stockCheckDate || todayStr();
+  const mode = ['day', 'item', 'old'].includes(stockCheckMode) ? stockCheckMode : 'day';
+  const date = mode === 'day' ? (stockCheckDate || todayStr()) : todayStr();
   const isToday = date === todayStr();
-  const all = getStockCheckItems(date).map(it => { const rs = scRollsOf(it); return { ...it, date, rs, kind: scKind(it, rs), rec: scRec(date, it.item, it.color) }; });
+  const all = scModeItems(mode, date).map(it => { const rs = scRollsOf(it); return { ...it, date, rs, kind: scKind(it, rs), rec: scRec(date, it.item, it.color) }; });
   const isDone = x => x.rec && x.rec.s !== 'ask';
   const first = all.filter(x => !isDone(x) && (x.kind || (x.rec && x.rec.s === 'ask'))).sort((a, b) => (b.rec ? 1 : 0) - (a.rec ? 1 : 0));
   const rest = all.filter(x => !isDone(x) && !x.kind && !(x.rec && x.rec.s === 'ask'));
   const done = all.filter(isDone).sort((a, b) => (b.rec.at || 0) - (a.rec.at || 0));
   _scItems = [...first, ...rest, ...done];
-  const nDone = done.length, pct = all.length ? Math.round(nDone / all.length * 100) : 0;
-  let h = `<div class="sc-bar"><button class="sc-back" onclick="exitStockCheck()">← 재고</button><button class="sc-ar" onclick="shiftStockCheckDate(-1)">◀</button><div class="sc-dt">${scDateLabel(date)} 출고분</div><button class="sc-ar" onclick="shiftStockCheckDate(1)"${isToday ? ' disabled' : ''}>▶</button></div>`;
-  if (!all.length) { list.innerHTML = h + `<div class="empty">출고분이 없습니다</div>`; return; }
-  h += `<div class="sc-pg"><div class="sc-pb"><i style="width:${pct}%"></i></div><span>${nDone} / ${all.length}</span><button class="sc-chip${stockCheckHideDone ? ' on' : ''}" onclick="stockCheckHideDone=!stockCheckHideDone; render()">미확인만</button></div>`;
-  h += `<div class="sc-tip">${nDone === all.length ? '전부 확인 완료' : '절 개수가 맞으면 「확인」, 다르면 「수정」'}</div>`;
+  const nDone = done.length, fixes = done.filter(x => x.rec.s === 'fix' && Math.abs(x.rec.d || 0) > 0.001), dSum = Math.round(fixes.reduce((t, x) => t + (x.rec.d || 0), 0) * 100) / 100;
+  const acc = nDone ? Math.round((nDone - fixes.length) / nDone * 100) : null;
+  const seg = `<div class="sc-seg">${[['day', '오늘 출고분'], ['item', '품번별'], ['old', '오래 안 본 것']].map(([k, l]) => `<button type="button" class="${mode === k ? 'on' : ''}" onclick="scSetMode('${k}')">${l}</button>`).join('')}</div>`;
+  let h = `<div class="sc-bar"><button class="sc-back" onclick="exitStockCheck()">← 재고</button><div class="sc-title">재고 실사</div></div>${seg}`;
+  if (mode === 'day') h += `<div class="sc-bar sc-nav"><button class="sc-ar" onclick="shiftStockCheckDate(-1)">◀</button><div class="sc-dt">${scDateLabel(date)} 출고분${all.length ? ` · ${all.length}개 컬러` : ''}</div><button class="sc-ar" onclick="shiftStockCheckDate(1)"${isToday ? ' disabled' : ''}>▶</button></div>`;
+  if (mode === 'item') { const items = [...new Set(rolls.filter(r => !r.defective && r.qty > 0).map(r => String(r.item).trim()))].sort((a, b) => a.localeCompare(b, 'ko'));
+    h += `<div class="sc-pick"><select class="rx-in" onchange="scPickItem(this.value)"><option value="">품번 고르기</option>${items.map(x => `<option ${x === stockCheckItem ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>`;
+    if (!stockCheckItem) { list.innerHTML = h + '<div class="empty">셀 품번을 골라 주세요. 그 품번의 모든 컬러 절을 하나씩 확인합니다.</div>'; return; } }
+  if (mode === 'old') h += `<div class="sc-tip">2주 넘게 확인 안 한 컬러 · 재고 많은 것부터 30개</div>`;
+  if (!all.length) { list.innerHTML = h + `<div class="empty">${mode === 'day' ? '출고분이 없습니다' : mode === 'old' ? '2주 안에 다 확인했습니다' : '재고가 없습니다'}</div>`; return; }
+  h += `<div class="sc-kpi"><div><small>확인</small><b>${nDone} / ${all.length}</b></div><div class="${fixes.length ? 'r' : ''}"><small>차이</small><b>${fixes.length ? `${fixes.length}건 ${dSum > 0 ? '+' : dSum < 0 ? '−' : ''}${scY(Math.abs(dSum))}y` : '없음'}</b></div><div class="${acc != null ? 'g' : ''}"><small>정확도</small><b>${acc == null ? '-' : acc + '%'}</b></div></div>`;
+  h += `<div class="sc-pg"><div class="sc-pb"><i style="width:${all.length ? Math.round(nDone / all.length * 100) : 0}%"></i></div><button class="sc-chip${stockCheckHideDone ? ' on' : ''}" onclick="stockCheckHideDone=!stockCheckHideDone; render()">미확인만</button></div>`;
   const idx = x => _scItems.indexOf(x);
   if (first.length) h += `<div class="sc-sec">우선 확인 (커팅 · 소진 · 자투리)</div>` + first.map(x => scCard(x, idx(x), isToday)).join('');
-  if (rest.length) h += `<div class="sc-sec">일반</div>` + rest.map(x => scCard(x, idx(x), isToday)).join('');
+  if (rest.length) h += `<div class="sc-sec">${mode === 'day' ? '일반' : '확인할 컬러'}</div>` + rest.map(x => scCard(x, idx(x), isToday)).join('');
   if (done.length && !stockCheckHideDone) h += `<div class="sc-sec">확인 완료</div>` + done.map(x => scDoneCard(x, idx(x))).join('');
   list.innerHTML = h;
+}
+function scTickKey(x) { return x.date + '|' + scKey(x.item, x.color); }
+async function scTick(i, rid) { // 절을 하나씩 눌러 ✓ · 다 누르면 그 컬러 「확인」
+  const x = _scItems[i]; if (!x) return; const k = scTickKey(x); const set = new Set(_scTick.get(k) || []);
+  if (set.has(rid)) set.delete(rid); else set.add(rid); _scTick.set(k, set);
+  if (x.rs.length && x.rs.every(r => set.has(r.id))) { _scTick.delete(k); await scOk(i); return; }
+  render();
 }
 function scCard(x, i, isToday) {
   const ask = x.rec && x.rec.s === 'ask';
   const tag = ask ? '<span class="sc-tag r">매장 확인 요청</span>' : x.kind === 'gone' ? '<span class="sc-tag r">소진</span>' : x.kind === 'cut' ? '<span class="sc-tag y">커팅</span>' : x.kind === 'small' ? '<span class="sc-tag y">자투리</span>' : '';
-  const n = x.rs.length;
-  const hot = x.rs.filter(r => x.touched.has(r.id) || r.qty <= 5).sort((a, b) => a.qty - b.qty).slice(0, 2);
-  const main = n ? `재고 <b>${n}절</b>${hot.map(r => ` · ${x.touched.has(r.id) ? '커팅' : '자투리'} <b>${scY(r.qty)}y</b>`).join('')}`
-    : '재고 <b>0절</b> · 없어야 맞습니다';
-  const moved = x.shippedQty >= 0 ? `출고 ${scY(x.shippedQty)}y` : `반품 +${scY(-x.shippedQty)}y`;
-  const oneTang = new Set(x.rs.map(r => r.tang)).size <= 1;
-  const sub = (n ? `절별 ${x.rs.slice(0, 6).map(r => oneTang ? scY(r.qty) : `탕${r.tang} ${scY(r.qty)}`).join(' · ')}y${n > 6 ? ` 외 ${n - 6}절` : ''} · ` : '') + moved;
+  const n = x.rs.length, tick = _scTick.get(scTickKey(x)) || new Set(), oneTang = new Set(x.rs.map(r => r.tang)).size <= 1;
+  const moved = x.shippedQty > 0 ? `출고 ${scY(x.shippedQty)}y` : x.shippedQty < 0 ? `반품 +${scY(-x.shippedQty)}y` : x.last ? `마지막 확인 ${new Date(x.last).getMonth() + 1}/${new Date(x.last).getDate()}` : x.last === 0 ? '최근 확인 기록 없음' : '';
+  const chips = n ? `<div class="sc-rolls">${x.rs.map(r => `<button type="button" class="sc-rl2${tick.has(r.id) ? ' ok' : ''}${x.touched.has(r.id) ? ' cut' : ''}" onclick="scTick(${i}, ${r.id})">${oneTang ? `${scY(r.qty)}y` : `탕${r.tang}<small>${scY(r.qty)}y</small>`}${tick.has(r.id) ? ' ✓' : ''}</button>`).join('')}</div><div class="sc-s">${n}절 · ${scY(x.rs.reduce((t, r) => t + r.qty, 0))}y${moved ? ' · ' + moved : ''} · 선반에 있는 절을 누르세요</div>`
+    : `<div class="sc-q">재고 <b>0절</b> · 없어야 맞습니다</div><div class="sc-s">${moved}</div>`;
   const askLine = ask ? `<div class="sc-ask">${esc(x.rec.m || '실재고 불일치')} · ${esc(x.rec.by || '')} ${scTime(x.rec.at)}</div>` : '';
   const btns = x.kind === 'gone'
-    ? `<button class="sc-ok" onclick="scOk(${i})">확인</button><button class="sc-no" onclick="scLeft(${i})">수정</button>`
-    : `<button class="sc-ok" onclick="scOk(${i})">확인</button><button class="sc-no" onclick="scOpenFix(${i})">수정</button>`;
-  return `<div class="sc-card"><div class="sc-t">${esc(x.item)} ${esc(x.color)} ${tag}</div><div class="sc-q">${main}</div><div class="sc-s">${sub}</div>${askLine}<div class="sc-btns">${btns}</div></div>`;
+    ? `<button class="sc-ok" onclick="scOk(${i})">없음 맞음</button><button class="sc-no" onclick="scLeft(${i})">남아 있음</button>`
+    : `<button class="sc-ok" onclick="scOk(${i})">전부 있음</button><button class="sc-no" onclick="scOpenFix(${i})">절마다 고치기</button>`;
+  return `<div class="sc-card"><div class="sc-t">${esc(x.item)} ${esc(x.color)} ${tag}</div>${chips}${askLine}<div class="sc-btns">${btns}</div></div>`;
 }
 function scDoneCard(x, i) {
   const r = x.rec;
-  const what = r.s === 'fix' ? `수정 ${r.d > 0 ? '+' : r.d < 0 ? '−' : ''}${scY(Math.abs(r.d || 0))}y` : '확인';
+  const what = r.s === 'fix' ? `수정 ${r.d > 0 ? '+' : r.d < 0 ? '−' : ''}${scY(Math.abs(r.d || 0))}y${r.why ? ' · ' + r.why : ''}` : '확인';
   const who = [r.by, scTime(r.at)].filter(Boolean).join(' ');
   return `<div class="sc-card done"><div class="sc-row"><div style="min-width:0;"><div class="sc-t">✓ ${esc(x.item)} ${esc(x.color)}</div><div class="sc-who">${what}${who ? ' · ' + esc(who) : ''}${x.rs.length ? ` · ${x.rs.length}절` : ''}</div>${r.t ? `<div class="sc-s">${esc(r.t)}</div>` : ''}</div><button class="sc-undo" onclick="scUndo(${i})">취소</button></div></div>`;
 }
@@ -10090,7 +10132,7 @@ function scOpenFix(i) {
   const vals = x.rs.map(r => ({ id: r.id, tang: r.tang, app: r.qty, now: r.qty, cut: x.touched.has(r.id) }))
     .sort((a, b) => (b.cut - a.cut) || (a.app - b.app)); // 오늘 자른 롤 → 짧은 롤 순 (틀리기 쉬운 것부터)
   vals.forEach((v, k) => { v.label = `${k + 1}번${multi ? ` · 탕${v.tang}` : ''}`; });
-  _scFix = { x, vals };
+  _scFix = { x, vals, why: '실마수 차이' };
   let m = document.getElementById('scModal');
   if (!m) { m = document.createElement('div'); m.className = 'modal-overlay'; m.id = 'scModal'; m.innerHTML = '<div class="modal sc-modal"><div id="sc-body"></div></div>'; document.body.appendChild(m); }
   scFixRender();
@@ -10110,9 +10152,11 @@ function scFixRender() {
   h += f.vals.map((r, k) => `<div class="sc-rl${r.now === 0 ? ' x' : ''}"><span class="sc-tg">${r.label}${r.cut ? ' <small>커팅</small>' : ''}</span><span class="sc-app">장부 ${scY(r.app)}y</span><input type="number" inputmode="decimal" step="0.1" min="0" value="${r.now}" oninput="scFixSet(${k}, this.value)"><button class="sc-none${r.now === 0 ? ' on' : ''}" onclick="scFixNone(${k})">없음</button></div>`).join('');
   h += `<button class="sc-addroll" onclick="scFixAddRoll()">+ 장부에 없는 절 추가</button>`;
   h += `<div class="sc-sum" id="sc-sum">${scFixSumText(S)}</div>`;
+  h += `<div class="sc-why"><span>차이 사유</span>${SC_WHY.map(w => `<button type="button" class="${f.why === w ? 'on' : ''}" onclick="_scFix.why='${w}'; scFixRender()">${w}</button>`).join('')}</div>`;
   h += `<div class="sc-mbtns"><button class="sc-tell" onclick="scFixAsk()">매장 확인 요청</button><button class="sc-apply" id="sc-apply" onclick="scFixApply()"${S.changed ? '' : ' disabled'}>저장</button></div>`;
   document.getElementById('sc-body').innerHTML = h;
 }
+const SC_WHY = ['실마수 차이', '분실', '불량 발견', '전산 누락', '기타'];
 function scFixSumText(S) {
   if (!S.changed) return '다른 절의 야드를 입력하거나 「없음」을 눌러 주세요';
   return `${S.appN}절 → ${S.nowN}절 · ${scY(S.appY)}y → ${scY(S.nowY)}y <b class="${S.d < 0 ? 'm' : 'p'}">(${S.d > 0 ? '+' : S.d < 0 ? '−' : ''}${scY(Math.abs(S.d))}y)</b>`;
@@ -10145,7 +10189,7 @@ async function scFixApply() {
   const ok = await persistRolls();
   if (ok === false) { rolls = before; render(); return; }
   scCloseFix();
-  await scSave(x.date, x.item, x.color, { s: 'fix', by: scWho(), at: Date.now(), d: S.d, t });
+  await scSave(x.date, x.item, x.color, { s: 'fix', by: scWho(), at: Date.now(), d: S.d, t, why: f.why || '' });
   render();
   showToast(`재고 수정 완료 (${S.d > 0 ? '+' : S.d < 0 ? '−' : ''}${scY(Math.abs(S.d))}y)`);
 }
