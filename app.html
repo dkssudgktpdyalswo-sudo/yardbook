@@ -2999,7 +2999,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-09-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-09-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7457,7 +7457,12 @@ function promoPhotoPick(key, item) { _catPhotoRows = [{ key, item }]; _catPhotoP
 // 서버 규칙: 그 가게 사람은 "추가"만 가능, 고치거나 지울 수 없음 · 보는 건 대표만
 const CL_DOC_LABEL = { rolls: '재고', costs: '원가표', orders: '이월장부', chinaOrders: '발주', chinaProductMap: '품번 연결', swatchInfo: '스왓치', shipmentLog: '매출·수금', priceBook: '단가장부', depositMemos: '선입금 메모', customerNotes: '거래처 메모', customerList: '거래처', expenses: '지출', settings: '설정', undo: '되돌리기' };
 const CL_IGNORE = new Set(['fcost', 'fcostEst', '_cost', '_profit', '_margin', 'rateSnapshot', 'deductBreakdown', 'invDeductedAmount', 'remainAfter', 'linkGroupId', 'feeRegId', 'yardsEstimated', 'isFlatTotal', 'stamp']);
-const CL_FIELD = { doneDate: '완료일', rollDeductions: '뺀 절', rollId: '절', rollTang: '탕', rollLines: '절별 출고', rollNote: '절 메모', defectReason: '불량 사유', unit: '단위', factory: '공장', due: '출고 예정', cmemo: '이월 메모', qty: '마수', price: '단가', priceCut: '컷 단가', costPerY: '원가', saleAmount: '금액', unitPrice: '단가', yardsShipped: '야드', amount: '수량', customer: '거래처', item: '품번', color: '컬러', tang: '탕', defective: '불량', status: '상태', date: '날짜', note: '비고', discount: '공제', extraAmount: '추가금', orderQty: '주문 수량', received: '받은 수량', done: '완료', supplierId: '발주처', type: '구분', weight: '중량', mix: '혼용률', form: '절·컷', manualCostPerY: '직접 원가', taxIncluded: '부가세', arrivalDate: '도착일' };
+const CL_FIELD = { order: 'F/W 번호', orderSpring: 'S/S 번호', chinaCode: '중국 품번', keepCard: '카드 유지', urgent: '급함', itemName: '품명', fee: '추가 단가', ignoreKeywordFees: '추가 단가 안 붙임', isColorFee: '컬러 추가 단가', processingFee: '가공비',
+  text: '내용', method: '결제 방법', title: '항목', isSample: '샘플', pendingFee: '추가 비용', samplePrice: '샘플 단가', deductAmount: '공제', deductSupply: '공제(공급가)', deductTax: '공제(부가세)', defectNote: '불량 메모', defectYards: '불량 야드',
+  discountDate: '공제일', discountReason: '공제 사유', extraReason: '추가금 사유', isDefect: '불량', isFee: '비용', isFullCompletion: '완료 출고', isMain: '대표 컬러', isReturn: '반품', orderId: '주문', paidAmount: '입금', payments: '입금', returnRollId: '반품 절',
+  supplyAmount: '공급가', taxAmount: '부가세', inDate: '입고일', recvY: '실제 들어온 야드', receivedOn: '입고일', found: '현물 확인', foundRef: '현물 확인', procRef: '가공 중', toItem: '가공 품번', toColor: '가공 컬러', cat: '분류', season: '시즌',
+  sample: '샘플', memo: '메모', name: '이름', phone: '전화번호', vendor: '가공처', sentDate: '보낸 날', back: '돌아온 절', rolls: '절', procName: '가공', lossPct: '로스', currency: '통화', priceUnit: '단가 단위', kind: '구분', freightPerY: '운임',
+  doneDate: '완료일', rollDeductions: '뺀 절', rollId: '절', rollTang: '탕', rollLines: '절별 출고', rollNote: '절 메모', defectReason: '불량 사유', unit: '단위', factory: '공장', due: '출고 예정', cmemo: '이월 메모', qty: '마수', price: '단가', priceCut: '컷 단가', costPerY: '원가', saleAmount: '금액', unitPrice: '단가', yardsShipped: '야드', amount: '수량', customer: '거래처', item: '품번', color: '컬러', tang: '탕', defective: '불량', status: '상태', date: '날짜', note: '비고', discount: '공제', extraAmount: '추가금', orderQty: '주문 수량', received: '받은 수량', done: '완료', supplierId: '발주처', type: '구분', weight: '중량', mix: '혼용률', form: '절·컷', manualCostPerY: '직접 원가', taxIncluded: '부가세', arrivalDate: '도착일' };
 let _clQueue = [], _clTimer = null;
 // 되돌리기용: 저장마다 바뀐 줄 전체(추가·삭제·수정 전후)를 모아 두었다가 기록 첫 줄에 압축해서 같이 남김 (lines[0].u)
 // 한꺼번에 많이 바뀌는 작업(보관함 정리·엑셀 넣기·이름 바꾸기 등)과 운임 정산은 되돌리기 없음 (lines[0].nu = 이유)
@@ -7476,6 +7481,10 @@ function clName(r) { return [r.customer, r.item, r.color].filter(x => x != null 
 function clPaid(e) { return (Array.isArray(e.payments) ? e.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0) : 0) + (Number(e.paidAmount) || 0); }
 function clSaleKind(e) { return e.isPrepay ? '선수금' : e.isReturn ? '반품' : e.isDefect ? '불량' : e.isFee ? '추가금' : e.isSample ? '샘플 출고' : (e.item === '이월 미수금' ? '이월 미수금' : '매출'); }
 function clSaleText(e) { if (e.isPrepay) return `${e.customer || ''} ${clWon(getPaidAmount(e))}${e.note ? ' · ' + e.note : ''}`; return e.isReturn || e.isDefect ? `${clName(e)}${e.yardsShipped ? ' ' + e.yardsShipped + 'y' : ''}${e.deductAmount ? ' −' + clWon(e.deductAmount) : ''}` : `${clName(e)}${e.yardsShipped && e.item !== '이월 미수금' ? ' ' + e.yardsShipped + 'y' : ''}${e.saleAmount != null ? ' ' + clWon(e.saleAmount) : ''}`; }
+function clKo(t) { // 예전에 영어 이름으로 남은 기록도 한글로 보이게 (「· order 3 → 1」 → 「· F/W 번호 3 → 1」)
+  return String(t || '').replace(/(^| · )([a-zA-Z][a-zA-Z0-9]*) (?=\S+ → )/g, (m, p, k) => `${p}${clLab(k)} `);
+}
+function clLab(k) { return CL_FIELD[k] || '기타 정보'; } // 영어 이름이 그대로 보이지 않게
 function clFmt(k, v) { if (v == null || v === '') return '없음'; if (typeof v === 'boolean') return v ? '예' : '아니요'; if (k === 'supplierId') { const s = supplierById(v); return s ? s.name : v; } if (typeof v === 'number' && (/Amount|amount|discount/.test(k) || /^(unitPrice|price|priceCut|costPerY|manualCostPerY)$/.test(k))) return clWon(v); if (typeof v === 'object') return '…'; return String(v).slice(0, 30); }
 function clKeyOf(r) { return (r && typeof r === 'object' && r.id != null) ? 'i' + r.id : 'j' + JSON.stringify(r); }
 function clStrMap(arr) { const m = new Map(); for (const r of arr) m.set(clKeyOf(r), JSON.stringify(r)); return m; }
@@ -7502,7 +7511,7 @@ function clDescribe(docId, added, removed, changed) {
         if (CL_IGNORE.has(k) || k === 'payments' || k === 'paidAmount' || k === 'supplyAmount' || k === 'taxAmount') continue;
         if (JSON.stringify(o[k]) === JSON.stringify(e[k])) continue;
         if (k === 'discountReason' || k === 'discountDate' || k === 'extraReason' || k === 'defectNote') continue;
-        bits.push(`${CL_FIELD[k] || k} ${clFmt(k, o[k])} → ${clFmt(k, e[k])}`);
+        bits.push(`${clLab(k)} ${clFmt(k, o[k])} → ${clFmt(k, e[k])}`);
       }
       if (bits.length) lines.push(`${clName(e)} · ${bits.join(' · ')}`);
     }
@@ -7523,7 +7532,7 @@ function clDescribe(docId, added, removed, changed) {
       for (const k of new Set([...Object.keys(o), ...Object.keys(r)])) {
         if (CL_IGNORE.has(k) || CL_ROLL_SILENT.has(k)) continue;
         if (JSON.stringify(o[k]) === JSON.stringify(r[k])) continue;
-        bits.push(k === 'qty' ? `마수 ${o.qty}y → ${r.qty}y` : `${CL_FIELD[k] || k} ${clFmt(k, o[k])} → ${clFmt(k, r[k])}`);
+        bits.push(k === 'qty' ? `마수 ${o.qty}y → ${r.qty}y` : `${clLab(k)} ${clFmt(k, o[k])} → ${clFmt(k, r[k])}`);
       }
       if (!bits.length) continue;
       if (bits.length === 1 && o.tang !== r.tang) { const k = `${r.item} · ${r.color}`, m = tangMv.get(k) || new Map(), mk = `탕${o.tang}→${r.tang}`; m.set(mk, (m.get(mk) || 0) + 1); tangMv.set(k, m); continue; }
@@ -7533,13 +7542,25 @@ function clDescribe(docId, added, removed, changed) {
     for (const [k, m] of tangMv) lines.push({ qtyOnly: true, t: `탕 번호 당김 · ${k} (${[...m].map(([t, n]) => `${t} ${n}절`).join(' · ')})` });
     return lines;
   }
+  if (docId === 'swatchInfo') { // 스왓치: 품번별로 묶어서 · 새 컬러가 들어가며 뒤 번호가 밀린 것은 「번호 정리」 한 줄
+    const by = (arr, f) => { const m = new Map(); for (const r of arr) { const k = String((f ? f(r) : r).item || ''); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; };
+    const cs = arr => { const c = arr.map(r => String(r.color || '').trim()).filter(Boolean); return c.length > 4 ? `${c.slice(0, 4).join(', ')} 외 ${c.length - 4}개` : c.join(', '); };
+    for (const [it, a] of by(added)) lines.push(`스왓치 추가 · ${it} · ${cs(a) || '품번'}`);
+    for (const [it, a] of by(removed)) lines.push(`스왓치 삭제 · ${it} · ${cs(a) || '품번'}`);
+    const NUM = new Set(['order', 'orderSpring']), numOnly = [], other = [];
+    for (const [o, r] of changed) { const ks = [...new Set([...Object.keys(o), ...Object.keys(r)])].filter(k => !CL_IGNORE.has(k) && k !== 'ts' && k !== 'updatedAt' && JSON.stringify(o[k]) !== JSON.stringify(r[k])); if (!ks.length) continue; (ks.every(k => NUM.has(k)) ? numOnly : other).push([o, r, ks]); }
+    for (const [it, a] of by(numOnly, x => x[1])) lines.push(a.length === 1 && !added.length ? `스왓치 번호 · ${it} · ${a[0][1].color} · ${a[0][2].map(k => `${clLab(k)} ${clFmt(k, a[0][0][k])} → ${clFmt(k, a[0][1][k])}`).join(' · ')}` : { qtyOnly: !!added.length || !!removed.length, t: `스왓치 번호 정리 · ${it} (${a.length}컬러)` });
+    for (const [o, r, ks] of other.slice(0, 20)) lines.push(`스왓치 수정 · ${r.item} · ${r.color || ''} · ${ks.slice(0, 4).map(k => `${clLab(k)} ${clFmt(k, o[k])} → ${clFmt(k, r[k])}`).join(' · ')}`);
+    if (other.length > 20) lines.push(`스왓치 외 ${other.length - 20}건`);
+    return lines;
+  }
   const label = CL_DOC_LABEL[docId] || docId;
   const verbs = { orders: ['주문 등록', '주문 삭제', '주문 수정'], chinaOrders: ['발주 등록', '발주 삭제', '발주 수정'], costs: ['원가 등록', '원가 삭제', '원가 수정'] }[docId] || [`${label} 추가`, `${label} 삭제`, `${label} 수정`];
   for (const r of added.slice(0, 20)) lines.push(`${verbs[0]} · ${typeof r === 'object' ? clName(r) : String(r).slice(0, 30)}${r && r.orderQty != null ? ` ${r.orderQty}${r.unit || ''}` : ''}${r && r.qty && docId === 'chinaOrders' ? ` ${r.qty}` : ''}`);
   for (const r of removed.slice(0, 20)) lines.push(`${verbs[1]} · ${typeof r === 'object' ? clName(r) : String(r).slice(0, 30)}`);
   for (const [o, r] of changed.slice(0, 20)) {
     const bits = [];
-    for (const k of new Set([...Object.keys(o), ...Object.keys(r)])) { if (CL_IGNORE.has(k) || k === 'ts' || k === 'updatedAt') continue; if (JSON.stringify(o[k]) === JSON.stringify(r[k])) continue; bits.push(`${CL_FIELD[k] || k} ${clFmt(k, o[k])} → ${clFmt(k, r[k])}`); }
+    for (const k of new Set([...Object.keys(o), ...Object.keys(r)])) { if (CL_IGNORE.has(k) || k === 'ts' || k === 'updatedAt') continue; if (JSON.stringify(o[k]) === JSON.stringify(r[k])) continue; bits.push(`${clLab(k)} ${clFmt(k, o[k])} → ${clFmt(k, r[k])}`); }
     if (docId === 'chinaOrders' && o.status !== r.status && r.status === 'received') { lines.push(`발주 입고 완료 · ${clName(r)}`); continue; }
     if (bits.length) lines.push(`${verbs[2]} · ${clName(r)} · ${bits.slice(0, 4).join(' · ')}`);
   }
@@ -7701,7 +7722,7 @@ function clRender() {
     const act = it.auto ? '' : (it.act || (und ? '되돌리기' : String(head.t || '').split(' · ')[0]));
     const more = rest.length > 2 && !opened;
     rows.push(`<div class="cl-item${it.auto ? ' auto' : ''}"><div class="cl-h">${it.auto ? `<span class="cl-act">자동</span><span class="cl-role">${esc(it.auto)}</span>` : `<b>${esc(nm(it))}</b> <span class="cl-role">${esc(ROLE_LABEL[it.role] || '')}</span>${act ? `<span class="cl-act ${CL_ACT_TONE(act)}">${esc(act)}</span>` : ''}`}<span class="cl-tm">${tm}</span></div>`
-      + `<div class="cl-t">${esc(head.t || '')}</div>${(more ? rest.slice(0, 2) : rest).map(l => `<div class="cl-l"><span class="cl-tag">${esc(CL_DOC_LABEL[l.d] || '')}</span>${esc(l.t)}</div>`).join('')}`
+      + `<div class="cl-t">${esc(clKo(head.t))}</div>${(more ? rest.slice(0, 2) : rest).map(l => `<div class="cl-l"><span class="cl-tag">${esc(CL_DOC_LABEL[l.d] || '')}</span>${esc(clKo(l.t))}</div>`).join('')}`
       + `${more ? `<button type="button" class="cl-more" onclick="_clView.lines='${escAttr(it.id)}'; clRender()">외 ${rest.length - 2}줄 더 보기</button>` : ''}${it.n > (it.lines || []).length ? `<div class="cl-l" style="color:var(--muted);">외 ${it.n - it.lines.length}건</div>` : ''}${clItemActs(it, undone)}</div>`);
   }
   const focus = document.activeElement && document.activeElement.id === 'cl-q';
@@ -7744,7 +7765,7 @@ function clBkHtml() {
 function clBkRestore(label) { const g = ((_clView.bk || {}).list || []).find(x => x.label === label); if (!g) return; restoreBackupMoment(label, JSON.stringify(g.ids)); }
 // ── 자세히 · 되돌리기 ──
 function clItemWhen(it) { const at = it.at && it.at.toDate ? it.at.toDate() : null; return at ? `${at.getMonth() + 1}/${at.getDate()} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` : ''; }
-function clHead(it) { const ls = (it.lines || []).filter(l => l.d !== 'undo'); const f = (it.lines || [])[0] || {}; return f.d === 'undo' ? String(f.t || '') : String(((ls.find(l => l.d === 'shipmentLog') || ls[0]) || {}).t || ''); }
+function clHead(it) { const ls = (it.lines || []).filter(l => l.d !== 'undo'); const f = (it.lines || [])[0] || {}; return clKo(f.d === 'undo' ? String(f.t || '') : String(((ls.find(l => l.d === 'shipmentLog') || ls[0]) || {}).t || '')); }
 function clItemWho(it) { return (_clView && _clView.names[it.by]) || it.name || '이름 없음'; }
 function clItemActs(it, undone) {
   const f = (it.lines || [])[0] || {};
@@ -7778,7 +7799,7 @@ function clFieldDiff(docId, b, a) { // 바뀐 칸 전부
   for (const k of new Set([...Object.keys(b || {}), ...Object.keys(a || {})])) {
     if (clSkipKey(k, docId) || (docId === 'shipmentLog' && (k === 'payments' || k === 'paidAmount'))) continue;
     if (clStable(b[k]) === clStable(a[k])) continue;
-    bits.push(`${CL_FIELD[k] || k} ${k === 'qty' || k === 'received' ? (b[k] ?? 0) + 'y' : clFmt(k, b[k])} → ${k === 'qty' || k === 'received' ? (a[k] ?? 0) + 'y' : clFmt(k, a[k])}`);
+    bits.push(`${clLab(k)} ${k === 'qty' || k === 'received' ? (b[k] ?? 0) + 'y' : clFmt(k, b[k])} → ${k === 'qty' || k === 'received' ? (a[k] ?? 0) + 'y' : clFmt(k, a[k])}`);
   }
   return bits;
 }
@@ -7831,7 +7852,7 @@ function clUndoPlan(x) {
       const cur = arr[i], nx = { ...cur }, bits = [];
       for (const k of new Set([...Object.keys(b), ...Object.keys(a)])) {
         if (clSkipKey(k, rec.d) || clStable(b[k]) === clStable(a[k])) continue;
-        const lab = CL_FIELD[k] || (k === 'payments' || k === 'paidAmount' ? '입금' : k);
+        const lab = clLab(k);
         if (rec.d === 'rolls' && k === 'qty' && !withSales && typeof a[k] === 'number' && typeof b[k] === 'number' && b[k] > a[k]) { const e = clSaleTook(a.id, r2(b[k] - a[k])); if (e) { bad.push(`재고 · ${nm(cur)}: ${clMD(e.date)} ${e.customer || ''} 출고로 빠진 ${r2(b[k] - a[k])}y입니다. 그 매출을 고치거나 지우면 재고가 돌아옵니다`); continue; } }
         if (clStable(cur[k]) === clStable(a[k])) { if (b[k] === undefined) delete nx[k]; else nx[k] = b[k]; if (k !== 'paidAmount') bits.push(k === 'payments' ? `입금 ${clWon(clPaid(cur))} → ${clWon(clPaid(nx))}` : `${lab} ${clFmt(k, a[k])} → ${clFmt(k, b[k])}`); }
         else if ((R.delta || []).includes(k) && typeof cur[k] === 'number' && typeof a[k] === 'number' && typeof b[k] === 'number') {
