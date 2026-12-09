@@ -2983,7 +2983,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-09-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-09-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7469,6 +7469,10 @@ function clCompareMaps(bm, am) { // 글자로 비교하고, 바뀐 것만 다시
   for (const [k, ov] of bm) if (!am.has(k)) removed.push(JSON.parse(ov));
   return { added, removed, changed };
 }
+function clSoldRollIds(max = 3000) { // 출고 기록(최근 것)에 나온 절 id - 재고에서 없어진 절이 출고로 나간 건지 알려고
+  const out = new Set(); for (let i = shipmentLog.length - 1, n = 0; i >= 0 && n < max; i--, n++) { const e = shipmentLog[i]; if (!e || e.isReturn || !e.deductBreakdown) continue; for (const b of e.deductBreakdown) if (b && b.rollId != null) out.add(String(b.rollId)); }
+  return out;
+}
 function clDiffRows(docId, before, after) { const d = clCompareMaps(clStrMap(before), clStrMap(after)); return clDescribe(docId, d.added, d.removed, d.changed); }
 function clDescribe(docId, added, removed, changed) {
   const lines = [];
@@ -7491,8 +7495,13 @@ function clDescribe(docId, added, removed, changed) {
   if (docId === 'rolls') { // 입고는 품번·컬러별로 묶어서
     const grp = (arr) => { const m = new Map(); for (const r of arr) { const k = `${r.item} · ${r.color}`; const g = m.get(k) || { n: 0, y: 0 }; g.n++; g.y += Number(r.qty) || 0; m.set(k, g); } return m; };
     for (const [k, g] of grp(added.filter(r => Number(r.qty) > 0))) lines.push(`입고 · ${k} ${g.n}탕 ${Math.round(g.y * 10) / 10}y`);
-    for (const [k, g] of grp(removed.filter(r => Number(r.qty) > 0))) lines.push(`재고 삭제 · ${k} ${g.n}탕 ${Math.round(g.y * 10) / 10}y`);
-    let qtyOnly = 0;
+    const gone = removed.filter(r => Number(r.qty) > 0), soldIds = gone.length ? clSoldRollIds() : new Set(), procIds = new Set();
+    if (gone.length) for (const b of procList()) for (const x of ((b && b.rolls) || [])) procIds.add(String(x.id));
+    const sold = gone.filter(r => soldIds.has(String(r.id))), toProc = gone.filter(r => !soldIds.has(String(r.id)) && procIds.has(String(r.id))), del = gone.filter(r => !soldIds.has(String(r.id)) && !procIds.has(String(r.id)));
+    for (const [k, g] of grp(sold)) lines.push({ qtyOnly: true, t: `출고로 다 나감 · ${k} ${g.n}절 ${Math.round(g.y * 10) / 10}y` }); // 매출 줄이 같이 있으면 안 보임
+    for (const [k, g] of grp(toProc)) lines.push(`가공 보냄 · ${k} ${g.n}절 ${Math.round(g.y * 10) / 10}y`);
+    for (const [k, g] of grp(del)) lines.push(`재고 삭제 · ${k} ${g.n}탕 ${Math.round(g.y * 10) / 10}y`);
+    let qtyOnly = 0; const tangMv = new Map(); // 앞 탕이 비어서 탕 번호가 당겨진 것은 품번·컬러별로 한 줄
     for (const [o, r] of changed) {
       const bits = [];
       for (const k of new Set([...Object.keys(o), ...Object.keys(r)])) {
@@ -7501,9 +7510,11 @@ function clDescribe(docId, added, removed, changed) {
         bits.push(k === 'qty' ? `마수 ${o.qty}y → ${r.qty}y` : `${CL_FIELD[k] || k} ${clFmt(k, o[k])} → ${clFmt(k, r[k])}`);
       }
       if (!bits.length) continue;
+      if (bits.length === 1 && o.tang !== r.tang) { const k = `${r.item} · ${r.color}`, m = tangMv.get(k) || new Map(), mk = `탕${o.tang}→${r.tang}`; m.set(mk, (m.get(mk) || 0) + 1); tangMv.set(k, m); continue; }
       if (bits.length === 1 && bits[0].startsWith('마수 ')) { qtyOnly++; lines.push({ qtyOnly: true, t: `재고 수정 · ${r.item} · ${r.color} 탕${r.tang} · ${bits[0]}` }); }
       else lines.push(`재고 수정 · ${r.item} · ${r.color} 탕${r.tang} · ${bits.join(' · ')}`);
     }
+    for (const [k, m] of tangMv) lines.push({ qtyOnly: true, t: `탕 번호 당김 · ${k} (${[...m].map(([t, n]) => `${t} ${n}절`).join(' · ')})` });
     return lines;
   }
   const label = CL_DOC_LABEL[docId] || docId;
@@ -7559,7 +7570,7 @@ function clQueue(docId, prevPacked, newPacked, dataArray) {
     }
     for (const l of ls) _clQueue.push(typeof l === 'string' ? { d: docId, t: l } : l.hidden ? { d: docId, t: '', hidden: true } : { d: docId, t: l.t, qtyOnly: true });
   } catch (e) { _clNoUndo = _clNoUndo || '기록을 다 못 남김'; return; } // 기록 만들기 실패해도 본 저장에는 영향 없음 (그 묶음은 되돌리기 없음)
-  if (_clQueue.length) { clearTimeout(_clTimer); _clTimer = setTimeout(clFlush, 4000); }
+  if (_clQueue.length) { clearTimeout(_clTimer); const t0 = Date.now(); const tick = () => { if (pendingWriteCount > 0 && Date.now() - t0 < 60000) { _clTimer = setTimeout(tick, 700); return; } clFlush(); }; _clTimer = setTimeout(tick, 4000); } // 저장이 아직 진행 중이면 기다렸다가 한 묶음으로 (느린 휴대폰에서 매출과 재고가 따로 기록되던 문제)
 }
 function clWarmShadows() { // 앱을 열고 한가할 때 큰 장부의 그림자를 미리 만들어 둠 (첫 저장도 빠르게)
   for (const k of ['shipmentLog', 'rolls', 'orders']) { const p = lastSnapshotJSON[k]; if (p && (!_clShadow[k] || _clShadow[k].packed !== p)) _clShadow[k] = clShadowFrom(p); }
@@ -7720,6 +7731,10 @@ const CL_UNDO_DOCS = {
   expenses: { get: () => expenses, set: v => { expenses = v; }, save: () => persistExpenses() },
 };
 const CL_UNDO_ORDER = ['shipmentLog', 'orders', 'rolls', 'costs', 'chinaOrders', 'chinaProductMap', 'swatchInfo', 'priceBook', 'depositMemos', 'customerList', 'expenses'];
+function clSaleTook(rollId, y) { // 지금 있는 매출 중 그 절에서 딱 그만큼 뺀 것 (재고만 되돌리면 안 되는 경우)
+  for (let i = shipmentLog.length - 1, n = 0; i >= 0 && n < 3000; i--, n++) { const e = shipmentLog[i]; if (!e || e.isReturn || !e.deductBreakdown) continue; if (e.deductBreakdown.some(b => b && String(b.rollId) === String(rollId) && Math.abs((Number(b.qty) || 0) - (Number(y) || 0)) < 0.01)) return e; }
+  return null;
+}
 function clUndoPlan(x) {
   const docs = {}, bad = [], pre = [];
   const r2 = n => Math.round(n * 100) / 100;
@@ -7738,6 +7753,7 @@ function clUndoPlan(x) {
       for (const k of new Set([...Object.keys(b), ...Object.keys(a)])) {
         if (clSkipKey(k, rec.d) || clStable(b[k]) === clStable(a[k])) continue;
         const lab = CL_FIELD[k] || (k === 'payments' || k === 'paidAmount' ? '입금' : k);
+        if (rec.d === 'rolls' && k === 'qty' && !withSales && typeof a[k] === 'number' && typeof b[k] === 'number' && b[k] > a[k]) { const e = clSaleTook(a.id, r2(b[k] - a[k])); if (e) { bad.push(`재고 · ${nm(cur)}: ${clMD(e.date)} ${e.customer || ''} 출고로 빠진 ${r2(b[k] - a[k])}y입니다. 그 매출을 고치거나 지우면 재고가 돌아옵니다`); continue; } }
         if (clStable(cur[k]) === clStable(a[k])) { if (b[k] === undefined) delete nx[k]; else nx[k] = b[k]; if (k !== 'paidAmount') bits.push(k === 'payments' ? `입금 ${clWon(clPaid(cur))} → ${clWon(clPaid(nx))}` : `${lab} ${clFmt(k, a[k])} → ${clFmt(k, b[k])}`); }
         else if ((R.delta || []).includes(k) && typeof cur[k] === 'number' && typeof a[k] === 'number' && typeof b[k] === 'number') {
           const v = r2(cur[k] - (a[k] - b[k]));
@@ -7756,6 +7772,7 @@ function clUndoPlan(x) {
     }
     for (const r of rec.r) {
       const k = clKeyOf(r);
+      if (rec.d === 'rolls' && !withSales && !idx.has(k)) { const e = clSaleTook(r.id, r.qty); if (e) { bad.push(`재고 · ${nm(r)}: ${clMD(e.date)} ${e.customer || ''} 출고로 나간 절입니다. 그 매출을 고치거나 지우면 재고가 돌아옵니다`); continue; } } // 매출 없이 재고만 되살리면 재고가 두 번 생김
       if (idx.has(k)) { if (clNormRow(arr[idx.get(k)], rec.d) === clNormRow(r, rec.d)) continue; bad.push(`${L} · ${nm(r)}: 같은 건이 이미 다시 있습니다`); continue; }
       arr.push(r); idx.set(k, arr.length - 1); pre.push(`다시 넣음 · ${L} · ${nm(r)}`);
     }
@@ -15440,7 +15457,7 @@ async function whqProcess(id) {
     const memo = [q.sample ? '샘플' : '', q.memo || ''].filter(Boolean).join(' · '); if (memo) document.getElementById('sale-edit-note').value = memo;
     if (q.sample) { document.getElementById('sale-edit-sample').checked = true; saleSampleToggle(); } // 창고에서 「샘플」로 보낸 건 → 매출 0원 샘플로
     const it = resolveInventoryItem(q.item), co = resolveInventoryColor(q.item, q.color); // 절 모르는 조각 → 길이가 같은 절 통째로 (못 찾은 것만 저장할 때 앞 절부터)
-    const cands = rolls.filter(r => r.item === it && r.color === co && !r.procRef && !plan.has(String(r.id))).sort((a, b) => (Number(a.tang) || 0) - (Number(b.tang) || 0)).map(r => ({ id: r.id, cap: fixA[String(r.id)] != null ? fixA[String(r.id)] : r.qty }));
+    const cands = rolls.filter(r => r.item === it && r.color === co && !r.procRef && !r.defective && Number(r.qty) > 0 && !plan.has(String(r.id))).sort((a, b) => (Number(a.tang) || 0) - (Number(b.tang) || 0)).map(r => ({ id: r.id, cap: fixA[String(r.id)] != null ? fixA[String(r.id)] : r.qty }));
     const M = whqMatchCuts(looseCuts, cands);
     _whqRollPlan = { item: q.item, color: q.color, total: tot, plan: [...plan.entries(), ...M.pick.entries()].map(([k, v]) => ({ rollId: k, v })) };
   }
