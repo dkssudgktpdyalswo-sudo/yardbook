@@ -1538,7 +1538,8 @@
   .rc-la { font-size: 14px; } .rc-lb { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .rc-lc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-variant-numeric: tabular-nums; } .rc-lc > b { font-size: 15px; margin-left: auto; order: 2; } .rc-lc .rc-pp { order: 3; width: 100%; margin: 2px 0 0; }
   body.rc-on #fabAdd:not(.pcv-fab) { display: none; }
-  .rc-seg-row { margin-bottom: 10px; }
+  .rc-seg-row { margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .rc-sp { margin-left: auto; border: 1px solid var(--border); background: #fff; color: var(--primary-dark); border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 700; }
   .rc-empty { background: #fff; border-radius: 12px; padding: 28px 16px; text-align: center; color: var(--muted); font-size: 13.5px; }
   #fi-desc { resize: vertical; min-height: 58px; line-height: 1.5; }
   .fi-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -2061,7 +2062,7 @@
 <div class="modal-overlay" id="chinaOrderModal">
   <div class="modal">
     <h3 id="china-modal-title">발주 등록</h3>
-    <div id="china-supplier-wrap" style="display:none;"><label>발주처 <a href="#" onclick="event.preventDefault(); openSupplierModal();" class="owner-ui" style="font-size:11px;font-weight:400;color:var(--primary);">관리</a></label><select id="china-supplier" onchange="onChinaSupplierChange()"></select></div>
+    <div id="china-supplier-wrap" style="display:none;"><label>발주처 <a href="#" onclick="event.preventDefault(); openSupplierModal();" style="font-size:11px;font-weight:400;color:var(--primary);">관리</a></label><select id="china-supplier" onchange="onChinaSupplierChange()"></select></div>
     <label>발주일</label>
     <input id="china-date" type="date">
     <label>도착 예정일 <span id="china-arrival-rule" style="font-weight:400; color:var(--muted); font-size:12px;">(화/토 배송 기준 자동계산 - 직접 고치셔도 됩니다)</span></label>
@@ -3021,7 +3022,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-10-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3513,7 +3514,7 @@ function openPermModal() {
     <div class="pm-desc">${pre ? esc(PERM_PRESETS[pre].desc) : '직접 고른 설정'}</div>
     <div class="pm-tbl"><div class="pm-th"><span>영역</span><span>매니저</span><span>직원</span></div>
     ${PERM_AREAS.map(a => `<div class="pm-tr"><div><b>${esc(a.name)}</b>${a.sub ? `<small>${esc(a.sub)}</small>` : ''}</div>${sw('mgr', a)}${sw('stf', a)}</div>`).join('')}</div>
-    <div class="pm-lock">🔒 항상 대표만: 직원 관리 · 권한 설정 · 기능 설정 · 변경 기록 · 가게 정보 · 직원 급여 · 가공비 · 발주처 · 운임 정산</div>
+    <div class="pm-lock">🔒 항상 대표만: 직원 관리 · 권한 설정 · 기능 설정 · 변경 기록 · 가게 정보 · 직원 급여 · 가공비 · 운임 정산 (발주처는 발주 권한이 있으면 발주 탭에서)</div>
     <div class="rx-acts"><button type="button" class="ui-btn ui-btn-main" onclick="document.getElementById('permModal').remove()">닫기</button></div></div>`;
 }
 async function permToggle(side, k, on) {
@@ -6204,10 +6205,12 @@ function colorProcessChips(item, color) { // 원가표 컬러 줄의 [기모 ✓
   return `<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px;"><span style="font-size:11px;color:var(--muted);width:100px;flex:none;">가공</span>${list.map(p => `<button type="button" onclick="event.stopPropagation(); toggleColorProcess(${I}, ${C}, '${p.id}')" style="border:1px solid ${on.has(p.id) ? 'var(--primary)' : 'var(--border)'};background:${on.has(p.id) ? '#eef5fa' : '#fff'};color:${on.has(p.id) ? 'var(--primary)' : '#777'};border-radius:12px;padding:3px 9px;font-size:11.5px;font-weight:700;">${on.has(p.id) ? '✓ ' : ''}${esc(p.name)}</button>`).join('')}${explicit ? `<button type="button" onclick="event.stopPropagation(); resetColorProcesses(${I}, ${C})" style="border:none;background:none;color:var(--muted);font-size:11px;text-decoration:underline;">이름으로 자동</button>` : `<span style="font-size:10.5px;color:var(--muted);">(컬러 이름으로 자동)</span>`}</div>`;
 }
 
-// ── 발주처 관리 창 ──
+// ── 발주처 관리 창 (발주 탭 위 「발주처」 · 발주 등록 창 「관리」 · 설정) - 발주 권한이 있으면 추가·수정, 지우기는 대표·매니저 ──
 let _spEdit = null;
+function spCanEdit() { return isOwner() || ROLE === 'manager' || can('order'); }
+function spCanDel() { return isOwner() || ROLE === 'manager'; }
 function openSupplierModal() {
-  if (!isOwner()) { showToast('발주처는 대표님만 바꿀 수 있습니다'); return; }
+  if (!spCanEdit()) { showToast('발주 권한이 있는 사람만 발주처를 바꿀 수 있습니다'); return; }
   let ov = document.getElementById('supplierModal');
   if (!ov) { ov = document.createElement('div'); ov.id = 'supplierModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); }
   _spEdit = null; spRender();
@@ -6243,7 +6246,7 @@ function spRender() {
     <div class="rx-top"><h3>발주처 관리</h3><button type="button" class="rx-close" onclick="document.getElementById('supplierModal').remove()">✕</button></div>
     <div class="rx-help">원단을 사오는 곳을 등록하면, 발주할 때 도착 예정일과 품번 이름이, 원가표에서는 통화·단위·운임이 그 발주처에 맞게 계산됩니다.</div>
     ${list.length ? list.map(s => `<div class="sm-row"><div class="nm">${esc(s.name)} <small>${s.kind === 'overseas' ? '해외' : '국내'} · ${curLabel(s.currency)}/${s.priceUnit === 'm' ? 'm' : 'y'} · ${esc(arrivalRuleText(s))}${used(s.id) ? ` · 대기 발주 ${used(s.id)}건` : ''}</small></div>
-      <button class="sm-btn gray" onclick="spOpen('${esc(s.id)}')">수정</button>${used(s.id) ? '' : `<button class="sm-btn red" onclick="spDelete('${esc(s.id)}')">삭제</button>`}</div>`).join('') : '<div class="rx-empty">등록된 발주처가 없습니다</div>'}
+      <button class="sm-btn gray" onclick="spOpen('${esc(s.id)}')">수정</button>${used(s.id) || !spCanDel() ? '' : `<button class="sm-btn red" onclick="spDelete('${esc(s.id)}')">삭제</button>`}</div>`).join('') : '<div class="rx-empty">등록된 발주처가 없습니다</div>'}
     <button type="button" class="ui-btn ui-btn-main" style="width:100%;margin-top:12px;padding:12px;" onclick="spOpen(null)">+ 발주처 추가</button>
     <div class="rx-help" style="margin-top:10px;">외화(달러·엔·유로) 환율은 원가 탭 위쪽 "환율"에서 넣습니다.</div>
   </div>`;
@@ -6281,6 +6284,7 @@ async function spSave() {
   _spEdit = null; spRender(); render(); showToast('발주처 저장 완료');
 }
 async function spDelete(id) {
+  if (!spCanDel()) { showToast('발주처 삭제는 대표·매니저만 할 수 있습니다'); return; }
   const s = getSuppliers().find(x => x.id === id); if (!s) return;
   if (costs.some(c => c.supplierId === id) && !(await uiConfirm(`"${s.name}"을(를) 쓰는 원가가 있습니다.\n삭제하면 그 원가는 예전 방식(위안 × 환율)으로 계산됩니다. 삭제하시겠습니까?`))) return;
   if (!costs.some(c => c.supplierId === id) && !(await uiConfirm(`발주처 "${s.name}"을(를) 삭제하시겠습니까?`))) return;
@@ -22462,7 +22466,7 @@ function renderChinaOrders() {
   const list = document.getElementById('list');
   list.innerHTML = '';
 
-  if (!getSuppliers().length && isOwner()) {
+  if (!getSuppliers().length && spCanEdit()) {
     const tip = document.createElement('div');
     tip.style.cssText = 'background:var(--b-info);color:var(--primary-dark);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px;line-height:1.6;';
     tip.innerHTML = '원단을 사오는 곳(발주처)을 먼저 등록하면, 발주할 때 도착 예정일이 자동으로 계산됩니다. <a href="#" onclick="event.preventDefault(); openSupplierModal();" style="font-weight:700;color:var(--primary-dark);">발주처 등록 ▸</a>';
@@ -22471,7 +22475,8 @@ function renderChinaOrders() {
   const waitCount = chinaOrders.filter(o => o.status !== 'received').length;
   const recvCount = chinaOrders.filter(o => o.status === 'received').length;
   document.getElementById('stats').innerHTML = `<span>대기중 ${waitCount}건</span><span>입고완료 ${recvCount}건</span><span>전체 ${chinaOrders.length}건</span>`;
-  if (can('cost')) { if (_rc.on) { list.insertAdjacentHTML('beforeend', '<div class="rc-wrap"></div>'); rcRender(list.lastElementChild); return; } list.insertAdjacentHTML('beforeend', `<div class="rc-seg-row">${rcSegHtml()}</div>`); } else _rc.on = false; // 매입 맞춰보기 (금액이 보여서 원가 권한만)
+  const spBtn = spCanEdit() ? `<button type="button" class="rc-sp" onclick="openSupplierModal()">발주처 ${getSuppliers().length ? getSuppliers().length + '곳' : '등록'}</button>` : ''; // 발주처 추가·수정은 발주 탭에서 바로
+  if (can('cost')) { if (_rc.on) { list.insertAdjacentHTML('beforeend', '<div class="rc-wrap"></div>'); rcRender(list.lastElementChild); return; } list.insertAdjacentHTML('beforeend', `<div class="rc-seg-row">${rcSegHtml()}${spBtn}</div>`); } else { _rc.on = false; if (spBtn) list.insertAdjacentHTML('beforeend', `<div class="rc-seg-row">${spBtn}</div>`); } // 매입 맞춰보기 (금액이 보여서 원가 권한만)
 
   const chipRow = document.createElement('div');
   chipRow.style.cssText = 'display:flex; gap:6px; margin-bottom:10px; overflow-x:auto; align-items:center;';
