@@ -1299,6 +1299,9 @@
   @media (max-width: 480px) { .ss.idle .ss-t { display: none; } }
   .cl-list { margin-top: 10px; }
   .cl-day { font-size: 12px; font-weight: 700; color: var(--primary-dark); margin: 12px 0 4px; }
+  .swb-ex-bar { display: inline-flex; gap: 4px; flex-wrap: wrap; vertical-align: middle; margin-left: 6px; }
+  .swb-ex-chip { border: 1px solid #e2d8c6; background: #faf6ef; color: #7a6a4f; border-radius: 14px; padding: 2px 9px; font-size: 11.5px; font-weight: 700; }
+  .swb-ex-chip.add { border-style: dashed; background: #fff; }
   .cl-tabs { display: inline-flex; background: #eee9e1; border-radius: 10px; padding: 3px; margin-left: auto; margin-right: 8px; }
   .cl-tabs button { border: none; background: none; font-size: 12.5px; font-weight: 700; color: #6b655b; padding: 5px 11px; border-radius: 8px; }
   .cl-tabs button.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
@@ -2999,7 +3002,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-09-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7457,7 +7460,7 @@ function promoPhotoPick(key, item) { _catPhotoRows = [{ key, item }]; _catPhotoP
 // 서버 규칙: 그 가게 사람은 "추가"만 가능, 고치거나 지울 수 없음 · 보는 건 대표만
 const CL_DOC_LABEL = { rolls: '재고', costs: '원가표', orders: '이월장부', chinaOrders: '발주', chinaProductMap: '품번 연결', swatchInfo: '스왓치', shipmentLog: '매출·수금', priceBook: '단가장부', depositMemos: '선입금 메모', customerNotes: '거래처 메모', customerList: '거래처', expenses: '지출', settings: '설정', undo: '되돌리기' };
 const CL_IGNORE = new Set(['fcost', 'fcostEst', '_cost', '_profit', '_margin', 'rateSnapshot', 'deductBreakdown', 'invDeductedAmount', 'remainAfter', 'linkGroupId', 'feeRegId', 'yardsEstimated', 'isFlatTotal', 'stamp']);
-const CL_FIELD = { order: 'F/W 번호', orderSpring: 'S/S 번호', chinaCode: '중국 품번', keepCard: '카드 유지', urgent: '급함', itemName: '품명', fee: '추가 단가', ignoreKeywordFees: '추가 단가 안 붙임', isColorFee: '컬러 추가 단가', processingFee: '가공비',
+const CL_FIELD = { ex: '추가 번호', swExtra: '추가 번호 칸', order: 'F/W 번호', orderSpring: 'S/S 번호', chinaCode: '중국 품번', keepCard: '카드 유지', urgent: '급함', itemName: '품명', fee: '추가 단가', ignoreKeywordFees: '추가 단가 안 붙임', isColorFee: '컬러 추가 단가', processingFee: '가공비',
   text: '내용', method: '결제 방법', title: '항목', isSample: '샘플', pendingFee: '추가 비용', samplePrice: '샘플 단가', deductAmount: '공제', deductSupply: '공제(공급가)', deductTax: '공제(부가세)', defectNote: '불량 메모', defectYards: '불량 야드',
   discountDate: '공제일', discountReason: '공제 사유', extraReason: '추가금 사유', isDefect: '불량', isFee: '비용', isFullCompletion: '완료 출고', isMain: '대표 컬러', isReturn: '반품', orderId: '주문', paidAmount: '입금', payments: '입금', returnRollId: '반품 절',
   supplyAmount: '공급가', taxAmount: '부가세', inDate: '입고일', recvY: '실제 들어온 야드', receivedOn: '입고일', found: '현물 확인', foundRef: '현물 확인', procRef: '가공 중', toItem: '가공 품번', toColor: '가공 컬러', cat: '분류', season: '시즌',
@@ -7550,7 +7553,8 @@ function clDescribe(docId, added, removed, changed) {
     const NUM = new Set(['order', 'orderSpring']), numOnly = [], other = [];
     for (const [o, r] of changed) { const ks = [...new Set([...Object.keys(o), ...Object.keys(r)])].filter(k => !CL_IGNORE.has(k) && k !== 'ts' && k !== 'updatedAt' && JSON.stringify(o[k]) !== JSON.stringify(r[k])); if (!ks.length) continue; (ks.every(k => NUM.has(k)) ? numOnly : other).push([o, r, ks]); }
     for (const [it, a] of by(numOnly, x => x[1])) lines.push(a.length === 1 && !added.length ? `스왓치 번호 · ${it} · ${a[0][1].color} · ${a[0][2].map(k => `${clLab(k)} ${clFmt(k, a[0][0][k])} → ${clFmt(k, a[0][1][k])}`).join(' · ')}` : { qtyOnly: !!added.length || !!removed.length, t: `스왓치 번호 정리 · ${it} (${a.length}컬러)` });
-    for (const [o, r, ks] of other.slice(0, 20)) lines.push(`스왓치 수정 · ${r.item} · ${r.color || ''} · ${ks.slice(0, 4).map(k => `${clLab(k)} ${clFmt(k, o[k])} → ${clFmt(k, r[k])}`).join(' · ')}`);
+    const exBits = (o, r) => { const cn = new Map(swExCols().map(c => [c.k, c.name])), a = o.ex || {}, b = r.ex || {}; return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => a[k] !== b[k]).map(k => `${cn.get(k) || '추가 번호'} ${a[k] || '없음'} → ${b[k] || '없음'}`); };
+    for (const [o, r, ks] of other.slice(0, 20)) lines.push(`스왓치 수정 · ${r.item} · ${r.color || ''} · ${ks.flatMap(k => k === 'ex' ? exBits(o, r) : [`${clLab(k)} ${clFmt(k, o[k])} → ${clFmt(k, r[k])}`]).slice(0, 4).join(' · ')}`);
     if (other.length > 20) lines.push(`스왓치 외 ${other.length - 20}건`);
     return lines;
   }
@@ -7568,7 +7572,7 @@ function clDescribe(docId, added, removed, changed) {
   if (more > 0) lines.push(`${label} 외 ${more}건`);
   return lines;
 }
-const CL_SETTING = { recon: '매입 맞춰보기', reconBasis: '가공소 청구 기준', ledgerNewOff: '장부 링크 신상 배너', procs: '가공 보내기', gsHidden: '시작하기 숨김', payPeople: '직원 급여', perms: '권한 설정', costMgr: '매니저 원가 보기', invDeleted: '재고 삭제 표시', catDesign: '홍보 이미지 디자인', shareLinks: '거래처 링크', shareGroups: '거래처 묶음', shareMsg: '보내기 문구', fabricInfo: '원단 정보', reqOff: '고객 페이지 요청 버튼', rate: '환율(위안)', yard: '야드환산', ship: '예상 운임', fx: '외화 환율', fxFeePct: '송금 수수료', suppliers: '발주처', processes: '가공비', processingTypes: '가공비', colorProcess: '컬러별 가공', features: '기능 설정', freightBatches: '운임 정산', bizName: '가게 정보', bizOwner: '가게 정보', bizNumber: '가게 정보', bizAddress: '가게 정보' };
+const CL_SETTING = { swExtra: '스왓치 추가 번호 칸', recon: '매입 맞춰보기', reconBasis: '가공소 청구 기준', ledgerNewOff: '장부 링크 신상 배너', procs: '가공 보내기', gsHidden: '시작하기 숨김', payPeople: '직원 급여', perms: '권한 설정', costMgr: '매니저 원가 보기', invDeleted: '재고 삭제 표시', catDesign: '홍보 이미지 디자인', shareLinks: '거래처 링크', shareGroups: '거래처 묶음', shareMsg: '보내기 문구', fabricInfo: '원단 정보', reqOff: '고객 페이지 요청 버튼', rate: '환율(위안)', yard: '야드환산', ship: '예상 운임', fx: '외화 환율', fxFeePct: '송금 수수료', suppliers: '발주처', processes: '가공비', processingTypes: '가공비', colorProcess: '컬러별 가공', features: '기능 설정', freightBatches: '운임 정산', bizName: '가게 정보', bizOwner: '가게 정보', bizNumber: '가게 정보', bizAddress: '가게 정보' };
 function clDiffSettings(b, a) {
   const keys = new Set([...Object.keys(b || {}), ...Object.keys(a || {})]); const out = new Set(); const lines = [];
   for (const k of keys) {
@@ -8759,7 +8763,7 @@ function findSwatchFor(cat, item, color) {
     chinaCode: (exact && exact.chinaCode) || (itemLevel && itemLevel.chinaCode) || null
   };
 }
-function swHasInfo(s) { return s.order != null || s.orderSpring != null || s.chinaCode != null || !!s.keepCard; } // 카드를 유지할 만한 스왓치 정보가 있는지
+function swHasInfo(s) { return s.order != null || s.orderSpring != null || s.chinaCode != null || !!s.keepCard || !!(s.ex && Object.keys(s.ex).length); } // 카드를 유지할 만한 스왓치 정보가 있는지
 function swLabel(sw) { // "3번" / "SS3·FW7번" / "SS3번"
   if (!sw) return null;
   const f = sw.order != null ? sw.order : null, sp = sw.orderSpring != null ? sw.orderSpring : null;
@@ -26463,7 +26467,7 @@ async function saveSwatchEdit() {
   if (sw.orderSpring == null) delete sw.orderSpring; // S/S 번호 없는 컬러는 필드 자체를 안 남겨서 예전 데이터와 똑같이 유지
   // 방금 수정한 이 컬러 자신이 순번도 중국품번도 다 비워졌으면 그 항목만 정리함
   // (전체 스왓치 목록에서 빈 항목을 다 지우면, 재고소진으로 자동보호 등록된 다른 컬러들까지 같이 삭제돼버리는 심각한 버그가 있었음)
-  if (sw.order == null && sw.orderSpring == null && sw.chinaCode == null && !sw.keepCard) {
+  if (!swHasInfo(sw)) { // 추가 번호(ex)만 있어도 남김
     swatchInfo = swatchInfo.filter(s => s !== sw);
   }
   await persistSwatchInfo(); closeSwatchEditModal(); render();
@@ -26471,6 +26475,26 @@ async function saveSwatchEdit() {
 }
 
 // ---------- 스왓치 일괄수정 (한 품목의 모든 컬러: 이름 / F/W 번호 / S/S 번호 / 중국품번) ----------
+// 따로 적어 두는 번호 칸 (F/W · S/S 말고): settings.swExtra = [{ k, name }] · 값은 스왓치 정보 ex[k] (정렬 · 홍보에는 안 씀)
+function swExCols() { return (settings.swExtra || []).filter(c => c && c.k && c.name).slice(0, 4); }
+function swbExChg(r) { return Object.keys(r.ex || {}).some(k => (r.ex[k] || '') !== ((r.o.ex || {})[k] || '')); }
+async function swExEdit(k) {
+  if (!swbCtx) return; const cols = swExCols(), c = k ? cols.find(x => x.k === k) : null;
+  const nm = await uiPrompt(c ? '번호 칸 이름 (비우면 이 칸을 지웁니다)' : '새 번호 칸 이름 (예: 거래처용 번호)', c ? c.name : '', { ok: '저장' });
+  if (nm == null) return; const name = String(nm).trim().slice(0, 12);
+  let next;
+  if (c && !name) {
+    const used = swatchInfo.filter(s => s.ex && s.ex[k] != null).length;
+    if (used && !(await uiConfirm(`「${c.name}」 칸을 지우면 적어 둔 번호 ${used}개도 같이 지워집니다. 지울까요?`, { ok: '지우기', danger: true }))) return;
+    next = cols.filter(x => x.k !== k);
+    if (used) { for (const s of swatchInfo) if (s.ex && s.ex[k] != null) { delete s.ex[k]; if (!Object.keys(s.ex).length) delete s.ex; } swatchInfo = swatchInfo.filter(swHasInfo); await persistSwatchInfo(); }
+  } else if (!name) return;
+  else if (cols.some(x => x.name === name && x.k !== k)) { showToast('같은 이름의 번호 칸이 있습니다'); return; }
+  else next = c ? cols.map(x => x.k === k ? { ...x, name } : x) : [...cols, { k: 'x' + Date.now().toString(36), name }];
+  const before = settings; settings = { ...settings, swExtra: next };
+  if ((await persistSettings()) === false) { settings = before; showToast('저장하지 못했습니다 (인터넷 연결을 확인해 주세요)'); return; }
+  const { cat, item } = swbCtx; openSwatchBulkModal(cat, item);
+}
 let swbCtx = null; // {cat, item, rows:[{orig, stock, fw, ss, china}]}
 function openSwatchBulkModal(cat, item) {
   const t_item = String(item).trim();
@@ -26493,12 +26517,12 @@ function openSwatchBulkModal(cat, item) {
   if (names.size === 0) { showToast('고칠 컬러가 없습니다'); return; }
   const rows = Array.from(names).map(c => {
     const sw = swatchInfo.find(x => String(x.item).trim() === t_item && x.color != null && String(x.color).trim() === c);
-    return { orig: c, stock: stock.get(c) || 0, fw: sw && sw.order != null ? String(sw.order) : '', ss: sw && sw.orderSpring != null ? String(sw.orderSpring) : '', china: sw && sw.chinaCode ? String(sw.chinaCode) : '' };
+    return { orig: c, stock: stock.get(c) || 0, fw: sw && sw.order != null ? String(sw.order) : '', ss: sw && sw.orderSpring != null ? String(sw.orderSpring) : '', china: sw && sw.chinaCode ? String(sw.chinaCode) : '', ex: Object.fromEntries(swExCols().map(c => [c.k, sw && sw.ex && sw.ex[c.k] != null ? String(sw.ex[c.k]) : ''])) };
   });
   const rank = (v) => v === '' ? Infinity : parseInt(v);
   rows.sort((a, b) => (rank(a.fw) - rank(b.fw)) || (rank(a.ss) - rank(b.ss)) || a.orig.localeCompare(b.orig, 'ko')); // F/W 번호 순서 (번호 없는 컬러는 S/S 번호, 이름 순)
   swbCtx = { cat, item, rows };
-  document.getElementById('swb-title').textContent = `${item} · 스왓치 일괄수정`;
+  document.getElementById('swb-title').innerHTML = `${esc(item)} · 스왓치 일괄수정 <span class="swb-ex-bar">${swExCols().map(c => `<button type="button" class="swb-ex-chip" onclick="swExEdit('${c.k}')">${esc(c.name)} ✎</button>`).join('')}${swExCols().length < 4 ? '<button type="button" class="swb-ex-chip add" onclick="swExEdit(null)">+ 번호 칸</button>' : ''}</span>`;
   const sty = 'width:100%;box-sizing:border-box;height:36px;padding:0 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;margin:0;';
   document.getElementById('swb-list').innerHTML = rows.map((r, i) => `
     <div class="swb-row" data-i="${i}" style="border-top:1px solid var(--border);padding:9px 0;">
@@ -26511,7 +26535,7 @@ function openSwatchBulkModal(cat, item) {
         <div style="flex:1;"><label style="display:block;font-size:10.5px;font-weight:700;color:var(--primary);margin:0 0 2px;line-height:14px;height:14px;">F/W</label><input class="swb-fw" type="number" min="0" value="${escH(r.fw)}" oninput="swbRecalc()" style="${sty}text-align:center;"></div>
         <div style="flex:1;"><label style="display:block;font-size:10.5px;font-weight:700;color:#2f8f6b;margin:0 0 2px;line-height:14px;height:14px;">S/S</label><input class="swb-ss" type="number" min="0" value="${escH(r.ss)}" oninput="swbRecalc()" style="${sty}text-align:center;"></div>
         <div style="flex:1.5;"><label style="display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin:0 0 2px;line-height:14px;height:14px;">중국품번</label><input class="swb-china" value="${escH(r.china)}" placeholder="비움" oninput="swbRecalc()" style="${sty}text-align:center;"></div>
-      </div>
+      </div>${swExCols().length ? `<div style="display:flex;gap:6px;margin-top:6px;">${swExCols().map(c => `<div style="flex:1;min-width:0;"><label style="display:block;font-size:10.5px;font-weight:700;color:#7a6a4f;margin:0 0 2px;line-height:14px;height:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${esc(c.name)}</label><input class="swb-ex" data-k="${c.k}" maxlength="20" value="${escH(r.ex[c.k] || '')}" oninput="swbRecalc()" style="${sty}"></div>`).join('')}</div>` : ''}
     </div>`).join('');
   document.getElementById('swatchBulkModal').classList.add('open');
   swbRecalc();
@@ -26523,6 +26547,7 @@ function swbRead() { // 화면 입력값을 읽고 점검함. {rows, errors, bad
   const rows = rowEls.map((el, i) => ({
     i, orig: ctx.rows[i].orig, name: el.querySelector('.swb-name').value.trim(),
     fw: el.querySelector('.swb-fw').value.trim(), ss: el.querySelector('.swb-ss').value.trim(), china: el.querySelector('.swb-china').value.trim(),
+    ex: Object.fromEntries([...el.querySelectorAll('.swb-ex')].map(x => [x.dataset.k, x.value.trim()])),
     o: ctx.rows[i]
   }));
   const errors = []; const badName = new Set(), badFw = new Set(), badSs = new Set();
@@ -26572,6 +26597,7 @@ function swbRecalc() {
   for (const r of res.rows) {
     const el = rowEls[r.i];
     const nameChg = r.name !== r.orig && r.name !== '', fwChg = r.fw !== r.o.fw, ssChg = r.ss !== r.o.ss, chChg = r.china !== r.o.china;
+    const exChg = swbExChg(r); el.querySelectorAll('.swb-ex').forEach(x => paint(x, (x.value.trim() !== (r.o.ex[x.dataset.k] || '')) ? 'chg' : ''));
     paint(el.querySelector('.swb-name'), res.badName.has(r.i) ? 'bad' : nameChg ? 'chg' : '');
     paint(el.querySelector('.swb-fw'), res.badFw.has(r.i) ? 'bad' : fwChg ? 'chg' : '');
     paint(el.querySelector('.swb-ss'), res.badSs.has(r.i) ? 'bad' : ssChg ? 'chg' : '');
@@ -26579,7 +26605,8 @@ function swbRecalc() {
     const og = el.querySelector('.swb-orig');
     if (nameChg) { og.style.display = ''; og.textContent = `← 원래 이름: ${r.orig}`; } else og.style.display = 'none';
     if (nameChg) nName++; if (fwChg || ssChg) nNum++; if (chChg) nChina++;
-    if (nameChg || fwChg || ssChg || chChg) nRows++;
+    if (exChg) nNum++;
+    if (nameChg || fwChg || ssChg || chChg || exChg) nRows++;
   }
   const sum = document.getElementById('swb-summary'), err = document.getElementById('swb-errors');
   if (nRows > 0) { sum.style.display = ''; sum.textContent = `변경 ${nRows}건 · 이름 ${nName} · 번호 ${nNum} · 품번 ${nChina}`; } else sum.style.display = 'none';
@@ -26592,7 +26619,7 @@ async function saveSwatchBulk() {
   if (_swbSaving || !swbCtx) return;
   const res = swbRead(); if (!res) return;
   if (res.errors.length > 0) { showToast('빨갛게 표시된 칸을 먼저 고쳐 주세요'); return; }
-  const changed = res.rows.filter(r => r.name !== r.orig || r.fw !== r.o.fw || r.ss !== r.o.ss || r.china !== r.o.china);
+  const changed = res.rows.filter(r => r.name !== r.orig || r.fw !== r.o.fw || r.ss !== r.o.ss || r.china !== r.o.china || swbExChg(r));
   if (changed.length === 0) { closeSwatchBulkModal(); showToast('바뀐 게 없습니다'); return; }
   _swbSaving = true;
   try {
@@ -26616,18 +26643,19 @@ async function saveSwatchBulk() {
     // 2) 번호 / 중국품번 (바뀐 컬러만 건드림)
     for (const r of changed) {
       const color = r.name;
-      const fwChg = r.fw !== r.o.fw, ssChg = r.ss !== r.o.ss, chChg = r.china !== r.o.china;
-      if (!fwChg && !ssChg && !chChg) continue;
+      const fwChg = r.fw !== r.o.fw, ssChg = r.ss !== r.o.ss, chChg = r.china !== r.o.china, exChg = swbExChg(r);
+      if (!fwChg && !ssChg && !chChg && !exChg) continue;
       let sw = swatchInfo.find(x => String(x.item).trim() === t_item && x.color != null && String(x.color).trim() === color);
       if (!sw) {
-        if (r.fw === '' && r.ss === '' && r.china === '') continue;
+        if (r.fw === '' && r.ss === '' && r.china === '' && !Object.values(r.ex || {}).some(Boolean)) continue;
         sw = { id: nextSwatchId++, cat, item, color, order: null, chinaCode: null };
         swatchInfo.push(sw);
       }
       if (fwChg) sw.order = r.fw === '' ? null : parseInt(r.fw);
       if (ssChg) { if (r.ss === '') delete sw.orderSpring; else sw.orderSpring = parseInt(r.ss); }
       if (chChg) sw.chinaCode = r.china === '' ? null : r.china;
-      if (sw.order == null && sw.orderSpring == null && sw.chinaCode == null && !sw.keepCard) swatchInfo = swatchInfo.filter(x => x !== sw);
+      if (exChg) { const ex = { ...(sw.ex || {}) }; for (const [k, v] of Object.entries(r.ex || {})) { if (v) ex[k] = v.slice(0, 20); else delete ex[k]; } if (Object.keys(ex).length) sw.ex = ex; else delete sw.ex; }
+      if (!swHasInfo(sw)) swatchInfo = swatchInfo.filter(x => x !== sw);
     }
     await persistSwatchInfo();
     closeSwatchBulkModal();
