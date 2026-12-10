@@ -721,7 +721,7 @@
   .ui-dlg-i { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--danger); color: #fff; font-size: 13px; font-weight: 800; line-height: 20px; text-align: center; margin-top: 2px; }
   .ui-dlg-b { font-size: 14px; color: #555; line-height: 1.65; margin-top: 8px; white-space: pre-line; word-break: keep-all; }
   .ui-dlg-in { width: 100%; margin-top: 12px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; font-family: inherit; }
-  .ui-dlg-a { display: flex; gap: 8px; margin-top: 18px; }
+  .ui-dlg-a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
   .ui-dlg-a .ui-btn { flex: 1; padding: 12px; font-size: 15px; }
   @keyframes uiFade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes uiPop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
@@ -3067,7 +3067,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-10-m"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-n"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3581,7 +3581,7 @@ async function setCostMgr(on, quiet) { // 예전 "매니저 원가 보기" → �
 }
 async function askCostMgrOnce() { // 매니저를 처음 둘 때 한 번 묻기 (이미 정했으면 안 물음)
   if (!isOwner() || typeof settings.costMgr === 'boolean' || (settings.perms && settings.perms.mgr)) return;
-  const yes = await uiConfirm('매니저가 쓸 영역을 정해 주세요.\n\n「기본」은 원가·리포트를 뺀 전부, 「대표와 같게」는 원가·리포트까지입니다. 직원은 재고·발주·이월장부만 씁니다.\n(⚙ 설정 > 권한 설정에서 영역별로 바꿀 수 있습니다)', { ok: '대표와 같게', cancel: '기본', danger: false });
+  const ch = await uiChoice('매니저가 쓸 영역을 정해 주세요.\n\n「기본」은 원가·리포트를 뺀 전부, 「대표와 같게」는 원가·리포트까지입니다. 직원은 재고·발주·이월장부만 씁니다.\n(⚙ 설정 > 권한 설정에서 영역별로 바꿀 수 있습니다)', '대표와 같게', '기본'); if (!ch) return; const yes = ch === 'ok';
   await permPreset(yes ? 'small' : 'basic'); const m = document.getElementById('permModal'); if (m) m.remove();
 }
 const ROLE_LABEL = { owner: '대표', manager: '매니저', staff: '직원' };
@@ -6610,7 +6610,7 @@ function frRender() {
     const fully = frGroupLocked(g, editB);
     const on = _fr.dates.has(g.date);
     const tag = fully ? `<span style="color:#1e6b3d;font-weight:700;">정산됨 ${Math.round(g.batch ? g.batch.perY : 0).toLocaleString()}원/y</span>` : (g.settled.length ? `<span style="color:#9a5b00;">일부 정산됨</span>` : '<span style="color:#9a5b00;">정산 전</span>');
-    return `<div class="rx-row ${on ? 'on' : ''}" ${fully ? 'style="opacity:.55;cursor:default;"' : `onclick="frToggle('${g.date}')"`}><span class="rx-box-ck">${on ? '✓' : ''}</span><div class="rx-txt"><b>${esc(String(g.date).slice(3))} 입고</b><small>${g.tangs ? `${g.tangs}탕` : '다 팔림'} · ${g.lengthY.toLocaleString()}y · ${tag}${g.manual.length ? ` · 탕 원가 직접 ${g.manual.length}개` : ''}${(g.procIn || []).length ? ` · 가공 ${g.procIn.length}개` : ''}</small></div></div>`;
+    return `<div class="rx-row ${on ? 'on' : ''}" ${fully ? 'style="opacity:.55;cursor:default;"' : `onclick="frToggle('${g.date}')"`}><span class="rx-box-ck">${on ? '✓' : ''}</span><div class="rx-txt"><b>${esc(String(g.date).slice(3))} 입고</b><small>${g.tangs ? `${g.tangs}절` : '다 팔림'} · ${g.lengthY.toLocaleString()}y · ${tag}${g.manual.length ? ` · 탕 원가 직접 넣은 ${g.manual.length}절` : ''}${(g.procIn || []).length ? ` · 가공 ${g.procIn.length}절` : ''}</small></div></div>`;
   }).join('');
   const r = frCalc();
   const sum = frSumHtml(r);
@@ -6631,7 +6631,7 @@ function frRender() {
     ${_fr.showExtra ? `<label class="rx-l fr-l">통관비·기타 비용 (원) <span class="fr-vat"><button type="button" class="${_fr.vatE === 'in' ? 'on' : ''}" onclick="frVat('vatE','in')">부가세 포함</button><button type="button" class="${_fr.vatE !== 'in' ? 'on' : ''}" onclick="frVat('vatE','ex')">별도·없음</button></span></label><input class="rx-in" type="number" inputmode="numeric" placeholder="예: 120000" value="${esc(_fr.extra)}" oninput="_fr.extra=this.value; frSummary()">` : `<button type="button" class="rx-link" onclick="_fr.showExtra=true; frRender()">+ 통관비·기타 비용</button>`}
     <label class="rx-l">메모 (선택)</label><input class="rx-in" placeholder="예: 11월 2차 컨테이너, B/L 번호" value="${esc(_fr.note)}" oninput="_fr.note=this.value">
     <div class="rx-sum" id="fr-sum">${sum}</div>
-    <div class="rx-acts">${editB ? `<button type="button" class="ui-btn ui-btn-sub" onclick="frUndo('${editB.id}')">정산 취소</button>` : '<button type="button" class="ui-btn ui-btn-sub" onclick="document.getElementById(\'freightModal\').remove()">닫기</button>'}<button type="button" class="ui-btn ui-btn-main" id="fr-save" onclick="${_fr.mode === 'before' ? 'frSavePending()' : 'frApply()'}" ${r && r.canApply ? '' : 'disabled'}>${editB ? '수정 적용' : (_fr.mode === 'before' ? '미리 등록' : '운임 정산 적용')}</button></div>
+    <div class="rx-acts">${editB ? `<button type="button" class="ui-btn ui-btn-sub" style="color:var(--danger);" onclick="frUndo('${editB.id}')">정산 삭제</button>` : ''}<button type="button" class="ui-btn ui-btn-sub" onclick="document.getElementById('freightModal').remove()">취소</button><button type="button" class="ui-btn ui-btn-main" id="fr-save" onclick="${_fr.mode === 'before' ? 'frSavePending()' : 'frApply()'}" ${r && r.canApply ? '' : 'disabled'}>${editB ? '수정 적용' : (_fr.mode === 'before' ? '미리 등록' : '운임 정산 적용')}</button></div>
     ${hist.length ? `<div class="rx-l" style="margin-top:16px;">최근 정산</div>${hist.map(b => `<div class="sm-row"><div class="nm">${(b.dates || []).length ? `${esc(b.dates.map(d => String(d).slice(3)).join(', '))} 입고` : `<span style="color:#9a5b00;">도착 대기</span> · ${esc(String(b.expectDate || '').slice(3))} 이후 첫 입고`} <small>${esc(String(b.at).slice(3))} ${(b.dates || []).length ? '정산' : '등록'} · ${Number(b.amount + (b.extra || 0)).toLocaleString()}원${b.supply != null && Math.round(b.supply) !== Math.round(b.amount + (b.extra || 0)) ? ` (공급가액 ${Math.round(b.supply).toLocaleString()}원)` : ''} · ${Math.round(b.lengthY).toLocaleString()}y → <b>${Math.round(b.perY).toLocaleString()}원/y</b>${b.note ? ` · ${esc(b.note)}` : ''}</small></div><button class="sm-btn gray" onclick="openFreightModal('${b.id}')">수정</button></div>`).join('')}
       <div class="rx-note" style="margin-left:0;margin-top:6px;">최근 ${hist.length}번 평균 <b>${avg.toLocaleString()}원/y</b> · 지금 예상 운임 ${Math.round(supplierEstShip(sp)).toLocaleString()}원 <a href="#" onclick="event.preventDefault(); frSetEstimate('${sp.id}', ${avg})" style="color:var(--primary);font-weight:700;">예상 운임을 ${avg.toLocaleString()}원으로</a></div>` : ''}
   </div>`;
@@ -6646,7 +6646,7 @@ function frSumHtml(r) {
     return sum;
   }
   if (r && r.groups.length) {
-    sum += `<div>고른 원단 <b>${r.rollsIn.length + r.procIn.length}탕</b>${r.goneY ? ` + 다 팔린 ${Math.round(r.goneY).toLocaleString()}y` : ''} · 길이 <b>${r.lengthY.toLocaleString()}y</b> (${Math.round(r.lengthY * (Number(settings.yard) || 0.9144)).toLocaleString()}m)</div>`;
+    sum += `<div>고른 원단 <b>${r.rollsIn.length + r.procIn.length}절</b>${r.goneY ? ` + 다 팔린 ${Math.round(r.goneY).toLocaleString()}y` : ''} · 길이 <b>${r.lengthY.toLocaleString()}y</b> (${Math.round(r.lengthY * (Number(settings.yard) || 0.9144)).toLocaleString()}m)</div>`;
     if (r.perY != null) { const diff = Math.round(r.perY - r.est); sum += `<div style="margin-top:4px;">야드당 <b class="minus" style="color:var(--primary-dark);">${Math.round(r.perY).toLocaleString()}원</b> <small>(예상 ${Math.round(r.est).toLocaleString()}원 ${diff >= 0 ? '+' : ''}${diff.toLocaleString()}원)</small></div>`; }
     if (r.perY != null && r.est > 0 && (r.perY > r.est * 2 || r.perY < r.est * 0.5)) sum += `<div class="rx-err">예상 운임과 차이가 큽니다. 고른 입고일과 길이(청구서의 미터·야드)가 맞는지 확인해 주세요</div>`;
     if (r.billLen && r.autoLen > 0) {
@@ -6655,10 +6655,10 @@ function frSumHtml(r) {
       else if (r.lengthY < r.autoLen * 0.95) sum += `<div class="rx-err">청구서 길이가 입고 기록보다 짧습니다. 입고일을 더 고른 건 아닌지 확인해 주세요</div>`;
     }
     const noIn = r.groups.reduce((n, g) => n + (g.noIn || 0), 0);
-    if (noIn && !r.billLen) sum += `<div class="rx-inv">입고 야드 기록이 없는 예전 원단 ${noIn}탕은 「남은 야드 + 출고」로 셉니다. 재고에서 바로 뺀 스와치·샘플은 빠지니, 청구서 길이를 넣어 주시면 정확합니다</div>`;
-    if (r.procIn.length) sum += `<div class="rx-inv">가공 다녀온 ${r.procIn.length}탕은 보낼 때 원가에 들어간 예상 운임만 실제 운임으로 바꿉니다 (보낸 야드 기준, 가공비·로스는 그대로)</div>`;
-    if (r.skipManual.length) sum += `<div class="rx-inv">탕 원가를 직접 넣은 ${r.skipManual.length}탕은 건너뜁니다 (이미 운임까지 넣었을 수 있어서)</div>`;
-    if (r.already.length) sum += `<div class="rx-inv">이미 다른 정산에 들어간 ${r.already.length}탕은 빠집니다</div>`;
+    if (noIn && !r.billLen) sum += `<div class="rx-inv">입고 야드 기록이 없는 예전 원단 ${noIn}절은 「남은 야드 + 출고」로 셉니다. 재고에서 바로 뺀 스와치·샘플은 빠지니, 청구서 길이를 넣어 주시면 정확합니다</div>`;
+    if (r.procIn.length) sum += `<div class="rx-inv">가공 다녀온 ${r.procIn.length}절은 보낼 때 원가에 들어간 예상 운임만 실제 운임으로 바꿉니다 (보낸 야드 기준, 가공비·로스는 그대로)</div>`;
+    if (r.skipManual.length) sum += `<div class="rx-inv">탕 원가를 직접 넣은 ${r.skipManual.length}절은 건너뜁니다 (이미 운임까지 넣었을 수 있어서)</div>`;
+    if (r.already.length) sum += `<div class="rx-inv">이미 다른 정산에 들어간 ${r.already.length}절은 빠집니다</div>`;
   } else sum = '<small>운임에 해당하는 입고일을 골라 주세요</small>';
   return sum;
 }
@@ -6698,7 +6698,7 @@ async function frApply() {
   }
   let recalc = false;
   const recalcable = hits.filter(h => h.e.manualCostPerY == null);
-  if (recalcable.length) recalc = await uiConfirm(`이 원단 중 이미 판매된 매출이 ${recalcable.length}건 있습니다.\n그 매출의 원가·순이익도 실제 운임(${Math.round(r.perY).toLocaleString()}원/y)으로 다시 계산하시겠습니까?\n\n(거래처 미수금은 바뀌지 않습니다)`, { ok: '같이 다시 계산', cancel: '앞으로 팔 것만', danger: false, noBackdrop: true });
+  if (recalcable.length) { const ch = await uiChoice(`이 원단 중 이미 판매된 매출이 ${recalcable.length}건 있습니다.\n그 매출의 원가·순이익도 실제 운임(${Math.round(r.perY).toLocaleString()}원/y)으로 다시 계산하시겠습니까?\n\n(거래처 미수금은 바뀌지 않습니다)`, '같이 다시 계산', '앞으로 팔 것만'); if (!ch) return; recalc = ch === 'ok'; } // 취소 · 뒤로가기는 정산 안 함
   // 되돌리기용 기록
   const undoRolls = r.rollsIn.map(x => [x, x.freightPerY, x.freightBatchId]);
   const undoProc = r.procIn.map(x => [x, x.costPerY, x.frAdj, x.freightBatchId]);
@@ -6733,7 +6733,7 @@ async function frApply() {
   }
   const ovEl = document.getElementById('freightModal'); if (ovEl) ovEl.remove();
   render();
-  showToast(`운임 정산 완료 · ${r.rollsIn.length + r.procIn.length ? (r.rollsIn.length + r.procIn.length) + '탕 ' : ''}야드당 ${Math.round(r.perY).toLocaleString()}원${recalc ? ` · 판매 ${recalcable.length}건 다시 계산` : ''}`);
+  showToast(`운임 정산 완료 · ${r.rollsIn.length + r.procIn.length ? (r.rollsIn.length + r.procIn.length) + '절 ' : ''}야드당 ${Math.round(r.perY).toLocaleString()}원${recalc ? ` · 판매 ${recalcable.length}건 다시 계산` : ''}`);
 }
 async function frUndo(id) {
   const b = freightBatches().find(x => x.id === id); if (!b) return;
@@ -6790,7 +6790,7 @@ async function frCommitIntake(pairs) {
   settings = { ...settings, freightBatches: freightBatches().map(b => { const a = add.get(b.id); if (!a) return b; return { ...b, dates: [...new Set([...(b.dates || []), ...a.dates])].sort(), rollIds: [...(b.rollIds || []), ...a.ids] }; }) };
   await persistSettings();
   const b0 = pairs[0][1];
-  return `운임 ${Math.round(b0.perY).toLocaleString()}원/y를 ${pairs.length}탕에 붙였습니다`;
+  return `운임 ${Math.round(b0.perY).toLocaleString()}원/y를 ${pairs.length}절에 붙였습니다`;
 }
 // ===== 쓰는 기능 (켜기/끄기) =====
 // 큰 재고 프로그램들처럼: 처음엔 기본 기능만, 필요한 가게만 고급 기능을 켬. 끄면 화면에서 숨기기만 하고 이미 넣은 값은 계산에 그대로 씀
@@ -7559,10 +7559,12 @@ function clPaid(e) { return (Array.isArray(e.payments) ? e.payments.reduce((s, p
 function clSaleKind(e) { return e.isPrepay ? '선수금' : e.isReturn ? '반품' : e.isDefect ? '불량' : e.isFee ? '추가금' : e.isSample ? '샘플 출고' : (e.item === '이월 미수금' ? '이월 미수금' : '매출'); }
 function clSaleText(e) { if (e.isPrepay) return `${e.customer || ''} ${clWon(getPaidAmount(e))}${e.note ? ' · ' + e.note : ''}`; return e.isReturn || e.isDefect ? `${clName(e)}${e.yardsShipped ? ' ' + e.yardsShipped + 'y' : ''}${e.deductAmount ? ' −' + clWon(e.deductAmount) : ''}` : `${clName(e)}${e.yardsShipped && e.item !== '이월 미수금' ? ' ' + e.yardsShipped + 'y' : ''}${e.saleAmount != null ? ' ' + clWon(e.saleAmount) : ''}`; }
 function clKo(t) { // 예전에 영어 이름으로 남은 기록도 한글로 보이게 (「· order 3 → 1」 → 「· F/W 번호 3 → 1」)
-  return String(t || '').replace(/(^| · )([a-zA-Z][a-zA-Z0-9]*) (?=\S+ → )/g, (m, p, k) => `${p}${clLab(k)} `);
+  return String(t || '').replace(/(^| · )([a-zA-Z][a-zA-Z0-9]*) (?=\S+ → )/g, (m, p, k) => `${p}${clLab(k)} `)
+    .replace(/^주문 수정 · (.+?) · 완료 아니요 → 예(?: · 완료일 [^·]+ → [^·]+)?$/, '주문 완료 · $1').replace(/^주문 수정 · (.+?) · 완료 예 → 아니요(?: · 완료일 [^·]+ → [^·]+)?$/, '주문 다시 진행 · $1') // 예전 기록도 쉬운 말로
+    .replace(/ → …/g, ' → 바뀜');
 }
 function clLab(k) { return CL_FIELD[k] || '기타 정보'; } // 영어 이름이 그대로 보이지 않게
-function clFmt(k, v) { if (v == null || v === '') return '없음'; if (typeof v === 'boolean') return v ? '예' : '아니요'; if (k === 'supplierId') { const s = supplierById(v); return s ? s.name : v; } if (typeof v === 'number' && (/Amount|amount|discount/.test(k) || /^(unitPrice|price|priceCut|costPerY|manualCostPerY)$/.test(k))) return clWon(v); if (typeof v === 'object') return '…'; return String(v).slice(0, 30); }
+function clFmt(k, v) { if (v == null || v === '') return '없음'; if (typeof v === 'boolean') return v ? '예' : '아니요'; if (k === 'supplierId') { const s = supplierById(v); return s ? s.name : v; } if (typeof v === 'number' && (/Amount|amount|discount/.test(k) || /^(unitPrice|price|priceCut|costPerY|manualCostPerY)$/.test(k))) return clWon(v); if (typeof v === 'object') { if (Array.isArray(v)) return v.length ? `${v.length}개` : '없음'; if (v.amount != null) return clWon(Number(v.amount) || 0) + (v.note ? ` (${String(v.note).slice(0, 20)})` : ''); return '바뀜'; } return String(v).slice(0, 30); }
 function clKeyOf(r) { return (r && typeof r === 'object' && r.id != null) ? 'i' + r.id : 'j' + JSON.stringify(r); }
 function clStrMap(arr) { const m = new Map(); for (const r of arr) m.set(clKeyOf(r), JSON.stringify(r)); return m; }
 function clCompareMaps(bm, am) { // 글자로 비교하고, 바뀐 것만 다시 객체로 (큰 매출장부도 빠르게)
@@ -7596,13 +7598,13 @@ function clDescribe(docId, added, removed, changed) {
   }
   if (docId === 'rolls') { // 입고는 품번·컬러별로 묶어서
     const grp = (arr) => { const m = new Map(); for (const r of arr) { const k = `${r.item} · ${r.color}`; const g = m.get(k) || { n: 0, y: 0 }; g.n++; g.y += Number(r.qty) || 0; m.set(k, g); } return m; };
-    for (const [k, g] of grp(added.filter(r => Number(r.qty) > 0))) lines.push(`입고 · ${k} ${g.n}탕 ${Math.round(g.y * 10) / 10}y`);
+    for (const [k, g] of grp(added.filter(r => Number(r.qty) > 0))) lines.push(`입고 · ${k} ${g.n}절 ${Math.round(g.y * 10) / 10}y`);
     const gone = removed.filter(r => Number(r.qty) > 0), soldIds = gone.length ? clSoldRollIds() : new Set(), procIds = new Set();
     if (gone.length) for (const b of procList()) for (const x of ((b && b.rolls) || [])) procIds.add(String(x.id));
     const sold = gone.filter(r => soldIds.has(String(r.id))), toProc = gone.filter(r => !soldIds.has(String(r.id)) && procIds.has(String(r.id))), del = gone.filter(r => !soldIds.has(String(r.id)) && !procIds.has(String(r.id)));
     for (const [k, g] of grp(sold)) lines.push({ qtyOnly: true, t: `출고로 다 나감 · ${k} ${g.n}절 ${Math.round(g.y * 10) / 10}y` }); // 매출 줄이 같이 있으면 안 보임
     for (const [k, g] of grp(toProc)) lines.push(`가공 보냄 · ${k} ${g.n}절 ${Math.round(g.y * 10) / 10}y`);
-    for (const [k, g] of grp(del)) lines.push(`재고 삭제 · ${k} ${g.n}탕 ${Math.round(g.y * 10) / 10}y`);
+    for (const [k, g] of grp(del)) lines.push(`재고 삭제 · ${k} ${g.n}절 ${Math.round(g.y * 10) / 10}y`);
     let qtyOnly = 0; const tangMv = new Map(); // 앞 탕이 비어서 탕 번호가 당겨진 것은 품번·컬러별로 한 줄
     for (const [o, r] of changed) {
       const bits = [];
@@ -7640,6 +7642,9 @@ function clDescribe(docId, added, removed, changed) {
     const bits = [];
     for (const k of new Set([...Object.keys(o), ...Object.keys(r)])) { if (CL_IGNORE.has(k) || k === 'ts' || k === 'updatedAt') continue; if (JSON.stringify(o[k]) === JSON.stringify(r[k])) continue; bits.push(`${clLab(k)} ${clFmt(k, o[k])} → ${clFmt(k, r[k])}`); }
     if (docId === 'chinaOrders' && o.status !== r.status && r.status === 'received') { lines.push(`발주 입고 완료 · ${clName(r)}`); continue; }
+    if (docId === 'orders' && !!o.done !== !!r.done) { // 완료 · 다시 진행은 한 줄로 (「완료 아니요 → 예 · 완료일 없음 → ..」 대신)
+      const rest = bits.filter(b => !/^(완료|완료일) /.test(b));
+      lines.push(`${r.done ? '주문 완료' : '주문 다시 진행'} · ${clName(r)}${rest.length ? ' · ' + rest.slice(0, 3).join(' · ') : ''}`); continue; }
     if (bits.length) lines.push(`${verbs[2]} · ${clName(r)} · ${bits.slice(0, 4).join(' · ')}`);
   }
   const more = added.length + removed.length + changed.length - Math.min(20, added.length) - Math.min(20, removed.length) - Math.min(20, changed.length);
@@ -7735,7 +7740,7 @@ window.addEventListener('pagehide', () => { if (_clQueue.length) clFlush(); });
   window[fn] = function (...args) { clActSet(typeof lab === 'function' ? lab() : lab); return orig.apply(this, args); };
 });
 // 사람이 안 했는데 저절로 바뀌는 것 → 「자동」 (기본으로 숨김)
-[['chinaAutoCleanMaybe', '오래된 발주 자동 정리'], ['autoArchiveCheck', '오래된 매출 자동 보관']].forEach(([fn, why]) => {
+[['chinaAutoCleanMaybe', '오래된 발주 자동 정리'], ['autoArchiveCheck', '오래된 매출 자동 보관'], ['autoFixStuckOrders', '다 출고된 주문 자동 완료'], ['repairOrdersFromShipmentLog', '출고 기록으로 주문 진행량 맞춤']].forEach(([fn, why]) => {
   const orig = window[fn]; if (typeof orig !== 'function') return;
   window[fn] = async function (...args) { _clAutoDepth++; _clAuto = why; try { return await orig.apply(this, args); } finally { _clAutoDepth--; } };
 });
@@ -11460,26 +11465,27 @@ function uiDialog(kind, msg, opts) {
     box.innerHTML = (title ? `<div class="ui-dlg-t">${warn ? '<span class="ui-dlg-i">!</span>' : ''}${esc(title)}</div>` : '') + (body ? `<div class="ui-dlg-b">${esc(body)}</div>` : '')
       + (kind === 'prompt' ? `<input class="ui-dlg-in" type="${opts.type === 'password' ? 'password' : 'text'}" autocomplete="${opts.type === 'password' ? 'new-password' : 'off'}">` : '')
       + (kind === 'copy' ? `<textarea class="ui-dlg-in" readonly style="min-height:90px;"></textarea>` : '')
-      + `<div class="ui-dlg-a">${kind === 'confirm' || kind === 'prompt' ? `<button type="button" class="ui-btn ui-btn-sub" data-v="0">${esc(cancelText)}</button>` : ''}<button type="button" class="ui-btn ${danger ? 'ui-btn-danger' : 'ui-btn-main'}" data-v="1">${esc(okText)}</button></div>`;
+      + `<div class="ui-dlg-a">${kind === 'confirm' || kind === 'prompt' ? `<button type="button" class="ui-btn ui-btn-sub" data-v="0">${esc(cancelText)}</button>` : ''}${opts.alt ? `<button type="button" class="ui-btn ui-btn-sub" data-v="2">${esc(opts.alt)}</button>` : ''}<button type="button" class="ui-btn ${danger ? 'ui-btn-danger' : 'ui-btn-main'}" data-v="1">${esc(okText)}</button></div>`;
     ov.appendChild(box); document.body.appendChild(ov);
     const inp = box.querySelector('.ui-dlg-in');
     if (inp) inp.value = kind === 'copy' ? String(opts.text || '') : (opts.value == null ? '' : String(opts.value));
     const done = (v) => {
       document.removeEventListener('keydown', onKey, true); ov.remove();
-      if (kind === 'confirm') resolve(!!v); else if (kind === 'prompt') resolve(v ? inp.value : null); else resolve();
+      if (kind === 'confirm' && opts.alt) resolve(v === 1 || v === true ? 'ok' : v === 2 ? 'alt' : null); else if (kind === 'confirm') resolve(!!v); else if (kind === 'prompt') resolve(v ? inp.value : null); else resolve();
     };
     const onKey = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(kind === 'alert' || kind === 'copy'); }
-      else if (e.key === 'Enter' && !(e.target && e.target.tagName === 'TEXTAREA')) { e.preventDefault(); e.stopPropagation(); const f = document.activeElement; done(f && f.dataset && f.dataset.v === '0' ? false : true); }
+      else if (e.key === 'Enter' && !(e.target && e.target.tagName === 'TEXTAREA')) { e.preventDefault(); e.stopPropagation(); const f = document.activeElement; done(f && f.dataset && f.dataset.v === '0' ? false : f && f.dataset && f.dataset.v === '2' ? 2 : true); }
     };
     document.addEventListener('keydown', onKey, true);
-    box.querySelectorAll('button[data-v]').forEach(b => b.onclick = () => done(b.dataset.v === '1'));
+    box.querySelectorAll('button[data-v]').forEach(b => b.onclick = () => done(b.dataset.v === '2' ? 2 : b.dataset.v === '1'));
     ov.addEventListener('mousedown', e => { if (e.target === ov && !opts.noBackdrop) done(kind === 'alert' || kind === 'copy'); });
     setTimeout(() => { if (inp) { inp.focus(); inp.select(); } else (box.querySelector(danger ? 'button[data-v="0"]' : 'button[data-v="1"]') || box.querySelector('button')).focus(); }, 20);
   });
   const p = _uiDlgQ.then(job, job); _uiDlgQ = p.catch(() => {}); return p;
 }
 function uiConfirm(msg, opts) { return uiDialog('confirm', msg, opts); }
+async function uiChoice(msg, ok, alt, opts) { const r = await uiConfirm(msg, Object.assign({ ok, alt, cancel: '취소', danger: false, noBackdrop: true }, opts || {})); return r === true ? 'ok' : r === false ? 'alt' : r; } // 둘 중 하나 고르기: 'ok' · 'alt' · 취소(뒤로 · Esc)는 null → 아무것도 안 함
 function uiAlert(msg, opts) { return uiDialog('alert', msg, opts); }
 function uiPrompt(msg, value, opts) { return uiDialog('prompt', msg, Object.assign({ value }, opts || {})); }
 function uiCopyBox(text, title) { const p = uiDialog('copy', title || '아래 내용을 복사해 주세요', { text, title: title || '아래 내용을 복사해 주세요' }); setTimeout(() => { const t = document.querySelector('.ui-dlg textarea'); if (t) { t.focus(); t.select(); } }, 60); return p; }
@@ -19281,7 +19287,7 @@ async function restoreBackupSingleDoc(label, docIdsJson, key, swatchIdsJson) {
   const keyLabel = keyLabels[key] || key;
   if (!(await uiConfirm(`"${label}" 시점의 "${keyLabel}"만 복구하겠습니다.\n다른 항목(재고, 매출 등)은 전혀 안 건드립니다.\n\n⚠️ 지금 있는 "${keyLabel}"의 최신 내용은 덮어써집니다. 계속하시겠습니까?`))) return;
   // 재고와 스왓치 순번은 짝이라, 재고만 옛날 것으로 되돌리면 그 사이에 바뀐 순번(컬러 삭제로 당겨진 번호 등)이 안 맞아서 순번이 사라져 보일 수 있음 - 같은 시점의 순번도 같이 되돌릴지 물어봄
-  const alsoSwatch = !!swatchDocIds && (await uiConfirm(`같은 시점("${label}")의 "스왓치정보"(스왓치 순번·중국품번)도 같이 복구하시겠습니까?\n\n같이 복구: 재고와 순번이 같은 시점으로 맞춰집니다\n재고만 복구: 순번은 지금 것을 그대로 둡니다`, { ok: '같이 복구', cancel: '재고만 복구', danger: false, noBackdrop: true }));
+  let alsoSwatch = false; if (swatchDocIds) { const ch = await uiChoice(`같은 시점("${label}")의 "스왓치정보"(스왓치 순번·중국품번)도 같이 복구하시겠습니까?\n\n같이 복구: 재고와 순번이 같은 시점으로 맞춰집니다\n재고만 복구: 순번은 지금 것을 그대로 둡니다`, '같이 복구', '재고만 복구'); if (!ch) return; alsoSwatch = ch === 'ok'; }
   try {
     const joined = await fetchAndJoinBackupChunks(docIds);
     if (joined == null) { showToast('이 백업을 찾을 수 없습니다'); return; }
@@ -22074,7 +22080,7 @@ async function fcPayLinkOn(mk) {
   if (!isOwner()) return;
   const raw = fcRaw(mk), dup = raw.filter(c => /급여|월급|인건비|직원|알바|상여|보너스/.test(String(c.label)));
   let drop = false;
-  if (dup.length) drop = await uiConfirm(`고정비에 직접 적어 둔 ${dup.map(c => `「${c.label} ${Number(c.amount).toLocaleString()}원」`).join(', ')}이(가) 있습니다.\n자동 「직원 급여」와 두 번 빠지지 않게 ${monthKeyLabel(mk)}부터 이 줄을 지우시겠습니까?\n(지난달 고정비는 그대로입니다)`, { ok: '지우고 켜기', cancel: '그대로 두고 켜기' });
+  if (dup.length) { const ch = await uiChoice(`고정비에 직접 적어 둔 ${dup.map(c => `「${c.label} ${Number(c.amount).toLocaleString()}원」`).join(', ')}이(가) 있습니다.\n자동 「직원 급여」와 두 번 빠지지 않게 ${monthKeyLabel(mk)}부터 이 줄을 지우시겠습니까?\n(지난달 고정비는 그대로입니다)`, '지우고 켜기', '그대로 두고 켜기'); if (!ch) return; drop = ch === 'ok'; }
   const before = settings;
   const by = { ...(settings.fixedCostsByMonth || {}) };
   if (drop) by[mk] = raw.filter(c => !dup.includes(c));
@@ -26138,9 +26144,9 @@ async function deleteOrder(id) {
     linkedFeeEntry = shipmentLog.find(e => e.linkGroupId === target.linkGroupId && e.isFee);
     if (otherOrdersWithSameLink.length === 0) {
       if (linkedFeeEntry) {
-        deleteLinkedFee = (await uiConfirm(`이 주문이랑 같이 등록했던 추가금(${(linkedFeeEntry.saleAmount || 0).toLocaleString()}원${linkedFeeEntry.note ? ` - ${linkedFeeEntry.note}` : ''})도 같이 삭제하시겠습니까?`, { ok: '추가금도 삭제', cancel: '추가금은 남기기', noBackdrop: true }));
+        { const ch = await uiChoice(`이 주문이랑 같이 등록했던 추가금(${(linkedFeeEntry.saleAmount || 0).toLocaleString()}원${linkedFeeEntry.note ? ` - ${linkedFeeEntry.note}` : ''})도 같이 삭제하시겠습니까?`, '추가금도 삭제', '추가금은 남기기'); if (!ch) return; deleteLinkedFee = ch === 'ok'; } // 취소 · 뒤로가기는 주문도 안 지움
       } else if (target.pendingFee && !target.isSample) {
-        keepPendingFeeAsStandalone = (await uiConfirm(`이 주문에 보류해뒀던 추가금(${target.pendingFee.amount.toLocaleString()}원${target.pendingFee.note ? ` - ${target.pendingFee.note}` : ''})이 있습니다.\n주문은 삭제하고 추가금은 매출로 남겨두시겠습니까?`, { ok: '추가금은 매출로 남기기', cancel: '추가금도 같이 삭제', danger: false, noBackdrop: true }));
+        { const ch = await uiChoice(`이 주문에 보류해뒀던 추가금(${target.pendingFee.amount.toLocaleString()}원${target.pendingFee.note ? ` - ${target.pendingFee.note}` : ''})이 있습니다.\n주문은 삭제하고 추가금은 매출로 남겨두시겠습니까?`, '추가금은 매출로 남기기', '추가금도 같이 삭제'); if (!ch) return; keepPendingFeeAsStandalone = ch === 'ok'; } // 취소 · 뒤로가기는 주문도 안 지움
       }
     }
   }
