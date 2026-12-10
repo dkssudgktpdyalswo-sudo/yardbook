@@ -1680,6 +1680,10 @@
   .rq-a { display: flex; gap: 6px; margin-top: 8px; }
   .pm-ph-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f0ede6; }
   .pm-ph-row img, .pm-ph-none { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex: none; }
+  .pm-seas { display: flex; gap: 5px; flex: none; } .pm-seas .pm-sea { display: flex; flex-direction: column; align-items: center; } .pm-seas .pm-sea small { display: block; font-size: 10px; font-weight: 800; margin: 4px 0 0; line-height: 1; padding: 0; } .pm-sea.ss small { color: #2b6b57; } .pm-sea.fw small { color: #8a5a2b; }
+  .pm-ph-row { flex-wrap: wrap; } .pm-ph-row .pm-ph-txt { flex: 1 1 150px; min-width: 0; }
+  .cat-sea { display: inline-flex; background: #ece9e3; border-radius: 8px; padding: 2px; vertical-align: middle; } .cat-sea button { border: none; background: none; font-size: 12px; font-weight: 800; color: #777; padding: 4px 10px; border-radius: 6px; } .cat-sea button.on { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .pm-sea-top { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; margin: 8px 0 2px; }
   .pm-ph-none { background: #eee; color: #999; font-size: 11px; display: flex; align-items: center; justify-content: center; }
   .pm-ph-txt { flex: 1; min-width: 0; font-size: 14px; }
   .pm-ph-txt small { display: block; font-size: 11px; color: var(--muted); }
@@ -2505,7 +2509,7 @@
       <button type="button" class="cat-mini" onclick="openColorPhotoModal()" style="width:100%; margin-top:8px; padding:9px 4px;">컬러 사진 등록</button>
     </div>
     <div class="cat-actbar">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;"><div id="cat-count" style="font-size:12px; color:var(--primary-dark); font-weight:600;"></div><a href="#" onclick="generateCatalog('preview');return false;" style="font-size:12px; color:var(--primary); flex:none;">미리보기</a></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;"><div id="cat-count" style="font-size:12px; color:var(--primary-dark); font-weight:600;"></div><span id="cat-sea-box" style="margin-left:auto;"></span><a href="#" onclick="generateCatalog('preview');return false;" style="font-size:12px; color:var(--primary); flex:none;">미리보기</a></div>
       <div style="display:flex; gap:6px;">
         <button type="button" onclick="generateCatalog('share')" style="flex:1;border:none;background:var(--b-info);color:var(--primary-dark);border-radius:8px;padding:11px 4px;font-size:13.5px;font-weight:700;"><span class="kakao-lbl">카톡으로 보내기</span></button>
         <button type="button" id="pub-go-btn" data-menu="[[&quot;#고객 페이지에 올리기&quot;],[&quot;신상 입고&quot;,&quot;pubGo('new')&quot;],[&quot;Best · F/W&quot;,&quot;pubGo('best_fw')&quot;],[&quot;Best · S/S&quot;,&quot;pubGo('best_ss')&quot;],[&quot;#관리&quot;],[&quot;올라간 목록 · 링크 관리&quot;,&quot;openPubModal()&quot;]]" onclick="event.stopPropagation(); openMoreMenu(this)" style="flex:1;border:none;background:var(--primary);color:#fff;border-radius:8px;padding:11px 4px;font-size:13.5px;font-weight:700;">고객 페이지에 올리기 ▾</button>
@@ -3073,7 +3077,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-10-o"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-p"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7066,7 +7070,7 @@ function renderPromoSummary() {
   if (!_catUniverse.length) _catUniverse = catalogUniverse();
   const na = naList(); const items = [...new Set(na.map(x => x.k.split('|')[0]))];
   const known = items.filter(it => normalizeNameForMatch(it) in _catPhotos);
-  const noPhoto = known.filter(it => !_catPhotos[normalizeNameForMatch(it)]).length;
+  const noPhoto = known.filter(it => !_catPhotos[normalizeNameForMatch(it)] && !_catPhotos[normalizeNameForMatch(it) + '@ss']).length;
   const pend = items.length - known.length;
   if (pend) catPhotoLoad(items.map(normalizeNameForMatch)).then(ch => { if (ch || pend) { const e2 = document.getElementById('pm-sum'); if (e2 && currentTab === 'promo') renderPromoSummary(); } });
   el.innerHTML = `<div class="pm-card" onclick="promoSeg('new')"><small>신상</small><b>${items.length}<i>품번</i></b><span>${na.length}컬러</span></div>
@@ -7081,24 +7085,27 @@ function promoRenderPhotos() { // 품번별 소재 사진·컬러 사진 상태:
   if (q) _catLetter.photo = '';
   const L = _catLetter.photo;
   let list = q ? _catUniverse.filter(u => matchesSearchWords(q, u.item, u.cat)).slice(0, 30) : L ? _catUniverse.filter(u => u.cat === L) : _catUniverse.filter(u => naItems.has(u.item));
-  const keys = []; for (const u of list) { keys.push(catPhotoKey(u)); for (const c of u.colors) keys.push(c.nk); }
+  const keys = []; for (const u of list) { keys.push(catPhotoKey(u), catPhotoKeySS(u)); for (const c of u.colors) keys.push(c.nk); }
   const missing = keys.filter(k => !(k in _catPhotos));
   if (missing.length) catPhotoLoad(missing).then(() => { if (currentTab === 'promo' && _promoSeg === 'photo') promoRenderPhotos(); });
   const loading = missing.length > 0;
   const rows = list.map(u => {
-    const k = catPhotoKey(u); const v = _catPhotos[k];
+    const k = catPhotoKey(u), k2 = catPhotoKeySS(u); const v = _catPhotos[k], v2 = _catPhotos[k2];
     const cTot = u.colors.length, cHave = u.colors.filter(c => _catPhotos[c.nk]).length;
-    return { u, k, v, cTot, cHave, miss: !v, fi: fiFilled(u.item) };
+    return { u, k, v, k2, v2, cTot, cHave, miss: !v && !v2, fi: fiFilled(u.item) };
   }).filter(r => (!_pmPhotoOnlyMissing || r.miss || loading) && (!_pmInfoOnlyMissing || !r.fi));
   const idxOf = u => _catUniverse.indexOf(u);
   htmlKeepInput(box, `<div class="pm-photo-top"><input id="pm-photo-q" class="rx-in" placeholder="품번 검색 (비우면 신상 품번)" value="${esc(_pmPhotoQ)}" oninput="_pmPhotoQ=this.value; promoRenderPhotos()">
       <label class="pm-chk"><input type="checkbox" ${_pmPhotoOnlyMissing ? 'checked' : ''} onchange="_pmPhotoOnlyMissing=this.checked; promoRenderPhotos()"> 사진 없는 것만</label><label class="pm-chk"><input type="checkbox" ${_pmInfoOnlyMissing ? 'checked' : ''} onchange="_pmInfoOnlyMissing=this.checked; promoRenderPhotos()"> 정보 없는 것만</label></div>
+    <div class="pm-sea-top">이미지 · 고객 페이지에 쓸 시즌 ${catSeasonSeg()}</div>
     ${catLetterRow('photo')}
     ${!list.length ? `<div class="rx-empty">${q ? '검색 결과가 없습니다' : '신상 목록이 비어 있습니다. 품번을 검색하거나 위 ㄱㄴㄷ를 눌러 주세요'}</div>` : ''}
-    ${rows.map(r => `<div class="pm-ph-row">${r.v ? `<img src="${r.v}">` : `<div class="pm-ph-none">${r.v === undefined ? '…' : '없음'}</div>`}
-      <div class="pm-ph-txt"><b>${esc(r.u.item)}</b><small>소재 ${r.v ? '<span class="ok">등록</span>' : r.v === undefined ? '확인 중' : '<span class="no">없음</span>'} · 컬러 ${r.cHave}/${r.cTot}</small><small>원단 정보 ${r.fi ? `<span class="fi-ok">${r.fi}/9</span>` : '<span class="fi-no">없음</span>'}</small></div>
-      <button type="button" class="cat-mini" onclick="promoPhotoPick(${JSON.stringify(r.k).replace(/"/g, '&quot;')}, ${JSON.stringify(r.u.item).replace(/"/g, '&quot;')})">${r.v ? '소재 바꾸기' : '소재 등록'}</button>
-      <button type="button" class="cat-mini gray" onclick="openColorPhotoModal(); cpPickItem(${idxOf(r.u)})">컬러</button><button type="button" class="cat-mini" onclick="openFabricInfo(${JSON.stringify(r.u.item).replace(/"/g, '&quot;')})">정보</button></div>`).join('')}
+    ${rows.map(r => { const slot = (v, lbl, cls) => `<div class="pm-sea ${cls}">${v ? `<img src="${v}">` : `<div class="pm-ph-none">${v === undefined ? '…' : '없음'}</div>`}<small>${lbl}</small></div>`;
+      const st = r.v && r.v2 ? '<span class="ok">S/S · F/W</span>' : r.v ? '<span class="ok">F/W</span> · <span class="no">S/S 없음</span>' : r.v2 ? '<span class="ok">S/S</span> · <span class="no">F/W 없음</span>' : (r.v === undefined ? '확인 중' : '<span class="no">없음</span>');
+      return `<div class="pm-ph-row"><div class="pm-seas">${slot(r.v2, 'S/S', 'ss')}${slot(r.v, 'F/W', 'fw')}</div>
+      <div class="pm-ph-txt"><b>${esc(r.u.item)}</b><small>소재 ${st} · 컬러 ${r.cHave}/${r.cTot}</small><small>원단 정보 ${r.fi ? `<span class="fi-ok">${r.fi}/9</span>` : '<span class="fi-no">없음</span>'}</small></div>
+      <button type="button" class="cat-mini" onclick="promoPhotoPick(${JSON.stringify(r.k2).replace(/"/g, '&quot;')}, ${JSON.stringify(r.u.item).replace(/"/g, '&quot;')})">S/S 소재</button><button type="button" class="cat-mini" onclick="promoPhotoPick(${JSON.stringify(r.k).replace(/"/g, '&quot;')}, ${JSON.stringify(r.u.item).replace(/"/g, '&quot;')})">F/W 소재</button>
+      <button type="button" class="cat-mini gray" onclick="openColorPhotoModal(); cpPickItem(${idxOf(r.u)})">컬러</button><button type="button" class="cat-mini" onclick="openFabricInfo(${JSON.stringify(r.u.item).replace(/"/g, '&quot;')})">정보</button></div>`; }).join('')}
     ${loading ? '<div class="rx-empty">사진 확인 중…</div>' : ''}`);
 }
 // ===== 거래처별 링크 · 본 기록 · 보낸 기록 (홍보 탭 [거래처]) =====
@@ -14260,7 +14267,7 @@ function custDupCount(item, name) {
   const k = _custDup.m.get(item); return k ? (k.get(name) || 0) : 0;
 }
 function custNameIn(c, hasNo) { const raw = String(c.color || '').trim(), n = custColorName(raw); if (n === raw) return n; const no = hasNo != null ? hasNo : !!(c.sw && (c.sw.order != null || c.sw.orderSpring != null)); return (!no && custDupCount(c.item, n) > 1) ? raw : n; }
-function custColorLabel(g) { const sw = catSwOfGroup(g), o = sw ? (sw.order != null ? sw.order : sw.orderSpring) : null; return o != null ? `${o} ${custColorName(g.main.color)}` : custNameIn(g.main, false); }
+function custColorLabel(g) { const sw = catSwOfGroup(g), o = catSwNum(sw, g.main.item); return o != null ? `${o} ${custColorName(g.main.color)}` : custNameIn(g.main, false); }
 function catGroupsOf(it) {
   const names = new Set(it.colors.map(c => c.color));
   const groups = [], byMain = new Map();
@@ -14273,6 +14280,10 @@ function catGroupsOf(it) {
   for (const c of it.colors) {
     const base = catBaseOfColor(c.color);
     if (base && byMain.has(base)) byMain.get(base).variants.push({ c, label: String(c.color).replace(base, '').trim() || c.color });
+  }
+  if (settings && settings.catSeason && itemHasSpring(it.item)) { // 시즌을 고른 가게: 그 시즌 스왓치 책 순서로 (번호 없는 컬러는 뒤)
+    const prim = catSeason() === 'ss' ? 'orderSpring' : 'order', idx = new Map(groups.map((g, i) => [g, i]));
+    groups.sort((a, b) => (swBookOrder(catSwOfGroup(a), prim) - swBookOrder(catSwOfGroup(b), prim)) || (idx.get(a) - idx.get(b)));
   }
   return groups;
 }
@@ -14290,11 +14301,29 @@ function catSplitGroups(it, wide, cols) { // cols: 한 줄 칸 수 (인스타/�
 }
 // ── 소재 확대샷: 품목마다 사진 1장 (inventory/catphoto_* 문서로 따로 저장, 열 때만 읽음) ──
 const _catPhotos = {}; // 품목키 -> dataURL ('' = 사진 없음 확인됨)
-function catPhotoKey(it) { return normalizeNameForMatch(it.item); }
+function catPhotoKey(it) { return normalizeNameForMatch(it.item); } // F/W 소재 사진 (예전부터 올린 한 장도 여기)
+function catPhotoKeySS(it) { return catPhotoKey(it) + '@ss'; } // S/S 소재 사진
+// ── 시즌(S/S · F/W): 사진·정보와 신상/베스트에서 버튼으로 고름. 이미지·고객 페이지의 소재 사진과 스왓치 번호(순서)가 그 시즌 것으로. Best S/S · F/W 올릴 때는 그 시즌으로 ──
+let _catSeasonOv = null;
+function catSeason() { return _catSeasonOv || (settings && settings.catSeason === 'ss' ? 'ss' : 'fw'); }
+function catSeasonOn() { return !!(_catSeasonOv || (settings && settings.catSeason)); } // 시즌을 한 번도 안 고른 가게는 예전처럼 (F/W · S/S 번호 둘 다)
+function catSeasonLabel(x) { return (x || catSeason()) === 'ss' ? 'S/S' : 'F/W'; }
+function catItemPhoto(it) { const f = _catPhotos[catPhotoKey(it)] || '', s2 = _catPhotos[catPhotoKeySS(it)] || ''; return catSeason() === 'ss' ? (s2 || f) : (f || s2); } // 한 장만 있으면 양쪽에 씀
+function catItemHasPhoto(it) { return !!(_catPhotos[catPhotoKey(it)] || _catPhotos[catPhotoKeySS(it)]); }
+function catSwNum(sw, item) { // 이 시즌의 스왓치 번호 (S/S 번호가 없는 품목은 예전처럼 F/W 번호)
+  if (!sw) return null; if (!catSeasonOn() || !itemHasSpring(item)) return sw.order != null ? sw.order : (sw.orderSpring != null ? sw.orderSpring : null);
+  return catSeason() === 'ss' ? (sw.orderSpring != null ? sw.orderSpring : null) : (sw.order != null ? sw.order : null);
+}
+async function catSeasonSet(x) { if (catSeason() === x && !_catSeasonOv) return; const before = settings; settings = { ...settings, catSeason: x === 'ss' ? 'ss' : 'fw' };
+  if ((await persistSettings()) === false) { settings = before; showToast('저장하지 못했습니다'); }
+  try { catUpdateCount(); } catch (e) {} if (currentTab === 'promo') { try { if (_promoSeg === 'photo') promoRenderPhotos(); else render(); } catch (e) {} }
+  showToast(`이미지 · 고객 페이지를 ${catSeasonLabel()} 사진 · 번호로 만듭니다`); }
+function catSeasonSeg() { const c = catSeason(); return `<span class="cat-sea">${['ss', 'fw'].map(x => `<button type="button" class="${c === x ? 'on' : ''}" onclick="catSeasonSet('${x}')">${catSeasonLabel(x)}</button>`).join('')}</span>`; }
 function catPhotoDocId(key) { let h = 5381; for (let i = 0; i < key.length; i++) h = ((h * 33) ^ key.charCodeAt(i)) >>> 0; return 'catphoto_' + h.toString(36); }
 let _catPhotoErr = 0; // 마지막 불러오기에서 못 읽은 사진 수
 async function catPhotoLoad(keys, refreshEmpty) { // refreshEmpty: 예전에 "사진 없음"으로 기억해 둔 것도 서버에서 다시 확인 (다른 폰/PC에서 나중에 등록한 사진이 이미 열려 있던 화면에 안 나오는 것 방지)
   let changed = false; _catPhotoErr = 0;
+  keys = [...new Set(keys.flatMap(k => !String(k).includes('|') && !/@ss$/.test(k) ? [k, k + '@ss'] : [k]))]; // 품번 소재 사진은 S/S 것도 같이
   if (typeof db === 'undefined' || !db) { _catPhotoErr = keys.length; return false; }
   await Promise.all(keys.filter(k => !(k in _catPhotos) || (refreshEmpty && !_catPhotos[k])).map(async k => {
     try {
@@ -14395,7 +14424,7 @@ async function invThBackfill() { // 예전에 올린 사진: 대표 계정 · �
     const snap = await shopCol('data').where('kind', '==', 'catPhoto').get();
     const m = { ..._invTh.m }, byItem = new Map();
     for (const d of snap.docs) { const o = d.data(); if (!o || !o.key || !o.dataUrl) continue; const th = await invThMake(o.dataUrl);
-      if (!th) continue; if (o.color == null) { m[o.key] = th; if (!invThFits(m)) delete m[o.key]; } else { const ik = normalizeNameForMatch(o.item || String(o.key).split('|')[0]); if (!byItem.has(ik)) byItem.set(ik, {}); byItem.get(ik)[o.key] = th; } }
+      if (!th) continue; if (o.color == null) { const k0 = String(o.key).replace(/@ss$/, ''); if (/@ss$/.test(o.key) && m[k0]) continue; m[k0] = th; if (!invThFits(m)) delete m[k0]; } else { const ik = normalizeNameForMatch(o.item || String(o.key).split('|')[0]); if (!byItem.has(ik)) byItem.set(ik, {}); byItem.get(ik)[o.key] = th; } }
     const c = {}; for (const [ik, cm] of byItem) { await shopCol('data').doc(invThDocC(ik)).set({ kind: 'invThumbC', item: ik, m: JSON.stringify(cm), at: new Date().toISOString(), stamp: SCHEMA_STAMP }); c[ik] = Object.keys(cm).length; _invTh.cm[ik] = cm; }
     await shopCol('data').doc('invthumbs').set({ kind: 'invThumbs', m: JSON.stringify(m), c: JSON.stringify(c), at: new Date().toISOString(), stamp: SCHEMA_STAMP });
     _invTh.m = m; _invTh.c = c; try { localStorage.setItem(invThCacheKey(), JSON.stringify({ m, c })); } catch (e) {}
@@ -14412,7 +14441,7 @@ async function catPhotoChosen(inp) {
     const data = await catPhotoCompress(file);
     if (typeof db === 'undefined' || !db) throw new Error('nodb');
     await shopCol('data').doc(catPhotoDocId(row.key)).set({ kind: 'catPhoto', key: row.key, item: row.item, dataUrl: data, updatedAt: new Date().toISOString(), stamp: SCHEMA_STAMP });
-    _catPhotos[row.key] = data; pubStockDirtyKey(row.key); invThPut(row.key, row.item, null, data);
+    _catPhotos[row.key] = data; pubStockDirtyKey(row.key); if (!/@ss$/.test(row.key) || !_catPhotos[String(row.key).replace(/@ss$/, '')]) invThPut(row.key, row.item, null, data); // 재고 작은 사진은 F/W(없으면 S/S)
     showToast(`${row.item} 사진을 저장했습니다`);
     pubLoadIndex().then(ix => { if (ix && Array.isArray(ix.entries) && ix.entries.some(e => normalizeNameForMatch(e.item) === row.key)) showToast(`${row.item} 사진을 저장했습니다 - 고객 페이지(신상/Best)에 이미 올린 품목은 다시 올려야 사진이 보입니다`); }).catch(() => {}); // 신상/Best는 올릴 때 이미지로 굳어서, 나중에 등록한 사진은 다시 올려야 들어감
   } catch (e) { showToast('사진을 저장하지 못했습니다 (사진 파일이나 인터넷 연결을 확인해 주세요)'); }
@@ -14422,7 +14451,7 @@ function promoRefreshPhotos() { if (currentTab === 'promo') { if (_promoSeg === 
 async function catPhotoRemove(i) {
   const row = _catPhotoRows[i]; if (!row) return;
   if (!(await uiConfirm(`${row.item} 사진을 지우시겠습니까?`))) return;
-  try { await shopCol('data').doc(catPhotoDocId(row.key)).delete(); _catPhotos[row.key] = ''; pubStockDirtyKey(row.key); invThPut(row.key, row.item, null, ''); showToast('사진 삭제 완료'); }
+  try { await shopCol('data').doc(catPhotoDocId(row.key)).delete(); _catPhotos[row.key] = ''; pubStockDirtyKey(row.key); { const fwK = String(row.key).replace(/@ss$/, ''), other = /@ss$/.test(row.key) ? '' : (_catPhotos[fwK + '@ss'] || ''); if (!/@ss$/.test(row.key)) invThPut(fwK, row.item, null, other); else if (!_catPhotos[fwK]) invThPut(fwK, row.item, null, ''); } showToast('사진 삭제 완료'); }
   catch (e) { showToast('사진을 지우지 못했습니다 (인터넷 연결을 확인해 주세요)'); }
   catUpdateCount(); promoRefreshPhotos();
 }
@@ -14545,7 +14574,7 @@ function catDesignGeo(FM, kind) { // 한 장에 들어가는 칸 수 (카톡 대
 }
 function catDesignCount(items, FM, D) {
   const g = catDesignGeo(FM, D.kind), per = g.cols * g.rows;
-  return items.reduce((n, it) => n + Math.max(1, Math.ceil(catGroupsOf(it).length / per)) + (FM && _catPhotos[catPhotoKey(it)] ? 1 : 0), 0);
+  return items.reduce((n, it) => n + Math.max(1, Math.ceil(catGroupsOf(it).length / per)) + (FM && catItemPhoto(it) ? 1 : 0), 0);
 }
 function catImgCount(items, FM) { const D = catDesign(); return D.kind === 'sig' ? catImageCount(items, FM ? FM.per : false, FM && FM.insta ? FM.cols : 0) : catDesignCount(items, FM, D); }
 function catDefaultFoot() { const t = settings && settings.bizTel ? `문의 ${settings.bizTel}` : '', n = shopDisplayName(); return [t, n ? `카카오톡 채널 「${n}」` : ''].filter(Boolean).join(' · '); }
@@ -14609,11 +14638,12 @@ async function buildCatalogPages(cfg, items) {
     return sw;
   };
   // 스왓치 번호: 타일 맨 위 띠에 크게 (거래처가 스왓치북에서 바로 찾음). F/W 번호는 잉크색, S/S 번호는 딥그린
-  const numStrip = (sw, itemSpring, isBest) => {
+  const numStrip = (sw, itemSpring, isBest, g0item) => {
     const numCol = isBest ? '#fff' : INK, lblCol = isBest ? 'rgba(255,255,255,.65)' : MUTED;
     const one = (lbl, n, col) => `<span style="display:inline-flex; align-items:baseline; gap:5px; color:${col};"><span style="font-size:${wide ? 12 : 13}px; font-weight:700; letter-spacing:1px; color:${lblCol};">${lbl}</span><span style="font-size:${wide ? 22 : 26}px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums;">${n}</span></span>`;
     if (!sw) return '';
     if (!itemSpring) return sw.order != null ? one('NO.', sw.order, numCol) : '';
+    if (catSeasonOn()) { const n = catSwNum(sw, g0item); return n != null ? one(catSeasonLabel(), n, catSeason() === 'ss' ? (isBest ? '#9fe0c2' : '#2b6b57') : numCol) : ''; } // 고른 시즌 번호 하나만
     return [sw.order != null ? one('F/W', sw.order, numCol) : '', sw.orderSpring != null ? one('S/S', sw.orderSpring, isBest ? '#9fe0c2' : '#2b6b57') : ''].filter(Boolean).join('<span style="width:1px; height:18px; background:currentColor; opacity:.25; margin:0 10px; align-self:center;"></span>');
   };
   const stockHtml = (c, compact) => { // 상태는 색 점 + 글씨만 (알약 배경 없이 깔끔하게)
@@ -14640,7 +14670,7 @@ async function buildCatalogPages(cfg, items) {
     const body = g.variants.length === 0
       ? `<div style="margin-top:6px;">${stockHtml(c)}</div>`
       : members.map((m, i) => `<div style="margin-top:5px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;"><span style="font-size:16px; font-weight:700; color:${MUTED}; min-width:32px;">${esc(m.label)}</span>${i === hotIdx ? hot : ''}${stockHtml(m.c, true)}</div>`).join('');
-    const num = numStrip(swOf(g), itemSpring, isBest);
+    const num = numStrip(swOf(g), itemSpring, isBest, g.main.item);
     const strip = (num || isBest) ? `<div style="display:flex; justify-content:space-between; align-items:center; min-height:${wide ? 27 : 30}px; padding:${wide ? '3px 10px' : '5px 12px'}; ${isBest ? `background:${BRAND};` : `background:${STRIP}; border-bottom:1px solid ${HAIR};`}"><div style="display:flex; align-items:center;">${num}</div>${isBest ? `<span style="font-size:14px; font-weight:800; letter-spacing:2px; color:#fff;">★ BEST</span>` : ''}</div>` : '';
     if (wide) { // 4:3: 같은 타일 디자인을 가로로 눕힘 (스왓치 띠 / 색 또는 사진 / 컬러명 / 재고). 사진이 있는 품목은 사진 칸을 키움
       const ph = photoOf(g), r3 = !wrows || wrows >= 3, sz = (photoMode ? 74 : 54) + (r3 ? 0 : wrows === 2 ? 26 : 46), nfs = r3 ? 21 : 24;
@@ -14712,7 +14742,7 @@ async function buildCatalogPages(cfg, items) {
   // 인스타 4:5 / 고객 페이지(신상·베스트) 공통 디자인: 1페이지(소재 사진) = 4면 여백의 액자 (+ 인스타만 로고 아래 QR/주소), 컬러 페이지 = 여백 최소로 컬러 사진을 한 장 6칸 꽉 채움 (로고/QR 없음).
   // 컬러명은 사진 아래 흰 띠(캡션)에: 컬러명 + 무지/기모 칩(한 컬러에 둘이 있으면 둘 다) + 번호. BEST는 4면 테두리 + ★ BEST
   const pagesOfItemIG = (it) => {
-    const out = [], itemSpring = itemHasSpring(it.item), photo = _catPhotos[catPhotoKey(it)] || '';
+    const out = [], itemSpring = itemHasSpring(it.item), photo = catItemPhoto(it);
     const fixed = !!FM, K = fixed ? 1.2 : 1; // fixed: 인스타 800x1000 / 아니면 폭 600에 세로로 긴 이미지
     const per = FM ? FM.per : 6, cols = FM ? FM.cols : 2;
     if (photo) {
@@ -14734,7 +14764,7 @@ async function buildCatalogPages(cfg, items) {
       const cells = gs.map(g => {
         const c = g.main, ph = photoOf(g), dot = catDotColor(c.color), sw = swOf(g);
         const isBest = [g.main, ...g.variants.map(v => v.c)].some(m => bestColor.has(m.item + '|' + m.color));
-        const nums = sw ? (itemSpring ? [['F/W', sw.order], ['S/S', sw.orderSpring]].filter(n => n[1] != null) : (sw.order != null ? [['NO', sw.order]] : [])) : []; // 스왓치 번호 (F/W, S/S가 둘 다 있으면 둘 다)
+        const nums = sw ? (itemSpring ? (catSeasonOn() ? [[catSeasonLabel(), catSwNum(sw, it.item)]] : [['F/W', sw.order], ['S/S', sw.orderSpring]]).filter(n => n[1] != null) : (sw.order != null ? [['NO', sw.order]] : [])) : []; // 고른 시즌 번호 하나만 // 스왓치 번호 (F/W, S/S가 둘 다 있으면 둘 다)
         const numBlocks = nums.map(([l, n]) => `<div style="flex:none; background:${BRAND}; color:#fff; min-width:${Math.round(44 * K)}px; height:100%; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 ${Math.round(7 * K)}px; line-height:1;"><span style="font-size:${Math.round(10 * K)}px; letter-spacing:1px; opacity:.8;">${l}</span><b style="font-size:${Math.round(23 * K)}px;">${esc(String(n))}</b></div>`).join('');
         const tags = g.variants.length ? [{ label: '무지' }, ...g.variants].map(m => m.label).filter(Boolean) : [];
         const chips = tags.map(t => `<span style="flex:none; border:1px solid #bbb; border-radius:${Math.round(10 * K)}px; padding:1px ${Math.round(8 * K)}px; font-size:${Math.round(13 * K)}px; color:#6b6460; margin-left:5px; white-space:nowrap;">${esc(t)}</span>`).join('');
@@ -14759,7 +14789,7 @@ async function buildCatalogPages(cfg, items) {
     const P = cdPalette(D), isList = D.kind === 'list', fixed = !!FM, geo = catDesignGeo(FM, D.kind), per = geo.cols * geo.rows;
     const compact = fixed && FM.H <= 700, big = fixed && !compact; // 채널 4:3은 위아래가 좁아서 작게, 인스타는 폭 800이라 크게
     const k = big ? 1.25 : 1, px = n => Math.round(n * k);
-    const groups = catGroupsOf(it), itemSpring = itemHasSpring(it.item), photo = _catPhotos[catPhotoKey(it)] || '';
+    const groups = catGroupsOf(it), itemSpring = itemHasSpring(it.item), photo = catItemPhoto(it);
     const chunks = []; for (let i = 0; i < groups.length; i += per) chunks.push(groups.slice(i, i + per)); if (!chunks.length) chunks.push([]);
     const total = chunks.length + (photo && fixed ? 1 : 0);
     const badge = cfg.mode === 'new' ? (cfg.noNewTag ? 'Best' : (cfg.title || '신상 입고')) : (cfg.title || '재고 현황');
@@ -14775,7 +14805,7 @@ async function buildCatalogPages(cfg, items) {
       </div>`;
     const foot = footTxt ? `<div style="flex:none; margin:${compact ? 10 : px(18)}px ${pad}px 0; padding:${compact ? 8 : px(13)}px 0 ${compact ? 12 : px(18)}px; border-top:1px solid ${P.hair}; font-size:${px(13)}px; color:${P.muted}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(footTxt)}</div>` : `<div style="height:${pad}px; flex:none;"></div>`;
     const page = (inner) => `<div class="stm-img-page" style="width:${PW}px; ${fixed ? `height:${PH}px; overflow:hidden;` : ''} display:flex; flex-direction:column; box-sizing:border-box; background:${P.bg}; color:${P.ink}; font-family:${fontFam};">${inner}</div>`;
-    const swNo = g => { if (!D.no) return ''; const sw = swOf(g); if (!sw) return ''; return sw.order != null ? String(sw.order) : (sw.orderSpring != null ? 'S' + sw.orderSpring : ''); };
+    const swNo = g => { if (!D.no) return ''; const sw = swOf(g); if (!sw) return ''; if (!catSeasonOn()) return sw.order != null ? String(sw.order) : (sw.orderSpring != null ? 'S' + sw.orderSpring : ''); const n = catSwNum(sw, g.main.item); return n != null ? String(n) : ''; };
     const nameOf = g => custNameIn(g.main, !!swOf(g));
     const bestOf = g => [g.main, ...g.variants.map(v => v.c)].some(m => bestColor.has(m.item + '|' + m.color));
     const stTxt = c => { if (cfg.display === 'qty') return c.stock > 0 ? `${fmtY(c.stock)}y` : '재고없음'; if (cfg.display === 'status') return c.stock <= 0 ? '재고없음' : (c.stock < cfg.low ? '소량' : '재고있음'); return ''; };
@@ -14819,7 +14849,7 @@ async function buildCatalogPages(cfg, items) {
     if (_D.kind !== 'sig') return pagesOfItemDesign(it, _D);
     if ((FM && FM.insta) || cfg.cardStyle) return pagesOfItemIG(it);
     const itemSpring = itemHasSpring(it.item);
-    const photo = _catPhotos[catPhotoKey(it)] || '';
+    const photo = catItemPhoto(it);
     const sp = catSplitGroups(it, FM ? FM.per : false);
     const photoMode = catItemHasColorPhoto(it);
     const total = (photo ? 1 : 0) + sp.length;
@@ -15095,13 +15125,14 @@ function readCatalogCfg() {
 }
 function catPicked(cfg) { return (cfg.mode === 'stock' && _catItems.size === 0) ? [] : selectCatalogItems(cfg, _catUniverse); } // 재고표는 품목을 하나라도 골라야 만들어짐
 function catImageCount(items, wide, cols) { // wide: false / true / 한 장당 타일 수
-  return items.reduce((n, it) => n + catSplitGroups(it, wide, cols).length + (_catPhotos[catPhotoKey(it)] ? 1 : 0), 0); }
+  return items.reduce((n, it) => n + catSplitGroups(it, wide, cols).length + (catItemPhoto(it) ? 1 : 0), 0); }
 function catUpdateCount() {
   const cfg = readCatalogCfg();
   const items = catPicked(cfg);
   const colors = items.reduce((s, it) => s + it.colors.length, 0);
   const FM = CAT_FMT[cfg.format] || null, nImg = catImgCount(items, FM);
   document.getElementById('cat-count').textContent = items.length === 0 ? (cfg.mode === 'new' ? '신상 목록이 비어 있습니다' : '품목을 검색해서 추가해 주세요') : `이미지 ${nImg}장${FM ? ` (${FM.label})` : ''} · ${items.length}품목 · ${colors}컬러${FM && !FM.insta && nImg > 6 ? ' · 채널 캐러셀은 6장까지' : ''}${FM && FM.insta && nImg > 20 ? ' · 인스타는 한 게시물에 20장까지' : ''}`;
+  { const sb = document.getElementById('cat-sea-box'); if (sb) sb.innerHTML = (settings && settings.catSeason) || swatchInfo.some(x => x.orderSpring != null) ? catSeasonSeg() : ''; } // S/S 번호를 쓰는 가게만
   catRenderPhotos(); catRenderBestPick(); catFoldSum();
   { const pb = document.getElementById('pub-go-btn'); if (pb) pb.style.display = cfg.mode === 'new' ? '' : 'none'; } // 고객 페이지 올리기는 신상/베스트에서만
 }
@@ -15174,7 +15205,7 @@ function pubFileToJpeg(file, maxW, maxLen) { // maxLen: 한 장이 이 글자수
   });
 }
 function pubThumb(it) { // 목록 카드용 작은 정사각 사진: 소재 사진 > 컬러 사진. 없으면 ''
-  const src = _catPhotos[catPhotoKey(it)] || (it.colors.map(c => _catPhotos[c.nk]).find(Boolean)) || '';
+  const src = catItemPhoto(it) || (it.colors.map(c => _catPhotos[c.nk]).find(Boolean)) || '';
   if (!src) return Promise.resolve('');
   return new Promise(resolve => {
     const img = new Image();
@@ -15191,16 +15222,18 @@ function pubThumb(it) { // 목록 카드용 작은 정사각 사진: 소재 사�
 }
 let _pubBusy = false;
 function pubGo(sec) { const el = document.getElementById('pub-sec'); if (el) el.value = sec; publishCatalog(); }
+async function pubSeasonRun(fn) { const sec = (document.getElementById('pub-sec') || {}).value; _catSeasonOv = sec === 'best_ss' ? 'ss' : sec === 'best_fw' ? 'fw' : null; try { return await fn(); } finally { _catSeasonOv = null; } } // Best S/S · F/W는 그 시즌 사진 · 번호로
 function catFoldToggle() { const b = document.getElementById('cat-box'); if (!b) return; const f = !b.classList.contains('folded'); b.classList.toggle('folded', f); try { localStorage.setItem('catFold', f ? '1' : '0'); } catch (e) { /* 그대로 */ } const a = document.getElementById('cat-fold-arr'); if (a) a.textContent = f ? '▾' : '▴'; }
 function catFoldSum() { // 접힌 「이미지 꾸미기 · 사진」 제목에 지금 설정을 짧게
   const el = document.getElementById('cat-fold-sum'); if (!el) return;
   if (!window._catFoldInit) { window._catFoldInit = true; let open = false; try { open = localStorage.getItem('catFold') === '0'; } catch (e) { open = false; } if (open) { const b = document.getElementById('cat-box'); if (b) b.classList.remove('folded'); const a = document.getElementById('cat-fold-arr'); if (a) a.textContent = '▴'; } } // 지난번에 펼쳐 뒀으면 펼친 채로
   const t = (document.getElementById('cat-title') || {}).value || '';
   const f = document.getElementById('cat-format'); const fl = f && f.selectedOptions && f.selectedOptions[0] ? f.selectedOptions[0].text.split(' (')[0] : '';
-  let noPh = 0; try { const items = catPicked(readCatalogCfg()); noPh = items.filter(it => !_catPhotos[catPhotoKey(it)]).length; } catch (e) { noPh = 0; }
+  let noPh = 0; try { const items = catPicked(readCatalogCfg()); noPh = items.filter(it => !catItemPhoto(it)).length; } catch (e) { noPh = 0; }
   el.textContent = [fl, t ? `「${t}」` : '', noPh ? `사진 없는 품번 ${noPh}` : ''].filter(Boolean).join(' · ');
 }
-async function publishCatalog() {
+async function publishCatalog() { return pubSeasonRun(publishCatalogRun); }
+async function publishCatalogRun() {
   if (_pubBusy) return;
   const sec = document.getElementById('pub-sec').value;
   const isBestSec = sec === 'best_fw' || sec === 'best_ss';
@@ -17181,11 +17214,11 @@ async function pubStockSync(manual) {
     const items = []; let wrote = 0;
     for (const e of list) {
       const sig = pubStockSig(e), prev = old[e.id];
-      const photoDirty = dirty.has(catPhotoKey(e.it)) || e.cols.some(c => c.nks.some(k => dirty.has(k)));
+      const photoDirty = dirty.has(catPhotoKey(e.it)) || dirty.has(catPhotoKeySS(e.it)) || e.cols.some(c => c.nks.some(k => dirty.has(k)));
       if (prev && prev.h === sig && !photoDirty) { items.push(prev); continue; }
       await catPhotoLoad([catPhotoKey(e.it), ...e.cols.flatMap(c => c.nks)], true);
-      const th = await pubStockSquare(_catPhotos[catPhotoKey(e.it)] || e.cols.flatMap(c => c.nks).map(k => _catPhotos[k]).find(Boolean) || '', 140); // 목록 작은 사진은 그대로 140px (목록 문서에 전부 들어가서 용량 한도 때문에 키우지 않음)
-      const pw = await pubStockWide(_catPhotos[catPhotoKey(e.it)] || '', 1080, 260000); // 소재 사진 (품목 사진). 없으면 안 넣음
+      const th = await pubStockSquare(catItemPhoto(e.it) || e.cols.flatMap(c => c.nks).map(k => _catPhotos[k]).find(Boolean) || '', 140); // 목록 작은 사진은 그대로 140px (목록 문서에 전부 들어가서 용량 한도 때문에 키우지 않음)
+      const pw = await pubStockWide(catItemPhoto(e.it), 1080, 260000); // 소재 사진 (품목 사진). 없으면 안 넣음
       let cols = [], dataStr = '';
       for (const sz of [240, 200, 160, 120]) { // 컬러 칸 사진: 폰에서 크게 보이니 240px로, 서버 문서 1MB 한도에 걸리면 자동으로 조금씩 작게
         cols = [];
