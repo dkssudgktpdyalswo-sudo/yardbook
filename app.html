@@ -1504,7 +1504,27 @@
   .cat-letter-all { display: flex; align-items: center; justify-content: space-between; padding: 6px; font-size: 13px; color: var(--muted); border-bottom: 1px solid #eee; }
   .fi-help { font-size: 12.5px; color: var(--muted); margin: -4px 0 6px; line-height: 1.5; }
   .fi-cnt { float: right; font-size: 11.5px; color: var(--muted); font-weight: 400; }
-  /* 매입 맞춰보기 */
+  /* 매입 대사 */
+  .rc-bar { height: 6px; border-radius: 4px; background: #eeebe5; overflow: hidden; display: flex; margin: 8px 0 2px; } .rc-bar i { display: block; height: 100%; } .rc-bar .ok { background: #2f7d4f; } .rc-bar .bad { background: #c0392b; }
+  .rc-sum { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 !important; padding: 0 !important; background: #fff !important; border: 1px solid #ebe6dd; border-radius: 12px !important; overflow: hidden; align-items: stretch !important; }
+  .rc-sum > div { padding: 10px 13px; border-right: 1px solid #ebe6dd; min-width: 0; } .rc-sum > div:last-child { border-right: none; }
+  .rc-sum small { display: block; font-size: 11.5px; color: #8a8378; margin-bottom: 4px; } .rc-sum em { display: block; font-style: normal; font-size: 11.5px; color: #8a8378; margin-top: 3px; }
+  .rc-sum .rc-tin { width: 100%; max-width: 160px; border-color: var(--primary-dark); color: var(--primary-dark); font-weight: 800; font-size: 15px; background: #f5f9fb; }
+  .rc-sum .rc-dx b { color: #c0392b; } .rc-sum .rc-d0 b { color: #2f7d4f; }
+  .rc-pg span { font-size: 12px; color: #777; } .rc-pg .g { color: #2f7d4f; font-size: 12px; } .rc-pg .r { color: #c0392b; font-size: 12px; }
+  .rc-lfs { margin: 10px 0 4px; }
+  .rc-cb { width: 24px; height: 24px; flex: none; border-radius: 6px; border: 2px solid #c9c2b6; background: #fff; color: #fff; font-weight: 900; font-size: 13px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .rc-cb.ok { background: #2f7d4f; border-color: #2f7d4f; } .rc-cb.bad { background: #c0392b; border-color: #c0392b; }
+  .rc-t tr.ok td { color: #9a9386; } .rc-t tr.ok td b { color: #8a8378; } .rc-t tr.bad td { background: #fdf3f2; }
+  .rc-t .rc-pin { width: 110px; text-align: right; } .rc-t .rc-nin { width: 130px; border-style: dashed; }
+  .rc-ln { display: flex; align-items: center; gap: 10px; border: none !important; border-bottom: 1px solid #f1ede6 !important; border-radius: 0 !important; padding: 10px 2px !important; margin: 0 !important; cursor: pointer; background: none !important; }
+  .rc-ln .rc-la { flex: 1; min-width: 0; font-size: 13.5px; } .rc-ln.ok .rc-la, .rc-ln.ok .rc-am { opacity: .5; }
+  .rc-ln.bad { background: #fdf3f2 !important; border-radius: 8px !important; padding: 10px 6px !important; }
+  .rc-am { text-align: right; font-size: 13.5px; font-variant-numeric: tabular-nums; flex: none; max-width: 52%; } .rc-am small { display: block; font-size: 11px; font-weight: 700; color: #8a8378; margin-top: 2px; }
+  .rc-tag { background: #f3efe8; color: #9a8f7f; border-radius: 5px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
+  .rc-exp { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #f7f5f1; border-radius: 10px; padding: 10px; margin: 4px 0 8px; font-size: 12.5px; font-weight: 700; }
+  .rc-exp label { display: inline-flex; align-items: center; gap: 6px; } .rc-exp .rc-pin { width: 120px; } .rc-exp .rc-nin { flex: 1 1 140px; } .rc-exp .rc-all { padding: 7px 14px; }
+  @media (max-width: 899px) { .rc-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rc-sum > .rc-pg { grid-column: 1 / -1; border-top: 1px solid #ebe6dd; border-right: none; } .rc-sum > div:nth-child(3) { border-right: none; } .rc-sum b { font-size: 15px !important; } }
   .rc-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
   .rc-seg { display: inline-flex; background: #e9e5dd; border-radius: 10px; padding: 3px; }
   .rc-seg button { border: none; background: none; font-size: 13px; font-weight: 700; color: #6b655b; padding: 7px 14px; border-radius: 8px; }
@@ -3042,7 +3062,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-10-j"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-k"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7621,7 +7641,7 @@ function clDescribe(docId, added, removed, changed) {
   if (more > 0) lines.push(`${label} 외 ${more}건`);
   return lines;
 }
-const CL_SETTING = { swExtra: '스왓치 추가 번호 칸', recon: '매입 맞춰보기', reconBasis: '가공소 청구 기준', ledgerNewOff: '장부 링크 신상 배너', procs: '가공 보내기', gsHidden: '시작하기 숨김', payPeople: '직원 급여', perms: '권한 설정', costMgr: '매니저 원가 보기', invDeleted: '재고 삭제 표시', catDesign: '홍보 이미지 디자인', shareLinks: '거래처 링크', shareGroups: '거래처 묶음', shareMsg: '보내기 문구', fabricInfo: '원단 정보', reqOff: '고객 페이지 요청 버튼', rate: '환율(위안)', yard: '야드환산', ship: '예상 운임', fx: '외화 환율', fxFeePct: '송금 수수료', suppliers: '발주처', processes: '가공비', processingTypes: '가공비', colorProcess: '컬러별 가공', features: '기능 설정', freightBatches: '운임 정산', bizName: '가게 정보', bizOwner: '가게 정보', bizNumber: '가게 정보', bizAddress: '가게 정보' };
+const CL_SETTING = { swExtra: '스왓치 추가 번호 칸', recon: '매입 대사', reconBasis: '가공소 청구 기준', ledgerNewOff: '장부 링크 신상 배너', procs: '가공 보내기', gsHidden: '시작하기 숨김', payPeople: '직원 급여', perms: '권한 설정', costMgr: '매니저 원가 보기', invDeleted: '재고 삭제 표시', catDesign: '홍보 이미지 디자인', shareLinks: '거래처 링크', shareGroups: '거래처 묶음', shareMsg: '보내기 문구', fabricInfo: '원단 정보', reqOff: '고객 페이지 요청 버튼', rate: '환율(위안)', yard: '야드환산', ship: '예상 운임', fx: '외화 환율', fxFeePct: '송금 수수료', suppliers: '발주처', processes: '가공비', processingTypes: '가공비', colorProcess: '컬러별 가공', features: '기능 설정', freightBatches: '운임 정산', bizName: '가게 정보', bizOwner: '가게 정보', bizNumber: '가게 정보', bizAddress: '가게 정보' };
 function clDiffSettings(b, a) {
   const keys = new Set([...Object.keys(b || {}), ...Object.keys(a || {})]); const out = new Set(); const lines = [];
   for (const k of keys) {
@@ -8503,7 +8523,7 @@ function _renderMain() {
   sanitizeRollsInMemory();
   updateItemNameList();
   document.body.classList.toggle('sc-mode', currentTab === 'inv' && inventorySpecialView === 'stockCheck');
-  document.body.classList.toggle('rc-on', currentTab === 'china' && _rc.on); // 매입 맞춰보기: 휴대폰 「+ 발주 등록」 버튼 숨김 (아래 「전부 맞음」을 가림)
+  document.body.classList.toggle('rc-on', currentTab === 'china' && _rc.on); // 매입 대사: 휴대폰 「+ 발주 등록」 버튼 숨김 (아래 「전부 맞음」을 가림)
   document.body.classList.toggle('lg-list', ['inv', 'cost', 'china', 'order', 'sales'].includes(currentTab) && !inventorySpecialView && !salesSpecialView); // PC에서 카드 목록 2칸
   document.body.classList.toggle('sv-on', currentTab === 'sales' && SV_HUB.includes(salesSpecialView)); // PC에서 조회 화면은 가운데 알맞은 폭으로
   pcvSyncChrome();
@@ -22615,7 +22635,7 @@ function renderChinaOrders() {
 // 화면 기간: 'YYMM'(한 달) · 'YYMM-1'(1-15일) · 'YYMM-2'(16-말일). 줄 확인은 그 줄 날짜의 보름 칸에, 메모는 보고 있는 기간 칸에 저장
 // settings.recon = { 'YYMM-1|2': { [그룹키]: { l: { [줄키]: 'ok'|'bad' }, p: { [줄키]: 종이 금액 }, m: '메모' } } }
 // settings.reconBasis = { [가공처 이름]: 'back' } (없으면 보낸 야드로 청구)
-const _rc = { on: false, per: null, f: 'all', sel: null };
+const _rc = { on: false, per: null, f: 'all', sel: null, lf: 'all', ex: null };
 let _rcG = []; // 화면에 그린 그룹 (onclick 에서 번호로 찾음)
 const RC_KIND = { cn: '중국', ov: '해외', dm: '국내', pr: '가공소' };
 function rcPerOf(d) { return `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}-${d.getDate() <= 15 ? 1 : 2}`; }
@@ -22679,9 +22699,9 @@ function rcCollect(per) {
   const RA = settings.recon || {};
   const list = [...G.values()].map(g => {
     g.lines.sort((a, b) => (parseKDate(a.date) - parseKDate(b.date)) || String(a.item).localeCompare(String(b.item), 'ko'));
-    const rec = { l: {}, p: {} }; // 줄 확인은 보름 칸 둘을 합쳐서 (한 달로 봐도 · 보름으로 봐도 같은 표시)
-    for (const h of rcHalves(per)) { const x = (RA[h] || {})[g.k] || {}; Object.assign(rec.l, x.l || {}); Object.assign(rec.p, x.p || {}); }
-    const mm = ((RA[per] || {})[g.k] || {}).m; if (mm) rec.m = mm;
+    const rec = { l: {}, p: {}, n: {} }; // 줄 확인은 보름 칸 둘을 합쳐서 (한 달로 봐도 · 보름으로 봐도 같은 표시)
+    for (const h of rcHalves(per)) { const x = (RA[h] || {})[g.k] || {}; Object.assign(rec.l, x.l || {}); Object.assign(rec.p, x.p || {}); Object.assign(rec.n, x.n || {}); }
+    const mm = ((RA[per] || {})[g.k] || {}).m; if (mm) rec.m = mm; const tt = ((RA[per] || {})[g.k] || {}).t; if (tt != null) rec.t = tt; // 명세서 합계는 보고 있는 기간 칸에
     g.rec = rec; return rcCount(g);
   });
   const ord = { cn: 0, ov: 1, dm: 2, pr: 3 };
@@ -22691,12 +22711,12 @@ function rcCount(g) { const L = (g.rec && g.rec.l) || {};
   g.ok = g.lines.filter(l => L[l.lk] === 'ok').length; g.bad = g.lines.filter(l => L[l.lk] === 'bad').length; g.left = g.lines.length - g.ok - g.bad;
   g.tot = {}; for (const l of g.lines) if (l.amt != null) g.tot[l.cur] = (g.tot[l.cur] || 0) + l.amt; return g; }
 function rcTotTxt(g) { const t = Object.entries(g.tot).map(([c, v]) => rcMoney(c, v)); return t.length ? t.join(' · ') : '-'; }
-function rcBadge(g) { if (!g.lines.length) return ''; if (g.bad) return `<span class="rc-st bad">다름 ${g.bad}</span>`; if (!g.left) return '<span class="rc-st ok">맞음</span>'; return `<span class="rc-st no">${g.ok ? '남음' : '확인 전'} ${g.left}</span>`; }
-function rcSegHtml() { return `<div class="rc-seg"><button type="button" class="${_rc.on ? '' : 'on'}" onclick="rcOn(false)">발주 목록</button><button type="button" class="${_rc.on ? 'on' : ''}" onclick="rcOn(true)">매입 맞춰보기</button></div>`; }
+function rcBadge(g) { if (!g.lines.length) return ''; if (g.bad) return `<span class="rc-st bad">차이 ${g.bad}</span>`; if (!g.left) return '<span class="rc-st ok">대사 완료</span>'; return `<span class="rc-st no">미확인 ${g.left}</span>`; }
+function rcSegHtml() { return `<div class="rc-seg"><button type="button" class="${_rc.on ? '' : 'on'}" onclick="rcOn(false)">발주 목록</button><button type="button" class="${_rc.on ? 'on' : ''}" onclick="rcOn(true)">매입 대사</button></div>`; }
 function rcOn(v) { _rc.on = !!v; if (v && !_rc.per) _rc.per = rcDefaultPer(); render(); window.scrollTo(0, 0); }
 function rcMove(n) { _rc.per = rcShift(_rc.per || rcDefaultPer(), n); _rc.sel = null; render(); }
 function rcFilter(f) { _rc.f = f; _rc.sel = null; render(); }
-function rcPick(i) { const g = _rcG[i]; if (!g) return; _rc.sel = g.k; render(); if (!rcWide()) window.scrollTo(0, 0); }
+function rcPick(i) { const g = _rcG[i]; if (!g) return; _rc.sel = g.k; _rc.lf = 'all'; _rc.ex = null; render(); if (!rcWide()) window.scrollTo(0, 0); }
 function rcBack() { _rc.sel = null; render(); }
 function rcWide() { return window.innerWidth >= 900; }
 function rcRender(list) {
@@ -22707,34 +22727,59 @@ function rcRender(list) {
   if (_rc.f !== 'all' && !kinds.includes(_rc.f)) _rc.f = 'all';
   const gs = all.filter(g => (_rc.f === 'all' || g.kind === _rc.f) && g.lines.length); _rcG = gs;
   const wide = rcWide(); let sel = gs.find(g => g.k === _rc.sel) || null; if (wide && !sel) sel = gs[0] || null;
-  const card = (g, i) => `<button type="button" class="rc-card${sel && sel.k === g.k ? ' sel' : ''}" onclick="rcPick(${i})"><div class="rc-ct"><span><span class="rc-k ${g.kind}">${RC_KIND[g.kind]}</span>${esc(g.name)}</span>${rcBadge(g)}</div><div class="rc-cm"><span>${g.lines.length}줄${g.kind === 'pr' && g.lines.some(l => l.ing) ? ` · 가공 중 ${g.lines.filter(l => l.ing).length}` : ''}</span><span>${rcTotTxt(g)}</span></div></button>`;
+  const card = (g, i) => `<button type="button" class="rc-card${sel && sel.k === g.k ? ' sel' : ''}" onclick="rcPick(${i})"><div class="rc-ct"><span><span class="rc-k ${g.kind}">${RC_KIND[g.kind]}</span>${esc(g.name)}</span>${rcBadge(g)}</div>${rcBar(g)}<div class="rc-cm"><span>${g.ok + g.bad} / ${g.lines.length}줄 대사${g.kind === 'pr' && g.lines.some(l => l.ing) ? ` · 가공 중 ${g.lines.filter(l => l.ing).length}` : ''}</span><span>${rcTotTxt(g)}</span></div></button>`;
   const pm = _rc.per.length === 4 ? 'm' : _rc.per.slice(5);
-  const top = `<div class="rc-top">${rcSegHtml()}<div class="rc-mon"><span class="rc-mini">${[['m', '한 달'], ['1', '1-15일'], ['2', '16-말일']].map(([k, t]) => `<button type="button" class="${pm === k ? 'on' : ''}" onclick="rcMode('${k}')">${t}</button>`).join('')}</span><button type="button" onclick="rcMove(-1)" aria-label="이전 기간">‹</button><b>${rcLabel(_rc.per)}</b><button type="button" onclick="rcMove(1)" aria-label="다음 기간">›</button></div></div>`
-    + (kinds.length > 1 ? `<div class="rc-chips"><button type="button" class="${_rc.f === 'all' ? 'on' : ''}" onclick="rcFilter('all')">전체 ${all.length}</button>${['cn', 'ov', 'dm', 'pr'].filter(k => kinds.includes(k)).map(k => `<button type="button" class="${_rc.f === k ? 'on' : ''}" onclick="rcFilter('${k}')">${RC_KIND[k]} ${cnt(k)}</button>`).join('')}</div>` : '');
+  const top = `<div class="rc-top">${rcSegHtml()}${wide && kinds.length > 1 ? rcKindChips(all, kinds, cnt) : ''}<div class="rc-mon"><span class="rc-mini">${[['m', '한 달'], ['1', '1-15일'], ['2', '16-말일']].map(([k, t]) => `<button type="button" class="${pm === k ? 'on' : ''}" onclick="rcMode('${k}')">${t}</button>`).join('')}</span><button type="button" onclick="rcMove(-1)" aria-label="이전 기간">‹</button><b>${rcLabel(_rc.per)}</b><button type="button" onclick="rcMove(1)" aria-label="다음 기간">›</button></div></div>`
+    + (!wide && kinds.length > 1 && !sel ? rcKindChips(all, kinds, cnt) : '');
   if (!gs.length) { list.insertAdjacentHTML('beforeend', top + `<div class="rc-empty">${rcLabel(_rc.per)}에 입고된 발주나 가공 보낸 기록이 없습니다</div>`); return; }
   if (!wide && !sel) { list.insertAdjacentHTML('beforeend', top + `<div class="rc-left">${gs.map(card).join('')}</div>`); return; }
   const det = rcDetailHtml(sel, gs.indexOf(sel), wide);
-  list.insertAdjacentHTML('beforeend', wide ? top + `<div class="rc-body"><div class="rc-left">${gs.map(card).join('')}</div>${det}</div>` : det);
+  list.insertAdjacentHTML('beforeend', wide ? top + `<div class="rc-body"><div class="rc-left">${gs.map(card).join('')}</div>${det}</div>` : top + det);
 }
+function rcKindChips(all, kinds, cnt) { return `<div class="rc-chips"><button type="button" class="${_rc.f === 'all' ? 'on' : ''}" onclick="rcFilter('all')">전체 ${all.length}</button>${['cn', 'ov', 'dm', 'pr'].filter(k => kinds.includes(k)).map(k => `<button type="button" class="${_rc.f === k ? 'on' : ''}" onclick="rcFilter('${k}')">${RC_KIND[k]} ${cnt(k)}</button>`).join('')}</div>`; }
+function rcBar(g) { const n = g.lines.length || 1; return `<div class="rc-bar"><i class="ok" style="width:${g.ok / n * 100}%"></i><i class="bad" style="width:${g.bad / n * 100}%"></i></div>`; }
+function rcCur(g) { const c = {}; for (const l of g.lines) c[l.cur] = (c[l.cur] || 0) + 1; return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || 'KRW'; }
+function rcSums(g) { // 우리 기록(금액 없는 줄은 명세서 금액을 넣으면 더함) · 명세서 합계 · 차이 · 줄에서 찾은 차이
+  const cur = rcCur(g), L = (g.rec && g.rec.l) || {}, P = (g.rec && g.rec.p) || {}; let ours = 0, found = 0, noAmt = 0;
+  for (const l of g.lines) { if (l.cur !== cur) continue; const pv = P[l.lk];
+    if (l.amt == null) { if (pv != null) ours += pv; else noAmt++; continue; }
+    ours += l.amt; if (L[l.lk] === 'bad' && pv != null) found += pv - l.amt; }
+  const t = g.rec && g.rec.t != null ? Number(g.rec.t) : null;
+  return { cur, ours: rcR2(ours), t, diff: t != null ? rcR2(t - ours) : null, found: rcR2(found), noAmt };
+}
+function rcSgn(cur, v) { return (v > 0 ? '+' : v < 0 ? '-' : '') + rcMoney(cur, Math.abs(v)); }
 function rcDetailHtml(g, gi, wide) {
-  const L = (g.rec && g.rec.l) || {}, P = (g.rec && g.rec.p) || {}, pr = g.kind === 'pr', basis = pr ? rcBasisOf(g.vendor) : null;
-  const md = s => String(s || '').slice(3);
+  const L = (g.rec && g.rec.l) || {}, P = (g.rec && g.rec.p) || {}, N = (g.rec && g.rec.n) || {}, pr = g.kind === 'pr', basis = pr ? rcBasisOf(g.vendor) : null;
+  const md = s => String(s || '').slice(3), S = rcSums(g), lf = _rc.lf || 'all';
+  const st = l => L[l.lk] === 'ok' ? 'ok' : L[l.lk] === 'bad' ? 'bad' : 'no';
+  const lines = g.lines.map((l, li) => ({ l, li })).filter(x => lf === 'all' || st(x.l) === lf);
   const nm = l => `<b>${esc(l.item)}</b> ${esc(l.color)}${pr ? ` → ${esc(l.to)}` : ''}`;
-  const judge = (l, li) => { const s = L[l.lk], pv = P[l.lk], df = s === 'bad' && pv != null && l.amt != null ? rcR2(pv - l.amt) : null;
-    return `<span class="rc-jd"><button type="button" class="rc-pill${s === 'ok' ? ' okp' : ''}" onclick="rcSet(${gi},${li},'ok')">${s === 'ok' ? '✓ ' : ''}같음</button><button type="button" class="rc-pill${s === 'bad' ? ' badp' : ''}" onclick="rcSet(${gi},${li},'bad')">다름</button></span>`
-      + (s === 'bad' ? `<span class="rc-pp">종이 <input class="rc-in" inputmode="decimal" value="${pv != null ? pv : ''}" placeholder="금액" onchange="rcPaper(${gi},${li},this.value)">${df != null && df !== 0 ? `<b class="rc-red">${df > 0 ? '+' : ''}${rcNum(l.cur, df)}</b>` : ''}</span>` : ''); };
-  const rows = wide ? `<table class="rc-t"><tr><th>${pr ? '보낸 날' : '입고'}</th><th>품번 · 컬러${pr ? ' → 가공' : ''}</th>${pr ? '<th class="n">보낸</th><th class="n">돌아온</th>' : '<th class="n">수량</th>'}<th class="n">계산</th><th class="n">금액</th><th>종이와</th></tr>`
-      + g.lines.map((l, li) => `<tr class="${L[l.lk] === 'bad' ? 'x' : ''}"><td>${md(l.date)}</td><td>${nm(l)}</td>${pr ? `<td class="n">${l.sentY.toLocaleString()}y</td><td class="n">${l.backY != null ? l.backY.toLocaleString() + 'y' : ''}${l.ing ? ' <span class="rc-ing">가공 중</span>' : ''}</td>` : `<td class="n">${esc(l.qtyTxt)}</td>`}<td class="n rc-mut">${esc(l.calc)}</td><td class="n"><b>${l.amt != null ? rcNum(l.cur, l.amt) : '-'}</b></td><td>${judge(l, li)}</td></tr>`).join('') + '</table>'
-    : g.lines.map((l, li) => `<div class="rc-ln${L[l.lk] === 'bad' ? ' x' : ''}"><div class="rc-la">${nm(l)}</div><div class="rc-lb">${md(l.date)} · ${pr ? `보낸 ${l.sentY.toLocaleString()}y${l.backY != null ? ` · 돌아온 ${l.backY.toLocaleString()}y` : ''}${l.ing ? ' · <span class="rc-ing">가공 중</span>' : ''}` : esc(l.qtyTxt)} · ${esc(l.calc)}</div><div class="rc-lc">${judge(l, li)}<b>${l.amt != null ? rcMoney(l.cur, l.amt) : '-'}</b></div></div>`).join('');
-  const prog = `확인 ${g.ok}${g.bad ? ` · 다름 ${g.bad}` : ''}${g.left ? ` · 남음 ${g.left}` : ''}`, noAmt = g.lines.filter(l => l.amt == null).length;
-  return `<div class="rc-right">${wide ? '' : `<button type="button" class="rc-back" onclick="rcBack()">‹ ${rcLabel(_rc.per)}</button>`}
-    <div class="rc-rh"><span class="rc-k ${g.kind}">${RC_KIND[g.kind]}</span><b>${esc(g.name)}</b>${wide ? `<span class="rc-mut">${rcLabel(_rc.per)}</span>` : ''}
+  const cb = (l, li) => `<button type="button" class="rc-cb ${st(l)}" onclick="event.stopPropagation(); rcTick(${gi},${li})" aria-label="일치">${st(l) === 'ok' ? '✓' : st(l) === 'bad' ? '!' : ''}</button>`;
+  const amt = l => l.amt != null ? `<b>${rcMoney(l.cur, l.amt)}</b>` : '<span class="rc-mut">금액 없음</span>';
+  const dif = l => { const pv = P[l.lk]; return st(l) === 'bad' && pv != null && l.amt != null ? rcR2(pv - l.amt) : null; };
+  const qty = l => pr ? `보낸 ${l.sentY.toLocaleString()}y${l.backY != null ? ` · 돌아온 ${l.backY.toLocaleString()}y` : ''}${l.ing ? ' <span class="rc-ing">가공 중</span>' : ''}` : esc(l.qtyTxt);
+  const pIn = (l, li) => `<input class="rc-in rc-pin" inputmode="decimal" value="${P[l.lk] != null ? P[l.lk] : ''}" placeholder="${l.amt == null ? '입력' : '같으면 비움'}" onclick="event.stopPropagation()" onchange="rcPaper(${gi},${li},this.value)">`;
+  const mIn = (l, li) => `<input class="rc-in rc-nin" maxlength="60" value="${escH(N[l.lk] || '')}" placeholder="메모" onclick="event.stopPropagation()" onchange="rcLnMemo(${gi},${li},this.value)">`;
+  let rows;
+  if (wide) rows = `<table class="rc-t"><tr><th></th><th>${pr ? '보낸 날' : '입고일'}</th><th>품번 · 컬러${pr ? ' → 가공' : ''}</th><th class="n">${pr ? '보낸 · 돌아온' : '수량'}</th><th class="n">계산</th><th class="n">우리 금액</th><th class="n">명세서 금액</th><th class="n">차이</th><th>메모</th></tr>`
+      + lines.map(({ l, li }) => { const d = dif(l); return `<tr class="${st(l)}"><td>${cb(l, li)}</td><td>${md(l.date)}</td><td>${nm(l)}</td><td class="n">${qty(l)}</td><td class="n rc-mut">${esc(l.calc)}</td><td class="n">${amt(l)}</td><td class="n">${st(l) === 'ok' && P[l.lk] == null ? '<span class="rc-mut">같음</span>' : pIn(l, li)}</td><td class="n${d ? ' rc-red' : ''}">${d ? rcSgn(l.cur, d) : '-'}</td><td>${mIn(l, li)}</td></tr>`; }).join('') + '</table>';
+  else rows = lines.map(({ l, li }) => { const d = dif(l), ex = _rc.ex === l.lk; return `<div class="rc-ln ${st(l)}${ex ? ' ex' : ''}" onclick="rcEx('${l.lk}')">${cb(l, li)}<div class="rc-la">${nm(l)}<div class="rc-lb">${md(l.date)} · ${qty(l)}${l.amt != null ? ' · ' + esc(l.calc) : ` · <span class="rc-tag">${esc(l.calc)}</span>`}${N[l.lk] ? ` · ${esc(N[l.lk])}` : ''}</div></div><div class="rc-am">${amt(l)}${d ? `<small class="rc-red">명세서 ${rcMoney(l.cur, P[l.lk])} · ${rcSgn(l.cur, d)}</small>` : P[l.lk] != null && l.amt == null ? `<small>명세서 ${rcMoney(l.cur, P[l.lk])}</small>` : ''}</div></div>`
+      + (ex ? `<div class="rc-exp"><label>명세서 금액 ${pIn(l, li)}</label>${mIn(l, li)}<button type="button" class="rc-all" onclick="rcSet(${gi},${li},'ok')">${st(l) === 'ok' ? '일치 풀기' : '일치'}</button></div>` : ''); }).join('');
+  if (!lines.length) rows = `<div class="rc-empty">${{ no: '미확인', bad: '차이', ok: '일치' }[lf]} 줄이 없습니다</div>`;
+  const lfb = (k, t, n) => `<button type="button" class="${lf === k ? 'on' : ''}" onclick="rcLf('${k}')">${t} ${n}</button>`;
+  const allBtn = g.left ? `<button type="button" class="rc-all${wide ? '' : ' wide'}" onclick="rcAll(${gi})">미확인 ${g.left}줄 모두 일치</button>` : '';
+  return `<div class="rc-right">${wide ? '' : `<button type="button" class="rc-back" onclick="rcBack()">‹ 거래처 목록</button>`}
+    <div class="rc-rh"><span class="rc-k ${g.kind}">${RC_KIND[g.kind]}</span><b>${esc(g.name)}</b><span class="rc-mut">${rcLabel(_rc.per)} · ${pr ? '보낸 날' : '입고'} 기준 · ${g.lines.length}줄</span>
       ${pr ? `<span class="rc-basis">청구 기준 <span class="rc-mini"><button type="button" class="${basis === 'sent' ? 'on' : ''}" onclick="rcBasis(${gi},'sent')">보낸 야드</button><button type="button" class="${basis === 'back' ? 'on' : ''}" onclick="rcBasis(${gi},'back')">돌아온 야드</button></span></span>` : ''}
-      ${wide ? `<button type="button" class="rc-all" onclick="rcAll(${gi})">전부 맞음</button>` : ''}</div>
-    <div class="rc-sum"><span>우리 합계</span><b>${rcTotTxt(g)}</b>${noAmt ? `<span class="rc-mut">금액 없는 줄 ${noAmt}</span>` : ''}<span class="rc-prog">${prog}</span></div>
+      ${wide ? allBtn : ''}</div>
+    <div class="rc-sum"><div><small>우리 기록</small><b>${rcMoney(S.cur, S.ours)}</b>${S.noAmt ? `<em>금액 없는 줄 ${S.noAmt}</em>` : ''}</div>
+      <div><small>명세서 합계</small><input class="rc-in rc-tin" inputmode="decimal" value="${S.t != null ? S.t : ''}" placeholder="합계 입력" onchange="rcTotal(${gi},this.value)"></div>
+      <div class="${S.diff ? 'rc-dx' : S.diff === 0 ? 'rc-d0' : ''}"><small>차이</small><b>${S.diff == null ? '-' : S.diff === 0 ? '0 · 맞음' : rcSgn(S.cur, S.diff)}</b>${S.found ? `<em>줄에서 찾은 차이 ${rcSgn(S.cur, S.found)}</em>` : ''}</div>
+      <div class="rc-pg"><small>대사 진행</small>${rcBar(g)}<span><b class="g">일치 ${g.ok}</b> · <b class="r">차이 ${g.bad}</b> · 미확인 ${g.left}</span></div></div>
+    <div class="rc-chips rc-lfs">${lfb('all', '전체', g.lines.length)}${lfb('no', '미확인', g.left)}${lfb('bad', '차이', g.bad)}${lfb('ok', '일치', g.ok)}</div>
     ${rows}
-    <div class="rc-memo"><input class="rc-in" maxlength="200" placeholder="메모 (예: 샘플 기모 30,000 종이에만 있음)" value="${esc((g.rec && g.rec.m) || '')}" onchange="rcMemo(${gi},this.value)"></div>
-    ${wide ? '' : `<button type="button" class="rc-all wide" onclick="rcAll(${gi})">전부 맞음</button>`}
+    <div class="rc-memo"><input class="rc-in" maxlength="200" placeholder="${esc(g.name)} ${rcLabel(_rc.per)} 메모 (예: 샘플 기모 30,000 명세서에만 있음)" value="${esc((g.rec && g.rec.m) || '')}" onchange="rcMemo(${gi},this.value)"></div>
+    ${wide ? '' : allBtn}
   </div>`;
 }
 async function rcSave(mut, okMsg) {
@@ -22746,9 +22791,17 @@ async function rcSave(mut, okMsg) {
 }
 function rcRec(R, g, l) { const k = l && l.hp ? l.hp : _rc.per, p = R[k] = R[k] || {}; const r = p[g.k] = p[g.k] || {}; r.l = r.l || {}; r.p = r.p || {}; return r; }
 function rcSet(gi, li, v) { const g = _rcG[gi], l = g && g.lines[li]; if (!l) return; rcSave(R => { const r = rcRec(R, g, l); if (r.l[l.lk] === v) { delete r.l[l.lk]; delete r.p[l.lk]; } else { r.l[l.lk] = v; if (v === 'ok') delete r.p[l.lk]; } }); }
-function rcPaper(gi, li, val) { const g = _rcG[gi], l = g && g.lines[li]; if (!l) return; const n = parseFloat(String(val).replace(/[^\d.\-]/g, '')); rcSave(R => { const r = rcRec(R, g, l); r.l[l.lk] = 'bad'; if (isFinite(n)) r.p[l.lk] = n; else delete r.p[l.lk]; }); }
+function rcPaper(gi, li, val) { const g = _rcG[gi], l = g && g.lines[li]; if (!l) return; const t = String(val == null ? '' : val).trim(), n = parseFloat(t.replace(/[^\d.\-]/g, ''));
+  rcSave(R => { const r = rcRec(R, g, l); if (!t || !isFinite(n)) { delete r.p[l.lk]; if (r.l[l.lk] === 'bad') delete r.l[l.lk]; return; }
+    if (l.amt == null) { r.l[l.lk] = 'ok'; r.p[l.lk] = n; return; } // 우리 금액이 없는 줄: 명세서 금액을 그대로 받아 일치
+    if (Math.abs(n - l.amt) < 0.005) { r.l[l.lk] = 'ok'; delete r.p[l.lk]; } else { r.l[l.lk] = 'bad'; r.p[l.lk] = n; } }); }
+function rcTick(gi, li) { const g = _rcG[gi], l = g && g.lines[li]; if (!l) return; rcSave(R => { const r = rcRec(R, g, l); if (r.l[l.lk]) { delete r.l[l.lk]; delete r.p[l.lk]; } else r.l[l.lk] = 'ok'; }); } // 체크칸: 미확인 → 일치, 일치·차이 → 미확인
+function rcLnMemo(gi, li, val) { const g = _rcG[gi], l = g && g.lines[li]; if (!l) return; const m = String(val || '').trim().slice(0, 60); rcSave(R => { const r = rcRec(R, g, l); r.n = r.n || {}; if (m) r.n[l.lk] = m; else delete r.n[l.lk]; }); }
+function rcTotal(gi, val) { const g = _rcG[gi]; if (!g) return; const t = String(val || '').trim(), n = parseFloat(t.replace(/[^\d.\-]/g, '')); rcSave(R => { const p = R[_rc.per] = R[_rc.per] || {}; const r = p[g.k] = p[g.k] || {}; if (t && isFinite(n)) r.t = n; else delete r.t; }); }
+function rcLf(f) { _rc.lf = f; render(); }
+function rcEx(lk) { _rc.ex = _rc.ex === lk ? null : lk; render(); }
 function rcMemo(gi, val) { const g = _rcG[gi]; if (!g) return; const m = String(val || '').trim().slice(0, 200); rcSave(R => { const r = rcRec(R, g); if (m) r.m = m; else delete r.m; }); }
-function rcAll(gi) { const g = _rcG[gi]; if (!g) return; const n = g.lines.filter(l => !(g.rec && g.rec.l && g.rec.l[l.lk])).length; rcSave(R => { for (const l of g.lines) { const r = rcRec(R, g, l); if (!r.l[l.lk]) r.l[l.lk] = 'ok'; } }, n ? `${g.name} ${n}줄을 맞음으로 했습니다` : ''); }
+function rcAll(gi) { const g = _rcG[gi]; if (!g) return; const n = g.lines.filter(l => !(g.rec && g.rec.l && g.rec.l[l.lk])).length; rcSave(R => { for (const l of g.lines) { const r = rcRec(R, g, l); if (!r.l[l.lk]) r.l[l.lk] = 'ok'; } }, n ? `${g.name} ${n}줄을 일치로 했습니다` : ''); }
 async function rcBasis(gi, b) { const g = _rcG[gi]; if (!g || !g.vendor || rcBasisOf(g.vendor) === b) return; const before = settings, m = { ...(settings.reconBasis || {}) }; if (b === 'back') m[g.vendor] = 'back'; else delete m[g.vendor];
   settings = { ...settings, reconBasis: m }; render(); if ((await persistSettings()) === false) { settings = before; render(); showToast('저장하지 못했습니다 (인터넷 연결을 확인해 주세요)'); } }
 // ===== 발주 탭 컴퓨터 표 보기: 왼쪽 도착 예정일 · 오른쪽 품번별 표 (체크 → 차례로 입고 / 도착일 한 번에 바꾸기) =====
