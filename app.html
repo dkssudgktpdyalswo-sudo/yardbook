@@ -379,6 +379,11 @@
   .whq-it { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
   .smp-fold { display: flex; align-items: center; gap: 10px; margin: 6px 0; padding: 10px 14px; background: #f6f3fa; border: 1px dashed #d6cce6; border-radius: 10px; cursor: pointer; font-size: 13px; color: #5b3f8c; } .smp-fold b { flex: none; } .smp-fold span { flex: 1; min-width: 0; color: #8a7fa0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .smp-fold i { flex: none; font-style: normal; font-weight: 700; font-size: 12px; }
   .smp-fold.pcv { margin: 0; border-radius: 0; border-width: 1px 0 0; border-style: solid; border-color: #eee8f5; }
+  .whq-seq-btn { margin-left: auto; border: none; background: var(--primary-dark); color: #fff; border-radius: 8px; padding: 6px 11px; font-size: 12.5px; font-weight: 800; }
+  .whq-seq { background: #1e4258; color: #fff; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; font-size: 13px; }
+  .whq-seq .t { display: flex; align-items: center; gap: 8px; } .whq-seq .t b { font-size: 14.5px; } .whq-seq .n { background: rgba(255,255,255,.18); border-radius: 6px; padding: 2px 8px; font-weight: 800; white-space: nowrap; }
+  .whq-seq .a { margin-left: auto; display: flex; gap: 6px; } .whq-seq .a button { border: none; background: rgba(255,255,255,.16); color: #fff; border-radius: 7px; padding: 5px 10px; font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+  .whq-seq .s { opacity: .8; margin-top: 5px; font-size: 12.5px; }
   .whq-g { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; } .whq-gh { display: flex; align-items: baseline; gap: 8px; background: #f4f1ec; padding: 9px 12px; } .whq-gh b { font-size: 15.5px; } .whq-gh span { font-size: 12.5px; color: var(--muted); font-weight: 700; }
   .whq-g .whq-it { border: none; border-top: 1px solid #eee9e1; border-radius: 0; margin: 0; } .whq-g .whq-gh + .whq-it { border-top: none; } /* 창고 출고: 같은 거래처끼리 한 칸 */
   .whq-it b { font-size: 15px; } .whq-c { font-size: 14px; margin-top: 3px; } .whq-m { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -3077,7 +3082,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-10-p"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-q"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -15599,6 +15604,7 @@ function whqDraftPreview() {
   </div>`;
 }
 function whqListOpen() {
+  _whqSeq = null; // 목록으로 돌아오면 「차례로 처리」는 끝
   let ov = document.getElementById('whqModal');
   if (!ov) { ov = document.createElement('div'); ov.id = 'whqModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); }
   const gOf = q => String(q.customer || '').trim() || (q.kind !== 'ret' && q.orderId == null ? '거래처 없이 나간 것' : '거래처 미정'); // 같은 거래처끼리 묶음 (먼저 온 거래처부터)
@@ -15621,7 +15627,8 @@ function whqListOpen() {
       <div class="whq-a"><button type="button" onclick="whqVoid('${escAttr(q.id)}')">지우기</button>${fixOnly ? `<button type="button" class="p" onclick="whqApplyFixOnly('${escAttr(q.id)}')">재고 마수 고치기</button>` : `<button type="button" class="p" onclick="document.getElementById('whqModal').remove(); whqProcess('${escAttr(q.id)}')">출고 처리</button>`}</div></div>`;
   };
   const G = new Map(); for (const q of whqItems) { const k = gOf(q); if (!G.has(k)) G.set(k, []); G.get(k).push(q); }
-  const rows = [...G].map(([k, qs]) => `<div class="whq-g"><div class="whq-gh"><b>${esc(k)}</b><span>${qs.length}건</span></div>${qs.map(html).join('')}</div>`).join('');
+  const rows = [...G].map(([k, qs]) => { const outN = qs.filter(q => q.kind !== 'ret').length, c0 = String(qs[0].customer || '').trim();
+    return `<div class="whq-g"><div class="whq-gh"><b>${esc(k)}</b><span>${qs.length}건</span>${c0 && outN > 1 ? `<button type="button" class="whq-seq-btn" onclick="whqSeqStart(${escJsonAttr(c0)})">${outN}건 차례로 처리 ›</button>` : ''}</div>${qs.map(html).join('')}</div>`; }).join('');
   ov.innerHTML = `<div class="sm-box rx-box" style="max-width:520px;"><div class="rx-top"><h3>창고에서 온 출고 · 반품</h3><button type="button" class="rx-close" onclick="document.getElementById('whqModal').remove()">✕</button></div>
     <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px;">「출고 처리」를 누르면 출고 창이 창고에서 누른 절·야드로 채워져 열립니다. 단가를 넣고 저장해 주세요. 먼저 온 것부터 처리합니다.</p>
     ${rows || '<div style="padding:24px 0;text-align:center;color:var(--muted);">처리할 창고 출고가 없습니다</div>'}</div>`;
@@ -15723,6 +15730,9 @@ async function whqPartSaved(id) { // 출고 창 하나 저장됨 → 묶음이�
 }
 // 하나 처리하고 나면 이어서: 같은 거래처 건이 남았으면 그 건 창을 바로, 아니면 「창고에서 온 출고」 목록 (남은 게 없으면 끝)
 function whqNext(cust) {
+  const S = _whqSeq && _whqSeq.cust === String(cust || '').trim() ? _whqSeq : null;
+  if (S) { const nx2 = whqSeqLeft(S)[0]; if (!nx2) { _whqSeq = null; const sk = S.skip.size; showToast(`${S.cust} 차례로 처리 끝${sk ? ` · 건너뛴 ${sk}건은 목록에 남아 있습니다` : ''}`); if (whqItems.length) setTimeout(() => { if (!document.querySelector('.modal-overlay.open')) whqListOpen(); }, 400); return; }
+    setTimeout(() => { if (document.querySelector('.modal-overlay.open')) return; whqProcess(nx2.id); }, 400); return; }
   if (!whqItems.length) { showToast('창고에서 온 출고를 다 처리했습니다'); return; }
   const nx = cust ? whqItems.find(q => (q.customer || '') === cust) : null;
   setTimeout(() => {
@@ -15731,6 +15741,29 @@ function whqNext(cust) {
     else whqListOpen();
   }, 400);
 }
+// ── 같은 거래처 「N건 차례로 처리」: 창은 지금처럼 한 건씩(재고 계산 그대로), 저장하면 다음 건 창이 바로. 건너뛰기 · 멈추기 ──
+let _whqSeq = null; // { cust, skip: Set(id), total }
+function whqSeqLeft(S) { return whqItems.filter(q => q.kind !== 'ret' && String(q.customer || '').trim() === S.cust && !S.skip.has(q.id)).sort((a, b) => whqAt(a) - whqAt(b)); }
+function whqSeqStart(cust) {
+  const S = { cust: String(cust || '').trim(), skip: new Set(), total: 0 }; const L = whqSeqLeft(S); if (!L.length) return;
+  S.total = L.length; const m = document.getElementById('whqModal'); if (m) m.remove();
+  _whqSeq = S; whqProcess(L[0].id);
+}
+function whqSeqBanner(id) { // 열린 출고 창 맨 위에 「거래처 · k / N건 · 다음 건」
+  const S = _whqSeq; document.querySelectorAll('#whq-seq').forEach(n => n.remove()); if (!S || _whqPending !== id) return;
+  const q = whqItems.find(x => x.id === id); if (!q || String(q.customer || '').trim() !== S.cust) return;
+  const L = whqSeqLeft(S), k = Math.min(S.total, S.total - L.length + 1), nx = L.find(x => x.id !== id);
+  const at = document.getElementById('wh-note'); if (!at) return;
+  at.insertAdjacentHTML('beforebegin', `<div id="whq-seq" class="whq-seq"><div class="t"><b>${esc(S.cust)}</b><span class="n">${k} / ${S.total}건</span><span class="a"><button type="button" onclick="whqSeqSkip()">건너뛰기</button><button type="button" onclick="whqSeqStop()">멈추기</button></span></div><div class="s">${nx ? `저장하면 다음 건(${esc(nx.item)} ${esc(nx.color || '')})이 바로 열립니다` : '마지막 건입니다'}</div></div>`);
+}
+function whqSeqClose() { // 지금 출고 창을 저장 안 하고 닫음 (현물 확인으로 넣어 둔 절도 다시 뺌)
+  const m = document.querySelector('.modal-overlay.open');
+  if (m && m.id === 'orderReceiveModal') closeOrderReceiveModal(); else if (m && m.id === 'saleEditModal') closeSaleEditModal(); else if (m) { m.classList.remove('open'); whqFoundDrop(); }
+  _whqPending = null; _whqPart = null; _whNearIds = new Set(); document.querySelectorAll('#wh-note, #whq-seq').forEach(n => n.remove());
+}
+function whqSeqSkip() { const S = _whqSeq; if (!S) return; const id = _whqPending; if (id) S.skip.add(id); whqSeqClose(); whqNext(S.cust); }
+function whqSeqStop() { whqSeqClose(); _whqSeq = null; render(); setTimeout(whqListOpen, 200); }
+{ const _o = whqProcess; whqProcess = async function (id) { const r = await _o.apply(this, arguments); try { whqSeqBanner(id); } catch (e) {} return r; }; } // 창이 열린 뒤 맨 위 안내
 // 창고에서 「반품(불량) 받아옴」으로 올린 같은 거래처 건을 새 반품 창 하나에 다 넣음 → 「반품 등록」 한 번으로 끝 (그 건들은 처리됨)
 function whqRetBatch(q) {
   const cust = String(q.customer || '').trim(), type = q.retType === 'defect' ? 'defect' : 'return';
