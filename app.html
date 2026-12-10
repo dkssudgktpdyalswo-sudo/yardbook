@@ -1302,6 +1302,9 @@
   .swb-ex-bar { display: inline-flex; gap: 4px; flex-wrap: wrap; vertical-align: middle; margin-left: 6px; }
   .swb-ex-chip { border: 1px solid #e2d8c6; background: #faf6ef; color: #7a6a4f; border-radius: 14px; padding: 2px 9px; font-size: 11.5px; font-weight: 700; }
   .swb-ex-chip.add { border-style: dashed; background: #fff; }
+  .fr-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .fr-vat { display: inline-flex; background: #f0eee9; border-radius: 8px; padding: 2px; margin-left: auto; }
+  .fr-vat button { border: none; background: none; font-size: 11.5px; font-weight: 700; color: #777; padding: 3px 8px; border-radius: 6px; } .fr-vat button.on { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .fr-vatln { font-size: 12.5px; color: #555; margin-bottom: 4px; }
   .cc-big { background: #fdf1ef; border-radius: 10px; padding: 11px 12px; margin: 10px 0 4px; color: #8a2a1e; font-size: 13px; } .cc-big b { font-size: 19px; color: #c0392b; }
   .cc-chips { display: flex; gap: 6px; } .cc-chips button { border: 1.5px solid #e2ddd4; background: #fff; border-radius: 18px; padding: 6px 13px; font-size: 13px; font-weight: 700; color: #555; }
   .cc-chips button.on { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
@@ -3022,7 +3025,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-10-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -6517,7 +6520,8 @@ function openFreightModal(batchId) {
   const b = batchId ? freightBatches().find(x => x.id === batchId) : null;
   let lastMode = 'after', lastUnit = 'm'; try { lastMode = localStorage.getItem('frMode') || 'after'; lastUnit = localStorage.getItem('frUnit') || 'm'; } catch (e) {}
   const tomorrow = (() => { const d = new Date(); d.setDate(d.getDate() + 1); return `${String(d.getFullYear()).slice(2)}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; })();
-  _fr = { spId: b ? b.supplierId : sps[0].id, dates: new Set(b ? b.dates : []), amount: b ? String(b.amount) : '', extra: b ? String(b.extra || '') : '', showExtra: !!(b && b.extra), lengthOverride: b && b.lengthOverride ? String(b.lengthOverride) : '', unit: b ? (b.unit || 'y') : lastUnit, editId: b ? b.id : null, note: b ? (b.note || '') : '',
+  let lastVat = 'in'; try { lastVat = localStorage.getItem('frVat') || 'in'; } catch (e) {}
+  _fr = { vatA: b ? (b.vatA || 'ex') : lastVat, vatE: b ? (b.vatE || 'ex') : lastVat, spId: b ? b.supplierId : sps[0].id, dates: new Set(b ? b.dates : []), amount: b ? String(b.amount) : '', extra: b ? String(b.extra || '') : '', showExtra: !!(b && b.extra), lengthOverride: b && b.lengthOverride ? String(b.lengthOverride) : '', unit: b ? (b.unit || 'y') : lastUnit, editId: b ? b.id : null, note: b ? (b.note || '') : '',
     mode: b ? ((b.status === 'pending' && !(b.dates || []).length) ? 'before' : 'after') : (lastMode === 'before' ? 'before' : 'after'), expect: b && b.expectDate ? b.expectDate : tomorrow };
   if (!b) frPreselectLatest();
   let ov = document.getElementById('freightModal');
@@ -6531,6 +6535,7 @@ function frPreselectLatest() { // 원단 들어온 뒤: 아직 정산 안 된 �
   const g = freightDateGroups(sp).find(x => !frGroupLocked(x, null) && (x.usable.some(r => !r.freightBatchId) || (x.procIn || []).some(r => !r.freightBatchId)));
   if (g) _fr.dates.add(g.date);
 }
+function frVat(k, v) { _fr[k] = v; try { localStorage.setItem('frVat', v); } catch (e) {} frRender(); }
 function frSetMode(m) { _fr.mode = m; try { localStorage.setItem('frMode', m); } catch (e) {} frRender(); }
 function frCalc() {
   const sp = supplierById(_fr.spId); if (!sp) return null;
@@ -6546,11 +6551,12 @@ function frCalc() {
   const autoLen = Math.round(groups.reduce((s, g) => s + g.lengthY, 0) * 100) / 100;
   const ov = parseFloat(_fr.lengthOverride);
   const lengthY = ov > 0 ? (_fr.unit === 'm' ? Math.round(ov / (Number(settings.yard) || 0.9144) * 100) / 100 : ov) : (_fr.mode === 'before' ? 0 : autoLen);
-  const total = (parseFloat(_fr.amount) || 0) + (parseFloat(_fr.extra) || 0);
+  const sup = (v, vat) => { const n = parseFloat(v) || 0; return vat === 'in' ? Math.round(n / 1.1) : n; }; // 부가세 포함 금액이면 공급가액만 원가로 (부가세는 돌려받음)
+  const gross = (parseFloat(_fr.amount) || 0) + (parseFloat(_fr.extra) || 0), total = sup(_fr.amount, _fr.vatA) + sup(_fr.extra, _fr.vatE), vat = Math.round(gross - total);
   const perY = lengthY > 0 && total > 0 ? Math.round(total / lengthY * 100) / 100 : null;
   const goneY = groups.reduce((s, g) => s + ((g.batch && !(editB && g.batch.id === editB.id)) ? 0 : g.goneY), 0); // 이미 다른 정산에 들어간 입고일의 다 팔린 원단은 빼기
   const canApply = _fr.mode === 'before' ? (perY != null && !!_fr.expect) : (perY != null && (rollsIn.length > 0 || procIn.length > 0 || goneY > 0));
-  return { billLen: ov > 0, sp, groups, rollsIn, procIn, skipManual, already, autoLen, lengthY, total, perY, est: supplierEstShip(sp), goneY, canApply };
+  return { gross, vat, billLen: ov > 0, sp, groups, rollsIn, procIn, skipManual, already, autoLen, lengthY, total, perY, est: supplierEstShip(sp), goneY, canApply };
 }
 function frRender() {
   const ov = document.getElementById('freightModal'); if (!ov || !_fr) return;
@@ -6577,19 +6583,19 @@ function frRender() {
     ${_fr.mode === 'before' ? `<div class="rx-note" style="margin:8px 0 0;">청구서를 지금 등록해 두면, 도착 예정일 이후 처음 입고하는 이 발주처 원단에 자동으로 붙습니다.</div>
     <label class="rx-l">도착 예정일</label><input class="rx-in" type="date" value="${esc(toDateInputValue(_fr.expect))}" onchange="_fr.expect=fromDateInputValue(this.value); frSummary()">` : `<div class="rx-l" style="margin-top:12px;">이 운임에 해당하는 입고일 (나눠 들어왔으면 여러 개)</div>
     <div class="rx-list">${rows || '<div class="rx-empty">최근 120일 안에 이 발주처 원단 입고 기록이 없습니다</div>'}</div>`}
-    <label class="rx-l">해상운임 (원)</label><input class="rx-in" type="number" inputmode="numeric" placeholder="예: 1750000" value="${esc(_fr.amount)}" oninput="_fr.amount=this.value; frSummary()">
+    <label class="rx-l fr-l">해상운임 (원) <span class="fr-vat"><button type="button" class="${_fr.vatA === 'in' ? 'on' : ''}" onclick="frVat('vatA','in')">부가세 포함</button><button type="button" class="${_fr.vatA !== 'in' ? 'on' : ''}" onclick="frVat('vatA','ex')">별도·없음</button></span></label><input class="rx-in" type="number" inputmode="numeric" placeholder="예: 1750000" value="${esc(_fr.amount)}" oninput="_fr.amount=this.value; frSummary()">
     <label class="rx-l">청구서 길이 (샘플 포함)${_fr.mode === 'before' ? '' : ' · 비우면 입고 기록으로'}</label>
     <div style="display:flex;gap:6px;"><input class="rx-in" type="number" placeholder="${_fr.mode === 'before' ? '예: 5000' : (r && r.autoLen ? r.autoLen.toLocaleString() + ' (입고 기록, 야드)' : '입고 기록')}" value="${esc(_fr.lengthOverride)}" oninput="_fr.lengthOverride=this.value; frSummary()"><select class="rx-in" style="width:90px;flex:none;" onchange="_fr.unit=this.value; try{localStorage.setItem('frUnit',this.value)}catch(e){}; frSummary()"><option value="y" ${_fr.unit === 'y' ? 'selected' : ''}>야드</option><option value="m" ${_fr.unit === 'm' ? 'selected' : ''}>미터</option></select></div>
-    ${_fr.showExtra ? `<label class="rx-l">통관비·기타 비용 (원)</label><input class="rx-in" type="number" inputmode="numeric" placeholder="예: 120000" value="${esc(_fr.extra)}" oninput="_fr.extra=this.value; frSummary()">` : `<button type="button" class="rx-link" onclick="_fr.showExtra=true; frRender()">+ 통관비·기타 비용</button>`}
+    ${_fr.showExtra ? `<label class="rx-l fr-l">통관비·기타 비용 (원) <span class="fr-vat"><button type="button" class="${_fr.vatE === 'in' ? 'on' : ''}" onclick="frVat('vatE','in')">부가세 포함</button><button type="button" class="${_fr.vatE !== 'in' ? 'on' : ''}" onclick="frVat('vatE','ex')">별도·없음</button></span></label><input class="rx-in" type="number" inputmode="numeric" placeholder="예: 120000" value="${esc(_fr.extra)}" oninput="_fr.extra=this.value; frSummary()">` : `<button type="button" class="rx-link" onclick="_fr.showExtra=true; frRender()">+ 통관비·기타 비용</button>`}
     <label class="rx-l">메모 (선택)</label><input class="rx-in" placeholder="예: 11월 2차 컨테이너, B/L 번호" value="${esc(_fr.note)}" oninput="_fr.note=this.value">
     <div class="rx-sum" id="fr-sum">${sum}</div>
     <div class="rx-acts">${editB ? `<button type="button" class="ui-btn ui-btn-sub" onclick="frUndo('${editB.id}')">정산 취소</button>` : '<button type="button" class="ui-btn ui-btn-sub" onclick="document.getElementById(\'freightModal\').remove()">닫기</button>'}<button type="button" class="ui-btn ui-btn-main" id="fr-save" onclick="${_fr.mode === 'before' ? 'frSavePending()' : 'frApply()'}" ${r && r.canApply ? '' : 'disabled'}>${editB ? '수정 적용' : (_fr.mode === 'before' ? '미리 등록' : '운임 정산 적용')}</button></div>
-    ${hist.length ? `<div class="rx-l" style="margin-top:16px;">최근 정산</div>${hist.map(b => `<div class="sm-row"><div class="nm">${(b.dates || []).length ? `${esc(b.dates.map(d => String(d).slice(3)).join(', '))} 입고` : `<span style="color:#9a5b00;">도착 대기</span> · ${esc(String(b.expectDate || '').slice(3))} 이후 첫 입고`} <small>${esc(String(b.at).slice(3))} ${(b.dates || []).length ? '정산' : '등록'} · ${Number(b.amount + (b.extra || 0)).toLocaleString()}원 · ${Math.round(b.lengthY).toLocaleString()}y → <b>${Math.round(b.perY).toLocaleString()}원/y</b>${b.note ? ` · ${esc(b.note)}` : ''}</small></div><button class="sm-btn gray" onclick="openFreightModal('${b.id}')">수정</button></div>`).join('')}
+    ${hist.length ? `<div class="rx-l" style="margin-top:16px;">최근 정산</div>${hist.map(b => `<div class="sm-row"><div class="nm">${(b.dates || []).length ? `${esc(b.dates.map(d => String(d).slice(3)).join(', '))} 입고` : `<span style="color:#9a5b00;">도착 대기</span> · ${esc(String(b.expectDate || '').slice(3))} 이후 첫 입고`} <small>${esc(String(b.at).slice(3))} ${(b.dates || []).length ? '정산' : '등록'} · ${Number(b.amount + (b.extra || 0)).toLocaleString()}원${b.supply != null && Math.round(b.supply) !== Math.round(b.amount + (b.extra || 0)) ? ` (공급가액 ${Math.round(b.supply).toLocaleString()}원)` : ''} · ${Math.round(b.lengthY).toLocaleString()}y → <b>${Math.round(b.perY).toLocaleString()}원/y</b>${b.note ? ` · ${esc(b.note)}` : ''}</small></div><button class="sm-btn gray" onclick="openFreightModal('${b.id}')">수정</button></div>`).join('')}
       <div class="rx-note" style="margin-left:0;margin-top:6px;">최근 ${hist.length}번 평균 <b>${avg.toLocaleString()}원/y</b> · 지금 예상 운임 ${Math.round(supplierEstShip(sp)).toLocaleString()}원 <a href="#" onclick="event.preventDefault(); frSetEstimate('${sp.id}', ${avg})" style="color:var(--primary);font-weight:700;">예상 운임을 ${avg.toLocaleString()}원으로</a></div>` : ''}
   </div>`;
 }
 function frSumHtml(r) {
-  let sum = '';
+  let sum = r && r.vat > 0 ? `<div class="fr-vatln">청구 ${Math.round(r.gross).toLocaleString()}원 → 공급가액 <b>${Math.round(r.total).toLocaleString()}원</b> · 부가세 ${r.vat.toLocaleString()}원은 원가에서 뺌</div>` : '';
   if (r && _fr.mode === 'before') {
     if (!r.billLen) return '<small>청구서의 금액과 길이를 넣어 주세요</small>';
     sum += `<div>청구서 길이 <b>${r.lengthY.toLocaleString()}y</b> (${Math.round(r.lengthY * (Number(settings.yard) || 0.9144)).toLocaleString()}m)</div>`;
@@ -6670,7 +6676,7 @@ async function frApply() {
     } }
     for (const h of recalcable) frRecalcEntry(h.e);
   }
-  const batch = { ...(editB && editB.status === 'pending' ? { status: 'pending', expectDate: editB.expectDate } : {}), id, at: editB ? editB.at : todayStr(), editedAt: editB ? todayStr() : undefined, supplierId: r.sp.id, dates: [...dateSet].sort(), amount: parseFloat(_fr.amount) || 0, extra: parseFloat(_fr.extra) || 0, lengthY: r.lengthY, lengthOverride: parseFloat(_fr.lengthOverride) > 0 ? parseFloat(_fr.lengthOverride) : null, unit: _fr.unit, perY: r.perY, rollIds: [...rollIdSet], estAtTime: r.est, note: _fr.note || '' };
+  const batch = { ...(editB && editB.status === 'pending' ? { status: 'pending', expectDate: editB.expectDate } : {}), id, at: editB ? editB.at : todayStr(), editedAt: editB ? todayStr() : undefined, supplierId: r.sp.id, dates: [...dateSet].sort(), amount: parseFloat(_fr.amount) || 0, extra: parseFloat(_fr.extra) || 0, vatA: _fr.vatA, vatE: _fr.vatE, supply: r.total, lengthY: r.lengthY, lengthOverride: parseFloat(_fr.lengthOverride) > 0 ? parseFloat(_fr.lengthOverride) : null, unit: _fr.unit, perY: r.perY, rollIds: [...rollIdSet], estAtTime: r.est, note: _fr.note || '' };
   settings = { ...settings, freightBatches: [batch].concat(freightBatches().filter(b => b.id !== id)).slice(0, 200) };
   let ok = await persistRolls() !== false;
   if (ok && recalc && hits.length) ok = await persistShipmentLog() !== false;
@@ -6712,7 +6718,7 @@ async function frSavePending() {
   const r = frCalc(); if (!r || !r.canApply || _fr.mode !== 'before') return;
   const editB = _fr.editId ? freightBatches().find(x => x.id === _fr.editId) : null;
   const id = editB ? editB.id : 'fr' + Date.now().toString(36);
-  const batch = { id, status: 'pending', expectDate: _fr.expect, at: editB ? editB.at : todayStr(), editedAt: editB ? todayStr() : undefined, supplierId: r.sp.id, dates: [], amount: parseFloat(_fr.amount) || 0, extra: parseFloat(_fr.extra) || 0, lengthY: r.lengthY, lengthOverride: parseFloat(_fr.lengthOverride), unit: _fr.unit, perY: r.perY, rollIds: [], estAtTime: r.est, note: _fr.note || '' };
+  const batch = { id, status: 'pending', expectDate: _fr.expect, at: editB ? editB.at : todayStr(), editedAt: editB ? todayStr() : undefined, supplierId: r.sp.id, dates: [], amount: parseFloat(_fr.amount) || 0, extra: parseFloat(_fr.extra) || 0, vatA: _fr.vatA, vatE: _fr.vatE, supply: r.total, lengthY: r.lengthY, lengthOverride: parseFloat(_fr.lengthOverride), unit: _fr.unit, perY: r.perY, rollIds: [], estAtTime: r.est, note: _fr.note || '' };
   const before = settings.freightBatches;
   settings = { ...settings, freightBatches: [batch].concat(freightBatches().filter(b => b.id !== id)).slice(0, 200) };
   if (await persistSettings() === false) { settings = { ...settings, freightBatches: before }; showToast('저장하지 못했습니다'); return; }
