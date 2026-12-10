@@ -1307,7 +1307,8 @@
   .pubnow-h span { font-size: 13.5px; font-weight: 800; white-space: nowrap; } .pubnow-h small { white-space: nowrap; } .pubnow-h small { font-size: 12.5px; color: var(--primary-dark); font-weight: 700; margin-left: auto; } .pubnow-h i { font-style: normal; color: #999; }
   .pubnow.open { padding-bottom: 12px; } .pubnow-sec { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 7px 0; border-top: 1px solid #f1ede6; }
   .pubnow-sec > b { font-size: 12px; color: #6b655b; width: 64px; flex: none; }
-  .pubnow-it { display: inline-flex; align-items: center; gap: 5px; background: #f5f3ef; border-radius: 14px; padding: 3px 10px 3px 3px; font-size: 12.5px; font-weight: 600; }
+  .pubnow-it { display: inline-flex; align-items: center; gap: 5px; background: #f5f3ef; border: 1.5px solid transparent; border-radius: 14px; padding: 3px 10px 3px 3px; font-size: 12.5px; font-weight: 600; color: var(--text); font-family: inherit; cursor: pointer; }
+  .pubnow-it:hover { border-color: #d9d2c4; } .pubnow-it.on { border-color: var(--primary-dark); background: var(--b-info); color: var(--primary-dark); }
   .pubnow-it img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; } .pubnow-none { font-size: 12px; color: var(--muted); }
   .pub-tag { display: inline-block; font-size: 10.5px; font-weight: 700; border-radius: 5px; padding: 1px 6px; background: var(--b-info); color: var(--primary-dark); margin-left: 5px; vertical-align: 1px; }
   .fr-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .fr-vat { display: inline-flex; background: #f0eee9; border-radius: 8px; padding: 2px; margin-left: auto; }
@@ -3034,7 +3035,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-10-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-h"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -14400,7 +14401,7 @@ function catDesign() {
   const o = (settings && settings.catDesign && typeof settings.catDesign === 'object' && !Array.isArray(settings.catDesign)) ? settings.catDesign : {};
   let kind = ['card', 'list', 'sig'].includes(o.kind) ? o.kind : (SHOP_SIG ? 'sig' : 'card');
   if (kind === 'sig' && !SHOP_SIG) kind = 'card';
-  return { kind, bg: cdHex(o.bg) || '#ffffff', ac: cdHex(o.ac) || '#1f3b57', top: typeof o.top === 'string' ? o.top.slice(0, 30) : null, foot: typeof o.foot === 'string' ? o.foot.slice(0, 80) : null, no: o.no !== false, mix: o.mix !== false, vars: o.vars !== false };
+  return { kind, bg: cdHex(o.bg) || '#ffffff', ac: cdHex(o.ac) || '#1f3b57', top: typeof o.top === 'string' ? o.top.slice(0, 30) : null, foot: typeof o.foot === 'string' ? o.foot.slice(0, 80) : null, no: o.no !== false, mix: o.mix !== false, tags: o.tags !== false, vars: o.vars !== false };
 }
 function cdRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 function cdLum(h) { const [r, g, b] = cdRgb(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
@@ -14430,6 +14431,14 @@ function catDesignSet(patch, rerender) {
   if (rerender) catDesignRender();
   if (typeof catUpdateCount === 'function') catUpdateCount();
 }
+function catTagLine(item, fs, ink, line, mt) { // 혼용률 · 한 줄 소개 밑: 추천 용도 · 특징 (원단 정보) - 한 줄만, 넘치면 잘림
+  if (!catDesign().tags) return '';
+  const o = fiGet(item), u = (o.use || []).slice(0, 4), f = (o.feel || []).slice(0, 4); if (!u.length && !f.length) return '';
+  const pill = (t, solid) => `<span style="flex:none; font-size:${fs}px; line-height:1.3; padding:${Math.round(fs * 0.22)}px ${Math.round(fs * 0.6)}px; border-radius:${fs}px; border:1px solid ${line}; color:${ink};${solid ? ` background:${line};` : ''}">${esc(t)}</span>`;
+  return `<div style="display:flex; flex-wrap:nowrap; gap:${Math.round(fs * 0.35)}px; overflow:hidden; margin-top:${mt}px;">${u.map(t => pill(t, false)).join('')}${f.map(t => pill(t, true)).join('')}</div>`;
+}
+function catSpecTxt(item) { if (!catDesign().tags) return ''; const o = fiGet(item); return [o.w ? `폭 ${o.w}` : '', o.g ? `중량 ${o.g}` : '', o.weave || '', o.fin || '', o.org || ''].filter(Boolean).join(' · '); } // 원단 정보: 폭 · 중량 · 조직 · 가공 · 원산지
+function catMixLine(it) { return [it.mix ? `혼용률 ${it.mix}` : '', catSpecTxt(it.item)].filter(Boolean).join(' · '); }
 function catOneLine(item) { return String((fiGet(item) || {}).desc || '').replace(/\s+/g, ' ').trim(); } // 홍보 이미지 혼용률 밑 한 줄 소개 (원단 정보 「한 줄 소개」)
 function catDesignRender() {
   const box = document.getElementById('cat-design'); if (!box) return;
@@ -14443,7 +14452,7 @@ function catDesignRender() {
     <label>포인트색 <small>(이름표·BEST·번호)</small></label><div class="cd-sws">${sw(CD_AC, 'ac', D.ac)}</div>
     <div class="mut" style="font-size:12px;margin:8px 0 2px;">혼용률 밑 한 줄 소개는 품번마다 「정보 › 한 줄 소개」에 적으면 나옵니다.</div>
     <label>맨 아래 문구</label><input type="text" maxlength="80" value="${esc(D.foot != null ? D.foot : catDefaultFoot())}" oninput="catDesignSet({ foot: this.value })">
-    <label>보일 것</label><div class="cd-chks"><label><input type="checkbox" ${D.no ? 'checked' : ''} onchange="catDesignSet({ no: this.checked })"> 스왓치 번호</label><label><input type="checkbox" ${D.mix ? 'checked' : ''} onchange="catDesignSet({ mix: this.checked })"> 혼용률</label><label><input type="checkbox" ${D.vars ? 'checked' : ''} onchange="catDesignSet({ vars: this.checked })"> 무지/기모</label></div>
+    <label>보일 것</label><div class="cd-chks"><label><input type="checkbox" ${D.no ? 'checked' : ''} onchange="catDesignSet({ no: this.checked })"> 스왓치 번호</label><label><input type="checkbox" ${D.mix ? 'checked' : ''} onchange="catDesignSet({ mix: this.checked })"> 혼용률</label><label><input type="checkbox" ${D.tags ? 'checked' : ''} onchange="catDesignSet({ tags: this.checked })"> 원단 정보</label><label><input type="checkbox" ${D.vars ? 'checked' : ''} onchange="catDesignSet({ vars: this.checked })"> 무지/기모</label></div>
     <div class="cd-help">BEST·재고 표시는 아래 「재고 표시 · BEST 컬러」에서 정합니다. 글씨 색은 배경에 맞춰 자동으로 바뀝니다.</div>`}`;
 }
 async function buildCatalogPages(cfg, items) {
@@ -14561,16 +14570,18 @@ async function buildCatalogPages(cfg, items) {
       </div>`;
   const headOf = (it, pageNo, total) => wide ? `<div style="background:${PAPER}; color:${INK}; border-bottom:2px solid ${BRAND}; padding:12px 24px 10px; flex:none;">
         <div style="display:flex; justify-content:space-between; align-items:center;"><img src="${B.logo}" style="display:block; height:${Math.round(20 * logoScale('logoWeb'))}px; width:auto;"><span style="display:flex; align-items:center; gap:8px; font-size:14px; letter-spacing:.5px; color:${MUTED};">${isNew ? `<span style="background:${BRAND}; color:#fff; font-weight:800; letter-spacing:2px; font-size:12px; padding:1px 8px; border-radius:4px;">NEW</span>` : ''}<span>${esc(cfg.title)}${total > 1 ? ` · ${pageNo}/${total}` : ''}</span></span></div>
-        <div style="margin-top:8px; display:flex; align-items:baseline; gap:14px;"><div style="font-size:34px; font-weight:800; line-height:1.15; letter-spacing:-.5px; word-break:keep-all; overflow-wrap:anywhere;">${esc(it.item)}</div>${it.mix ? `<div style="font-size:15px; color:${MUTED}; flex:none;">혼용률 ${esc(it.mix)}</div>` : ''}</div>
+        <div style="margin-top:8px; display:flex; align-items:baseline; gap:14px;"><div style="font-size:34px; font-weight:800; line-height:1.15; letter-spacing:-.5px; word-break:keep-all; overflow-wrap:anywhere;">${esc(it.item)}</div>${catMixLine(it) ? `<div style="font-size:15px; color:${MUTED}; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(catMixLine(it))}</div>` : ''}</div>
         ${catOneLine(it.item) ? `<div style="font-size:15px; margin-top:3px; color:${INK}; line-height:1.45; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all;">${esc(catOneLine(it.item))}</div>` : ''}
+        ${catTagLine(it.item, 13, INK, '#dcd4c6', 6)}
       </div>` : `<div style="background:${PAPER}; color:${INK}; border-bottom:2px solid ${BRAND}; padding:22px 24px 18px;">
         <div style="display:flex; justify-content:space-between; align-items:center;"><img src="${B.logo}" style="display:block; height:${Math.round(22 * logoScale('logoWeb'))}px; width:auto;"><span style="font-size:15px; letter-spacing:.5px; color:${MUTED};">${total > 1 ? `${pageNo}/${total}` : ''}</span></div>
         <div style="margin-top:16px; display:flex; align-items:center; gap:8px; font-size:15px; letter-spacing:.5px; color:${MUTED};">${isNew ? `<span style="background:${BRAND}; color:#fff; font-weight:800; letter-spacing:2px; font-size:13px; padding:1px 8px; border-radius:4px;">NEW</span>` : ''}<span>${esc(cfg.title)}</span></div>
         <div style="margin-top:4px; font-size:38px; font-weight:800; line-height:1.15; letter-spacing:-.5px; word-break:keep-all; overflow-wrap:anywhere;">${esc(it.item)}</div>
-        ${it.mix ? `<div style="font-size:16px; margin-top:6px; color:${MUTED};">혼용률 ${esc(it.mix)}</div>` : ''}
+        ${catMixLine(it) ? `<div style="font-size:16px; margin-top:6px; color:${MUTED};">${esc(catMixLine(it))}</div>` : ''}
         ${catOneLine(it.item) ? `<div style="font-size:16px; margin-top:4px; color:${INK}; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all;">${esc(catOneLine(it.item))}</div>` : ''}
+        ${catTagLine(it.item, 13.5, INK, '#dcd4c6', 8)}
       </div>`;
-  const pageWrap = (inner) => `<div class="stm-img-page" style="width:${PW}px; ${wide ? `height:${PH}px; display:flex; flex-direction:column; overflow:hidden; ` : ''}box-sizing:border-box; background:${PAPER}; color:${INK}; font-family:${fontFam};">${inner}${footer}</div>`;
+  const pageWrap = (first, inner) => `<div class="stm-img-page" style="width:${PW}px; ${wide ? `height:${PH}px; display:flex; flex-direction:column; overflow:hidden; ` : ''}box-sizing:border-box; background:${PAPER}; color:${INK}; font-family:${fontFam};">${inner}${first ? footer : ''}</div>`; // QR · 주소는 품목 첫 장에만 (인스타와 같게)
   // 한 품목 = 첫 장은 소재 확대샷(사진이 있으면 항상) + 다음 장부터 스왓치 순번 순서의 컬러 타일 (한 장에 최대 10타일이라 폰에서 스크롤 없이 보임)
   // 인스타 4:5 / 고객 페이지(신상·베스트) 공통 디자인: 1페이지(소재 사진) = 4면 여백의 액자 (+ 인스타만 로고 아래 QR/주소), 컬러 페이지 = 여백 최소로 컬러 사진을 한 장 6칸 꽉 채움 (로고/QR 없음).
   // 컬러명은 사진 아래 흰 띠(캡션)에: 컬러명 + 무지/기모 칩(한 컬러에 둘이 있으면 둘 다) + 번호. BEST는 4면 테두리 + ★ BEST
@@ -14587,7 +14598,7 @@ async function buildCatalogPages(cfg, items) {
       out.push(`<div class="stm-img-page" style="width:${PW}px; ${fixed ? `height:${PH}px; display:flex; flex-direction:column; overflow:hidden; padding:${Math.round(PH * 0.05)}px ${side}px ${Math.round(PH * 0.045)}px;` : `padding:24px ${side}px 34px;`} box-sizing:border-box; background:${PAPER}; color:${INK}; font-family:${fontFam};">
         <div style="display:flex; justify-content:space-between; align-items:center; flex:none;"><img src="${B.logo}" style="display:block; height:${Math.round((fixed ? 25 : 22) * logoScale('logoWeb'))}px; width:auto;"><span style="font-size:${fixed ? 15 : 13}px; letter-spacing:${fixed ? 5 : 4}px; color:${MUTED};">${isNew ? 'NEW ARRIVAL' : esc(cfg.title)}</span></div>
         ${frame}
-        <div style="flex:none; margin-top:${fixed ? Math.round(PH * 0.025) : 22}px;"><div style="font-size:${fixed ? 43 : 36}px; font-weight:800; line-height:1.15; letter-spacing:-.5px; word-break:keep-all; overflow-wrap:anywhere;">${esc(it.item)}</div>${it.mix ? `<div style="font-size:${fixed ? 18 : 16}px; margin-top:6px; color:${MUTED};">혼용률 ${esc(it.mix)}</div>` : ''}${catOneLine(it.item) ? `<div style="font-size:${fixed ? 18 : 16}px; margin-top:4px; color:${INK}; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all;">${esc(catOneLine(it.item))}</div>` : ''}</div>
+        <div style="flex:none; margin-top:${fixed ? Math.round(PH * 0.025) : 22}px;"><div style="font-size:${fixed ? 43 : 36}px; font-weight:800; line-height:1.15; letter-spacing:-.5px; word-break:keep-all; overflow-wrap:anywhere;">${esc(it.item)}</div>${catMixLine(it) ? `<div style="font-size:${fixed ? 18 : 16}px; margin-top:6px; color:${MUTED};">${esc(catMixLine(it))}</div>` : ''}${catOneLine(it.item) ? `<div style="font-size:${fixed ? 18 : 16}px; margin-top:4px; color:${INK}; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all;">${esc(catOneLine(it.item))}</div>` : ''}${catTagLine(it.item, fixed ? 15 : 13.5, INK, '#dcd4c6', 8)}</div>
         ${igFoot}
       </div>`);
     }
@@ -14631,8 +14642,9 @@ async function buildCatalogPages(cfg, items) {
     const pad = compact ? 20 : px(26);
     const head = (no) => `<div style="flex:none; padding:${compact ? 16 : px(26)}px ${pad}px 0;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;"><div style="min-width:0; font-size:${compact ? 30 : px(40)}px; font-weight:800; line-height:1.15; color:${P.ink}; word-break:keep-all; overflow-wrap:anywhere;">${esc(it.item)}</div><div style="margin-top:${compact ? 4 : px(8)}px;"><div style="flex:none; font-size:${px(13)}px; background:${P.ac}; color:${P.acInk}; border-radius:20px; padding:${px(4)}px ${px(12)}px; font-weight:700; white-space:nowrap;">${esc(badge)}${total > 1 ? ` · ${no}/${total}` : ''}</div></div></div>
-        <div style="font-size:${px(15)}px; color:${P.muted}; margin-top:${compact ? 4 : px(6)}px;">${[D.mix && it.mix ? '혼용률 ' + esc(it.mix) : '', `${groups.length}컬러`].filter(Boolean).join(' · ')}</div>
+        <div style="font-size:${px(15)}px; color:${P.muted}; margin-top:${compact ? 4 : px(6)}px;">${[D.mix && it.mix ? '혼용률 ' + esc(it.mix) : '', esc(catSpecTxt(it.item)), `${groups.length}컬러`].filter(Boolean).join(' · ')}</div>
         ${oneLine ? `<div style="font-size:${px(15)}px; color:${P.ink}; margin-top:${compact ? 4 : px(6)}px; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all;">${esc(oneLine)}</div>` : ''}
+        ${catTagLine(it.item, px(12.5), P.ink, P.tint, compact ? 5 : px(8))}
         <div style="height:3px; width:${px(44)}px; background:${P.ac}; margin:${compact ? 10 : px(16)}px 0 ${compact ? 12 : px(18)}px;"></div>
       </div>`;
     const foot = footTxt ? `<div style="flex:none; margin:${compact ? 10 : px(18)}px ${pad}px 0; padding:${compact ? 8 : px(13)}px 0 ${compact ? 12 : px(18)}px; border-top:1px solid ${P.hair}; font-size:${px(13)}px; color:${P.muted}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(footTxt)}</div>` : `<div style="height:${pad}px; flex:none;"></div>`;
@@ -14688,13 +14700,13 @@ async function buildCatalogPages(cfg, items) {
     const out = [];
     let no = 1;
     if (photo) {
-      out.push(pageWrap(wide
+      out.push(pageWrap(out.length === 0, wide
         ? `${headOf(it, no++, total)}<div style="flex:1; min-height:0; background:url('${photo}') center/cover no-repeat;"></div>`
         : `${headOf(it, no++, total)}
         <img src="${photo}" style="display:block; width:100%; max-height:760px; object-fit:cover;">`));
     }
     for (const gs of sp) {
-      out.push(pageWrap(wide
+      out.push(pageWrap(out.length === 0, wide
         ? `${headOf(it, no++, total)}<div style="flex:1; min-height:0; display:grid; grid-template-columns:repeat(3, 1fr); grid-template-rows:${gs.length <= 3 ? 'repeat(1, 190px)' : `repeat(${Math.ceil(gs.length / 3)}, 1fr)`}; align-content:${gs.length <= 3 ? 'center' : 'stretch'}; gap:8px; padding:10px 14px; background:${TH().paper};">${gs.map(g => tileHtml(g, itemSpring, photoMode, Math.ceil(gs.length / 3))).join('')}</div>`
         : `${headOf(it, no++, total)}
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:20px 20px 22px; background:${TH().paper};">${gs.map(g => tileHtml(g, itemSpring, photoMode)).join('')}</div>`));
@@ -14828,6 +14840,7 @@ function catAddLetter() { // 재고표: 고른 글자 품번 전부 넣기
   renderCatalogScope();
 }
 function renderCatalogScope() {
+  if (_pubIdx) pubNowRender(); // 올라간 품번 칩: 신상 목록에 있는 품번은 표시
   if (_catMode === 'stock') {
     const keyOf = (it) => it.cat + '|' + it.item;
     const selIdx = [];
@@ -16903,7 +16916,20 @@ function pubNowRender() {
   if (!_pubIdx) { box.innerHTML = _pubNowLoading ? '<div class="pubnow"><div class="pubnow-h"><span>고객 페이지에 올라감</span><small>불러오는 중…</small></div></div>' : ''; return; }
   const by = PUB_ORDER.map(sec => [sec, _pubIdx.entries.filter(e => e.sec === sec)]);
   box.innerHTML = `<div class="pubnow${_pubNowOpen ? ' open' : ''}"><button type="button" class="pubnow-h" onclick="_pubNowOpen=!_pubNowOpen; pubNowRender()"><span>고객 페이지에 올라감</span><small>${by.map(([sec, l]) => `${PUB_SHORT[sec].replace('Best ', '')} ${l.length}`).join(' · ')}</small><i>${_pubNowOpen ? '▴' : '▾'}</i></button>
-    ${_pubNowOpen ? by.map(([sec, l]) => `<div class="pubnow-sec"><b>${PUB_SHORT[sec]}</b>${l.length ? l.map(e => `<span class="pubnow-it">${e.thumb ? `<img src="${e.thumb}" alt="">` : ''}${esc(e.item)}</span>`).join('') : '<span class="pubnow-none">없음</span>'}</div>`).join('') + '<button type="button" class="cat-mini" style="width:100%;margin-top:6px;" onclick="openPubModal()">순서 바꾸기 · 내리기 · 링크</button>' : ''}</div>`;
+    ${_pubNowOpen ? by.map(([sec, l]) => `<div class="pubnow-sec"><b>${PUB_SHORT[sec]}</b>${l.length ? l.map(e => `<button type="button" class="pubnow-it${pubNowInSel(e.item) ? ' on' : ''}" onclick="pubNowPick('${escAttr(e.id)}')">${e.thumb ? `<img src="${e.thumb}" alt="">` : ''}${esc(e.item)}</button>`).join('') : '<span class="pubnow-none">없음</span>'}</div>`).join('') + '<button type="button" class="cat-mini" style="width:100%;margin-top:6px;" onclick="openPubModal()">순서 바꾸기 · 내리기 · 링크</button>' : ''}</div>`;
+}
+function pubNowInSel(item) { const nk = normalizeNameForMatch(item); return [..._catSel].some(k => normalizeNameForMatch(k.split('|')[0]) === nk); }
+function pubNowPick(id) { // 올라간 품번을 누르면 → 그때 올린 컬러들을 신상 목록에 넣어서 바로 보이게 (고쳐서 다시 올리면 고객 페이지가 바뀜)
+  const e = _pubIdx && _pubIdx.entries.find(x => x.id === id); if (!e) return;
+  if (!_catUniverse.length) _catUniverse = catalogUniverse();
+  const nk = normalizeNameForMatch(e.item), ii = _catUniverse.findIndex(u => normalizeNameForMatch(u.item) === nk);
+  if (ii < 0) { showToast(`「${e.item}」은 지금 재고 목록에 없습니다`); return; }
+  const gs = catGroupsOf(_catUniverse[ii]), cl = new Set(e.cl || []);
+  let pick = gs.filter(g => cl.has(custColorLabel(g))); if (!pick.length) pick = gs;
+  const before = _catSel.size; pick.forEach(g => catGroupMembers(g).forEach(m => _catSel.add(m.item + '|' + m.color)));
+  renderCatalogScope(); pubNowRender(); if (typeof catFoldSum === 'function') catFoldSum();
+  const el = document.getElementById('cat-sel-list'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast(_catSel.size > before ? `「${e.item}」 ${pick.length}컬러를 신상 목록에 넣었습니다 · 고쳐서 다시 올리면 고객 페이지가 바뀝니다` : `「${e.item}」은 이미 신상 목록에 있습니다`);
 }
 function renderPubList() {
   const box = document.getElementById('pub-list'); if (!_pubIdx) return;
