@@ -2413,7 +2413,7 @@
       <button type="button" id="cat-mode-stock" onclick="catSetMode('stock')">재고표</button>
     </div>
     <div id="cat-new-scope" style="display:none;">
-      <div class="publinks"><b>고객 페이지</b><button type="button" onclick="event.stopPropagation(); openMoreMenu(this)" data-menu="[[&quot;#신상 입고&quot;],[&quot;링크 복사&quot;,&quot;pubCopyLink('new')&quot;],[&quot;열어보기&quot;,&quot;pubOpenLink('new')&quot;]]">신상 ▾</button><button type="button" onclick="event.stopPropagation(); openMoreMenu(this)" data-menu="[[&quot;#시즌별 Best&quot;],[&quot;링크 복사&quot;,&quot;pubCopyLink('best')&quot;],[&quot;열어보기&quot;,&quot;pubOpenLink('best')&quot;]]">Best ▾</button><button type="button" onclick="event.stopPropagation(); openMoreMenu(this)" data-menu="[[&quot;#원단 보러가기 (재고)&quot;],[&quot;링크 복사&quot;,&quot;pubCopyLink('stock')&quot;],[&quot;열어보기&quot;,&quot;pubOpenLink('stock')&quot;]]">재고 ▾</button></div>
+      <div class="publinks"><button type="button" onclick="event.stopPropagation(); openMoreMenu(this)" data-menu="[[&quot;링크 복사&quot;,&quot;pubCopyLink('')&quot;],[&quot;열어보기&quot;,&quot;pubOpenLink('')&quot;]]">고객 페이지 ▾</button></div>
       <div id="pub-now"></div><!-- 고객 페이지(신상 · Best)에 지금 올라가 있는 품번 -->
       <div class="cat-sec-h"><span>신상 목록 <small id="cat-new-sum"></small></span><button type="button" id="cat-new-clear" class="cat-mini gray" onclick="catNewClearAll()" style="display:none;">전체 삭제</button></div>
       <div id="cat-sel-list"></div>
@@ -3042,7 +3042,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-10-i"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-j"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -16892,7 +16892,7 @@ async function ledgerOff() {
   await ledgerDeleteDoc(old);
   renderLedgerLinkModal();
 }
-function pubLinkUrl(p) { try { return new URL('customer.html?shop=' + SHOP_ID + '&p=' + p, location.href).href; } catch (e) { return 'customer.html?shop=' + SHOP_ID + '&p=' + p; } }
+function pubLinkUrl(p) { const q = 'customer.html?shop=' + SHOP_ID + (p ? '&p=' + p : ''); try { return new URL(q, location.href).href; } catch (e) { return q; } } // p 없으면 고객 페이지 첫 화면 (신상 · Best · 재고 탭 다 있음)
 function pubOpenLink(p) { window.open(pubLinkUrl(p), '_blank'); }
 function pubCopyLink(p) {
   const u = pubLinkUrl(p);
