@@ -1302,6 +1302,14 @@
   .swb-ex-bar { display: inline-flex; gap: 4px; flex-wrap: wrap; vertical-align: middle; margin-left: 6px; }
   .swb-ex-chip { border: 1px solid #e2d8c6; background: #faf6ef; color: #7a6a4f; border-radius: 14px; padding: 2px 9px; font-size: 11.5px; font-weight: 700; }
   .swb-ex-chip.add { border-style: dashed; background: #fff; }
+  .pubnow { background: #fff; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; padding: 0 12px; }
+  .pubnow-h { width: 100%; display: flex; align-items: center; gap: 8px; border: none; background: none; padding: 11px 0; font: inherit; color: var(--text); text-align: left; }
+  .pubnow-h span { font-size: 13.5px; font-weight: 800; white-space: nowrap; } .pubnow-h small { white-space: nowrap; } .pubnow-h small { font-size: 12.5px; color: var(--primary-dark); font-weight: 700; margin-left: auto; } .pubnow-h i { font-style: normal; color: #999; }
+  .pubnow.open { padding-bottom: 12px; } .pubnow-sec { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 7px 0; border-top: 1px solid #f1ede6; }
+  .pubnow-sec > b { font-size: 12px; color: #6b655b; width: 64px; flex: none; }
+  .pubnow-it { display: inline-flex; align-items: center; gap: 5px; background: #f5f3ef; border-radius: 14px; padding: 3px 10px 3px 3px; font-size: 12.5px; font-weight: 600; }
+  .pubnow-it img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; } .pubnow-none { font-size: 12px; color: var(--muted); }
+  .pub-tag { display: inline-block; font-size: 10.5px; font-weight: 700; border-radius: 5px; padding: 1px 6px; background: var(--b-info); color: var(--primary-dark); margin-left: 5px; vertical-align: 1px; }
   .fr-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .fr-vat { display: inline-flex; background: #f0eee9; border-radius: 8px; padding: 2px; margin-left: auto; }
   .fr-vat button { border: none; background: none; font-size: 11.5px; font-weight: 700; color: #777; padding: 3px 8px; border-radius: 6px; } .fr-vat button.on { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
   .fr-vatln { font-size: 12.5px; color: #555; margin-bottom: 4px; }
@@ -2398,6 +2406,7 @@
       <button type="button" id="cat-mode-stock" onclick="catSetMode('stock')">재고표</button>
     </div>
     <div id="cat-new-scope" style="display:none;">
+      <div id="pub-now"></div><!-- 고객 페이지(신상 · Best)에 지금 올라가 있는 품번 -->
       <div class="cat-sec-h"><span>신상 목록 <small id="cat-new-sum"></small></span><button type="button" id="cat-new-clear" class="cat-mini gray" onclick="catNewClearAll()" style="display:none;">전체 삭제</button></div>
       <div id="cat-sel-list"></div>
       <div class="cat-sec-h" style="margin-top:12px;"><span>신상 추가</span></div>
@@ -3025,7 +3034,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-10-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7008,6 +7017,7 @@ function promoSeg(seg, quiet) {
   document.getElementById('pm-photo').classList.toggle('hidden', seg !== 'photo');
   document.getElementById('pm-req').classList.toggle('hidden', seg !== 'req');
   document.getElementById('pm-share').classList.toggle('hidden', seg !== 'share');
+  if (seg === 'new') pubNowLoad();
   if (seg === 'photo') promoRenderPhotos(); else if (seg === 'req') rqRender(); else if (seg === 'share') shEnter(); else if (seg === 'stat') stEnter(); else if (_catMode !== seg || quiet) catSetMode(seg, quiet ? true : undefined);
   renderPromoSummary();
 }
@@ -14862,7 +14872,7 @@ function renderCatalogScope() {
         if (cols.length === 0) return;
         n++;
         const allOn = cols.every(x => catGroupOn(x.g));
-        html += `<div style="margin:6px 0 8px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;"><span style="font-size:14px; font-weight:700;">${esc(it.item)}</span><span onclick="catAddGroups(${ii}, ${JSON.stringify(cols.map(x => x.gi))})" style="font-size:12px; color:${allOn ? '#999' : '#1a5f8a'}; font-weight:600; cursor:pointer;">${allOn ? '모두 담김' : (cols.length === gs.length ? '+ 컬러 전체' : '+ 검색된 컬러 전체')}</span></div><div>`
+        html += `<div style="margin:6px 0 8px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;"><span style="font-size:14px; font-weight:700;">${esc(it.item)}${pubSecsOf(it.item).map(sec => `<span class="pub-tag">${PUB_SHORT[sec]} 올라감</span>`).join('')}</span><span onclick="catAddGroups(${ii}, ${JSON.stringify(cols.map(x => x.gi))})" style="font-size:12px; color:${allOn ? '#999' : '#1a5f8a'}; font-weight:600; cursor:pointer;">${allOn ? '모두 담김' : (cols.length === gs.length ? '+ 컬러 전체' : '+ 검색된 컬러 전체')}</span></div><div>`
           + cols.map(x => { const on = catGroupOn(x.g); return `<span onclick="catToggleGroup(${ii},${x.gi})" style="display:inline-block; margin:0 4px 4px 0; padding:4px 9px; border-radius:13px; font-size:12px; cursor:pointer; ${on ? 'background:#1a5f8a;color:#fff;' : 'background:#eee;color:#555;'}">${esc(x.g.main.color)}</span>`; }).join('')
           + `</div></div>`;
       });
@@ -14874,7 +14884,7 @@ function renderCatalogScope() {
     _catUniverse.forEach((it, ii) => {
       const cols = catGroupsOf(it).map((g, gi) => ({ g, gi })).filter(x => catGroupMembers(x.g).some(m => _catSel.has(m.item + '|' + m.color)));
       if (cols.length === 0) return;
-      sel += `<div style="margin:0 0 7px;"><div style="font-size:13px; font-weight:700; margin-bottom:3px;">${esc(it.item)} <span role="button" onclick="catRemoveItemColors(${ii})" style="display:inline-block; margin-left:4px; padding:5px 9px; font-size:11.5px; font-weight:400; color:#888; cursor:pointer; border-radius:6px;">삭제</span></div>`
+      sel += `<div style="margin:0 0 7px;"><div style="font-size:13px; font-weight:700; margin-bottom:3px;">${esc(it.item)}${pubSecsOf(it.item).map(sec => `<span class="pub-tag">${PUB_SHORT[sec]} 올라감</span>`).join('')} <span role="button" onclick="catRemoveItemColors(${ii})" style="display:inline-block; margin-left:4px; padding:5px 9px; font-size:11.5px; font-weight:400; color:#888; cursor:pointer; border-radius:6px;">삭제</span></div>`
         + cols.map(x => `<span onclick="catRemoveGroup(${ii},${x.gi})" style="display:inline-block; margin:0 4px 4px 0; padding:5px 10px; border-radius:14px; font-size:13px; cursor:pointer; background:#1a5f8a; color:#fff;">${esc(x.g.main.color)} ✕</span>`).join('') + `</div>`;
     });
     { // 재고 목록에서 사라진 컬러도 신상 목록에 남아 있으면 보여서 지울 수 있게
@@ -15085,7 +15095,7 @@ async function publishCatalog() {
       done++;
     }
     if (sec === 'new') idx.entries = [...newEntries.reverse(), ...idx.entries]; else idx.entries = [...idx.entries, ...newEntries];
-    await pubSaveIndex(idx);
+    await pubSaveIndex(idx); _pubIdx = idx; _pubNowAt = Date.now(); pubNowRender(); renderCatalogScope();
     showToast(`고객 페이지(${PUB_SECS[sec]})에 ${done}개 품목을 올렸습니다`);
   } catch (e) {
     showToast(e && e.message === 'toobig' ? '이미지가 너무 커서 올리지 못했습니다 (컬러를 나눠서 올려 주세요)' : '올리지 못했습니다 (인터넷 연결을 확인해 주세요)');
@@ -16874,10 +16884,27 @@ async function openPubModal() {
   const box = document.getElementById('pub-list');
   box.innerHTML = '<div style="font-size:12px; color:var(--muted); padding:10px 0;">불러오는 중...</div>';
   _pubHideUnlocked = false; pubStockRenderBox(); pubHideRender(); { const hq = document.getElementById('pub-hide-q'); if (hq) hq.value = ''; pubHideSearch(); }
-  try { _pubIdx = await pubLoadIndex(); } catch (e) { _pubIdx = null; box.innerHTML = '<div style="font-size:12px; color:#a33; padding:10px 0;">목록을 불러오지 못했습니다 (인터넷 연결을 확인해 주세요)</div>'; return; }
+  try { _pubIdx = await pubLoadIndex(); _pubNowAt = Date.now(); pubNowRender(); } catch (e) { _pubIdx = null; box.innerHTML = '<div style="font-size:12px; color:#a33; padding:10px 0;">목록을 불러오지 못했습니다 (인터넷 연결을 확인해 주세요)</div>'; return; }
   renderPubList();
 }
 function closePubModal() { document.getElementById('pubModal').classList.remove('open'); }
+// ── 신상/베스트 화면 위: 고객 페이지에 지금 올라간 품번 (펼치면 이름 · 누르면 순서·내리기 창) ──
+let _pubNowOpen = false, _pubNowLoading = false, _pubNowAt = 0;
+function pubNowLoad(force) {
+  if (_pubNowLoading || (!force && _pubIdx && Date.now() - _pubNowAt < 60000)) { pubNowRender(); return; }
+  if (typeof db === 'undefined' || !db) { pubNowRender(); return; }
+  _pubNowLoading = true; pubNowRender();
+  pubLoadIndex().then(ix => { _pubIdx = ix; _pubNowAt = Date.now(); }).catch(() => {}).finally(() => { _pubNowLoading = false; pubNowRender(); renderCatalogScope(); });
+}
+function pubSecsOf(item) { const nk = normalizeNameForMatch(item); return _pubIdx ? PUB_ORDER.filter(sec => _pubIdx.entries.some(e => e.sec === sec && normalizeNameForMatch(e.item) === nk)) : []; }
+const PUB_SHORT = { new: '신상', best_fw: 'Best F/W', best_ss: 'Best S/S' };
+function pubNowRender() {
+  const box = document.getElementById('pub-now'); if (!box) return;
+  if (!_pubIdx) { box.innerHTML = _pubNowLoading ? '<div class="pubnow"><div class="pubnow-h"><span>고객 페이지에 올라감</span><small>불러오는 중…</small></div></div>' : ''; return; }
+  const by = PUB_ORDER.map(sec => [sec, _pubIdx.entries.filter(e => e.sec === sec)]);
+  box.innerHTML = `<div class="pubnow${_pubNowOpen ? ' open' : ''}"><button type="button" class="pubnow-h" onclick="_pubNowOpen=!_pubNowOpen; pubNowRender()"><span>고객 페이지에 올라감</span><small>${by.map(([sec, l]) => `${PUB_SHORT[sec].replace('Best ', '')} ${l.length}`).join(' · ')}</small><i>${_pubNowOpen ? '▴' : '▾'}</i></button>
+    ${_pubNowOpen ? by.map(([sec, l]) => `<div class="pubnow-sec"><b>${PUB_SHORT[sec]}</b>${l.length ? l.map(e => `<span class="pubnow-it">${e.thumb ? `<img src="${e.thumb}" alt="">` : ''}${esc(e.item)}</span>`).join('') : '<span class="pubnow-none">없음</span>'}</div>`).join('') + '<button type="button" class="cat-mini" style="width:100%;margin-top:6px;" onclick="openPubModal()">순서 바꾸기 · 내리기 · 링크</button>' : ''}</div>`;
+}
 function renderPubList() {
   const box = document.getElementById('pub-list'); if (!_pubIdx) return;
   let html = '';
@@ -16909,7 +16936,7 @@ async function pubRemove(id) {
     for (let i = 0; i < e.n; i++) await pubDeletePage(id, i);
     showToast('내렸습니다');
   } catch (err) { showToast('내리지 못했습니다 (인터넷 연결을 확인해 주세요)'); }
-  renderPubList();
+  renderPubList(); pubNowRender(); renderCatalogScope();
 }
 
 
