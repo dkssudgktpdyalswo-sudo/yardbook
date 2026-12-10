@@ -377,6 +377,8 @@
   .wh-sample { display: block; width: 100%; border: 2px dashed #b9a6dc; background: #fff; color: #7a5bb0; border-radius: 12px; font-size: 18px; font-weight: 700; padding: 11px; margin-top: 4px; font-family: inherit; }
   .wh-sample.on { border-style: solid; background: #7a5bb0; color: #fff; }
   .whq-it { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .whq-g { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; } .whq-gh { display: flex; align-items: baseline; gap: 8px; background: #f4f1ec; padding: 9px 12px; } .whq-gh b { font-size: 15.5px; } .whq-gh span { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+  .whq-g .whq-it { border: none; border-top: 1px solid #eee9e1; border-radius: 0; margin: 0; } .whq-g .whq-gh + .whq-it { border-top: none; } /* 창고 출고: 같은 거래처끼리 한 칸 */
   .whq-it b { font-size: 15px; } .whq-c { font-size: 14px; margin-top: 3px; } .whq-m { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .whq-a { display: flex; gap: 6px; margin-top: 8px; } .whq-a button { flex: 1; border: none; border-radius: 8px; padding: 9px; font-weight: 700; background: var(--b-sub); color: #444; } .whq-a button.p { background: var(--primary-dark); color: #fff; }
   body.no-sales #tab-sales, body.no-sales #tab-promo, body.no-sales .promo-only, body.no-premium .promo-only { display: none !important; }
@@ -3062,7 +3064,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-10-k"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-l"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -15471,24 +15473,27 @@ function whqDraftPreview() {
 function whqListOpen() {
   let ov = document.getElementById('whqModal');
   if (!ov) { ov = document.createElement('div'); ov.id = 'whqModal'; ov.className = 'sm-ov'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); }
-  const rows = whqItems.map(q => {
+  const gOf = q => String(q.customer || '').trim() || (q.kind !== 'ret' && q.orderId == null ? '거래처 없이 나간 것' : '거래처 미정'); // 같은 거래처끼리 묶음 (먼저 온 거래처부터)
+  const html = q => {
     const bv = Array.isArray(q.orderIds) && q.orderIds.length > 1 && q.kind !== 'ret' ? whqBundleView(q) : null;
     const o = q.orderId != null ? orders.find(x => String(x.id) === String(bv ? bv.orderId : q.orderId)) : null;
     const ps = whqPieces(q), fx = q.fixes || [], mix = whqMixText(q);
     const bline = bv ? `<div class="whq-c" style="color:#1e4258;font-weight:700;">주문 ${q.orderIds.length}건 같이 (${q.orderIds.map((id, i) => { const x = orders.find(z => String(z.id) === String(id)); return `${x ? whMD(x) + ' ' : ''}${(q.orderRem || [])[i] || 0}${q.unit === '절' ? '절' : 'y'}`; }).join(' + ')})${(q.doneIds || []).length ? ` · ${q.doneIds.length}건 처리함` : ''} · 다음 ${bv._bundle.idx}/${bv._bundle.n}</div>` : '';
     const fixOnly = !ps.length && fx.length && !q.photo;
-    if (q.kind === 'ret') return `<div class="whq-it ret"><b><span class="whq-k">${q.retType === 'defect' ? '불량' : '반품'} 받아옴</span> ${esc(q.customer || '')} · ${esc(q.item)} ${esc(q.color || '')}</b>
+    if (q.kind === 'ret') return `<div class="whq-it ret"><b><span class="whq-k">${q.retType === 'defect' ? '불량' : '반품'} 받아옴</span> ${esc(q.item)} ${esc(q.color || '')}</b>
       <div class="whq-c">${ps.length ? `${ps.map(p => p.v + 'y').join(' · ')} = ${whqSum(q.cuts).toLocaleString()}y (${ps.length}절)` : '야드 없이 노트 사진만'}</div>${q.memo ? `<div class="whq-c" style="color:#4e3a78;">메모: ${esc(q.memo)}</div>` : ''}${whqPhotoThumb(q)}
       <div class="whq-m">${esc(q.name || '창고')} · ${esc(whqTime(q))}</div>
       <div class="whq-a"><button type="button" onclick="whqVoid('${escAttr(q.id)}')">지우기</button><button type="button" class="p" onclick="document.getElementById('whqModal').remove(); whqProcess('${escAttr(q.id)}')">${q.retType === 'defect' ? '불량' : '반품'} 처리</button></div></div>`;
-    return `<div class="whq-it"><b>${esc(q.customer || (q.orderId == null ? '' : '거래처 미정'))}${q.customer || q.orderId != null ? ' · ' : ''}${esc(q.item)} ${esc(q.color || '')}</b>
+    return `<div class="whq-it"><b>${esc(q.item)} ${esc(q.color || '')}</b>
       ${ps.length ? `<div class="whq-c">${esc(whqCutsText(q))}${q.sample ? ' <b style="color:#7a5bb0;">샘플</b>' : ''}</div>` : ''}${bline}
       ${mix ? `<div class="whq-c" style="color:var(--danger);">${esc(mix)}</div>` : ''}
       ${fx.length ? `<div class="whq-c" style="color:#4e3a78;">실마수 다름: ${fx.map(whqFixText).map(esc).join(' · ')}</div>` : ''}
       ${q.memo ? `<div class="whq-c" style="color:#4e3a78;">메모: ${esc(q.memo)}</div>` : ''}${!ps.length && q.photo ? '<div class="whq-c">야드 없이 노트 사진만</div>' : ''}${whqPhotoThumb(q)}
       <div class="whq-m">${esc(q.name || '창고')} · ${esc(whqTime(q))}${fixOnly ? ' · 재고 마수 고치기만' : q.orderId != null ? (o && !o.done ? '' : ' · <span style="color:var(--danger);">주문이 이미 끝남 → 매출로 넣기</span>') : ' · 주문 없이 나간 것'}</div>
       <div class="whq-a"><button type="button" onclick="whqVoid('${escAttr(q.id)}')">지우기</button>${fixOnly ? `<button type="button" class="p" onclick="whqApplyFixOnly('${escAttr(q.id)}')">재고 마수 고치기</button>` : `<button type="button" class="p" onclick="document.getElementById('whqModal').remove(); whqProcess('${escAttr(q.id)}')">출고 처리</button>`}</div></div>`;
-  }).join('');
+  };
+  const G = new Map(); for (const q of whqItems) { const k = gOf(q); if (!G.has(k)) G.set(k, []); G.get(k).push(q); }
+  const rows = [...G].map(([k, qs]) => `<div class="whq-g"><div class="whq-gh"><b>${esc(k)}</b><span>${qs.length}건</span></div>${qs.map(html).join('')}</div>`).join('');
   ov.innerHTML = `<div class="sm-box rx-box" style="max-width:520px;"><div class="rx-top"><h3>창고에서 온 출고 · 반품</h3><button type="button" class="rx-close" onclick="document.getElementById('whqModal').remove()">✕</button></div>
     <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px;">「출고 처리」를 누르면 출고 창이 창고에서 누른 절·야드로 채워져 열립니다. 단가를 넣고 저장해 주세요. 먼저 온 것부터 처리합니다.</p>
     ${rows || '<div style="padding:24px 0;text-align:center;color:var(--muted);">처리할 창고 출고가 없습니다</div>'}</div>`;
