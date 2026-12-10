@@ -760,6 +760,12 @@
   #list { padding: 10px 12px 90px; }
   .group { background: var(--card); border-radius: 12px; margin-bottom: 10px; border: 1px solid var(--border); overflow: hidden; }
   .group-head { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 10px; }
+  .ivt { object-fit: cover; flex: none; border: 1px solid rgba(0,0,0,.06); cursor: zoom-in; background: #f1eee8; }
+  .group-head > .ivt-i { width: 50px; height: 50px; border-radius: 9px; } .group-head > .ivt + .info { flex: 1; min-width: 0; }
+  .color-card .group-head > .ivt-c { width: 40px; height: 40px; border-radius: 8px; }
+  .ivt-s { width: 26px; height: 26px; border-radius: 6px; margin-right: 7px; vertical-align: middle; } .ivt-s0 { display: inline-block; width: 26px; height: 1px; margin-right: 7px; vertical-align: middle; }
+  .ivt-ov { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
+  .ivt-box { max-width: min(92vw, 640px); text-align: center; color: #fff; } .ivt-box img { width: 100%; max-height: 78vh; object-fit: contain; border-radius: 10px; background: #222; } .ivt-box b { display: block; margin-top: 10px; font-size: 15px; }
   .swatch-num {
     flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--primary);
     color: white; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center;
@@ -1097,7 +1103,7 @@
     .pcv-th:hover { color: var(--primary); }
     .pcv-tag { font-style: normal; display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 9px; white-space: nowrap; }
     .pcv-tag.w { background: #fbeee6; color: #a15c1e; } .pcv-tag.c { background: #efe9fb; color: #6b4fbb; } .pcv-tag.d { background: #fdecea; color: var(--danger); }
-    .pcv-inv .pcv-left .pcv-row { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.3fr) 50px 34px 82px 72px 52px; column-gap: 8px; }
+    .pcv-inv .pcv-left .pcv-row { grid-template-columns: minmax(0, 1fr) 58px 46px 30px 72px 68px 52px; column-gap: 8px; }
     .pcv-dh { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px 10px; }
     .pcv-dh .t { flex: 1; min-width: 0; } .pcv-dh h3 { margin: 0; font-size: 19px; } .pcv-dh h3 small { font-size: 12px; font-weight: 400; color: var(--muted); }
     .pcv-dh .b { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
@@ -3067,7 +3073,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-10-n"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-10-o"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7651,7 +7657,7 @@ function clDescribe(docId, added, removed, changed) {
   if (more > 0) lines.push(`${label} 외 ${more}건`);
   return lines;
 }
-const CL_SETTING = { swExtra: '스왓치 추가 번호 칸', recon: '매입 대사', reconBasis: '가공소 청구 기준', ledgerNewOff: '장부 링크 신상 배너', procs: '가공 보내기', gsHidden: '시작하기 숨김', payPeople: '직원 급여', perms: '권한 설정', costMgr: '매니저 원가 보기', invDeleted: '재고 삭제 표시', catDesign: '홍보 이미지 디자인', shareLinks: '거래처 링크', shareGroups: '거래처 묶음', shareMsg: '보내기 문구', fabricInfo: '원단 정보', reqOff: '고객 페이지 요청 버튼', rate: '환율(위안)', yard: '야드환산', ship: '예상 운임', fx: '외화 환율', fxFeePct: '송금 수수료', suppliers: '발주처', processes: '가공비', processingTypes: '가공비', colorProcess: '컬러별 가공', features: '기능 설정', freightBatches: '운임 정산', bizName: '가게 정보', bizOwner: '가게 정보', bizNumber: '가게 정보', bizAddress: '가게 정보' };
+const CL_SETTING = { invThumbV: '재고 작은 사진 준비', swExtra: '스왓치 추가 번호 칸', recon: '매입 대사', reconBasis: '가공소 청구 기준', ledgerNewOff: '장부 링크 신상 배너', procs: '가공 보내기', gsHidden: '시작하기 숨김', payPeople: '직원 급여', perms: '권한 설정', costMgr: '매니저 원가 보기', invDeleted: '재고 삭제 표시', catDesign: '홍보 이미지 디자인', shareLinks: '거래처 링크', shareGroups: '거래처 묶음', shareMsg: '보내기 문구', fabricInfo: '원단 정보', reqOff: '고객 페이지 요청 버튼', rate: '환율(위안)', yard: '야드환산', ship: '예상 운임', fx: '외화 환율', fxFeePct: '송금 수수료', suppliers: '발주처', processes: '가공비', processingTypes: '가공비', colorProcess: '컬러별 가공', features: '기능 설정', freightBatches: '운임 정산', bizName: '가게 정보', bizOwner: '가게 정보', bizNumber: '가게 정보', bizAddress: '가게 정보' };
 function clDiffSettings(b, a) {
   const keys = new Set([...Object.keys(b || {}), ...Object.keys(a || {})]); const out = new Set(); const lines = [];
   for (const k of keys) {
@@ -7740,7 +7746,7 @@ window.addEventListener('pagehide', () => { if (_clQueue.length) clFlush(); });
   window[fn] = function (...args) { clActSet(typeof lab === 'function' ? lab() : lab); return orig.apply(this, args); };
 });
 // 사람이 안 했는데 저절로 바뀌는 것 → 「자동」 (기본으로 숨김)
-[['chinaAutoCleanMaybe', '오래된 발주 자동 정리'], ['autoArchiveCheck', '오래된 매출 자동 보관'], ['autoFixStuckOrders', '다 출고된 주문 자동 완료'], ['repairOrdersFromShipmentLog', '출고 기록으로 주문 진행량 맞춤']].forEach(([fn, why]) => {
+[['invThBackfill', '재고 작은 사진 준비'], ['chinaAutoCleanMaybe', '오래된 발주 자동 정리'], ['autoArchiveCheck', '오래된 매출 자동 보관'], ['autoFixStuckOrders', '다 출고된 주문 자동 완료'], ['repairOrdersFromShipmentLog', '출고 기록으로 주문 진행량 맞춤']].forEach(([fn, why]) => {
   const orig = window[fn]; if (typeof orig !== 'function') return;
   window[fn] = async function (...args) { _clAutoDepth++; _clAuto = why; try { return await orig.apply(this, args); } finally { _clAutoDepth--; } };
 });
@@ -9403,6 +9409,7 @@ function fmtCarry(c) { // {jeol, y} -> "3절 + 20y" / "3절" / "20y"
   return parts.join(' + ');
 }
 function renderInv() {
+  if (!_invTh.loaded && !_invTh.loading && typeof db !== 'undefined' && db && SHOP_ID) invThLoad(); // 재고 작은 사진 (뒤에서 읽음)
   document.getElementById('rateBar').classList.add('hidden');
   const _scb = document.getElementById('scBtn'); if (_scb) _scb.textContent = '재고 실사' + scTodayProgress();
   if (inventorySpecialView === 'stockCheck') {
@@ -9513,7 +9520,7 @@ function renderInv() {
     itemDiv.className = 'group';
     itemDiv.innerHTML = `
       <div class="group-head" onclick="toggleGroup('${escAttr(ik)}')">
-        <div class="info">
+        ${invThItemHtml(ig.item, 'ivt ivt-i')}<div class="info">
           <div class="name">${esc(ig.item)}${itemChina ? ` <span style="font-weight:400;font-size:12px;color:var(--muted);">#${esc(itemChina)}</span>` : ''}${storePriceViewHtml(ig.item)}</div>
           ${mixMap.get(normalizeNameForMatch(ig.item)) ? `<div class="sub" style="font-size:11px; color:#8a8a8a; margin-top:1px;">혼용률 ${esc(mixMap.get(normalizeNameForMatch(ig.item)))}</div>` : ''}
           <div class="sub">${catIsAuto(ig.item, ig.cat) ? '' : `분류 ${esc(ig.cat)} · `}컬러 ${seasonView ? `${seasonView} ${viewColors.length}종` : `${ig.colors.length}종`}${itemCarry ? ` · <span class="carry-chip">이월 ${fmtCarry(itemCarry)}</span>` : ''}</div>
@@ -9533,6 +9540,7 @@ function renderInv() {
     list.appendChild(itemDiv);
     const itemInner = itemDiv.querySelector('.rolls');
 
+    if (itemOpen) invThNeed(ig.item); // 펼친 품번만 컬러 작은 사진 읽음
     for (const g of (itemOpen ? viewColors : [])) { // 접힌 품목은 컬러 카드를 안 만들고, 펼칠 때만 만듦 (예전엔 접혀 있어도 전부 만들어놓고 숨겨서 느렸음)
       const normalRolls = g.rolls.filter(r => !r.defective && r.qty > 0); // 재고가 0인 자리표시 롤은 "진짜 롤"로 안 세야 정확함
       const defectiveRolls = g.rolls.filter(r => r.defective);
@@ -9547,7 +9555,7 @@ function renderInv() {
       cdiv.className = 'color-card' + (total <= 0 && defectiveTotal <= 0 && !pend.list.length ? ' cc-empty' : ''); // 재고 없는 컬러는 흐리게 (스왓치 순서는 그대로 유지)
       cdiv.innerHTML = `
         <div class="group-head" onclick="event.stopPropagation(); toggleGroup('${escAttr(ck)}')">
-          ${invSwNumHtml(sw, hasSpring, seasonView)}
+          ${invSwNumHtml(sw, hasSpring, seasonView)}${invThColorHtml(g.item, g.color, 'ivt ivt-c')}
           <div class="info">
             <div class="name">${esc(g.color)}${sw && sw.chinaCode ? ` <span style="font-size:11px; color:var(--muted); font-weight:400;">(중국품번 ${esc(sw.chinaCode)})</span>` : ''}</div>
             <div class="sub">${total > 0 ? jeolNandanText(normalRolls) : '재고 없음'}${(() => { const po = procOutFor(g.item, g.color); return po.length ? ` · <span class="proc-chip">가공 중 ${procSumY(po.flatMap(b => b.rolls)).toLocaleString()}y</span>` : ''; })()}${carry ? ` · <span class="carry-chip">이월 ${fmtCarry(carry)}</span>` : ''}${defectiveTotal > 0 ? ` · <span style="color:var(--danger);font-weight:700;">불량 ${defectiveTotal.toLocaleString()}y</span>` : ''}</div>
@@ -9611,6 +9619,7 @@ document.addEventListener('keydown', e => { // 표 보기: ↑↓ 로 왼쪽 목
 });
 
 function invPcvRender(list, itemGroups, x) {
+  const _invThAny = Object.keys(_invTh.m).length > 0; // 사진 있는 품번이 하나라도 있으면 없는 줄도 자리를 맞춤
   const lowByItem = new Map(), lowColor = new Set();
   for (const a of roActive()) { lowByItem.set(normalizeNameForMatch(a.item), (lowByItem.get(normalizeNameForMatch(a.item)) || 0) + 1); lowColor.add(normalizeNameForMatch(a.item) + '|' + normalizeNameForMatch(a.color)); }
   const rows = itemGroups.map(ig => {
@@ -9624,10 +9633,10 @@ function invPcvRender(list, itemGroups, x) {
   const wrap = document.createElement('div'); wrap.className = 'pcv-split pcv-inv';
   wrap.innerHTML = `<div class="pcv-left pcv-card"><div class="pcv-row pcv-head">${pcvTh('inv', 'name', '품번')}<span>혼용률</span>${pcvTh('inv', 'sp', '매장가', 1)}${pcvTh('inv', 'colors', '컬러', 1)}${pcvTh('inv', 'jeol', '절 · 난단', 1)}${pcvTh('inv', 'qty', '재고', 1)}<span></span></div>${sorted.map(r => {
     const china = findItemChinaCode(r.ig.cat, r.ig.item);
-    return `<div class="pcv-row${r === sel ? ' sel' : ''}" data-k="${escH(r.ik)}" onclick="pcvPick('inv', this.dataset.k)"><span class="nm" title="${escH(r.ig.item + (china ? ' #' + china : ''))}">${esc(r.ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</span><span class="mut ell" title="${escH(r.mix)}">${esc(r.mix)}</span><span class="r">${r.sp != null ? r.sp.toLocaleString() : '<i class="mut">-</i>'}</span><span class="r">${r.colors}</span><span class="r pcv-jn">${r.jeol ? `<span>절 ${r.jeol}</span>` : ''}${r.nan ? `<span class="nd">난단 ${r.nan}</span>` : ''}${!r.jeol && !r.nan ? '0' : ''}</span><span class="r num">${r.qty.toLocaleString()}y</span><span class="r">${r.low ? `<em class="pcv-tag w" title="재고 부족 컬러 ${r.low}개">부족 ${r.low}</em>` : r.carry ? '<em class="pcv-tag c" title="이월 남음">이월</em>' : ''}</span></div>`;
+    return `<div class="pcv-row${r === sel ? ' sel' : ''}" data-k="${escH(r.ik)}" onclick="pcvPick('inv', this.dataset.k)"><span class="nm" title="${escH(r.ig.item + (china ? ' #' + china : ''))}">${invThItemHtml(r.ig.item, 'ivt ivt-s') || (_invThAny ? '<i class="ivt-s0"></i>' : '')}${esc(r.ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</span><span class="mut ell" title="${escH(r.mix)}">${esc(r.mix)}</span><span class="r">${r.sp != null ? r.sp.toLocaleString() : '<i class="mut">-</i>'}</span><span class="r">${r.colors}</span><span class="r pcv-jn">${r.jeol ? `<span>절 ${r.jeol}</span>` : ''}${r.nan ? `<span class="nd">난단 ${r.nan}</span>` : ''}${!r.jeol && !r.nan ? '0' : ''}</span><span class="r num">${r.qty.toLocaleString()}y</span><span class="r">${r.low ? `<em class="pcv-tag w" title="재고 부족 컬러 ${r.low}개">부족 ${r.low}</em>` : r.carry ? '<em class="pcv-tag c" title="이월 남음">이월</em>' : ''}</span></div>`;
   }).join('')}</div><div class="pcv-right pcv-card"></div>`;
   list.appendChild(wrap);
-  const det = wrap.querySelector('.pcv-right'), ig = sel.ig, ik = sel.ik;
+  const det = wrap.querySelector('.pcv-right'), ig = sel.ig, ik = sel.ik; invThNeed(ig.item);
   const { hasSpring, seasonView, viewColors } = invSeasonColors(ig, ik);
   const china = findItemChinaCode(ig.cat, ig.item);
   det.innerHTML = `<div class="pcv-dh"><div class="t"><h3>${esc(ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</h3><div class="mut">${esc(sel.mix ? '혼용률 ' + sel.mix : '')}${!catIsAuto(ig.item, ig.cat) ? `${sel.mix ? ' · ' : ''}분류 ${esc(ig.cat)}` : ''}</div></div><div class="b">${moreBtn([['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}<button type="button" class="pcv-btn k" onclick="openRollAddModalFor(${escJsonAttr(ig.item)}, '')">+ 입고</button></div></div>
@@ -9649,7 +9658,7 @@ function invPcvRender(list, itemGroups, x) {
     row.className = 'pcv-row pcv-c' + (isOpen ? ' open' : '') + (total <= 0 && defectiveTotal <= 0 && !pend.list.length ? ' cc-empty' : '');
     row.onclick = () => toggleGroup(ck);
     row.title = isOpen ? '누르면 접힙니다' : '누르면 절별로 펼쳐집니다';
-    row.innerHTML = `<span>${invSwNumHtml(sw, hasSpring, seasonView)}</span><span class="nm" title="${escH(g.color + (sw && sw.chinaCode ? ` (중국품번 ${sw.chinaCode})` : ''))}">${esc(g.color)}${sw && sw.chinaCode ? ` <small>${esc(sw.chinaCode)}</small>` : ''}</span><span class="r pcv-jn">${jn.j ? `<span>절 ${jn.j}</span>` : ''}${jn.n ? `<span class="nd">난단 ${jn.n}</span>` : ''}${!jn.j && !jn.n ? '-' : ''}</span><span class="r num">${total > 0 ? total.toLocaleString() + 'y' : '<i class="mut">없음</i>'}</span><span class="pcv-notes">${notes}</span><span class="b"><button class="btn-key pcv-btn s" onclick="event.stopPropagation(); openRollAddModalFor('${escAttr(g.item)}', '${escAttr(g.color)}')">입고</button>${moreBtn([['스왓치·중국품번 수정', `openSwatchEditModal(${JSON.stringify(g.cat)}, ${JSON.stringify(g.item)}, ${JSON.stringify(g.color)})`], ['컬러 전체 삭제', `deleteAllRollsForColor(${JSON.stringify(g.item)}, ${JSON.stringify(g.color)})`, 1]])}<i class="pcv-chev">${isOpen ? '▲' : '▼'}</i></span>`;
+    row.innerHTML = `<span>${invSwNumHtml(sw, hasSpring, seasonView)}</span><span class="nm" title="${escH(g.color + (sw && sw.chinaCode ? ` (중국품번 ${sw.chinaCode})` : ''))}">${invThColorHtml(g.item, g.color, 'ivt ivt-s')}${esc(g.color)}${sw && sw.chinaCode ? ` <small>${esc(sw.chinaCode)}</small>` : ''}</span><span class="r pcv-jn">${jn.j ? `<span>절 ${jn.j}</span>` : ''}${jn.n ? `<span class="nd">난단 ${jn.n}</span>` : ''}${!jn.j && !jn.n ? '-' : ''}</span><span class="r num">${total > 0 ? total.toLocaleString() + 'y' : '<i class="mut">없음</i>'}</span><span class="pcv-notes">${notes}</span><span class="b"><button class="btn-key pcv-btn s" onclick="event.stopPropagation(); openRollAddModalFor('${escAttr(g.item)}', '${escAttr(g.color)}')">입고</button>${moreBtn([['스왓치·중국품번 수정', `openSwatchEditModal(${JSON.stringify(g.cat)}, ${JSON.stringify(g.item)}, ${JSON.stringify(g.color)})`], ['컬러 전체 삭제', `deleteAllRollsForColor(${JSON.stringify(g.item)}, ${JSON.stringify(g.color)})`, 1]])}<i class="pcv-chev">${isOpen ? '▲' : '▼'}</i></span>`;
     det.appendChild(row);
     if (isOpen) { const rd = document.createElement('div'); rd.className = 'rolls open pcv-rolls'; rd.onclick = e => e.stopPropagation(); invFillRolls(rd, g, carry); det.appendChild(rd); }
   }
@@ -14317,6 +14326,83 @@ function catPhotoCompress(file, square) { // 폰 사진은 크니까 줄여서 �
     img.src = url;
   });
 }
+// ── 재고 목록 작은 사진: 품번 · 컬러 사진(홍보용, 크게 저장됨)을 60px로 줄여 따로 보관 → 재고 화면은 작은 것만 읽어서 느려지지 않게 ──
+// data/invthumbs = { m: {품번키: 작은 사진}, c: {품번키: 컬러 사진 수} } · data/invthumbc_<해시> = { m: {컬러키: 작은 사진} } (그 품번을 펼칠 때만 읽음)
+const _invTh = { m: {}, c: {}, cm: {}, loaded: false, loading: false, cLoading: new Set() };
+function invThDocC(ik) { return 'invthumbc_' + catPhotoDocId(ik).slice(9); }
+function invThColorKey(item, color) { return normalizeNameForMatch(item) + '|' + normalizeNameForMatch(color); }
+function invThCacheKey() { return 'invth_' + (SHOP_ID || ''); }
+function invThMake(dataUrl, px) { // 가운데 정사각으로 잘라 px로 (JPEG)
+  px = px || 48;
+  return new Promise(res => { if (!dataUrl) return res(''); const im = new Image(); im.onload = () => { try { const s = Math.min(im.width, im.height), cv = document.createElement('canvas'); cv.width = cv.height = px; const x = cv.getContext('2d'); x.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, px, px); res(cv.toDataURL('image/jpeg', 0.7)); } catch (e) { res(''); } }; im.onerror = () => res(''); im.src = dataUrl; });
+}
+function invThFits(m) { return JSON.stringify(m).length < 850000; } // 서버 문서 1MB 한도
+async function invThLoad() { // 앱 열 때 한 번 (먼저 이 기기에 남겨 둔 것으로 바로 보이고, 서버 것으로 맞춤)
+  if (_invTh.loaded || _invTh.loading) return; _invTh.loading = true;
+  try { const c = JSON.parse(localStorage.getItem(invThCacheKey()) || 'null'); if (c && c.m) { _invTh.m = c.m; _invTh.c = c.c || {}; if (currentTab === 'inv') render(); } } catch (e) {}
+  try {
+    const d = await shopCol('data').doc('invthumbs').get(); const o = d.exists ? d.data() : null;
+    const m = o && o.m ? JSON.parse(o.m) : {}, c = o && o.c ? JSON.parse(o.c) : {};
+    const changed = JSON.stringify(m) !== JSON.stringify(_invTh.m) || JSON.stringify(c) !== JSON.stringify(_invTh.c);
+    _invTh.m = m; _invTh.c = c; _invTh.loaded = true;
+    try { localStorage.setItem(invThCacheKey(), JSON.stringify({ m, c })); } catch (e) {}
+    if (changed && currentTab === 'inv') render();
+  } catch (e) { /* 못 읽으면 사진 없이 그대로 */ }
+  _invTh.loading = false;
+  setTimeout(invThBackfill, 4000);
+}
+function invThNeed(item) { // 품번을 펼치거나 고르면 그 품번의 컬러 사진(작은 것)만 읽음
+  const ik = normalizeNameForMatch(item); if (!(_invTh.c[ik] > 0) || _invTh.cm[ik] || _invTh.cLoading.has(ik)) return;
+  _invTh.cLoading.add(ik);
+  shopCol('data').doc(invThDocC(ik)).get().then(d => { _invTh.cm[ik] = d.exists && d.data().m ? JSON.parse(d.data().m) : {}; if (currentTab === 'inv') render(); }).catch(() => {}).finally(() => _invTh.cLoading.delete(ik));
+}
+function invThItemHtml(item, cls) { const v = _invTh.m[normalizeNameForMatch(item)]; return v ? `<img class="${cls || 'ivt'}" src="${v}" alt="" onclick="event.stopPropagation(); invPhotoView(${escJsonAttr(item)})">` : ''; }
+function invThColorHtml(item, color, cls) { const ik = normalizeNameForMatch(item), v = (_invTh.cm[ik] || {})[invThColorKey(item, color)]; return v ? `<img class="${cls || 'ivt'}" src="${v}" alt="" onclick="event.stopPropagation(); invPhotoView(${escJsonAttr(item)}, ${escJsonAttr(color)})">` : ''; }
+async function invPhotoView(item, color) { // 누르면 크게
+  const k = color != null ? invThColorKey(item, color) : normalizeNameForMatch(item);
+  const ov = document.createElement('div'); ov.className = 'ivt-ov'; ov.onclick = () => ov.remove();
+  ov.innerHTML = `<div class="ivt-box"><img src="${(color != null ? (_invTh.cm[normalizeNameForMatch(item)] || {})[k] : _invTh.m[k]) || ''}"><b>${esc(item)}${color != null ? ' · ' + esc(color) : ''}</b></div>`; document.body.appendChild(ov);
+  try { await catPhotoLoad([k]); const v = _catPhotos[k]; if (v && ov.isConnected) ov.querySelector('img').src = v; } catch (e) {}
+}
+let _invThQ = Promise.resolve();
+function invThPut(key, item, color, dataUrl) { // 사진을 새로 올리거나 지울 때 작은 사진도 같이 (dataUrl 없으면 지움)
+  _invThQ = _invThQ.then(async () => {
+    const ik = normalizeNameForMatch(item), th = dataUrl ? await invThMake(dataUrl) : '';
+    if (color == null) {
+      const d = await shopCol('data').doc('invthumbs').get(); const o = d.exists ? d.data() : {}; const m = o.m ? JSON.parse(o.m) : {}, c = o.c ? JSON.parse(o.c) : {};
+      if (th) m[ik] = th; else delete m[ik];
+      if (!invThFits(m)) { delete m[ik]; }
+      await shopCol('data').doc('invthumbs').set({ kind: 'invThumbs', m: JSON.stringify(m), c: JSON.stringify(c), at: new Date().toISOString(), stamp: SCHEMA_STAMP });
+      _invTh.m = m; _invTh.c = c;
+    } else {
+      const ref = shopCol('data').doc(invThDocC(ik)); const d = await ref.get(); const m = d.exists && d.data().m ? JSON.parse(d.data().m) : {};
+      if (th) m[key] = th; else delete m[key];
+      if (!invThFits(m)) { delete m[key]; }
+      await ref.set({ kind: 'invThumbC', item: ik, m: JSON.stringify(m), at: new Date().toISOString(), stamp: SCHEMA_STAMP });
+      const d2 = await shopCol('data').doc('invthumbs').get(); const o = d2.exists ? d2.data() : {}; const mm = o.m ? JSON.parse(o.m) : {}, c = o.c ? JSON.parse(o.c) : {};
+      const n = Object.keys(m).length; if (n) c[ik] = n; else delete c[ik];
+      await shopCol('data').doc('invthumbs').set({ kind: 'invThumbs', m: JSON.stringify(mm), c: JSON.stringify(c), at: new Date().toISOString(), stamp: SCHEMA_STAMP });
+      _invTh.cm[ik] = m; _invTh.m = mm; _invTh.c = c;
+    }
+    try { localStorage.setItem(invThCacheKey(), JSON.stringify({ m: _invTh.m, c: _invTh.c })); } catch (e) {}
+    if (currentTab === 'inv') render();
+  }).catch(e => console.warn('재고 작은 사진 저장 못 함', e));
+  return _invThQ;
+}
+async function invThBackfill() { // 예전에 올린 사진: 대표 계정 · 컴퓨터에서 한 번만 작게 만들어 둠 (폰은 데이터가 많이 들어서 안 함)
+  if (!isOwner() || isMobileDevice() || (settings && settings.invThumbV >= 1) || _invTh.bf) return; _invTh.bf = true;
+  try {
+    const snap = await shopCol('data').where('kind', '==', 'catPhoto').get();
+    const m = { ..._invTh.m }, byItem = new Map();
+    for (const d of snap.docs) { const o = d.data(); if (!o || !o.key || !o.dataUrl) continue; const th = await invThMake(o.dataUrl);
+      if (!th) continue; if (o.color == null) { m[o.key] = th; if (!invThFits(m)) delete m[o.key]; } else { const ik = normalizeNameForMatch(o.item || String(o.key).split('|')[0]); if (!byItem.has(ik)) byItem.set(ik, {}); byItem.get(ik)[o.key] = th; } }
+    const c = {}; for (const [ik, cm] of byItem) { await shopCol('data').doc(invThDocC(ik)).set({ kind: 'invThumbC', item: ik, m: JSON.stringify(cm), at: new Date().toISOString(), stamp: SCHEMA_STAMP }); c[ik] = Object.keys(cm).length; _invTh.cm[ik] = cm; }
+    await shopCol('data').doc('invthumbs').set({ kind: 'invThumbs', m: JSON.stringify(m), c: JSON.stringify(c), at: new Date().toISOString(), stamp: SCHEMA_STAMP });
+    _invTh.m = m; _invTh.c = c; try { localStorage.setItem(invThCacheKey(), JSON.stringify({ m, c })); } catch (e) {}
+    settings = { ...settings, invThumbV: 1 }; await persistSettings();
+    if (currentTab === 'inv') render();
+  } catch (e) { console.warn('재고 작은 사진 준비 못 함', e); _invTh.bf = false; }
+}
 let _catPhotoRows = [], _catPhotoPickIdx = -1;
 function catPhotoPick(i) { _catPhotoPickIdx = i; const f = document.getElementById('cat-photo-input'); f.value = ''; f.click(); }
 async function catPhotoChosen(inp) {
@@ -14326,7 +14412,7 @@ async function catPhotoChosen(inp) {
     const data = await catPhotoCompress(file);
     if (typeof db === 'undefined' || !db) throw new Error('nodb');
     await shopCol('data').doc(catPhotoDocId(row.key)).set({ kind: 'catPhoto', key: row.key, item: row.item, dataUrl: data, updatedAt: new Date().toISOString(), stamp: SCHEMA_STAMP });
-    _catPhotos[row.key] = data; pubStockDirtyKey(row.key);
+    _catPhotos[row.key] = data; pubStockDirtyKey(row.key); invThPut(row.key, row.item, null, data);
     showToast(`${row.item} 사진을 저장했습니다`);
     pubLoadIndex().then(ix => { if (ix && Array.isArray(ix.entries) && ix.entries.some(e => normalizeNameForMatch(e.item) === row.key)) showToast(`${row.item} 사진을 저장했습니다 - 고객 페이지(신상/Best)에 이미 올린 품목은 다시 올려야 사진이 보입니다`); }).catch(() => {}); // 신상/Best는 올릴 때 이미지로 굳어서, 나중에 등록한 사진은 다시 올려야 들어감
   } catch (e) { showToast('사진을 저장하지 못했습니다 (사진 파일이나 인터넷 연결을 확인해 주세요)'); }
@@ -14336,7 +14422,7 @@ function promoRefreshPhotos() { if (currentTab === 'promo') { if (_promoSeg === 
 async function catPhotoRemove(i) {
   const row = _catPhotoRows[i]; if (!row) return;
   if (!(await uiConfirm(`${row.item} 사진을 지우시겠습니까?`))) return;
-  try { await shopCol('data').doc(catPhotoDocId(row.key)).delete(); _catPhotos[row.key] = ''; pubStockDirtyKey(row.key); showToast('사진 삭제 완료'); }
+  try { await shopCol('data').doc(catPhotoDocId(row.key)).delete(); _catPhotos[row.key] = ''; pubStockDirtyKey(row.key); invThPut(row.key, row.item, null, ''); showToast('사진 삭제 완료'); }
   catch (e) { showToast('사진을 지우지 못했습니다 (인터넷 연결을 확인해 주세요)'); }
   catUpdateCount(); promoRefreshPhotos();
 }
@@ -14417,7 +14503,7 @@ async function cpChosen(inp) {
     const data = await catPhotoCompress(file, 720); // 컬러 사진: 인스타/고객 페이지에서 한 칸이 크게 나와서 400 -> 640px로 (예전에 등록한 건 400px 그대로라 다시 등록해야 선명해짐)
     if (typeof db === 'undefined' || !db) throw new Error('nodb');
     await shopCol('data').doc(catPhotoDocId(row.key)).set({ kind: 'catPhoto', key: row.key, item: _cpItem.item, color: row.color, dataUrl: data, updatedAt: new Date().toISOString(), stamp: SCHEMA_STAMP });
-    _catPhotos[row.key] = data; pubStockDirtyKey(row.key);
+    _catPhotos[row.key] = data; pubStockDirtyKey(row.key); invThPut(row.key, _cpItem.item, row.color, data);
     showToast(`${row.color} 사진을 저장했습니다`);
   } catch (e) { showToast('사진을 저장하지 못했습니다 (사진 파일이나 인터넷 연결을 확인해 주세요)'); }
   cpRender();
@@ -14425,7 +14511,7 @@ async function cpChosen(inp) {
 async function cpRemove(i) {
   const row = _cpRows[i]; if (!row) return;
   if (!(await uiConfirm(`${row.color} 사진을 지우시겠습니까?`))) return;
-  try { await shopCol('data').doc(catPhotoDocId(row.key)).delete(); _catPhotos[row.key] = ''; pubStockDirtyKey(row.key); showToast('사진 삭제 완료'); }
+  try { await shopCol('data').doc(catPhotoDocId(row.key)).delete(); _catPhotos[row.key] = ''; pubStockDirtyKey(row.key); if (_cpItem) invThPut(row.key, _cpItem.item, row.color, ''); showToast('사진 삭제 완료'); }
   catch (e) { showToast('사진을 지우지 못했습니다 (인터넷 연결을 확인해 주세요)'); }
   cpRender();
 }
