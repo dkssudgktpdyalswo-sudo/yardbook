@@ -3088,7 +3088,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-11-h"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-11-i"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -14533,7 +14533,7 @@ async function reelMake(kind, item, file, onProg) {
   const paint = A ? (x, v) => { x.drawImage(layer, 0, 0); x.save(); reelRR(x, VX, VY, VW, VH, 14); x.clip(); reelCover(x, v, VX, VY, VW, VH); x.restore(); }
                   : (x, v) => { reelCover(x, v, 0, 0, REEL_W, REEL_H); x.drawImage(layer, 0, 0); };
   await vidTools();
-  return window.ybVidEncode(file, { maxSec: VID_MAX_SEC, out: { w: REEL_W, h: REEL_H }, long: 1920, paint, onProg });
+  return window.ybVidEncode(file, { maxSec: VID_MAX_SEC, out: { w: REEL_W, h: REEL_H }, long: 1920, bitrate: 20000000, paint, onProg }); // 릴스는 내 폰에만 저장 → 20Mbps (인스타가 다시 줄여도 덜 뭉개짐)
 }
 async function reelShare(blob, name) { // 폰: 공유 창(인스타 · 사진 저장) / PC: 내려받기
   const file = new File([blob], name, { type: 'video/mp4' });
