@@ -1914,7 +1914,7 @@ window.ybVidEncode = async function (file, opt) {
   v.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;'; document.body.appendChild(v);
   await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => { v.remove(); URL.revokeObjectURL(url); rej(new Error('영상을 열지 못했습니다 (이 폰에서 지원하지 않는 형식일 수 있습니다)')); }; });
   const W0 = v.videoWidth, H0 = v.videoHeight; if (!W0 || !H0) { v.remove(); URL.revokeObjectURL(url); throw new Error('영상 크기를 읽지 못했습니다'); }
-  let W, H; const fit = L => { const s = Math.min(1, L / Math.max(W0, H0)); W = Math.round(W0 * s / 2) * 2; H = Math.round(H0 * s / 2) * 2; }; fit(O.long);
+  let W, H; const fit = L => { if (O.out) { const s = Math.min(1, L / Math.max(O.out.w, O.out.h)); W = Math.round(O.out.w * s / 2) * 2; H = Math.round(O.out.h * s / 2) * 2; return; } const s = Math.min(1, L / Math.max(W0, H0)); W = Math.round(W0 * s / 2) * 2; H = Math.round(H0 * s / 2) * 2; }; fit(O.long); // O.out: 정해진 크기(릴스 1080×1920) · O.paint: 틀 그리기
   const sec = Math.min(O.maxSec, isFinite(v.duration) && v.duration > 0 ? v.duration : O.maxSec);
   const cv = document.createElement('canvas'); const x = cv.getContext('2d');
   let poster = null;
@@ -1925,6 +1925,7 @@ window.ybVidEncode = async function (file, opt) {
   cfg = await tryCfg();
   if (!cfg && O.long > 1280) { fit(1280); O.bitrate = Math.min(O.bitrate, 4500000); cfg = await tryCfg(); } // 1080p 못 하는 폰은 720p
   cv.width = W; cv.height = H;
+  const paint = () => { if (O.paint) { x.save(); x.setTransform(W / O.out.w, 0, 0, H / O.out.h, 0, 0); O.paint(x, v, O.out.w, O.out.h); x.restore(); } else x.drawImage(v, 0, 0, W, H); };
   const prog = t => { if (O.onProg) try { O.onProg(Math.min(t, sec), sec); } catch (e) {} };
   const done = () => { try { v.pause(); } catch (e) {} try { v.remove(); } catch (e) {} URL.revokeObjectURL(url); };
   if (cfg) { // 화질 우선
@@ -1943,7 +1944,7 @@ window.ybVidEncode = async function (file, opt) {
       v.currentTime = t; setTimeout(fin, 4000); });
     for (let i = 0; i < N; i++) {
       const ts = i / O.fps; await seekTo(Math.min(ts + 0.5 / O.fps, Math.max(0, (v.duration || sec) - 0.01)));
-      x.drawImage(v, 0, 0, W, H); if (!poster) await grabPoster();
+      paint(); if (!poster) await grabPoster();
       const fr = new VideoFrame(cv, { timestamp: Math.round(ts * 1e6), duration: Math.round(1e6 / O.fps) });
       enc.encode(fr, { keyFrame: i % (O.fps * 2) === 0 }); fr.close(); n++; prog(ts + 1 / O.fps);
       if (encErr) break;
@@ -1959,9 +1960,9 @@ window.ybVidEncode = async function (file, opt) {
   const rec = new MediaRecorder(cv.captureStream(O.fps), { mimeType: mime, videoBitsPerSecond: O.bitrate }); const parts = [];
   rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
   const stopped = new Promise(r => rec.onstop = r);
-  x.drawImage(v, 0, 0, W, H); await grabPoster(); rec.start(250);
+  paint(); await grabPoster(); rec.start(250);
   await v.play().catch(() => {});
-  await new Promise(r => { const draw = () => { x.drawImage(v, 0, 0, W, H); prog(v.currentTime); if (v.currentTime >= sec || v.ended) return r(); requestAnimationFrame(draw); }; requestAnimationFrame(draw); });
+  await new Promise(r => { const draw = () => { paint(); prog(v.currentTime); if (v.currentTime >= sec || v.ended) return r(); requestAnimationFrame(draw); }; requestAnimationFrame(draw); });
   rec.stop(); await stopped; done();
   return { blob: new Blob(parts, { type: 'video/mp4' }), poster, mime: 'video/mp4', sec: Math.round(sec * 10) / 10, w: W, h: H, how: 'recorder' };
 };

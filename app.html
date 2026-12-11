@@ -1688,6 +1688,7 @@
   .pm-seas { display: flex; gap: 5px; flex: none; } .pm-seas .pm-sea { display: flex; flex-direction: column; align-items: center; } .pm-seas .pm-sea small { display: block; font-size: 10px; font-weight: 800; margin: 4px 0 0; line-height: 1; padding: 0; } .pm-sea.ss small { color: #2b6b57; } .pm-sea.fw small { color: #8a5a2b; }
   .pm-ph-row { flex-wrap: wrap; } .pm-ph-row .pm-ph-txt { flex: 1 1 150px; min-width: 0; }
   .cat-mini.vid-on { background: #1e4258; color: #fff; }
+  .reel-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px solid var(--line, #eee); font-size:13px; } .reel-row b { margin-right:auto; } .reel-save { width:100%; margin-top:10px; }
   .vid-body video { width: 100%; max-height: 60vh; border-radius: 10px; background: #111; display: block; } .vid-meta { font-size: 12px; color: var(--muted); margin-top: 6px; text-align: center; }
   .vid-prog { padding: 18px 4px; text-align: center; } .vid-prog .bar { height: 8px; background: #eee; border-radius: 5px; overflow: hidden; margin: 10px 0 6px; } .vid-prog .bar i { display: block; height: 100%; background: var(--primary-dark); transition: width .2s; } .vid-prog span { font-size: 12px; color: var(--muted); }
   .cat-sea { display: inline-flex; background: #ece9e3; border-radius: 8px; padding: 2px; vertical-align: middle; } .cat-sea button { border: none; background: none; font-size: 12px; font-weight: 800; color: #777; padding: 4px 10px; border-radius: 6px; } .cat-sea button.on { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
@@ -3087,7 +3088,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-11-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-11-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -14487,6 +14488,56 @@ async function vidDelete(item) {
   await vidDropFiles(v);
 }
 async function vidLoadUrl(item) { const v = vidOf(item); return v && v.u ? v.u : ''; }
+// ── 인스타 릴스 틀: 소재 영상을 1080×1920 · 6초 MP4로 (A 여백 프레임 · B 꽉 찬 화면). 내 폰에 저장 · 인스타로 공유만 (어디에도 안 올림) ──
+// 품번 · 혼용 · 폭 · 중량 · 컬러 수 · 컬러 사진은 사진·정보에서. 음악은 인스타에서 (저작권). 위 · 아래 · 오른쪽은 인스타 글씨 · 버튼 자리라 비움
+const REEL_W = 1080, REEL_H = 1920;
+let _vidLast = null; // 방금 올린 영상 원본 (같은 품번이면 다시 안 고르고 바로 릴스로)
+function reelInfo(item) {
+  if (!_catUniverse.length) _catUniverse = catalogUniverse();
+  const nk = normalizeNameForMatch(item), u = _catUniverse.find(x => normalizeNameForMatch(x.item) === nk), gs = u ? catGroupsOf(u) : [];
+  const fi = fiGet(item), spec = [fiMixOf(item), fi.w, fi.g, gs.length ? gs.length + '컬러' : ''].filter(Boolean).join(' · ');
+  return { item, spec, dots: gs.slice(0, 8).map(g => _catPhotos[g.main.nk] || ''), more: Math.max(0, gs.length - 8) };
+}
+function reelImg(src) { return new Promise(r => { if (!src) return r(null); const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; }); }
+function reelCover(x, src, dx, dy, dw, dh) { const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height; if (!sw || !sh) return; const k = Math.max(dw / sw, dh / sh), cw = dw / k, ch = dh / k; x.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, dx, dy, dw, dh); }
+function reelRR(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+function reelSpaced(x, t, X, Y, sp, align) { // 글자 사이 띄워 쓰기 (가게 이름 로고 대신)
+  const ws = [...t].map(c => x.measureText(c).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1); let cx = align === 'center' ? X - tot / 2 : X;
+  x.textAlign = 'left'; [...t].forEach((c, i) => { x.fillText(c, cx, Y); cx += ws[i] + sp; });
+}
+function reelFit(x, t, max, size, weight) { let f = size; do { x.font = `${weight} ${f}px -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif`; f -= 2; } while (x.measureText(t).width > max && f > 20); }
+async function reelLayer(kind, info) { // 영상 빼고 나머지(배경 · 로고 · 글씨 · 컬러)를 한 번만 그려 둠 → 장면마다 겹치기만 (빠름)
+  const cv = document.createElement('canvas'); cv.width = REEL_W; cv.height = REEL_H; const x = cv.getContext('2d');
+  const logo = await reelImg(BRAND_IMG.logoWeb || BRAND_IMG.logoPrint || ''), dots = await Promise.all(info.dots.map(reelImg));
+  const A = kind === 'a', ink = A ? '#2f2f2f' : '#ffffff', sub = A ? '#6b6b6b' : 'rgba(255,255,255,.9)';
+  if (A) { x.fillStyle = '#f4f1ec'; x.fillRect(0, 0, REEL_W, REEL_H); }
+  else { let g = x.createLinearGradient(0, 0, 0, REEL_H); g.addColorStop(0, 'rgba(0,0,0,.38)'); g.addColorStop(.2, 'rgba(0,0,0,0)'); g.addColorStop(.58, 'rgba(0,0,0,0)'); g.addColorStop(.82, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,.35)'); x.fillStyle = g; x.fillRect(0, 0, REEL_W, REEL_H); }
+  const LX = A ? REEL_W / 2 : 66, LY = A ? 300 : 262;
+  if (logo) { // 로고: 높이 맞춰 (B는 흰색으로)
+    const h = A ? 78 : 64, w = Math.min(A ? 620 : 520, logo.naturalWidth * h / logo.naturalHeight), hh = w * logo.naturalHeight / logo.naturalWidth;
+    let src = logo; if (!A) { const t = document.createElement('canvas'); t.width = Math.ceil(w); t.height = Math.ceil(hh); const tx = t.getContext('2d'); tx.drawImage(logo, 0, 0, w, hh); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#fff'; tx.fillRect(0, 0, t.width, t.height); src = t; }
+    x.drawImage(src, A ? LX - w / 2 : LX, LY - hh / 2, w, hh);
+  } else { x.fillStyle = ink; x.textBaseline = 'middle'; x.font = `800 ${A ? 58 : 50}px Arial, -apple-system, sans-serif`; reelSpaced(x, String(shopDisplayName() || '').toUpperCase().slice(0, 18), LX, LY, A ? 16 : 13, A ? 'center' : 'left'); }
+  const TX = A ? 84 : 66, NY = A ? 1354 : 1310, maxW = A ? 912 : 820;
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillStyle = ink; reelFit(x, info.item, maxW, A ? 66 : 80, 800); x.fillText(info.item, TX, NY);
+  if (info.spec) { x.fillStyle = sub; reelFit(x, info.spec, maxW, A ? 37 : 38, 500); x.fillText(info.spec, TX, NY + (A ? 62 : 74)); }
+  const DY = NY + (A ? 122 : 138), R = 25;
+  dots.forEach((im, i) => { const cx = TX + R + i * 64; x.save(); x.beginPath(); x.arc(cx, DY, R, 0, Math.PI * 2); x.closePath(); if (im) { x.clip(); reelCover(x, im, cx - R, DY - R, R * 2, R * 2); } else { x.fillStyle = A ? '#d9d4cc' : 'rgba(255,255,255,.3)'; x.fill(); } x.restore(); if (!A) { x.beginPath(); x.arc(cx, DY, R, 0, Math.PI * 2); x.lineWidth = 4; x.strokeStyle = '#fff'; x.stroke(); } });
+  if (info.more) { x.fillStyle = sub; x.font = `600 32px -apple-system, 'Noto Sans KR', sans-serif`; x.textBaseline = 'middle'; x.fillText('+' + info.more, TX + dots.length * 64 + 6, DY); }
+  return cv;
+}
+async function reelMake(kind, item, file, onProg) {
+  const layer = await reelLayer(kind, reelInfo(item)), A = kind === 'a', VX = 84, VY = 378, VW = 912, VH = 888;
+  const paint = A ? (x, v) => { x.drawImage(layer, 0, 0); x.save(); reelRR(x, VX, VY, VW, VH, 14); x.clip(); reelCover(x, v, VX, VY, VW, VH); x.restore(); }
+                  : (x, v) => { reelCover(x, v, 0, 0, REEL_W, REEL_H); x.drawImage(layer, 0, 0); };
+  await vidTools();
+  return window.ybVidEncode(file, { maxSec: VID_MAX_SEC, out: { w: REEL_W, h: REEL_H }, long: 1920, paint, onProg });
+}
+async function reelShare(blob, name) { // 폰: 공유 창(인스타 · 사진 저장) / PC: 내려받기
+  const file = new File([blob], name, { type: 'video/mp4' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+}
 async function vidOpen(item) { // 사진·정보 「영상」
   if (!isPremium()) { showToast('소재 영상은 고객 페이지(프리미엄)에서 보입니다'); return; }
   await vidMapLoad(); const v = vidOf(item);
@@ -14495,13 +14546,28 @@ async function vidOpen(item) { // 사진·정보 「영상」
   ov.innerHTML = `<div class="sm-box rx-box" style="max-width:420px;"><div class="rx-top"><h3>${esc(item)} · 소재 영상</h3><button type="button" class="rx-x" aria-label="닫기">✕</button></div>
     <div class="rx-sub">메인 컬러 하나를 손으로 만지거나 흔들어 3-6초 찍어 주세요. 앞 6초만 고화질(1080p)로 다시 담아 올리고, 소리는 빠집니다. 고객 페이지 품번 화면에 표지와 ▶가 생깁니다.</div>
     <div id="vid-body" class="vid-body">${v ? '<div class="rx-empty">불러오는 중…</div>' : '<div class="rx-empty">아직 영상이 없습니다</div>'}</div>
-    <input type="file" id="vid-file" accept="video/*" style="display:none">
+    <input type="file" id="vid-file" accept="video/*" style="display:none"><input type="file" id="reel-file" accept="video/*" style="display:none">
+    <div class="reel-row"><b>인스타 릴스로 저장</b><button type="button" class="cat-mini gray" data-reel="a">A 여백 프레임</button><button type="button" class="cat-mini gray" data-reel="b">B 꽉 찬 화면</button></div>
     <div class="rx-acts">${v ? '<button type="button" class="ui-btn ui-btn-sub" style="color:var(--danger);" id="vid-del">삭제</button>' : ''}<button type="button" class="ui-btn ui-btn-sub" id="vid-cancel">닫기</button><button type="button" class="ui-btn ui-btn-main" id="vid-pick">${v ? '바꾸기' : '영상 올리기'}</button></div></div>`;
   document.body.appendChild(ov);
   ov.querySelector('.rx-x').onclick = close; ov.querySelector('#vid-cancel').onclick = close; ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
   const body = ov.querySelector('#vid-body'), fi = ov.querySelector('#vid-file');
   if (v) vidLoadUrl(item).then(u => { if (!ov.isConnected) return; body.innerHTML = u ? `<video src="${u}" controls autoplay muted loop playsinline></video><div class="vid-meta">${v.sec || ''}초 · ${String(v.at || '').slice(0, 10)}</div>` : '<div class="rx-empty">영상을 불러오지 못했습니다</div>'; }).catch(() => { body.innerHTML = '<div class="rx-empty">영상을 불러오지 못했습니다</div>'; });
   ov.querySelector('#vid-pick').onclick = () => fi.click();
+  const rf = ov.querySelector('#reel-file'); let reelKind = 'a';
+  const reelRun = async (f) => {
+    ov.querySelectorAll('.rx-acts button, .reel-row button').forEach(b => b.disabled = true);
+    body.innerHTML = `<div class="vid-prog"><b>릴스 만드는 중…</b><div class="bar"><i style="width:0%"></i></div><span>0 / ${VID_MAX_SEC}초</span></div>`;
+    try {
+      const out = await reelMake(reelKind, item, f, (t, tot) => { const p = body.querySelector('.vid-prog'); if (!p) return; p.querySelector('i').style.width = Math.round(t / tot * 100) + '%'; p.querySelector('span').textContent = `${Math.floor(t)} / ${Math.round(tot)}초`; });
+      const name = `${String(item).replace(/[\\/:*?"<>|\s]+/g, '_')}_릴스${reelKind.toUpperCase()}.mp4`, u = URL.createObjectURL(out.blob);
+      body.innerHTML = `<video src="${u}" controls autoplay muted loop playsinline style="max-height:56vh;"></video><div class="vid-meta">릴스 ${reelKind === 'a' ? 'A 여백' : 'B 꽉 찬'} · ${out.sec}초 · ${(out.blob.size / 1048576).toFixed(1)}MB · 음악은 인스타에서 넣어 주세요</div><button type="button" class="ui-btn ui-btn-pri reel-save">저장 · 인스타로 보내기</button>`;
+      body.querySelector('.reel-save').onclick = () => reelShare(out.blob, name);
+    } catch (e) { body.innerHTML = `<div class="rx-empty">${esc(e && e.message ? e.message : '만들지 못했습니다')}</div>`; }
+    ov.querySelectorAll('.rx-acts button, .reel-row button').forEach(b => b.disabled = false);
+  };
+  ov.querySelectorAll('[data-reel]').forEach(b => b.onclick = () => { reelKind = b.dataset.reel; if (_vidLast && _vidLast.item === item) reelRun(_vidLast.f); else rf.click(); });
+  rf.onchange = () => { const f = rf.files && rf.files[0]; rf.value = ''; if (f) { _vidLast = { item, f }; reelRun(f); } };
   const del = ov.querySelector('#vid-del'); if (del) del.onclick = async () => { if (!(await uiConfirm(`${item} 소재 영상을 지울까요? 고객 페이지에서도 바로 빠집니다.`, { ok: '삭제', cancel: '취소', danger: true }))) return; try { await vidDelete(item); showToast('영상을 지웠습니다'); close(); vidAfterChange(); } catch (e) { showToast('지우지 못했습니다 · ' + errHint(e)); } };
   fi.onchange = async () => {
     const f = fi.files && fi.files[0]; fi.value = ''; if (!f) return;
@@ -14511,7 +14577,7 @@ async function vidOpen(item) { // 사진·정보 「영상」
       await vidTools();
       const out = await window.ybVidEncode(f, { maxSec: VID_MAX_SEC, onProg: (t, tot) => { const p = body.querySelector('.vid-prog'); if (!p) return; p.querySelector('i').style.width = Math.round(t / tot * 100) + '%'; p.querySelector('span').textContent = `${Math.floor(t)} / ${Math.round(tot)}초`; } });
       body.innerHTML = '<div class="rx-empty">올리는 중…</div>';
-      await vidSave(item, out);
+      await vidSave(item, out); _vidLast = { item, f };
       const u = URL.createObjectURL(out.blob); body.innerHTML = `<video src="${u}" controls autoplay muted loop playsinline></video><div class="vid-meta">${out.sec}초 · ${out.w}×${out.h} · ${(out.blob.size / 1048576).toFixed(1)}MB · ${window.__DEMO ? '체험 화면에서는 저장되지 않습니다' : '고객 페이지에 올라갔습니다'}</div>`;
       showToast(`${item} 소재 영상을 올렸습니다`); vidAfterChange();
     } catch (e) { body.innerHTML = `<div class="rx-empty">${esc(e && e.message ? e.message : '올리지 못했습니다')}</div>`; }
