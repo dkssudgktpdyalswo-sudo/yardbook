@@ -163,6 +163,7 @@ let TO = '';
     else { const o = JSON.parse(localStorage.getItem('to_' + SHOP_ID) || 'null'); if (o && ok(o.t) && Date.now() - o.at < 90 * 864e5) TO = o.t; }
   } catch (e) { /* 기억 못 해도 화면은 그대로 */ }
 })();
+(() => { try { const q = new URLSearchParams(location.search); if (q.get('me') === '1' && SHOP_ID) { localStorage.setItem('cpMe_' + SHOP_ID, '1'); q.delete('me'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); window.__meSet = 1; } } catch (e) { /* 저장 못 하면 그대로 */ } })(); // 가게 사람 폰: 「방문에서 빼기」 링크를 한 번 열면 이 브라우저(카톡 등)는 방문으로 안 셈
 function isOwnerDevice() { try { return localStorage.getItem('cpMe_' + SHOP_ID) === '1'; } catch (e) { return false; } } // 가게 앱으로 로그인한 휴대폰이면 본 기록에 안 남김
 function logView(p, i) { // 화면 열림 기록 (같은 화면은 30분에 한 번만). 실패해도 화면엔 아무 영향 없음
   if (!db || isOwnerDevice() || !['new', 'best', 'stock'].includes(p)) return;
@@ -510,6 +511,7 @@ async function boot() {
   render();
 }
 boot();
+if (window.__meSet) { const n = document.createElement('div'); n.textContent = '이 휴대폰은 이제 방문 기록에 안 셉니다'; n.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;font-size:14px;font-weight:700;padding:11px 16px;border-radius:10px;z-index:99;white-space:nowrap'; document.body.appendChild(n); setTimeout(() => n.remove(), 3500); }
 </script>
 </body>
 </html>
