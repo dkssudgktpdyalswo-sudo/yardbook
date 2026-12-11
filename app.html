@@ -3085,7 +3085,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-11-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-11-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -14490,7 +14490,7 @@ async function vidOpen(item) { // 사진·정보 「영상」
   const ov = document.createElement('div'); ov.className = 'sm-ov'; ov.id = 'vidModal';
   const close = () => { const vv = ov.querySelector('video'); if (vv && /^blob:/.test(vv.src) && !window.__DEMO) { try { URL.revokeObjectURL(vv.src); } catch (e) {} } ov.remove(); };
   ov.innerHTML = `<div class="sm-box rx-box" style="max-width:420px;"><div class="rx-top"><h3>${esc(item)} · 소재 영상</h3><button type="button" class="rx-x" aria-label="닫기">✕</button></div>
-    <div class="rx-sub">메인 컬러 하나를 손으로 만지거나 흔들어 3-6초 찍어 주세요. 앞 6초만 고화질(720p)로 다시 담아 올리고, 소리는 빠집니다. 고객 페이지 품번 화면에 표지와 ▶가 생깁니다.</div>
+    <div class="rx-sub">메인 컬러 하나를 손으로 만지거나 흔들어 3-6초 찍어 주세요. 앞 6초만 고화질(1080p)로 다시 담아 올리고, 소리는 빠집니다. 고객 페이지 품번 화면에 표지와 ▶가 생깁니다.</div>
     <div id="vid-body" class="vid-body">${v ? '<div class="rx-empty">불러오는 중…</div>' : '<div class="rx-empty">아직 영상이 없습니다</div>'}</div>
     <input type="file" id="vid-file" accept="video/*" style="display:none">
     <div class="rx-acts">${v ? '<button type="button" class="ui-btn ui-btn-sub" style="color:var(--danger);" id="vid-del">삭제</button>' : ''}<button type="button" class="ui-btn ui-btn-sub" id="vid-cancel">닫기</button><button type="button" class="ui-btn ui-btn-main" id="vid-pick">${v ? '바꾸기' : '영상 올리기'}</button></div></div>`;

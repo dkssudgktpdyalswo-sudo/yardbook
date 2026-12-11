@@ -1908,19 +1908,22 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 // ── 폰 영상 → MP4(H.264) 고화질로 다시 담기: 긴 쪽 1280px · 앞 N초 · 소리 없음 · 첫 장면 표지(JPEG) ──
 // WebCodecs(VideoEncoder)가 있으면 화질 우선 인코딩, 없으면 MediaRecorder(높은 비트레이트)로
 window.ybVidEncode = async function (file, opt) {
-  const O = Object.assign({ maxSec: 6, long: 1280, bitrate: 4500000, fps: 30, onProg: null }, opt || {});
+  const O = Object.assign({ maxSec: 6, long: 1920, bitrate: 8000000, fps: 30, onProg: null }, opt || {});
   const url = URL.createObjectURL(file), v = document.createElement('video');
   v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url; v.setAttribute('playsinline', '');
   await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('영상을 열지 못했습니다 (이 폰에서 지원하지 않는 형식일 수 있습니다)')); });
   const W0 = v.videoWidth, H0 = v.videoHeight; if (!W0 || !H0) { URL.revokeObjectURL(url); throw new Error('영상 크기를 읽지 못했습니다'); }
-  const s = Math.min(1, O.long / Math.max(W0, H0)), W = Math.round(W0 * s / 2) * 2, H = Math.round(H0 * s / 2) * 2;
+  let W, H; const fit = L => { const s = Math.min(1, L / Math.max(W0, H0)); W = Math.round(W0 * s / 2) * 2; H = Math.round(H0 * s / 2) * 2; }; fit(O.long);
   const sec = Math.min(O.maxSec, isFinite(v.duration) && v.duration > 0 ? v.duration : O.maxSec);
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const cv = document.createElement('canvas'); const x = cv.getContext('2d');
   let poster = null;
   const grabPoster = () => new Promise(r => cv.toBlob(b => { poster = b; r(); }, 'image/jpeg', 0.85));
   const codecs = ['avc1.640029', 'avc1.4d0029', 'avc1.42e029', 'avc1.42001f'];
   let cfg = null;
-  if (window.VideoEncoder && window.VideoFrame) for (const c of codecs) { const t = { codec: c, width: W, height: H, bitrate: O.bitrate, framerate: O.fps, latencyMode: 'quality', avc: { format: 'avc' } }; try { const r = await VideoEncoder.isConfigSupported(t); if (r && r.supported) { cfg = t; break; } } catch (e) {} }
+  const tryCfg = async () => { if (!(window.VideoEncoder && window.VideoFrame)) return null; for (const c of codecs) { const t = { codec: c, width: W, height: H, bitrate: O.bitrate, framerate: O.fps, latencyMode: 'quality', avc: { format: 'avc' } }; try { const r = await VideoEncoder.isConfigSupported(t); if (r && r.supported) return t; } catch (e) {} } return null; };
+  cfg = await tryCfg();
+  if (!cfg && O.long > 1280) { fit(1280); O.bitrate = Math.min(O.bitrate, 4500000); cfg = await tryCfg(); } // 1080p 못 하는 폰은 720p
+  cv.width = W; cv.height = H;
   const prog = t => { if (O.onProg) try { O.onProg(Math.min(t, sec), sec); } catch (e) {} };
   const done = () => { try { v.pause(); } catch (e) {} URL.revokeObjectURL(url); };
   if (cfg) { // 화질 우선
