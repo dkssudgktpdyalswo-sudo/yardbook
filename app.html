@@ -3085,7 +3085,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-11-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-11-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3093,7 +3093,7 @@ const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서
 // [새 시스템] 백야가 쓰는 Firebase가 아니라 "새 Firebase 프로젝트" 설정값을 넣는 자리. 넣기 전에는 서버에 아무것도 저장하지 않음
 const firebaseConfig = {
   apiKey: "AIzaSyBwa4XEphHw4wVnaTJL3sqnDMi-7s1aFEc", authDomain: "yardbook-aa187.firebaseapp.com",
-  projectId: "yardbook-aa187",
+  projectId: "yardbook-aa187", storageBucket: "yardbook-aa187.firebasestorage.app",
   appId: "1:764131860752:web:577f15b4082d3aa6868595"
 };
 // [새 시스템] 가게별 데이터 공간 - 모든 데이터는 shops/{가게ID}/ 아래에만 저장됨
@@ -14441,10 +14441,10 @@ async function invThBackfill() { // 예전에 올린 사진: 대표 계정 · �
     if (currentTab === 'inv') render();
   } catch (e) { console.warn('재고 작은 사진 준비 못 함', e); _invTh.bf = false; }
 }
-// ── 소재 영상 (품번당 1개, 메인 컬러): 사진·정보에서 올림 → 고객 페이지 품번 화면에서 ▶ 누르면 재생. 재고 화면엔 안 나옴 ──
-// 폰 영상은 커서 올리기 전에 앱에서 줄임(긴 쪽 960px · 10초까지 · 소리 없음 · 약 1-2MB). 고객 공개 공간에 나눠 저장:
-// public/pubvid_<id> = { item, mime, sec, c(나머지 조각 수), d(첫 조각) } · public/pubvid_<id>_<k> = { d } · public/pubvids = { m: {품번: {id, c, sec, mime, at}} }
-const VID_MAX_SEC = 10, VID_CHUNK = 850000;
+// ── 소재 영상 (품번당 1개, 메인 컬러): 사진·정보에서 올림 → 고객 페이지 품번 화면에서 표지 사진 + ▶ (누르면 바로 재생). 재고 화면엔 안 나옴 ──
+// 앱이 폰 영상을 MP4(H.264) 720p · 앞 6초 · 소리 없음으로 고화질 인코딩(videnc.js) → 영상 저장소(Firebase Storage, 받으면서 바로 재생)
+// 저장: storage shops/<가게>/vid/<id>_<시각>.mp4 · .jpg(표지) · 목록 public/pubvids = { m: {품번: {u, p, path, ppath, sec, w, h, at}} }
+const VID_MAX_SEC = 6;
 let _vidMap = null, _vidMapLoading = false;
 function vidId(item) { let h = 5381; const k = normalizeNameForMatch(item); for (let i = 0; i < k.length; i++) h = ((h * 33) ^ k.charCodeAt(i)) >>> 0; return h.toString(36); }
 async function vidMapLoad(force) {
@@ -14453,56 +14453,44 @@ async function vidMapLoad(force) {
   _vidMapLoading = false; return _vidMap;
 }
 function vidOf(item) { return _vidMap && _vidMap[item] ? _vidMap[item] : null; }
-function vidPickMime() { const C = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']; try { for (const m of C) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} return ''; }
-function vidShrink(file, onProg) { // 폰 영상 → 긴 쪽 960px · 앞 10초 · 소리 없이 다시 담기 (재생하면서 담아서 영상 길이만큼 걸림)
-  return new Promise((resolve, reject) => {
-    const mime = vidPickMime(); if (!mime || !HTMLCanvasElement.prototype.captureStream) return reject(new Error('이 브라우저는 영상 줄이기를 못 합니다. 크롬이나 사파리 최신 버전에서 올려 주세요'));
-    const url = URL.createObjectURL(file), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
-    v.onerror = () => { URL.revokeObjectURL(url); reject(new Error('영상을 열지 못했습니다')); };
-    v.onloadedmetadata = () => {
-      const W0 = v.videoWidth || 720, H0 = v.videoHeight || 1280, s = Math.min(1, 960 / Math.max(W0, H0));
-      const cv = document.createElement('canvas'); cv.width = Math.round(W0 * s / 2) * 2; cv.height = Math.round(H0 * s / 2) * 2; const x = cv.getContext('2d');
-      const sec = Math.min(VID_MAX_SEC, v.duration && isFinite(v.duration) ? v.duration : VID_MAX_SEC);
-      const rec = new MediaRecorder(cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 1400000 }); const parts = [];
-      rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
-      rec.onstop = () => { URL.revokeObjectURL(url); const blob = new Blob(parts, { type: mime.split(';')[0] }); resolve({ blob, mime: mime.split(';')[0], sec: Math.round(sec * 10) / 10, w: cv.width, h: cv.height }); };
-      let raf = 0; const draw = () => { x.drawImage(v, 0, 0, cv.width, cv.height); if (onProg) onProg(Math.min(sec, v.currentTime), sec); if (v.currentTime >= sec || v.ended) { cancelAnimationFrame(raf); try { v.pause(); } catch (e) {} if (rec.state !== 'inactive') rec.stop(); return; } raf = requestAnimationFrame(draw); };
-      v.onended = () => { if (rec.state !== 'inactive') rec.stop(); };
-      x.drawImage(v, 0, 0, cv.width, cv.height); rec.start(250);
-      v.play().then(() => { raf = requestAnimationFrame(draw); }).catch(err => { try { rec.stop(); } catch (e) {} reject(new Error('영상을 재생하지 못했습니다')); });
-    };
-  });
+function vidScript(src, test) { return new Promise((res, rej) => { if (test()) return res(); const sc = document.createElement('script'); sc.src = src; sc.onload = () => test() ? res() : rej(new Error('불러오지 못했습니다')); sc.onerror = () => rej(new Error('영상 도구를 불러오지 못했습니다 (인터넷 연결 확인)')); document.head.appendChild(sc); }); }
+async function vidTools() { // 영상 만들 때만 불러옴 (앱은 가벼운 그대로)
+  await vidScript('videnc.js?v=' + APP_CODE_VERSION, () => typeof window.ybVidEncode === 'function');
+  if (!window.__DEMO) await vidScript('https://www.gstatic.com/' + 'firebasejs/10.12.2/firebase-storage-compat.js', () => !!(firebase && firebase.storage));
 }
-function vidB64(blob) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); }); }
-async function vidSave(item, out) { // 조각을 먼저 다 쓰고 마지막에 첫 문서 · 목록 → 중간에 끊겨도 반쪽 영상이 보이지 않음
-  const id = vidId(item), b64 = await vidB64(out.blob), parts = []; for (let i = 0; i < b64.length; i += VID_CHUNK) parts.push(b64.slice(i, i + VID_CHUNK));
-  if (!parts.length) throw new Error('빈 영상');
-  if (parts.length > 8) throw new Error('영상이 너무 큽니다 (6MB까지). 더 짧게 찍어 주세요');
-  const at = new Date().toISOString(), old = vidOf(item);
-  for (let k = 1; k < parts.length; k++) await pubCol().doc(`pubvid_${id}_${k}`).set({ d: parts[k], at });
-  await pubCol().doc('pubvid_' + id).set({ item, mime: out.mime, sec: out.sec, w: out.w || 0, h: out.h || 0, c: parts.length - 1, d: parts[0], at, by: (ME && ME.name) || '' });
-  const m = await vidMapLoad(true) || {}; m[item] = { id, c: parts.length - 1, sec: out.sec, mime: out.mime, at };
+function vidRef(path) { return firebase.storage().ref(path); }
+async function vidSave(item, out) {
+  await vidMapLoad(true); const id = vidId(item), stamp = Date.now(), base = `shops/${SHOP_ID}/vid/${id}_${stamp}`, at = new Date().toISOString(), old = vidOf(item);
+  let u, p = '';
+  if (window.__DEMO) { u = URL.createObjectURL(out.blob); p = out.poster ? URL.createObjectURL(out.poster) : ''; } // 체험: 이 화면에서만
+  else {
+    try {
+      await vidRef(base + '.mp4').put(out.blob, { contentType: 'video/mp4', cacheControl: 'public, max-age=31536000' }); u = await vidRef(base + '.mp4').getDownloadURL();
+      if (out.poster) { await vidRef(base + '.jpg').put(out.poster, { contentType: 'image/jpeg', cacheControl: 'public, max-age=31536000' }); p = await vidRef(base + '.jpg').getDownloadURL(); }
+    } catch (e) { if (/bucket|storage\/(unknown|project-not-found|bucket-not-found|unauthorized)/i.test(String(e && (e.code || e.message)))) throw new Error('영상 저장소가 아직 준비되지 않았습니다 (Blaze 전환 · 저장소 만들기 후 다시 올려 주세요)'); throw e; }
+  }
+  const m = await vidMapLoad(true) || {}; const was = m[item]; m[item] = { u, p, path: base + '.mp4', ppath: out.poster ? base + '.jpg' : '', sec: out.sec, w: out.w || 0, h: out.h || 0, at };
   await pubCol().doc('pubvids').set({ m: JSON.stringify(m), at }); _vidMap = m;
-  if (old && old.c > parts.length - 1) for (let k = parts.length; k <= old.c; k++) { try { await pubCol().doc(`pubvid_${id}_${k}`).delete(); } catch (e) {} }
+  const prev = was || old; if (prev) await vidDropFiles(prev);
+}
+async function vidDropFiles(v) { // 예전 영상 파일 정리 (예전 방식 조각 문서도)
+  if (window.__DEMO) return;
+  for (const pth of [v.path, v.ppath]) if (pth) { try { await vidRef(pth).delete(); } catch (e) {} }
+  if (v.id && v.c != null) for (let k = 0; k <= (v.c || 0); k++) { try { await pubCol().doc(k ? `pubvid_${v.id}_${k}` : 'pubvid_' + v.id).delete(); } catch (e) {} }
 }
 async function vidDelete(item) {
   const v = vidOf(item); if (!v) return; const m = await vidMapLoad(true) || {}; delete m[item];
   await pubCol().doc('pubvids').set({ m: JSON.stringify(m), at: new Date().toISOString() }); _vidMap = m;
-  for (let k = 0; k <= (v.c || 0); k++) { try { await pubCol().doc(k ? `pubvid_${v.id}_${k}` : 'pubvid_' + v.id).delete(); } catch (e) {} }
+  await vidDropFiles(v);
 }
-async function vidLoadUrl(item) { // 저장된 영상 → 재생 주소
-  const v = vidOf(item); if (!v) return ''; const d = await pubCol().doc('pubvid_' + v.id).get(); if (!d.exists) return ''; const o = d.data(); let s = o.d || '';
-  for (let k = 1; k <= (o.c || 0); k++) { const x = await pubCol().doc(`pubvid_${v.id}_${k}`).get(); if (!x.exists) return ''; s += x.data().d || ''; }
-  const bin = atob(s), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-  return URL.createObjectURL(new Blob([u8], { type: o.mime || 'video/mp4' }));
-}
+async function vidLoadUrl(item) { const v = vidOf(item); return v && v.u ? v.u : ''; }
 async function vidOpen(item) { // 사진·정보 「영상」
   if (!isPremium()) { showToast('소재 영상은 고객 페이지(프리미엄)에서 보입니다'); return; }
   await vidMapLoad(); const v = vidOf(item);
   const ov = document.createElement('div'); ov.className = 'sm-ov'; ov.id = 'vidModal';
-  const close = () => { const vv = ov.querySelector('video'); if (vv && vv.src) { try { URL.revokeObjectURL(vv.src); } catch (e) {} } ov.remove(); };
+  const close = () => { const vv = ov.querySelector('video'); if (vv && /^blob:/.test(vv.src) && !window.__DEMO) { try { URL.revokeObjectURL(vv.src); } catch (e) {} } ov.remove(); };
   ov.innerHTML = `<div class="sm-box rx-box" style="max-width:420px;"><div class="rx-top"><h3>${esc(item)} · 소재 영상</h3><button type="button" class="rx-x" aria-label="닫기">✕</button></div>
-    <div class="rx-sub">메인 컬러 하나를 손으로 만지거나 흔들어 5-10초 찍어 주세요. 소리는 빠지고, 앞 10초만 작게 줄여서 올립니다. 고객 페이지 품번 화면에서 ▶를 누르면 나옵니다.</div>
+    <div class="rx-sub">메인 컬러 하나를 손으로 만지거나 흔들어 3-6초 찍어 주세요. 앞 6초만 고화질(720p)로 다시 담아 올리고, 소리는 빠집니다. 고객 페이지 품번 화면에 표지와 ▶가 생깁니다.</div>
     <div id="vid-body" class="vid-body">${v ? '<div class="rx-empty">불러오는 중…</div>' : '<div class="rx-empty">아직 영상이 없습니다</div>'}</div>
     <input type="file" id="vid-file" accept="video/*" style="display:none">
     <div class="rx-acts">${v ? '<button type="button" class="ui-btn ui-btn-sub" style="color:var(--danger);" id="vid-del">삭제</button>' : ''}<button type="button" class="ui-btn ui-btn-sub" id="vid-cancel">닫기</button><button type="button" class="ui-btn ui-btn-main" id="vid-pick">${v ? '바꾸기' : '영상 올리기'}</button></div></div>`;
@@ -14515,12 +14503,13 @@ async function vidOpen(item) { // 사진·정보 「영상」
   fi.onchange = async () => {
     const f = fi.files && fi.files[0]; fi.value = ''; if (!f) return;
     ov.querySelectorAll('.rx-acts button').forEach(b => b.disabled = true);
-    body.innerHTML = '<div class="vid-prog"><b>영상 줄이는 중…</b><div class="bar"><i style="width:0%"></i></div><span>0 / 10초</span></div>';
+    body.innerHTML = `<div class="vid-prog"><b>영상 만드는 중…</b><div class="bar"><i style="width:0%"></i></div><span>0 / ${VID_MAX_SEC}초</span></div>`;
     try {
-      const out = await vidShrink(f, (t, tot) => { const p = body.querySelector('.vid-prog'); if (!p) return; p.querySelector('i').style.width = Math.round(t / tot * 100) + '%'; p.querySelector('span').textContent = `${Math.floor(t)} / ${Math.round(tot)}초`; });
+      await vidTools();
+      const out = await window.ybVidEncode(f, { maxSec: VID_MAX_SEC, onProg: (t, tot) => { const p = body.querySelector('.vid-prog'); if (!p) return; p.querySelector('i').style.width = Math.round(t / tot * 100) + '%'; p.querySelector('span').textContent = `${Math.floor(t)} / ${Math.round(tot)}초`; } });
       body.innerHTML = '<div class="rx-empty">올리는 중…</div>';
       await vidSave(item, out);
-      const u = URL.createObjectURL(out.blob); body.innerHTML = `<video src="${u}" controls autoplay muted loop playsinline></video><div class="vid-meta">${out.sec}초 · ${(out.blob.size / 1048576).toFixed(1)}MB · 고객 페이지에 올라갔습니다</div>`;
+      const u = URL.createObjectURL(out.blob); body.innerHTML = `<video src="${u}" controls autoplay muted loop playsinline></video><div class="vid-meta">${out.sec}초 · ${out.w}×${out.h} · ${(out.blob.size / 1048576).toFixed(1)}MB · ${window.__DEMO ? '체험 화면에서는 저장되지 않습니다' : '고객 페이지에 올라갔습니다'}</div>`;
       showToast(`${item} 소재 영상을 올렸습니다`); vidAfterChange();
     } catch (e) { body.innerHTML = `<div class="rx-empty">${esc(e && e.message ? e.message : '올리지 못했습니다')}</div>`; }
     ov.querySelectorAll('.rx-acts button').forEach(b => b.disabled = false);
