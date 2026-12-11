@@ -3088,7 +3088,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-11-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-11-h"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -14496,7 +14496,8 @@ function reelInfo(item) {
   if (!_catUniverse.length) _catUniverse = catalogUniverse();
   const nk = normalizeNameForMatch(item), u = _catUniverse.find(x => normalizeNameForMatch(x.item) === nk), gs = u ? catGroupsOf(u) : [];
   const fi = fiGet(item), spec = [fiMixOf(item), fi.w, fi.g, gs.length ? gs.length + '컬러' : ''].filter(Boolean).join(' · ');
-  return { item, spec, dots: gs.slice(0, 8).map(g => _catPhotos[g.main.nk] || ''), more: Math.max(0, gs.length - 8) };
+  const tags = [(fi.use || []).slice(0, 3).join(' · '), (fi.feel || []).slice(0, 3).join(' · ')].filter(Boolean).join('   |   '); // 추천 용도 | 특징 (한 줄)
+  return { item, spec, tags, dots: gs.slice(0, 8).map(g => _catPhotos[g.main.nk] || ''), more: Math.max(0, gs.length - 8) };
 }
 function reelImg(src) { return new Promise(r => { if (!src) return r(null); const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; }); }
 function reelCover(x, src, dx, dy, dw, dh) { const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height; if (!sw || !sh) return; const k = Math.max(dw / sw, dh / sh), cw = dw / k, ch = dh / k; x.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, dx, dy, dw, dh); }
@@ -14518,16 +14519,17 @@ async function reelLayer(kind, info) { // 영상 빼고 나머지(배경 · 로�
     let src = logo; if (!A) { const t = document.createElement('canvas'); t.width = Math.ceil(w); t.height = Math.ceil(hh); const tx = t.getContext('2d'); tx.drawImage(logo, 0, 0, w, hh); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#fff'; tx.fillRect(0, 0, t.width, t.height); src = t; }
     x.drawImage(src, A ? LX - w / 2 : LX, LY - hh / 2, w, hh);
   } else { x.fillStyle = ink; x.textBaseline = 'middle'; x.font = `800 ${A ? 58 : 50}px Arial, -apple-system, sans-serif`; reelSpaced(x, String(shopDisplayName() || '').toUpperCase().slice(0, 18), LX, LY, A ? 16 : 13, A ? 'center' : 'left'); }
-  const TX = A ? 84 : 66, NY = A ? 1354 : 1310, maxW = A ? 912 : 820;
+  const T2 = !!info.tags, TX = A ? 84 : 66, NY = A ? (T2 ? 1326 : 1354) : 1310, maxW = A ? 912 : 820;
   x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillStyle = ink; reelFit(x, info.item, maxW, A ? 66 : 80, 800); x.fillText(info.item, TX, NY);
   if (info.spec) { x.fillStyle = sub; reelFit(x, info.spec, maxW, A ? 37 : 38, 500); x.fillText(info.spec, TX, NY + (A ? 62 : 74)); }
-  const DY = NY + (A ? 122 : 138), R = 25;
+  if (T2) { x.fillStyle = sub; reelFit(x, info.tags, maxW, A ? 32 : 34, 500); x.fillText(info.tags, TX, NY + (A ? 116 : 128)); }
+  const DY = NY + (A ? 122 : 138) + (T2 ? 52 : 0), R = 25;
   dots.forEach((im, i) => { const cx = TX + R + i * 64; x.save(); x.beginPath(); x.arc(cx, DY, R, 0, Math.PI * 2); x.closePath(); if (im) { x.clip(); reelCover(x, im, cx - R, DY - R, R * 2, R * 2); } else { x.fillStyle = A ? '#d9d4cc' : 'rgba(255,255,255,.3)'; x.fill(); } x.restore(); if (!A) { x.beginPath(); x.arc(cx, DY, R, 0, Math.PI * 2); x.lineWidth = 4; x.strokeStyle = '#fff'; x.stroke(); } });
   if (info.more) { x.fillStyle = sub; x.font = `600 32px -apple-system, 'Noto Sans KR', sans-serif`; x.textBaseline = 'middle'; x.fillText('+' + info.more, TX + dots.length * 64 + 6, DY); }
   return cv;
 }
 async function reelMake(kind, item, file, onProg) {
-  const layer = await reelLayer(kind, reelInfo(item)), A = kind === 'a', VX = 84, VY = 378, VW = 912, VH = 888;
+  const info = reelInfo(item), layer = await reelLayer(kind, info), A = kind === 'a', VX = 84, VY = 378, VW = 912, VH = info.tags ? 860 : 888;
   const paint = A ? (x, v) => { x.drawImage(layer, 0, 0); x.save(); reelRR(x, VX, VY, VW, VH, 14); x.clip(); reelCover(x, v, VX, VY, VW, VH); x.restore(); }
                   : (x, v) => { reelCover(x, v, 0, 0, REEL_W, REEL_H); x.drawImage(layer, 0, 0); };
   await vidTools();
