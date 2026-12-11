@@ -1908,11 +1908,12 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 // ── 폰 영상 → MP4(H.264) 고화질로 다시 담기: 긴 쪽 1280px · 앞 N초 · 소리 없음 · 첫 장면 표지(JPEG) ──
 // WebCodecs(VideoEncoder)가 있으면 화질 우선 인코딩, 없으면 MediaRecorder(높은 비트레이트)로
 window.ybVidEncode = async function (file, opt) {
-  const O = Object.assign({ maxSec: 6, long: 1920, bitrate: 8000000, fps: 30, onProg: null }, opt || {});
+  const O = Object.assign({ maxSec: 6, long: 1920, bitrate: 10000000, fps: 30, onProg: null }, opt || {});
   const url = URL.createObjectURL(file), v = document.createElement('video');
   v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url; v.setAttribute('playsinline', '');
-  await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('영상을 열지 못했습니다 (이 폰에서 지원하지 않는 형식일 수 있습니다)')); });
-  const W0 = v.videoWidth, H0 = v.videoHeight; if (!W0 || !H0) { URL.revokeObjectURL(url); throw new Error('영상 크기를 읽지 못했습니다'); }
+  v.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;'; document.body.appendChild(v);
+  await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => { v.remove(); URL.revokeObjectURL(url); rej(new Error('영상을 열지 못했습니다 (이 폰에서 지원하지 않는 형식일 수 있습니다)')); }; });
+  const W0 = v.videoWidth, H0 = v.videoHeight; if (!W0 || !H0) { v.remove(); URL.revokeObjectURL(url); throw new Error('영상 크기를 읽지 못했습니다'); }
   let W, H; const fit = L => { const s = Math.min(1, L / Math.max(W0, H0)); W = Math.round(W0 * s / 2) * 2; H = Math.round(H0 * s / 2) * 2; }; fit(O.long);
   const sec = Math.min(O.maxSec, isFinite(v.duration) && v.duration > 0 ? v.duration : O.maxSec);
   const cv = document.createElement('canvas'); const x = cv.getContext('2d');
@@ -1925,7 +1926,7 @@ window.ybVidEncode = async function (file, opt) {
   if (!cfg && O.long > 1280) { fit(1280); O.bitrate = Math.min(O.bitrate, 4500000); cfg = await tryCfg(); } // 1080p 못 하는 폰은 720p
   cv.width = W; cv.height = H;
   const prog = t => { if (O.onProg) try { O.onProg(Math.min(t, sec), sec); } catch (e) {} };
-  const done = () => { try { v.pause(); } catch (e) {} URL.revokeObjectURL(url); };
+  const done = () => { try { v.pause(); } catch (e) {} try { v.remove(); } catch (e) {} URL.revokeObjectURL(url); };
   if (cfg) { // 화질 우선
     const target = new Mp4Muxer.ArrayBufferTarget();
     const mux = new Mp4Muxer.Muxer({ target, video: { codec: 'avc', width: W, height: H }, fastStart: 'in-memory' });
@@ -1933,24 +1934,21 @@ window.ybVidEncode = async function (file, opt) {
       const cs = meta && meta.decoderConfig && meta.decoderConfig.colorSpace; if (cs && !(cs.primaries && cs.transfer && cs.matrix)) delete meta.decoderConfig.colorSpace; // 색 정보가 비면 빼고 저장
       mux.addVideoChunk(ch, meta); } catch (e) { encErr = encErr || e; } }, error: e => { encErr = e; } });
     enc.configure(cfg);
-    let n = 0, lastKey = -1e9, t0 = null;
-    const push = async (mediaTime) => {
-      if (t0 == null) t0 = mediaTime; const ts = Math.max(0, mediaTime - t0);
+    // 한 장씩 정확히 (재생하면서 담으면 폰이 못 따라가 장면이 빠져 끊겨 보임 → 시간을 하나하나 맞춰 꺼냄)
+    const N = Math.max(1, Math.floor(sec * O.fps + 0.001)); let n = 0;
+    try { await v.play(); } catch (e) {} try { v.pause(); } catch (e) {} // 아이폰: 한 번 재생해야 장면을 그려 줌
+    const rvfc = typeof v.requestVideoFrameCallback === 'function';
+    const seekTo = t => new Promise(r => { let ok = false; const fin = () => { if (!ok) { ok = true; r(); } };
+      v.addEventListener('seeked', () => { if (!rvfc) return fin(); v.requestVideoFrameCallback(() => fin()); setTimeout(fin, 150); }, { once: true });
+      v.currentTime = t; setTimeout(fin, 4000); });
+    for (let i = 0; i < N; i++) {
+      const ts = i / O.fps; await seekTo(Math.min(ts + 0.5 / O.fps, Math.max(0, (v.duration || sec) - 0.01)));
       x.drawImage(v, 0, 0, W, H); if (!poster) await grabPoster();
-      const fr = new VideoFrame(cv, { timestamp: Math.round(ts * 1e6), duration: Math.round(1e6 / O.fps) }); const key = ts - lastKey >= 2; if (key) lastKey = ts;
-      enc.encode(fr, { keyFrame: key || n === 0 }); fr.close(); n++; prog(ts);
-      while (enc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 5));
-    };
-    await new Promise((resolve, reject) => {
-      let fin = false; const end = () => { if (!fin) { fin = true; resolve(); } };
-      const useRvfc = typeof v.requestVideoFrameCallback === 'function';
-      const step = async (now, meta) => { if (fin) return; const mt = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime; if (mt - (t0 || 0) >= sec - 0.001 || v.ended) { end(); return; } await push(mt); if (useRvfc) v.requestVideoFrameCallback(step); };
-      v.onended = end;
-      if (useRvfc) v.requestVideoFrameCallback(step);
-      else { const tick = async () => { if (fin) return; await step(0, null); if (!fin) setTimeout(tick, 1000 / O.fps); }; setTimeout(tick, 0); }
-      v.play().catch(e => reject(new Error('영상을 재생하지 못했습니다')));
-      setTimeout(end, (sec + 4) * 1000);
-    });
+      const fr = new VideoFrame(cv, { timestamp: Math.round(ts * 1e6), duration: Math.round(1e6 / O.fps) });
+      enc.encode(fr, { keyFrame: i % (O.fps * 2) === 0 }); fr.close(); n++; prog(ts + 1 / O.fps);
+      if (encErr) break;
+      while (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 5));
+    }
     done(); await enc.flush(); if (encErr) throw encErr; enc.close(); mux.finalize();
     if (!n) throw new Error('영상 장면을 읽지 못했습니다');
     return { blob: new Blob([target.buffer], { type: 'video/mp4' }), poster, mime: 'video/mp4', sec: Math.round(sec * 10) / 10, w: W, h: H, how: 'webcodecs' };

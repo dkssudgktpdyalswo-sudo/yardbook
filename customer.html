@@ -89,6 +89,7 @@ a { color:inherit; text-decoration:none; }
 .rq-bar button { pointer-events:auto; width:100%; max-width:692px; border:none; border-radius:14px; background:var(--ink); color:#fff; font-size:16px; font-weight:800; padding:15px 0; box-shadow:0 6px 18px rgba(0,0,0,.18); font-family:inherit; }
 .vid { margin:12px 16px 0; } .vid-btn { width:100%; border:none; background:#1f2328; color:#fff; border-radius:12px; padding:14px 0; font-size:15.5px; font-weight:800; } .vid-btn small { font-weight:600; opacity:.7; font-size:12.5px; margin-left:4px; }
 .vid-cover { position:relative; display:block; width:100%; height:min(58vh, 540px); border:none; padding:0; border-radius:12px; overflow:hidden; background:#1f2328; cursor:pointer; } .vid-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+.vid-spin { width:26px; height:26px; border:3px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:vspin .8s linear infinite; } @keyframes vspin { to { transform:rotate(360deg); } }
 .vid-play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:64px; height:64px; border-radius:50%; background:rgba(0,0,0,.55); color:#fff; font-size:26px; display:flex; align-items:center; justify-content:center; padding-left:4px; } .vid-cap { position:absolute; left:10px; bottom:10px; background:rgba(0,0,0,.55); color:#fff; font-size:12.5px; font-weight:700; border-radius:7px; padding:4px 8px; }
 .vid video { object-fit:cover; height:min(58vh, 540px);  width:100%; max-height:70vh; border-radius:12px; background:#111; display:block; } .vid-load { padding:22px 0; text-align:center; color:#888; font-size:14px; background:#f3f1ee; border-radius:12px; }
 .rq-btn { display:block; width:calc(100% - 32px); margin:12px 16px 0; border:1.5px solid var(--brand); background:#fff; color:var(--brand); border-radius:12px; padding:13px 0; font-size:15.5px; font-weight:800; font-family:inherit; }
@@ -267,7 +268,7 @@ function listView(P) {
   if (!idx) return head(P.p) + (loadErr ? `<div class="msg">불러오지 못했어요.<br>잠시 후 다시 시도해주세요.<br><button onclick="boot()">다시 불러오기</button></div>` : '<div class="skel"></div><div class="skel"></div><div class="skel"></div>');
   const all = idx.entries;
   if (P.p === 'best') {
-    let s = P.s === 'fw' || P.s === 'ss' ? P.s : season();
+    let s = P.s === 'fw' || P.s === 'ss' ? P.s : (idx.season || season()); // 가게가 고른 시즌 → 없으면 달로
     const cnt = k => all.filter(e => e.sec === 'best_' + k).length;
     if (!P.s && cnt(s) === 0 && cnt(s === 'fw' ? 'ss' : 'fw') > 0) s = s === 'fw' ? 'ss' : 'fw';
     const list = all.filter(e => e.sec === 'best_' + s);
@@ -294,7 +295,23 @@ async function getPages(e) {
 let vidMap = {}; // 품번 → 소재 영상 (누를 때만 불러옴)
 async function vidPlay(item) {
   const v = vidMap[item], box = document.getElementById('vidBox'); if (!v || !box) return;
-  if (v.u) { box.innerHTML = `<video src="${esc(v.u)}"${v.p ? ` poster="${esc(v.p)}"` : ''} autoplay muted loop playsinline controls preload="auto"></video>`; return; } // 영상 저장소: 받으면서 바로 재생
+  if (v.u) { // 영상 저장소: 끝까지 다 받은 뒤 재생 (중간에 멈칫 없음 · 반복도 매끄럽게)
+    if (box.dataset.ld) return; box.dataset.ld = '1';
+    const tryPlay = (m) => { try { const pr = m.play(); return pr && pr.then ? pr : null; } catch (e) { return null; } };
+    const cover = box.querySelector('.vid-cover'), cap = box.querySelector('.vid-cap'), play = box.querySelector('.vid-play');
+    if (play) play.innerHTML = '<span class="vid-spin"></span>'; if (cap) cap.textContent = '영상 받는 중…';
+    const el = document.createElement('video'); el.muted = true; el.loop = true; el.playsInline = true; el.preload = 'auto';
+    el.setAttribute('playsinline', ''); el.setAttribute('muted', ''); el.setAttribute('loop', ''); el.setAttribute('controls', ''); if (v.p) el.poster = v.p;
+    let shown = false; const show = () => { if (shown || !box.isConnected) return; shown = true; clearInterval(tk); try { el.currentTime = 0; } catch (e) {} if (cover) cover.remove(); el.style.cssText = ''; const pr = tryPlay(el); if (pr) pr.catch(() => {}); }; // 같은 영상 그대로 보이게만 (옮기면 다시 받음)
+    const full = () => { try { const b = el.buffered, d = el.duration; return d > 0 && b.length && b.end(b.length - 1) >= d - 0.15; } catch (e) { return false; } };
+    const pct = () => { try { const b = el.buffered, d = el.duration; return d > 0 && b.length ? Math.min(99, Math.round(b.end(b.length - 1) / d * 100)) : 0; } catch (e) { return 0; } };
+    const tk = setInterval(() => { if (full()) return show(); if (cap && !shown) cap.textContent = `영상 받는 중… ${pct()}%`; }, 150);
+    el.addEventListener('canplaythrough', () => { if (full()) show(); }); el.addEventListener('error', () => { clearInterval(tk); if (cap) cap.textContent = '영상을 불러오지 못했어요'; if (play) play.textContent = '▶'; });
+    el.src = v.u; el.style.cssText = 'position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;'; box.appendChild(el);
+    const pr = tryPlay(el); if (pr) pr.catch(() => {}); // 안 보이게 재생하며 받기 (멈춰 두면 브라우저가 중간에 그만 받음)
+    setTimeout(() => show(), 15000); // 아주 느린 인터넷: 15초 지나면 받으면서 재생
+    return;
+  }
   box.innerHTML = '<div class="vid-load">영상 불러오는 중…</div>';
   try {
     const d = await pubDocs().doc('pubvid_' + v.id).get(); if (!d.exists) throw 0; const o = d.data(); let s = o.d || '';
@@ -478,9 +495,9 @@ async function boot() {
     await loadBrand();
     { const bar = document.getElementById('bar'); const tel = BRAND.tel.replace(/[^0-9]/g, ''); bar.innerHTML = (tel ? `<a href="tel:${tel}">📞 전화하기</a>` : '') + (BRAND.kakaoUrl ? `<a class="ch" href="${esc(BRAND.kakaoUrl)}">💬 채널로 돌아가기</a>` : ''); if (!bar.innerHTML) bar.style.display = 'none'; }
     const d = await pubDocs().doc('pubIndex').get();
-    let entries = [];
-    if (d.exists) { try { const o = JSON.parse(d.data().data || '{}'); entries = Array.isArray(o.entries) ? o.entries : []; } catch (e) { throw e; } }
-    idx = { entries };
+    let entries = [], sea = '';
+    if (d.exists) { try { const o = JSON.parse(d.data().data || '{}'); entries = Array.isArray(o.entries) ? o.entries : []; sea = o.season === 'ss' || o.season === 'fw' ? o.season : ''; } catch (e) { throw e; } }
+    idx = { entries, season: sea }; // season: 가게가 고른 지금 시즌 (Best 첫 화면)
     try { const vd = await pubDocs().doc('pubvids').get(); vidMap = vd.exists && vd.data().m ? JSON.parse(vd.data().m) : {}; } catch (e) { vidMap = {}; } // 소재 영상 목록 (작은 문서 하나)
     try { // 재고 탭: 서버의 최신 재고 상태 (실패해도 신상/Best는 그대로 보임)
       const sd = await pubDocs().doc('pubstock_idx').get();

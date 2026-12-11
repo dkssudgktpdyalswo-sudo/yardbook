@@ -3085,7 +3085,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-11-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-11-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7106,7 +7106,7 @@ function promoRenderPhotos() { // 품번별 소재 사진·컬러 사진 상태:
   const idxOf = u => _catUniverse.indexOf(u);
   htmlKeepInput(box, `<div class="pm-photo-top"><input id="pm-photo-q" class="rx-in" placeholder="품번 검색 (비우면 신상 품번)" value="${esc(_pmPhotoQ)}" oninput="_pmPhotoQ=this.value; promoRenderPhotos()">
       <label class="pm-chk"><input type="checkbox" ${_pmPhotoOnlyMissing ? 'checked' : ''} onchange="_pmPhotoOnlyMissing=this.checked; promoRenderPhotos()"> 사진 없는 것만</label><label class="pm-chk"><input type="checkbox" ${_pmInfoOnlyMissing ? 'checked' : ''} onchange="_pmInfoOnlyMissing=this.checked; promoRenderPhotos()"> 정보 없는 것만</label></div>
-    <div class="pm-sea-top">이미지 · 고객 페이지에 쓸 시즌 ${catSeasonSeg()}</div>
+    <div class="pm-sea-top">지금 시즌 ${catSeasonSeg()} <span style="font-weight:500;color:var(--muted, #777);">스왓치 번호 · 사진 · 고객 페이지 Best 첫 화면</span></div>
     ${catLetterRow('photo')}
     ${!list.length ? `<div class="rx-empty">${q ? '검색 결과가 없습니다' : '신상 목록이 비어 있습니다. 품번을 검색하거나 위 ㄱㄴㄷ를 눌러 주세요'}</div>` : ''}
     ${rows.map(r => { const slot = (v, lbl, cls) => `<div class="pm-sea ${cls}">${v ? `<img src="${v}">` : `<div class="pm-ph-none">${v === undefined ? '…' : '없음'}</div>`}<small>${lbl}</small></div>`;
@@ -14324,9 +14324,10 @@ function catSwNum(sw, item) { // 이 시즌의 스왓치 번호 (S/S 번호가 �
   return catSeason() === 'ss' ? (sw.orderSpring != null ? sw.orderSpring : null) : (sw.order != null ? sw.order : null);
 }
 async function catSeasonSet(x) { if (catSeason() === x && !_catSeasonOv) return; const before = settings; settings = { ...settings, catSeason: x === 'ss' ? 'ss' : 'fw' };
-  if ((await persistSettings()) === false) { settings = before; showToast('저장하지 못했습니다'); }
+  if ((await persistSettings()) === false) { settings = before; showToast('저장하지 못했습니다'); return; }
+  pubSyncSeason();
   try { catUpdateCount(); } catch (e) {} if (currentTab === 'promo') { try { if (_promoSeg === 'photo') promoRenderPhotos(); else render(); } catch (e) {} }
-  showToast(`이미지 · 고객 페이지를 ${catSeasonLabel()} 사진 · 번호로 만듭니다`); }
+  showToast(`${catSeasonLabel()} 시즌으로 바꿨습니다 · 고객 페이지 Best도 ${catSeasonLabel()}가 먼저 나옵니다`); }
 function catSeasonSeg() { const c = catSeason(); return `<span class="cat-sea">${['ss', 'fw'].map(x => `<button type="button" class="${c === x ? 'on' : ''}" onclick="catSeasonSet('${x}')">${catSeasonLabel(x)}</button>`).join('')}</span>`; }
 function catPhotoDocId(key) { let h = 5381; for (let i = 0; i < key.length; i++) h = ((h * 33) ^ key.charCodeAt(i)) >>> 0; return 'catphoto_' + h.toString(36); }
 let _catPhotoErr = 0; // 마지막 불러오기에서 못 읽은 사진 수
@@ -15267,7 +15268,10 @@ async function pubLoadIndex() {
   try { const o = JSON.parse(d.data().data || '{}'); return { v: 1, entries: Array.isArray(o.entries) ? o.entries : [] }; } catch (e) { throw new Error('badindex'); }
 }
 async function pubSaveIndex(idx) {
-  await pubCol().doc('pubIndex').set({ stamp: SCHEMA_STAMP, kind: 'pubIndex', data: JSON.stringify({ v: 1, updatedAt: new Date().toISOString(), entries: idx.entries }) });
+  await pubCol().doc('pubIndex').set({ stamp: SCHEMA_STAMP, kind: 'pubIndex', data: JSON.stringify({ v: 1, updatedAt: new Date().toISOString(), entries: idx.entries, ...(settings && settings.catSeason ? { season: settings.catSeason } : {}) }) });
+}
+async function pubSyncSeason() { // 시즌 바꾸면 고객 페이지 Best 첫 화면도 그 시즌으로 (올린 게 있을 때만)
+  if (!isPremium()) return; try { const d = await pubCol().doc('pubIndex').get(); if (!d.exists) return; const o = JSON.parse(d.data().data || '{}'); if (o.season === settings.catSeason) return; o.season = settings.catSeason; await pubCol().doc('pubIndex').set({ stamp: SCHEMA_STAMP, kind: 'pubIndex', data: JSON.stringify(o) }); } catch (e) { /* 다음에 올릴 때 같이 바뀜 */ }
 }
 function pubFileToJpeg(file, maxW, maxLen) { // maxLen: 한 장이 이 글자수를 넘으면 화질을 낮춤 (기본 900000 = 문서 하나에 들어가는 크기)
   maxLen = maxLen || 900000;
