@@ -1691,6 +1691,7 @@
   .vid-body video { width: 100%; max-height: 60vh; border-radius: 10px; background: #111; display: block; } .vid-meta { font-size: 12px; color: var(--muted); margin-top: 6px; text-align: center; }
   .vid-prog { padding: 18px 4px; text-align: center; } .vid-prog .bar { height: 8px; background: #eee; border-radius: 5px; overflow: hidden; margin: 10px 0 6px; } .vid-prog .bar i { display: block; height: 100%; background: var(--primary-dark); transition: width .2s; } .vid-prog span { font-size: 12px; color: var(--muted); }
   .cat-sea { display: inline-flex; background: #ece9e3; border-radius: 8px; padding: 2px; vertical-align: middle; } .cat-sea button { border: none; background: none; font-size: 12px; font-weight: 800; color: #777; padding: 4px 10px; border-radius: 6px; } .cat-sea button.on { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .pub-bf { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; font-weight:700; margin:6px 0 8px; } .pub-bf small { font-weight:500; color:var(--muted); }
   .pm-sea-top { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; margin: 8px 0 2px; }
   .pm-ph-none { background: #eee; color: #999; font-size: 11px; display: flex; align-items: center; justify-content: center; }
   .pm-ph-txt { flex: 1; min-width: 0; font-size: 14px; }
@@ -3085,7 +3086,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-11-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-11-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7106,7 +7107,7 @@ function promoRenderPhotos() { // 품번별 소재 사진·컬러 사진 상태:
   const idxOf = u => _catUniverse.indexOf(u);
   htmlKeepInput(box, `<div class="pm-photo-top"><input id="pm-photo-q" class="rx-in" placeholder="품번 검색 (비우면 신상 품번)" value="${esc(_pmPhotoQ)}" oninput="_pmPhotoQ=this.value; promoRenderPhotos()">
       <label class="pm-chk"><input type="checkbox" ${_pmPhotoOnlyMissing ? 'checked' : ''} onchange="_pmPhotoOnlyMissing=this.checked; promoRenderPhotos()"> 사진 없는 것만</label><label class="pm-chk"><input type="checkbox" ${_pmInfoOnlyMissing ? 'checked' : ''} onchange="_pmInfoOnlyMissing=this.checked; promoRenderPhotos()"> 정보 없는 것만</label></div>
-    <div class="pm-sea-top">지금 시즌 ${catSeasonSeg()} <span style="font-weight:500;color:var(--muted, #777);">스왓치 번호 · 사진 · 고객 페이지 Best 첫 화면</span></div>
+    <div class="pm-sea-top">이미지 · 고객 페이지에 쓸 시즌 ${catSeasonSeg()}</div>
     ${catLetterRow('photo')}
     ${!list.length ? `<div class="rx-empty">${q ? '검색 결과가 없습니다' : '신상 목록이 비어 있습니다. 품번을 검색하거나 위 ㄱㄴㄷ를 눌러 주세요'}</div>` : ''}
     ${rows.map(r => { const slot = (v, lbl, cls) => `<div class="pm-sea ${cls}">${v ? `<img src="${v}">` : `<div class="pm-ph-none">${v === undefined ? '…' : '없음'}</div>`}<small>${lbl}</small></div>`;
@@ -14325,9 +14326,8 @@ function catSwNum(sw, item) { // 이 시즌의 스왓치 번호 (S/S 번호가 �
 }
 async function catSeasonSet(x) { if (catSeason() === x && !_catSeasonOv) return; const before = settings; settings = { ...settings, catSeason: x === 'ss' ? 'ss' : 'fw' };
   if ((await persistSettings()) === false) { settings = before; showToast('저장하지 못했습니다'); return; }
-  pubSyncSeason();
   try { catUpdateCount(); } catch (e) {} if (currentTab === 'promo') { try { if (_promoSeg === 'photo') promoRenderPhotos(); else render(); } catch (e) {} }
-  showToast(`${catSeasonLabel()} 시즌으로 바꿨습니다 · 고객 페이지 Best도 ${catSeasonLabel()}가 먼저 나옵니다`); }
+  showToast(`이미지 · 고객 페이지를 ${catSeasonLabel()} 사진 · 번호로 만듭니다`); }
 function catSeasonSeg() { const c = catSeason(); return `<span class="cat-sea">${['ss', 'fw'].map(x => `<button type="button" class="${c === x ? 'on' : ''}" onclick="catSeasonSet('${x}')">${catSeasonLabel(x)}</button>`).join('')}</span>`; }
 function catPhotoDocId(key) { let h = 5381; for (let i = 0; i < key.length; i++) h = ((h * 33) ^ key.charCodeAt(i)) >>> 0; return 'catphoto_' + h.toString(36); }
 let _catPhotoErr = 0; // 마지막 불러오기에서 못 읽은 사진 수
@@ -15268,10 +15268,20 @@ async function pubLoadIndex() {
   try { const o = JSON.parse(d.data().data || '{}'); return { v: 1, entries: Array.isArray(o.entries) ? o.entries : [] }; } catch (e) { throw new Error('badindex'); }
 }
 async function pubSaveIndex(idx) {
-  await pubCol().doc('pubIndex').set({ stamp: SCHEMA_STAMP, kind: 'pubIndex', data: JSON.stringify({ v: 1, updatedAt: new Date().toISOString(), entries: idx.entries, ...(settings && settings.catSeason ? { season: settings.catSeason } : {}) }) });
+  await pubCol().doc('pubIndex').set({ stamp: SCHEMA_STAMP, kind: 'pubIndex', data: JSON.stringify({ v: 1, updatedAt: new Date().toISOString(), entries: idx.entries, ...(settings && settings.pubBestFirst ? { season: settings.pubBestFirst } : {}) }) });
 }
-async function pubSyncSeason() { // 시즌 바꾸면 고객 페이지 Best 첫 화면도 그 시즌으로 (올린 게 있을 때만)
-  if (!isPremium()) return; try { const d = await pubCol().doc('pubIndex').get(); if (!d.exists) return; const o = JSON.parse(d.data().data || '{}'); if (o.season === settings.catSeason) return; o.season = settings.catSeason; await pubCol().doc('pubIndex').set({ stamp: SCHEMA_STAMP, kind: 'pubIndex', data: JSON.stringify(o) }); } catch (e) { /* 다음에 올릴 때 같이 바뀜 */ }
+function pubBestFirst() { return settings && (settings.pubBestFirst === 'ss' || settings.pubBestFirst === 'fw') ? settings.pubBestFirst : ''; }
+function pubBestSeg() { // 고객 페이지 Best: S/S · F/W 중 먼저 보일 것 (안 고르면 달 기준: 3-8월 S/S)
+  const m = new Date().getMonth() + 1, c = pubBestFirst() || ((m >= 3 && m <= 8) ? 'ss' : 'fw');
+  return `<div class="pub-bf">고객 페이지 Best 먼저 보일 시즌 <span class="cat-sea">${['ss', 'fw'].map(x => `<button type="button" class="${c === x ? 'on' : ''}" onclick="pubBestFirstSet('${x}')">${x === 'ss' ? 'S/S' : 'F/W'}</button>`).join('')}</span>${pubBestFirst() ? '' : '<small>지금은 달 기준</small>'}</div>`;
+}
+async function pubBestFirstSet(x) {
+  if (pubBestFirst() === x) return; const before = settings; settings = { ...settings, pubBestFirst: x === 'ss' ? 'ss' : 'fw' };
+  if ((await persistSettings()) === false) { settings = before; showToast('저장하지 못했습니다'); return; }
+  try { pubNowRender(); renderPubList(); } catch (e) {}
+  try { const d = await pubCol().doc('pubIndex').get(); const o = d.exists ? JSON.parse(d.data().data || '{}') : { v: 1, entries: [] }; o.season = settings.pubBestFirst; await pubCol().doc('pubIndex').set({ stamp: SCHEMA_STAMP, kind: 'pubIndex', data: JSON.stringify(o) }); if (_pubIdx) _pubIdx.season = o.season; }
+  catch (e) { showToast('고객 페이지에 반영하지 못했습니다 (인터넷 연결을 확인해 주세요)'); return; }
+  showToast(`고객 페이지 Best에서 ${x === 'ss' ? 'S/S' : 'F/W'}가 먼저 보입니다`);
 }
 function pubFileToJpeg(file, maxW, maxLen) { // maxLen: 한 장이 이 글자수를 넘으면 화질을 낮춤 (기본 900000 = 문서 하나에 들어가는 크기)
   maxLen = maxLen || 900000;
@@ -17194,7 +17204,7 @@ function pubNowRender() {
   if (!_pubIdx) { box.innerHTML = _pubNowLoading ? '<div class="pubnow"><div class="pubnow-h"><span>고객 페이지에 올라감</span><small>불러오는 중…</small></div></div>' : ''; return; }
   const by = PUB_ORDER.map(sec => [sec, _pubIdx.entries.filter(e => e.sec === sec)]);
   box.innerHTML = `<div class="pubnow${_pubNowOpen ? ' open' : ''}"><button type="button" class="pubnow-h" onclick="_pubNowOpen=!_pubNowOpen; pubNowRender()"><span>고객 페이지에 올라감</span><small>${by.map(([sec, l]) => `${PUB_SHORT[sec].replace('Best ', '')} ${l.length}`).join(' · ')}</small><i>${_pubNowOpen ? '▴' : '▾'}</i></button>
-    ${_pubNowOpen ? by.map(([sec, l]) => `<div class="pubnow-sec"><b>${PUB_SHORT[sec]}</b>${l.length ? l.map(e => `<button type="button" class="pubnow-it${pubNowInSel(e.item) ? ' on' : ''}" onclick="pubNowPick('${escAttr(e.id)}')">${e.thumb ? `<img src="${e.thumb}" alt="">` : ''}${esc(e.item)}</button>`).join('') : '<span class="pubnow-none">없음</span>'}</div>`).join('') + '<button type="button" class="cat-mini" style="width:100%;margin-top:6px;" onclick="openPubModal()">순서 바꾸기 · 내리기 · 링크</button>' : ''}</div>`;
+    ${_pubNowOpen ? pubBestSeg() : ''}${_pubNowOpen ? by.map(([sec, l]) => `<div class="pubnow-sec"><b>${PUB_SHORT[sec]}</b>${l.length ? l.map(e => `<button type="button" class="pubnow-it${pubNowInSel(e.item) ? ' on' : ''}" onclick="pubNowPick('${escAttr(e.id)}')">${e.thumb ? `<img src="${e.thumb}" alt="">` : ''}${esc(e.item)}</button>`).join('') : '<span class="pubnow-none">없음</span>'}</div>`).join('') + '<button type="button" class="cat-mini" style="width:100%;margin-top:6px;" onclick="openPubModal()">순서 바꾸기 · 내리기 · 링크</button>' : ''}</div>`;
 }
 function pubNowInSel(item) { const nk = normalizeNameForMatch(item); return [..._catSel].some(k => normalizeNameForMatch(k.split('|')[0]) === nk); }
 function pubNowPick(id) { // 올라간 품번을 누르면 → 그때 올린 컬러들을 신상 목록에 넣어서 바로 보이게 (고쳐서 다시 올리면 고객 페이지가 바뀜)
@@ -17210,8 +17220,8 @@ function pubNowPick(id) { // 올라간 품번을 누르면 → 그때 올린 컬
   showToast(_catSel.size > before ? `「${e.item}」 ${pick.length}컬러를 신상 목록에 넣었습니다 · 고쳐서 다시 올리면 고객 페이지가 바뀝니다` : `「${e.item}」은 이미 신상 목록에 있습니다`);
 }
 function renderPubList() {
-  const box = document.getElementById('pub-list'); if (!_pubIdx) return;
-  let html = '';
+  const box = document.getElementById('pub-list'); if (!_pubIdx || !box) return;
+  let html = pubBestSeg();
   for (const sec of PUB_ORDER) {
     const list = _pubIdx.entries.filter(e => e.sec === sec);
     html += `<div style="font-size:13px; font-weight:800; margin:12px 0 4px;">${esc(PUB_SECS[sec])} <span style="font-weight:400; color:var(--muted);">${list.length}개</span></div>`;

@@ -272,7 +272,7 @@ function listView(P) {
     const cnt = k => all.filter(e => e.sec === 'best_' + k).length;
     if (!P.s && cnt(s) === 0 && cnt(s === 'fw' ? 'ss' : 'fw') > 0) s = s === 'fw' ? 'ss' : 'fw';
     const list = all.filter(e => e.sec === 'best_' + s);
-    const seasons = ['fw', 'ss'].filter(k => cnt(k) > 0 || k === s);
+    const first = idx.season || season(); const seasons = (first === 'ss' ? ['ss', 'fw'] : ['fw', 'ss']).filter(k => cnt(k) > 0 || k === s); // 가게가 고른 시즌이 왼쪽
     return head('best') + `<div class="sub"${seasons.length < 2 ? ' style="display:none;"' : ''}><div class="seg">${seasons.map(k => `<a href="${url({ p: 'best', s: k })}" data-go='${JSON.stringify({ p: 'best', s: k })}' class="${k === s ? 'on' : ''}">${k === 'fw' ? 'F/W' : 'S/S'}</a>`).join('')}</div></div><div class="list">${list.length ? list.map(e => cardHtml(e, 'best', s)).join('') : '<div class="empty">준비 중이에요</div>'}</div>`;
   }
   if (P.p === 'stock') {
