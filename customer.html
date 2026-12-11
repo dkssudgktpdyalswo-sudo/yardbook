@@ -87,6 +87,8 @@ a { color:inherit; text-decoration:none; }
 .rqhint { padding:2px 16px 0; font-size:13px; color:var(--muted); }
 .rq-bar { position:fixed; left:0; right:0; bottom:calc(76px + env(safe-area-inset-bottom)); z-index:19; display:flex; justify-content:center; padding:0 14px; pointer-events:none; }
 .rq-bar button { pointer-events:auto; width:100%; max-width:692px; border:none; border-radius:14px; background:var(--ink); color:#fff; font-size:16px; font-weight:800; padding:15px 0; box-shadow:0 6px 18px rgba(0,0,0,.18); font-family:inherit; }
+.vid { margin:12px 16px 0; } .vid-btn { width:100%; border:none; background:#1f2328; color:#fff; border-radius:12px; padding:14px 0; font-size:15.5px; font-weight:800; } .vid-btn small { font-weight:600; opacity:.7; font-size:12.5px; margin-left:4px; }
+.vid video { width:100%; max-height:70vh; border-radius:12px; background:#111; display:block; } .vid-load { padding:22px 0; text-align:center; color:#888; font-size:14px; background:#f3f1ee; border-radius:12px; }
 .rq-btn { display:block; width:calc(100% - 32px); margin:12px 16px 0; border:1.5px solid var(--brand); background:#fff; color:var(--brand); border-radius:12px; padding:13px 0; font-size:15.5px; font-weight:800; font-family:inherit; }
 .rq-ov { position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.42); display:flex; align-items:flex-end; justify-content:center; }
 .rq-sh { width:100%; max-width:720px; max-height:92vh; overflow:auto; background:var(--paper); border-radius:18px 18px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); }
@@ -287,13 +289,27 @@ async function getPages(e) {
   if (out.every(Boolean)) pageCache[e.id] = out;
   return out;
 }
+let vidMap = {}; // 품번 → 소재 영상 (누를 때만 불러옴)
+async function vidPlay(item) {
+  const v = vidMap[item], box = document.getElementById('vidBox'); if (!v || !box) return;
+  box.innerHTML = '<div class="vid-load">영상 불러오는 중…</div>';
+  try {
+    const d = await pubDocs().doc('pubvid_' + v.id).get(); if (!d.exists) throw 0; const o = d.data(); let s = o.d || '';
+    for (let k = 1; k <= (o.c || 0); k++) { const x = await pubDocs().doc('pubvid_' + v.id + '_' + k).get(); if (!x.exists) throw 0; s += x.data().d || ''; }
+    const bin = atob(s), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8], { type: o.mime || 'video/mp4' }));
+    if (!document.getElementById('vidBox')) return;
+    box.innerHTML = `<video src="${url}" autoplay muted loop playsinline controls></video>`;
+  } catch (err) { box.innerHTML = '<div class="vid-load">영상을 불러오지 못했어요</div>'; }
+}
 function detailView(P) {
   const e = idx && idx.entries.find(x => x.id === P.i);
   const back = { p: P.p }; if (P.s) back.s = P.s;
   const bar = `<div class="dhead"><a class="back" href="${url(back)}" data-go='${JSON.stringify(back)}' aria-label="뒤로">‹</a><div class="t">${esc(e ? e.item : '')}</div></div>`;
   if (!idx) return bar + '<div class="skel"></div>';
   if (!e) return bar + '<div class="empty">내려간 품목이에요</div>';
-  return bar + (hasInfo(e.info) ? infoHtml(e.info, e.mix) : '') + (rqOn() ? `<button type="button" class="rq-btn" id="rqItemBtn">이 원단 샘플·문의 요청</button>` : '') + '<div style="height:12px"></div>' + `<div class="pages" id="pages">${Array.from({ length: e.n }, (_, i) => `<div class="ph" id="ph${i}"></div>`).join('')}</div>`;
+  const vd = vidMap[e.item];
+  return bar + (vd ? `<div class="vid" id="vidBox"><button type="button" class="vid-btn" id="vidBtn">▶ 원단 영상 보기${vd.sec ? ` <small>${esc(String(vd.sec))}초</small>` : ''}</button></div>` : '') + (hasInfo(e.info) ? infoHtml(e.info, e.mix) : '') + (rqOn() ? `<button type="button" class="rq-btn" id="rqItemBtn">이 원단 샘플·문의 요청</button>` : '') + '<div style="height:12px"></div>' + `<div class="pages" id="pages">${Array.from({ length: e.n }, (_, i) => `<div class="ph" id="ph${i}"></div>`).join('')}</div>`;
 }
 async function render() {
   const P = params();
@@ -323,6 +339,7 @@ async function render() {
     const e = idx && idx.entries.find(x => x.id === P.i);
     if (e) {
       const rb = document.getElementById('rqItemBtn'); if (rb) rb.addEventListener('click', () => rqOpen(e.item, true, e.cl));
+      const vb = document.getElementById('vidBtn'); if (vb) vb.addEventListener('click', () => vidPlay(e.item));
       document.title = e.item + ' · ' + BRAND.name; logView(P.p, e.item);
       const pages = await getPages(e);
       if (params().i !== P.i) return; // 그 사이 다른 화면으로 옮겼으면 그리지 않음
@@ -461,6 +478,7 @@ async function boot() {
     let entries = [];
     if (d.exists) { try { const o = JSON.parse(d.data().data || '{}'); entries = Array.isArray(o.entries) ? o.entries : []; } catch (e) { throw e; } }
     idx = { entries };
+    try { const vd = await pubDocs().doc('pubvids').get(); vidMap = vd.exists && vd.data().m ? JSON.parse(vd.data().m) : {}; } catch (e) { vidMap = {}; } // 소재 영상 목록 (작은 문서 하나)
     try { // 재고 탭: 서버의 최신 재고 상태 (실패해도 신상/Best는 그대로 보임)
       const sd = await pubDocs().doc('pubstock_idx').get();
       let items = [];
