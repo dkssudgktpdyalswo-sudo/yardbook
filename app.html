@@ -3088,7 +3088,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-11-i"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-14-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -14568,7 +14568,14 @@ async function vidOpen(item) { // 사진·정보 「영상」
     } catch (e) { body.innerHTML = `<div class="rx-empty">${esc(e && e.message ? e.message : '만들지 못했습니다')}</div>`; }
     ov.querySelectorAll('.rx-acts button, .reel-row button').forEach(b => b.disabled = false);
   };
-  ov.querySelectorAll('[data-reel]').forEach(b => b.onclick = () => { reelKind = b.dataset.reel; if (_vidLast && _vidLast.item === item) reelRun(_vidLast.f); else rf.click(); });
+  const reelSrc = async () => { // 올려 둔 영상으로 바로 (방금 고른 원본이 있으면 그걸로)
+    if (_vidLast && _vidLast.item === item) return _vidLast.f;
+    const cur = vidOf(item); if (!cur || !cur.u) return null;
+    body.innerHTML = '<div class="rx-empty">올려 둔 영상 불러오는 중…</div>';
+    try { const r = await fetch(cur.u); if (!r.ok) throw new Error(String(r.status)); const bl = await r.blob(); const f = new File([bl], 'v.mp4', { type: bl.type || 'video/mp4' }); _vidLast = { item, f, saved: 1 }; return f; }
+    catch (e) { body.innerHTML = '<div class="rx-empty">올려 둔 영상을 불러오지 못했습니다<br><button type="button" class="ui-btn ui-btn-sub" id="reel-pick" style="margin-top:10px;">사진 보관함에서 고르기</button></div>'; body.querySelector('#reel-pick').onclick = () => rf.click(); return 'fail'; }
+  };
+  ov.querySelectorAll('[data-reel]').forEach(b => b.onclick = async () => { reelKind = b.dataset.reel; const f = await reelSrc(); if (f === 'fail') return; if (f) reelRun(f); else rf.click(); });
   rf.onchange = () => { const f = rf.files && rf.files[0]; rf.value = ''; if (f) { _vidLast = { item, f }; reelRun(f); } };
   const del = ov.querySelector('#vid-del'); if (del) del.onclick = async () => { if (!(await uiConfirm(`${item} 소재 영상을 지울까요? 고객 페이지에서도 바로 빠집니다.`, { ok: '삭제', cancel: '취소', danger: true }))) return; try { await vidDelete(item); showToast('영상을 지웠습니다'); close(); vidAfterChange(); } catch (e) { showToast('지우지 못했습니다 · ' + errHint(e)); } };
   fi.onchange = async () => {
