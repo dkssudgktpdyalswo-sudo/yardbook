@@ -220,7 +220,8 @@ function cardHtml(e, p, s) {
 function infoHtml(info, mix) { // 원단 소개·용도·특징·스펙 (가게에서 적은 것만, 빈 칸은 안 보임)
   const o = (info && typeof info === 'object') ? info : {};
   const arr = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x) : [];
-  const spec = [['혼용률', mix || o.mix], ['폭', o.w], ['중량', o.g], ['조직', o.weave], ['가공', o.fin], ['원산지', o.org]].filter(x => typeof x[1] === 'string' && x[1]);
+  const un = (v, u) => typeof v === 'string' && /^\d+(\.\d+)?$/.test(v.trim()) ? v.trim() + u : v; // 숫자만 적었으면 단위
+  const spec = [['혼용률', mix || o.mix], ['폭', un(o.w, '"')], ['중량', un(o.g, 'g/y')], ['조직', o.weave], ['가공', o.fin], ['원산지', o.org]].filter(x => typeof x[1] === 'string' && x[1]);
   const use = arr(o.use), feel = arr(o.feel);
   let h = '';
   if (typeof o.desc === 'string' && o.desc) h += `<div class="d">${esc(o.desc)}</div>`;

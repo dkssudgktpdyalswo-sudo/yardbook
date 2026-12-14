@@ -3088,7 +3088,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-14-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-14-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7478,7 +7478,8 @@ function fiClean(o) {
   for (const k of ['use', 'feel']) if (Array.isArray(o[k])) { const a = [...new Set(o[k].map(x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, 12)).filter(Boolean))].slice(0, 8); if (a.length) out[k] = a; }
   return out;
 }
-function fiGet(item) { return fiClean(fiAll()[normalizeNameForMatch(item || '')]); }
+function fiUnit(o) { if (o.w && /^\d+(\.\d+)?$/.test(o.w)) o.w += '"'; if (o.g && /^\d+(\.\d+)?$/.test(o.g)) o.g += 'g/y'; return o; } // 숫자만 적었으면 단위: 폭 인치(") · 중량 g/y
+function fiGet(item) { return fiUnit(fiClean(fiAll()[normalizeNameForMatch(item || '')])); }
 function fiCostRow(item) { const nk = normalizeNameForMatch(item || ''); return costs.find(c => !c.color && normalizeNameForMatch(c.item) === nk) || null; }
 function fiMixOf(item) { const c = fiCostRow(item); return fiGet(item).mix || (c && c.mix ? String(c.mix) : ''); }
 function fiPublic(item) { const o = fiGet(item); delete o.mix; return o; } // 고객 페이지용 (혼용률은 원래 있던 mix 칸으로 따로 감)
@@ -14563,7 +14564,7 @@ async function vidOpen(item) { // 사진·정보 「영상」
     try {
       const out = await reelMake(reelKind, item, f, (t, tot) => { const p = body.querySelector('.vid-prog'); if (!p) return; p.querySelector('i').style.width = Math.round(t / tot * 100) + '%'; p.querySelector('span').textContent = `${Math.floor(t)} / ${Math.round(tot)}초`; });
       const name = `${String(item).replace(/[\\/:*?"<>|\s]+/g, '_')}_릴스${reelKind.toUpperCase()}.mp4`, u = URL.createObjectURL(out.blob);
-      body.innerHTML = `<video src="${u}" controls autoplay muted loop playsinline style="max-height:56vh;"></video><div class="vid-meta">릴스 ${reelKind === 'a' ? 'A 여백' : 'B 꽉 찬'} · ${out.sec}초 · ${(out.blob.size / 1048576).toFixed(1)}MB · 음악은 인스타에서 넣어 주세요</div><button type="button" class="ui-btn ui-btn-pri reel-save">저장 · 인스타로 보내기</button>`;
+      body.innerHTML = `<video src="${u}" controls autoplay muted loop playsinline style="max-height:56vh; width:auto; max-width:100%; margin:0 auto; background:transparent;"></video><div class="vid-meta">릴스 ${reelKind === 'a' ? 'A 여백' : 'B 꽉 찬'} · ${out.sec}초 · ${(out.blob.size / 1048576).toFixed(1)}MB · 음악은 인스타에서 넣어 주세요</div><button type="button" class="ui-btn ui-btn-pri reel-save">저장 · 인스타로 보내기</button>`;
       body.querySelector('.reel-save').onclick = () => reelShare(out.blob, name);
     } catch (e) { body.innerHTML = `<div class="rx-empty">${esc(e && e.message ? e.message : '만들지 못했습니다')}</div>`; }
     ov.querySelectorAll('.rx-acts button, .reel-row button').forEach(b => b.disabled = false);
