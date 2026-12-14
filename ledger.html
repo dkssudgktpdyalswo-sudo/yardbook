@@ -352,7 +352,7 @@ function viewC() {
 function render() {
   if (state === 'load') { app.innerHTML = '<div class="empty">불러오는 중...</div>'; return; }
   if (state === 'nokey') { app.innerHTML = '<div class="msg">링크가 잘려서 열 수 없어요.<br>받은 링크 전체를 다시 눌러 주시거나<br>가게에 새 링크를 요청해 주세요.</div>'; return; }
-  if (state === 'none') { app.innerHTML = '<div class="msg">이 링크는 열리지 않아요.<br>담당자에게 새 링크를 요청해 주세요.</div>'; return; }
+  if (state === 'none') { app.innerHTML = SHOP_ID === 'sample' ? '<div class="msg">체험 화면에서 만든 장부 링크는<br>그 체험 화면을 연 브라우저에서만 열립니다.<br>체험 화면에서 「열어보기」를 눌러 주세요.</div>' : '<div class="msg">이 링크는 열리지 않아요.<br>담당자에게 새 링크를 요청해 주세요.</div>'; return; }
   if (state === 'err') { app.innerHTML = '<div class="msg">불러오지 못했어요.<br>잠시 후 다시 시도해주세요.<br><button id="retry">다시 불러오기</button></div>'; document.getElementById('retry').onclick = boot; return; }
   if (state === 'pin2') {
     app.innerHTML = `<div class="pin2">${logoHtml()}<div class="ds">비밀번호 6자리를 입력해 주세요</div><div class="bx" id="bx">${'<i></i>'.repeat(6)}<input id="pin" type="tel" inputmode="numeric" maxlength="6" autocomplete="off" autofocus></div><button id="go" disabled>열기</button><div class="er" id="er"></div><div class="ft2">한 번 열면 저장됩니다</div></div>`;
@@ -397,11 +397,18 @@ document.addEventListener('click', e => {
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(snap.acct).then(done, () => toast('길게 눌러서 복사해 주세요')); else toast('길게 눌러서 복사해 주세요');
   }
 });
+function demoDb() { // 체험(shop=sample): 서버 없이, 같은 브라우저의 체험 화면이 만들어 둔 것만 읽음
+  const rd = id => { try { const v = localStorage.getItem('ybDemoPub:' + id); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+  const doc = p => ({ get: async () => { const m = p.match(/\/public\/([^/]+)$/), d = m ? rd(m[1]) : null; return { exists: !!d, id: p.split('/').pop(), data: () => d }; }, set: async () => {}, collection: n => col(p + '/' + n) });
+  const col = p => ({ doc: id => doc(p + '/' + id), add: async () => ({ id: 'demo' }), where: () => col(p), orderBy: () => col(p), limit: () => col(p), get: async () => ({ docs: [], empty: true, size: 0, forEach() {} }) });
+  return { collection: n => col(n) };
+}
 let db = null;
 async function boot() {
   state = 'load'; render();
   if (!SHOP_ID || !TOKEN || TOKEN.length < 16) { state = 'none'; render(); return; } // 가게 코드나 링크 번호가 빠진 주소
   try {
+    if (!db && SHOP_ID === 'sample') db = demoDb(); // 체험 화면에서 만든 링크
     if (!db) { firebase.initializeApp(cfg); db = firebase.firestore(); try { const cur = await new Promise(r => { const un = firebase.auth().onAuthStateChanged(u => { un(); r(u); }); }); if (!cur) await firebase.auth().signInAnonymously(); } catch (e) { /* 규칙이 열려 있으면 인증 없이도 읽힘 */ } /* 같은 컴퓨터에서 가게 앱에 로그인돼 있으면 그 로그인을 그대로 씀 (익명 로그인으로 바꾸면 가게 앱 로그인이 풀림) */ }
     await loadBrand();
     loadNew(); // 신상 배너 (고객 페이지를 쓰는 가게만 · 실패해도 장부는 그대로)

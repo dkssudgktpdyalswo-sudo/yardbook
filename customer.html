@@ -177,6 +177,12 @@ function logView(p, i) { // 화면 열림 기록 (같은 화면은 30분에 한 
   try { db.collection('shops').doc(SHOP_ID).collection('views').add({ at: firebase.firestore.FieldValue.serverTimestamp(), p, ...(i ? { i: String(i).slice(0, 60) } : {}), ...(TO ? { to: TO } : {}), v: 1 }).catch(() => {}); } catch (e) { /* 무시 */ }
 }
 try { const t0 = localStorage.getItem('theme_' + SHOP_ID); if (t0) applyTheme(t0); } catch (e) { /* 기억된 색 없음 */ } // 지난번에 본 이 가게 색을 먼저 칠해서 깜빡임 줄임
+function demoDb() { // 체험(shop=sample): 서버 없이, 같은 브라우저의 체험 화면이 만들어 둔 것만 읽음
+  const rd = id => { try { const v = localStorage.getItem('ybDemoPub:' + id); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+  const doc = p => ({ get: async () => { const m = p.match(/\/public\/([^/]+)$/), d = m ? rd(m[1]) : null; return { exists: !!d, id: p.split('/').pop(), data: () => d }; }, set: async () => {}, collection: n => col(p + '/' + n) });
+  const col = p => ({ doc: id => doc(p + '/' + id), add: async () => ({ id: 'demo' }), where: () => col(p), orderBy: () => col(p), limit: () => col(p), get: async () => ({ docs: [], empty: true, size: 0, forEach() {} }) });
+  return { collection: n => col(n) };
+}
 function pubDocs() { return db.collection('shops').doc(SHOP_ID).collection('public'); } // [새 시스템] 가게별 공개 공간만 읽음
 const app = document.getElementById('app');
 let db = null, idx = null, loadErr = false;
@@ -493,6 +499,7 @@ async function boot() {
   if (!SHOP_ID) { document.getElementById('app').innerHTML = '<div class="msg">주소가 올바르지 않아요.<br>가게에서 받은 링크를 다시 눌러 주세요.</div>'; const bar = document.getElementById('bar'); if (bar) bar.style.display = 'none'; return; } // 가게 코드 없는 주소
   loadErr = false; idx = null; sIdx = null; sErr = false; render();
   try {
+    if (!db && SHOP_ID === 'sample') db = demoDb(); // 체험 화면에서 만든 링크
     if (!db) { firebase.initializeApp(cfg); db = firebase.firestore(); try { const cur = await new Promise(r => { const un = firebase.auth().onAuthStateChanged(u => { un(); r(u); }); }); if (!cur) await firebase.auth().signInAnonymously(); } catch (e) { /* 규칙이 열려 있으면 인증 없이도 읽힘 */ } /* 같은 컴퓨터에서 가게 앱에 로그인돼 있으면 그 로그인을 그대로 씀 (익명 로그인으로 바꾸면 가게 앱 로그인이 풀림) */ }
     await loadBrand();
     { const bar = document.getElementById('bar'); const tel = BRAND.tel.replace(/[^0-9]/g, ''); bar.innerHTML = (tel ? `<a href="tel:${tel}">📞 전화하기</a>` : '') + (BRAND.kakaoUrl ? `<a class="ch" href="${esc(BRAND.kakaoUrl)}">💬 채널로 돌아가기</a>` : ''); if (!bar.innerHTML) bar.style.display = 'none'; }
