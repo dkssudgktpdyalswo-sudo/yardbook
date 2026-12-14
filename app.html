@@ -931,6 +931,8 @@
     #printArea .ledger-print th { background: #eee !important; color: #000 !important; }
     #printArea th { color: #1a5f8a; }
     #printArea .stm-copy th, #printArea .stm-copy td { font-size: inherit; } /* 거래명세표: 표마다 정해 둔 글자 크기 그대로 (13px로 커져서 아래가 잘리던 것) */
+    body:has(#printArea .stm-page) { margin: 0 !important; padding: 0 !important; } /* 명세표: 몸통 여백 때문에 빈 장이 하나 더 나오던 것 */
+    #printArea .stm-page { break-after: page; page-break-after: always; } #printArea .stm-page:last-child { break-after: auto; page-break-after: auto; }
   }
   body.stm-measure #printArea { display: block !important; position: absolute; left: -10000px; top: 0; width: 198mm; background: #fff; }
   body.stm-measure #printArea table { width: 100%; border-collapse: collapse; } body.stm-measure #printArea th, body.stm-measure #printArea td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: inherit; }
@@ -3091,7 +3093,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-14-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-14-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -13898,18 +13900,16 @@ function buildStatementHTMLInner(customerName, startDate, endDate, entryIdFilter
   const n = Math.min(rows.reduce((sum, r) => sum + noteLines(r.note), 0), ROWS_PER_PAGE); // sizes는 항상 "이 페이지 안에서 실제 보여줄 줄 수" 기준으로 계산함
   const compact = startDate !== endDate || rows.length > 5; // 하루짜리라도 품목이 많으면 촘촘하게
   let rowFontPx, rowPadPx;
-  if (n <= 6) { rowFontPx = 10.5; rowPadPx = 3; } // 인쇄 글자: 줄이 많아도 읽을 만하게 (넘치면 인쇄 직전에 그 장만 조금씩 줄임)
-  else if (n <= 10) { rowFontPx = 10; rowPadPx = 2.2; }
-  else { rowFontPx = 9.5; rowPadPx = 1.6; }
+  rowFontPx = 11.5; rowPadPx = n <= 6 ? 3 : 2.4; // 인쇄 글자는 보기 편한 크기 그대로 — 반쪽에 다 안 들어가면 글자를 줄이지 않고 다음 장으로 (인쇄 직전에 실제로 재서 나눔)
 
   const sizes = options.shareImage
     ? { pad: '14px 16px', titleSize: '24px', titleGap: '6px', metaSize: '13px', metaGap: '8px', boxGap: '8px', boxFont: '13px', innerFont: '12px', rowFont: '13.5px', rowPad: '6px', totalsFont: '14px', totalsGap: '8px', bankSize: '13px', bankGap: '8px' }
     : compact
-    ? { pad: '2mm 4mm 3mm 4mm', titleSize: '13px', titleGap: '2px', metaSize: '8px', metaGap: '2px', boxGap: '1px', boxFont: '8px', innerFont: '8px', rowFont: rowFontPx + 'px', rowPad: rowPadPx + 'px', totalsFont: '8px', totalsGap: '1px', bankSize: '8px', bankGap: '1px' }
-    : { pad: '3mm 5mm 3mm 5mm', titleSize: '16px', titleGap: '4px', metaSize: '10px', metaGap: '4px', boxGap: '3px', boxFont: '10px', innerFont: '10px', rowFont: '10px', rowPad: '3px', totalsFont: '10px', totalsGap: '3px', bankSize: '10px', bankGap: '3px' };
+    ? { pad: '2mm 4mm 3mm 4mm', titleSize: '14px', titleGap: '2px', metaSize: '9px', metaGap: '2px', boxGap: '2px', boxFont: '10px', innerFont: '10px', rowFont: rowFontPx + 'px', rowPad: rowPadPx + 'px', totalsFont: '10.5px', totalsGap: '2px', bankSize: '9.5px', bankGap: '2px' }
+    : { pad: '3mm 5mm 3mm 5mm', titleSize: '16px', titleGap: '4px', metaSize: '10px', metaGap: '4px', boxGap: '3px', boxFont: '10.5px', innerFont: '10.5px', rowFont: '12px', rowPad: '3px', totalsFont: '11px', totalsGap: '3px', bankSize: '10px', bankGap: '3px' };
 
   // 비고란은 글자를 더 줄이거나 ...로 자르지 않고, 길면 2줄로 내려서 보여줌 (최소 8.5px 아래로는 안 작아지게)
-  const noteFontPx = options.shareImage ? 12.5 : (compact ? Math.max(rowFontPx, 8.5) : 10);
+  const noteFontPx = options.shareImage ? 12.5 : (compact ? 10.5 : 11);
   const buildRowsHtml = (rowsForPage) => rowsForPage.map(r => {
     const style = r.color === 'blue' ? 'color:#1a56db;' : r.color === 'red' ? 'color:#c0392b;' : '';
     const fmt = (v) => v == null ? '' : (v < 0 ? `-${Math.abs(v).toLocaleString()}` : v.toLocaleString());
@@ -13971,7 +13971,7 @@ function buildStatementHTMLInner(customerName, startDate, endDate, entryIdFilter
       <div style="flex:none;">
         <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:${sizes.titleGap};">
           <h2 style="margin:0; font-size:${sizes.titleSize}; letter-spacing:2px; color:#1a5f8a;">거 래 명 세 표</h2>
-          <span style="font-size:${sizes.metaSize}; font-weight:700; border:1px solid #1a5f8a; color:#1a5f8a; padding:2px 10px; border-radius:4px;">${copyLabel}</span>
+          <span data-stm-lab="${escH(copyLabel)}" style="font-size:${sizes.metaSize}; font-weight:700; border:1px solid #1a5f8a; color:#1a5f8a; padding:2px 10px; border-radius:4px;">${copyLabel}</span>
         </div>
         <div style="color:#555; margin-bottom:${sizes.metaGap}; font-size:${sizes.metaSize};">${options.subtitle ? esc(options.subtitle) : `거래기간: ${esc(startDate)} - ${esc(endDate)}`} · 발행일: ${todayStr()}${_vatY || _vatN ? ` · <b style="color:#1a5f8a;">${_vatY && _vatN ? `부가세 포함 ${_vatY}건 · 미포함 ${_vatN}건` : _vatY ? '부가세 포함' : '부가세 미포함'}</b>` : ''}</div>
         ${infoBox}
@@ -14034,13 +14034,12 @@ function buildStatementHTMLInner(customerName, startDate, endDate, entryIdFilter
   return pages.map((pageRows, pageIdx) => {
     const rowsHtmlForPage = buildRowsHtml(pageRows);
     if (options.shareImage) return `<div class="stm-img-page" style="width:794px;background:#fff;">${renderCopy(pages.length > 1 ? `공급받는자용 · ${pageIdx + 1}/${pages.length}` : '공급받는자용', rowsHtmlForPage, true, true)}</div>`; // 이미지용: 한 장에 한 부만, 높이는 내용만큼
-    const pageHtml = `
-    <div style="width:100%; height:285mm; display:flex; flex-direction:column;">
+    return `
+    <div class="stm-page" style="width:100%; height:283mm; display:flex; flex-direction:column;">
       ${renderCopy('공급자 보관용', rowsHtmlForPage)}
       ${renderCopy('공급받는자 보관용', rowsHtmlForPage, false, true)}
     </div>
-  `;
-    return pageIdx < pages.length - 1 ? `<div style="page-break-after: always;">${pageHtml}</div>` : pageHtml;
+  `; // 장 나눔은 CSS(.stm-page) — 인쇄 직전에 넘치는 줄을 다음 장으로 옮길 수 있게
   }).join('');
 }
 
@@ -14155,15 +14154,30 @@ async function shareShotFiles(force) {
     showToast('공유창을 열지 못했습니다 - 위의 "카톡으로 보내기"를 다시 눌러 주세요');
   }
 }
-function stmFitForPrint() { // 인쇄 직전: 반쪽마다 표가 칸을 넘치면(글꼴 · 비고 줄바꿈 등) 그 반쪽 글자를 0.5px씩 줄여 끝줄까지 다 보이게
-  const pa = document.getElementById('printArea'); if (!pa || !pa.querySelector('.stm-copy')) return;
+function stmFitForPrint() { // 인쇄 직전: 반쪽에 다 안 들어가는 줄은 글자를 줄이지 않고 다음 장으로 옮김 (끝줄 잘림 없음 · 장마다 1/2 표시)
+  const pa = document.getElementById('printArea'); if (!pa || !pa.querySelector('.stm-page')) return;
+  const rowsBox = c => [...c.children].find(d => /flex:\s*1 1 auto/.test(d.getAttribute('style') || ''));
+  const trsOf = c => { const b = rowsBox(c); return b ? [...b.querySelectorAll('tbody tr')] : []; };
   document.body.classList.add('stm-measure');
   try {
-    for (const copy of pa.querySelectorAll('.stm-copy')) {
-      const box = [...copy.children].find(d => /flex:\s*1 1 auto/.test(d.getAttribute('style') || '')), tb = box && box.querySelector('table'); if (!tb) continue;
-      let f = parseFloat(tb.style.fontSize) || 10, guard = 0;
-      while (box.scrollHeight > box.clientHeight + 1 && f > 6.5 && guard++ < 12) { f -= 0.5; tb.style.fontSize = f + 'px'; tb.querySelectorAll('td[style*="font-size"]').forEach(td => { td.style.fontSize = Math.min(parseFloat(td.style.fontSize) || f, f) + 'px'; }); }
+    const pages = [...pa.querySelectorAll('.stm-page')];
+    for (let pi = 0; pi < pages.length && pi < 60; pi++) {
+      const pg = pages[pi], copies = [...pg.querySelectorAll('.stm-copy')]; let fit = Infinity, total = 0;
+      for (const c of copies) { const b = rowsBox(c); if (!b) continue; const trs = trsOf(c); total = trs.length; const lim = b.getBoundingClientRect().bottom + 0.5; let v = 0; for (const tr of trs) { if (tr.getBoundingClientRect().bottom <= lim) v++; else break; } fit = Math.min(fit, v); }
+      if (!(total > fit) || fit < 1) continue; // 다 들어감 (또는 한 줄도 못 넣는 아주 긴 줄: 그대로)
+      const nxt = pages[pi + 1] && pages[pi + 1].parentElement === pg.parentElement ? pages[pi + 1] : null; // 같은 거래처 다음 장이 있으면 그 앞에 붙임 (장마다 꽉 채움)
+      if (nxt) {
+        const dst = [...nxt.querySelectorAll('.stm-copy')];
+        [...pg.querySelectorAll('.stm-copy')].forEach((c, ci) => { const mv = trsOf(c).slice(fit), tb = dst[ci] && rowsBox(dst[ci]).querySelector('tbody'); if (tb) tb.prepend(...mv); });
+      } else {
+        const nx = pg.cloneNode(true);
+        pg.querySelectorAll('.stm-copy').forEach(c => trsOf(c).slice(fit).forEach(tr => tr.remove()));
+        nx.querySelectorAll('.stm-copy').forEach(c => trsOf(c).slice(0, fit).forEach(tr => tr.remove()));
+        pg.after(nx); pages.splice(pi + 1, 0, nx);
+      }
     }
+    const byDoc = new Map(); pages.forEach(pg => { const k = pg.parentElement; if (!byDoc.has(k)) byDoc.set(k, []); byDoc.get(k).push(pg); }); // 여러 거래처 한꺼번에: 거래처마다 따로 1/2
+    byDoc.forEach(ps => { if (ps.length > 1) ps.forEach((pg, i) => pg.querySelectorAll('[data-stm-lab]').forEach(sp => { sp.textContent = `${sp.dataset.stmLab} · ${i + 1}/${ps.length}`; })); });
   } finally { document.body.classList.remove('stm-measure'); }
 }
 async function deliverStatementHtml(html, mode, customer) {
@@ -17564,6 +17578,7 @@ async function printCustomersStatements(customers, startDate, endDate) {
   const blocks = (await Promise.all(customers.map(c => buildStatementHTML(c, startDate, endDate)))).filter(Boolean);
   const wrapped = blocks.map((b, i) => i < blocks.length - 1 ? `<div style="page-break-after: always;">${b}</div>` : b);
   document.getElementById('printArea').innerHTML = wrapped.join('');
+  try { stmFitForPrint(); } catch (e) { /* 못 재면 그대로 */ }
   setTimeout(() => window.print(), 100);
   showToast(`${blocks.length}개 거래처 명세서를 인쇄합니다`);
 }
@@ -17596,6 +17611,7 @@ async function printSelectedMainStatements() {
   if (blocks.length === 0) { showToast('인쇄할 내역이 없습니다'); return; }
   const wrapped = blocks.map((b, i) => i < blocks.length - 1 ? `<div style="page-break-after: always;">${b}</div>` : b);
   document.getElementById('printArea').innerHTML = wrapped.join('');
+  try { stmFitForPrint(); } catch (e) { /* 못 재면 그대로 */ }
   setTimeout(() => window.print(), 100);
   showToast(`${blocks.length}건 인쇄합니다`);
 }
