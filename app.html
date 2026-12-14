@@ -930,7 +930,10 @@
     #printArea .ledger-print th, #printArea .ledger-print td { padding: 3px 6px !important; font-size: 11px !important; border-color: #999 !important; }
     #printArea .ledger-print th { background: #eee !important; color: #000 !important; }
     #printArea th { color: #1a5f8a; }
+    #printArea .stm-copy th, #printArea .stm-copy td { font-size: inherit; } /* 거래명세표: 표마다 정해 둔 글자 크기 그대로 (13px로 커져서 아래가 잘리던 것) */
   }
+  body.stm-measure #printArea { display: block !important; position: absolute; left: -10000px; top: 0; width: 198mm; background: #fff; }
+  body.stm-measure #printArea table { width: 100%; border-collapse: collapse; } body.stm-measure #printArea th, body.stm-measure #printArea td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: inherit; }
 
   /* ===== 모바일에서 보기/누르기 편하게 ===== */
   html { -webkit-text-size-adjust: 100%; }
@@ -3088,7 +3091,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-14-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-14-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -13887,7 +13890,7 @@ function buildStatementHTMLInner(customerName, startDate, endDate, entryIdFilter
   const rows = [...saleRows, ...paymentRows];
 
   // 한 반쪽에 최대 이만큼만 넣고, 그 이상이면 폰트를 더 줄이지 않고 다음 장으로 자연스럽게 넘김
-  const ROWS_PER_PAGE = options.shareImage ? 22 : 14; // 이미지로 보낼 땐 한 장에 더 많이 (폰에서 길게 스크롤해서 보니까)
+  const ROWS_PER_PAGE = options.shareImage ? 22 : 17; // 이미지로 보낼 땐 한 장에 더 많이 (폰에서 길게 스크롤해서 보니까)
   const noteLines = (txt) => {
     const w = Array.from(String(txt || '')).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0); // 한글은 1칸, 영문/숫자는 약 반 칸
     return Math.max(1, Math.ceil(w / 15));
@@ -13895,9 +13898,9 @@ function buildStatementHTMLInner(customerName, startDate, endDate, entryIdFilter
   const n = Math.min(rows.reduce((sum, r) => sum + noteLines(r.note), 0), ROWS_PER_PAGE); // sizes는 항상 "이 페이지 안에서 실제 보여줄 줄 수" 기준으로 계산함
   const compact = startDate !== endDate || rows.length > 5; // 하루짜리라도 품목이 많으면 촘촘하게
   let rowFontPx, rowPadPx;
-  if (n <= 6) { rowFontPx = 10; rowPadPx = 3; }
-  else if (n <= 10) { rowFontPx = 9; rowPadPx = 2.2; }
-  else { rowFontPx = 7.5; rowPadPx = 1.6; }
+  if (n <= 6) { rowFontPx = 10.5; rowPadPx = 3; } // 인쇄 글자: 줄이 많아도 읽을 만하게 (넘치면 인쇄 직전에 그 장만 조금씩 줄임)
+  else if (n <= 10) { rowFontPx = 10; rowPadPx = 2.2; }
+  else { rowFontPx = 9.5; rowPadPx = 1.6; }
 
   const sizes = options.shareImage
     ? { pad: '14px 16px', titleSize: '24px', titleGap: '6px', metaSize: '13px', metaGap: '8px', boxGap: '8px', boxFont: '13px', innerFont: '12px', rowFont: '13.5px', rowPad: '6px', totalsFont: '14px', totalsGap: '8px', bankSize: '13px', bankGap: '8px' }
@@ -13964,7 +13967,7 @@ function buildStatementHTMLInner(customerName, startDate, endDate, entryIdFilter
   // QR + 안내문구: 글자 두 줄 높이가 QR 높이와 맞게 (qr px 기준으로 글자 크기/줄간격 계산)
   const qrGuideHtml = (q, fs) => `<div style="display:flex; align-items:center; gap:${Math.round(q * 0.18)}px;"><div style="height:${q}px; display:flex; flex-direction:column; justify-content:center; font-size:${fs}; line-height:1.55; color:#333; text-align:right; white-space:nowrap;"><span>채널 추가하시고 채팅방 메뉴에서</span><span><b>신상 및 베스트 품목</b>을 확인하실 수 있습니다</span></div><img src="${catBrand().qr}" style="width:${q}px;height:${q}px;display:block;flex:none;"></div>`;
   const renderCopy = (copyLabel, rowsHtmlForPage, fit, withQr) => `
-    <div class="${compact ? 'compact-statement' : ''}" style="padding:${sizes.pad}; font-family:-apple-system,'Malgun Gothic',sans-serif; box-sizing:border-box; ${fit ? (options.trim ? '' : 'min-height:1123px;') : 'height:50%; overflow:hidden;'} display:flex; flex-direction:column;">
+    <div class="stm-copy${compact ? ' compact-statement' : ''}" style="padding:${sizes.pad}; font-family:-apple-system,'Malgun Gothic',sans-serif; box-sizing:border-box; ${fit ? (options.trim ? '' : 'min-height:1123px;') : 'height:50%; overflow:hidden;'} display:flex; flex-direction:column;">
       <div style="flex:none;">
         <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:${sizes.titleGap};">
           <h2 style="margin:0; font-size:${sizes.titleSize}; letter-spacing:2px; color:#1a5f8a;">거 래 명 세 표</h2>
@@ -14152,9 +14155,21 @@ async function shareShotFiles(force) {
     showToast('공유창을 열지 못했습니다 - 위의 "카톡으로 보내기"를 다시 눌러 주세요');
   }
 }
+function stmFitForPrint() { // 인쇄 직전: 반쪽마다 표가 칸을 넘치면(글꼴 · 비고 줄바꿈 등) 그 반쪽 글자를 0.5px씩 줄여 끝줄까지 다 보이게
+  const pa = document.getElementById('printArea'); if (!pa || !pa.querySelector('.stm-copy')) return;
+  document.body.classList.add('stm-measure');
+  try {
+    for (const copy of pa.querySelectorAll('.stm-copy')) {
+      const box = [...copy.children].find(d => /flex:\s*1 1 auto/.test(d.getAttribute('style') || '')), tb = box && box.querySelector('table'); if (!tb) continue;
+      let f = parseFloat(tb.style.fontSize) || 10, guard = 0;
+      while (box.scrollHeight > box.clientHeight + 1 && f > 6.5 && guard++ < 12) { f -= 0.5; tb.style.fontSize = f + 'px'; tb.querySelectorAll('td[style*="font-size"]').forEach(td => { td.style.fontSize = Math.min(parseFloat(td.style.fontSize) || f, f) + 'px'; }); }
+    }
+  } finally { document.body.classList.remove('stm-measure'); }
+}
 async function deliverStatementHtml(html, mode, customer) {
   if (!mode) {
     document.getElementById('printArea').innerHTML = html;
+    try { stmFitForPrint(); } catch (e) { /* 못 재면 그대로 인쇄 */ }
     setTimeout(() => window.print(), 100);
     return;
   }
