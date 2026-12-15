@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>야드북</title><meta name="robots" content="noindex">
+<script>
+// 짧은 주소: yardbook.kr/가게코드 → 고객 사이트, yardbook.kr/가게코드/품번코드 → 그 품번 (예: /baekya, /baekya/1x7k2a)
+(function () {
+  var segs = location.pathname.replace(/\/+$/, '').split('/').slice(1), code = /^[a-z0-9][a-z0-9-]{1,29}$/, item = /^[a-z0-9]{1,16}$/; // 도메인 바로 아래만 (yardbook.kr/코드, yardbook.kr/코드/품번)
+  var shop = (segs[0] || '').toLowerCase(), it = segs.length === 2 ? (segs[1] || '').toLowerCase() : '';
+  if (segs.length < 1 || segs.length > 2 || !code.test(shop) || (segs.length === 2 && !item.test(it))) return;
+  var base = '/';
+  var q = location.search.replace(/^\?/, ''), extra = q.split('&').filter(function (x) { return x && !/^(shop|i)=/.test(x); }).join('&');
+  var hasP = /(^|&)p=/.test(extra);
+  location.replace(base + 'customer.html?shop=' + encodeURIComponent(shop) + (it ? '&i=s_' + it + (hasP ? '' : '&p=all') : '') + (extra ? '&' + extra : '') + location.hash);
+})();
+</script>
+<style>body{font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#333;display:flex;align-items:center;justify-content:center;min-height:90vh;margin:0}a{color:#1a5f8a}</style>
+</head><body><div style="text-align:center">찾는 페이지가 없습니다.<br><a href="/">야드북 처음으로</a></div></body></html>
