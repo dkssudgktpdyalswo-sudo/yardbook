@@ -3099,7 +3099,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-15-i"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-15-j"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -27088,7 +27088,7 @@ function qlCss(root) {
 ${root} .ql-sheet{width:210mm;height:297mm;box-sizing:border-box;padding:${QL.top + oy}mm 0 0 ${QL.left + ox}mm;display:grid;grid-template-columns:repeat(${QL.cols},${QL.w}mm);grid-auto-rows:${QL.h}mm;column-gap:${QL.gap}mm;background:#fff;overflow:hidden;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 ${root} .ql-sheet:last-child{break-after:auto;page-break-after:auto}
 ${root} .ql-sheet.ln .ql-l,${root} .ql-sheet.ln .ql-e{outline:.2mm dashed #999;outline-offset:-.1mm}
-${root} .ql-l{width:${QL.w}mm;height:${QL.h}mm;box-sizing:border-box;display:flex;align-items:stretch;gap:1.2mm;padding:1.1mm 3mm;color:#111;overflow:hidden;font-family:'Pretendard','Noto Sans KR',sans-serif;background:#fff}
+${root} .ql-l{flex:none;width:${QL.w}mm;height:${QL.h}mm;box-sizing:border-box;display:flex;align-items:stretch;gap:1.2mm;padding:1.1mm 3mm;color:#111;overflow:hidden;font-family:'Pretendard','Noto Sans KR',sans-serif;background:#fff}
 ${root} .ql-l .c1{flex:none;width:15mm;display:flex;flex-direction:column;min-width:0;overflow:hidden}
 ${root} .ql-l .lg{display:block;height:1.9mm;max-width:15mm;object-fit:contain;object-position:center;margin:0 auto}${root} .ql-l .lt{font:400 4.6pt/1 'Chango','Pretendard',sans-serif;letter-spacing:.2px;text-align:center;white-space:nowrap;overflow:hidden}
 ${root} .ql-l .n{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;line-height:1;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:clip;padding-top:.4mm}
@@ -27113,7 +27113,7 @@ async function qlOpen(item) {
   ov.innerHTML = `<div class="sm-box rx-box" style="max-width:560px;"><div class="rx-top"><h3>QR 라벨 인쇄 · 폼텍 3154</h3><button type="button" class="rx-x" aria-label="닫기">✕</button></div>
     <div class="rx-sub">62.7×15mm · A4 한 장 54칸. QR을 찍으면 그 품번의 전 컬러 페이지가 열립니다. 단가는 재고의 매장 판매가, 중량 · 폭 · 원산지는 소재 정보에서 가져옵니다.</div>
     <div id="ql-warn"></div><div class="ql-pv" id="ql-pv"></div>
-    <div style="display:flex; gap:6px; margin:10px 0 6px;"><input type="search" id="ql-q" placeholder="품번 검색" style="flex:1;"><button type="button" class="cat-mini gray" id="ql-all">사이트 품번 전체</button><button type="button" class="cat-mini gray" id="ql-none">선택 해제</button></div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 6px;"><input type="search" id="ql-q" placeholder="품번 검색" style="flex:1 1 140px; min-width:0;"><button type="button" class="cat-mini gray" id="ql-all" style="flex:none;">사이트 품번 전체</button><button type="button" class="cat-mini gray" id="ql-none" style="flex:none;">선택 해제</button></div>
     <div class="ql-list" id="ql-list"></div>
     <div class="ql-opt"><label>로고 <input type="text" id="ql-lt" maxlength="20" placeholder="${BRAND_IMG.logoPrint || BRAND_IMG.logoWeb ? '비우면 가게 로고 이미지' : esc(shopDisplayName())}" value="${esc(settings.qlLogoText || '')}" style="width:150px; padding:4px 6px;"> <small>(영문은 Chango 글꼴 · 예: BAEK YA)</small></label>
     <label>시작 칸 <input type="number" id="ql-start" min="1" max="54" value="1"> <small>(쓰다 남은 장이면 비어 있는 첫 칸 번호)</small></label>
@@ -27130,7 +27130,7 @@ async function qlOpen(item) {
   if (!(_siteInfo && _siteInfo.n > 0)) ov.querySelector('#ql-warn').innerHTML = `<div style="background:#fff4e5; border-radius:8px; padding:9px 11px; font-size:12.5px; line-height:1.5; margin-bottom:8px;">고객 사이트를 아직 안 만들어서 QR이 고객 페이지 첫 화면으로 열립니다. 「고객 페이지 ▾ → 고객 사이트 만들기 · 관리」에서 먼저 만들면 품번 페이지로 바로 열립니다.</div>`;
   const U = catalogUniverse().slice().sort((a, b) => String(a.item).localeCompare(String(b.item), 'ko', { numeric: true }));
   const onSite = it => !siteIds || siteIds.has(siteItemId(it));
-  const pv = () => { const first = U.find(u => _qlSel.has(u.item)) || U.find(onSite) || U[0]; ov.querySelector('#ql-pv').innerHTML = first ? `<style>${qlCss('#ql-pv')}#ql-pv{display:flex;justify-content:center;background:#eee;border-radius:8px;padding:12px 0;overflow:hidden}#ql-pv .ql-l{zoom:1.9;border-radius:1mm}</style>${qlLabelHtml(qlData(first))}` : ''; };
+  const pv = () => { const first = U.find(u => _qlSel.has(u.item)) || U.find(onSite) || U[0]; ov.querySelector('#ql-pv').innerHTML = first ? `<style>${qlCss('#ql-pv')}#ql-pv{display:flex;justify-content:center;background:#eee;border-radius:8px;padding:12px 0;overflow:hidden}#ql-pv .ql-l{flex:none;border-radius:1mm}</style>${qlLabelHtml(qlData(first))}` : ''; const box = ov.querySelector('#ql-pv'), l = box.querySelector('.ql-l'); if (l) l.style.zoom = Math.min(1.9, Math.max(.8, (box.clientWidth - 16) / 237)).toFixed(3); }; // 폰: 창 너비에 맞춰 확대 (라벨이 줄어들어 가운데 칸이 사라지던 것)
   const list = () => {
     const q = normalizeNameForMatch(_qlQ), rows = U.filter(u => !q || normalizeNameForMatch(u.item).includes(q) || normalizeNameForMatch(u.mix || '').includes(q)).slice(0, 300);
     const n = [..._qlSel.values()].reduce((a, b) => a + b, 0);
