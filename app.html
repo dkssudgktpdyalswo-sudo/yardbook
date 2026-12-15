@@ -1329,6 +1329,9 @@
   .ql-list { max-height: 260px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
   .ql-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid #f0f0f0; font-size: 13px; } .ql-row:last-child { border-bottom: none; } .ql-row.on { background: #f3f7fa; }
   .ql-row label { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; } .ql-row label input { width: auto; margin: 0; flex: none; } .ql-row small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kc-items { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; max-height: 120px; overflow: auto; } .kc-it { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border); border-radius: 16px; padding: 5px 10px; font-size: 13px; cursor: pointer; } .kc-it.on { background: #eef4f8; border-color: #b8cfdf; } .kc-it input { width: auto; margin: 0; } .kc-it small { color: var(--muted); }
+  .kc-opt { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 8px; font-size: 13px; } .kc-opt label { display: flex; align-items: center; gap: 5px; } .kc-opt input { width: auto; margin: 0; } .kc-seg { display: flex; background: #f0efed; border-radius: 8px; padding: 2px; } .kc-seg button { border: none; background: none; border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 700; color: var(--muted); } .kc-seg button.on { background: var(--primary); color: #fff; }
+  .kc-text { width: 100%; box-sizing: border-box; font-size: 13.5px; line-height: 1.55; padding: 10px; border-radius: 8px; } .kc-cnt { text-align: right; font-size: 12px; color: var(--muted); margin-top: 3px; }
   .scf-list { max-height: 55vh; overflow: auto; border: 1px solid var(--border); border-radius: 8px; } .scf-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #f0f0f0; font-size: 13.5px; } .scf-row:last-child { border-bottom: none; } .scf-row .nm { flex: 1; min-width: 0; font-weight: 700; }
   .scf-seg { display: flex; flex: none; background: #f0efed; border-radius: 8px; padding: 2px; } .scf-seg button { border: none; background: none; border-radius: 6px; padding: 6px 9px; font-size: 12.5px; font-weight: 700; color: var(--muted); } .scf-seg button.on { background: var(--primary); color: #fff; } .scf-seg button.on.out { background: #b45309; } .scf-seg button.on.stop { background: #6b7280; }
   .ql-edb { flex: none; border: none; background: none; font-size: 15px; padding: 2px 4px; cursor: pointer; opacity: .75; } .ql-edb:hover { opacity: 1; }
@@ -2479,7 +2482,7 @@
       <button type="button" id="cat-mode-stock" onclick="catSetMode('stock')">재고표</button>
     </div>
     <div id="cat-new-scope" style="display:none;">
-      <div class="publinks"><button type="button" onclick="event.stopPropagation(); openMoreMenu(this)" data-menu="[[&quot;링크 복사&quot;,&quot;pubCopyLink('')&quot;],[&quot;열어보기&quot;,&quot;pubOpenLink('')&quot;],[&quot;고객 사이트 만들기 · 관리&quot;,&quot;openPubModal()&quot;],[&quot;QR 라벨 인쇄 (폼텍 3154)&quot;,&quot;qlOpen()&quot;]]">고객 페이지 ▾</button></div>
+      <div class="publinks"><button type="button" onclick="event.stopPropagation(); openMoreMenu(this)" data-menu="[[&quot;링크 복사&quot;,&quot;pubCopyLink('')&quot;],[&quot;열어보기&quot;,&quot;pubOpenLink('')&quot;],[&quot;고객 사이트 만들기 · 관리&quot;,&quot;openPubModal()&quot;],[&quot;QR 라벨 인쇄 (폼텍 3154)&quot;,&quot;qlOpen()&quot;],[&quot;카톡 채널 신상 문구&quot;,&quot;kcOpen()&quot;]]">고객 페이지 ▾</button></div>
       <div id="pub-now"></div><!-- 고객 페이지(신상 · Best)에 지금 올라가 있는 품번 -->
       <div class="cat-sec-h"><span>신상 목록 <small id="cat-new-sum"></small></span><button type="button" id="cat-new-clear" class="cat-mini gray" onclick="catNewClearAll()" style="display:none;">전체 삭제</button></div>
       <div id="cat-sel-list"></div>
@@ -3109,7 +3112,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-15-u"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-15-v"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -27296,6 +27299,51 @@ async function scfOpen(item) {
     close(); showToast('저장했습니다 · 고객 사이트에 곧 반영');
     try { if (!(_siteInfo && _siteInfo.n > 0)) await siteLoadInfo(); siteSchedule(); } catch (e) { /* 다음 「사이트 업데이트」 때 */ }
   };
+}
+
+
+// ---------- 카톡 채널 신상 문구: 신상 품번 · 혼용 · 컬러 수 (· 판매가) + 사이트 링크를 한 번에 만들어 복사 ----------
+let _kc = null;
+function kcShortMix(it) { const m = fiMixOf(it.item) || it.mix || ''; const q = qlMixShort(m); return q.length <= 18 ? q : m.slice(0, 24); }
+function kcText() {
+  const o = _kc, its = o.items.filter(x => o.sel.has(x.item)), shop = shopDisplayName() || '저희 가게', url = pubLinkUrl(''); // https:// 까지 넣어야 카톡에서 눌림
+  const head = o.tone === 'short' ? `[${shop}] 신상 ${its.length}종 입고 🧵` : `[${shop}] 이번 주 신상 원단 ${its.length}종이 들어왔어요 🧵`;
+  const lines = its.map(x => { const pr = o.price ? (storePriceEntry(x.item).base || 0) : 0; const it2 = catalogUniverse().find(u => u.item === x.item); return `· ${x.item}${kcShortMix(it2 || x) ? ' — ' + kcShortMix(it2 || x) : ''}${x.n ? ` · ${x.n}컬러` : ''}${pr ? ` · @${Number(pr).toLocaleString()}` : ''}${o.each ? `\n  ${pubItemUrl(x.item)}` : ''}`; });
+  const foot = o.tone === 'short' ? `👉 ${url}` : `👉 전 컬러 · 영상 보기: ${url}\n스와치 · 샘플 신청도 링크에서 바로 돼요`;
+  return [head, '', ...lines, '', foot].join('\n');
+}
+async function kcOpen() {
+  if (!isPremium()) { showToast('고객 페이지 기능은 프리미엄에서 쓸 수 있습니다'); return; }
+  let pi = null; try { pi = await pubLoadIndex(); } catch (e) { pi = null; }
+  if (!(_siteInfo && _siteInfo.n > 0)) { try { await siteLoadInfo(); } catch (e) { /* 품번 링크는 첫 화면으로 */ } }
+  const seen = new Set(), U = catalogUniverse(), items = [];
+  for (const e of ((pi && pi.entries) || []).filter(e => e.sec === 'new')) { if (seen.has(e.item)) continue; seen.add(e.item); const it = U.find(u => normalizeNameForMatch(u.item) === normalizeNameForMatch(e.item)); items.push({ item: it ? it.item : e.item, mix: it ? it.mix : '', n: it ? catGroupsOf(it).length : (e.n || 0) }); }
+  if (!items.length) { showToast('신상으로 올린 품번이 없습니다. 「고객 페이지에 올리기」로 신상을 먼저 올려 주세요'); return; }
+  _kc = { items, sel: new Set(items.slice(0, 8).map(x => x.item)), tone: 'basic', price: false, each: false };
+  const old = document.getElementById('kcModal'); if (old) old.remove();
+  const ov = document.createElement('div'); ov.className = 'sm-ov'; ov.id = 'kcModal';
+  ov.innerHTML = `<div class="sm-box rx-box" style="max-width:520px;"><div class="rx-top"><h3>카톡 채널 신상 문구</h3><button type="button" class="rx-x" aria-label="닫기">✕</button></div>
+    <div class="rx-sub">신상으로 올린 품번으로 홍보 글을 만듭니다. 고쳐서 복사한 뒤 카카오톡 채널 관리자센터 「메시지 · 소식」에 붙여넣으세요.</div>
+    <div class="kc-items" id="kc-items"></div>
+    <div class="kc-opt"><div class="kc-seg"><button type="button" data-tone="basic">자세히</button><button type="button" data-tone="short">짧게</button></div>
+      <label><input type="checkbox" id="kc-price"> 판매가 넣기</label><label><input type="checkbox" id="kc-each"> 품번마다 링크</label></div>
+    <textarea id="kc-text" rows="11" class="kc-text"></textarea><div class="kc-cnt" id="kc-cnt"></div>
+    <div class="rx-acts"><button type="button" class="ui-btn ui-btn-sub" id="kc-cancel">닫기</button><button type="button" class="ui-btn ui-btn-main" id="kc-copy">복사</button></div></div>`;
+  document.body.appendChild(ov);
+  const close = () => ov.remove(), ta = ov.querySelector('#kc-text'), cnt = () => { ov.querySelector('#kc-cnt').textContent = `${ta.value.length}자`; };
+  const paint = () => {
+    ov.querySelector('#kc-items').innerHTML = _kc.items.map((x, i) => `<label class="kc-it${_kc.sel.has(x.item) ? ' on' : ''}"><input type="checkbox" data-i="${i}" ${_kc.sel.has(x.item) ? 'checked' : ''}>${esc(x.item)}<small>${x.n ? x.n + '컬러' : ''}</small></label>`).join('');
+    ov.querySelectorAll('[data-tone]').forEach(b => b.classList.toggle('on', b.dataset.tone === _kc.tone));
+    ta.value = kcText(); cnt();
+  };
+  ov.querySelector('.rx-x').onclick = close; ov.querySelector('#kc-cancel').onclick = close; ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+  ov.querySelector('#kc-items').addEventListener('change', e => { const i = e.target.dataset.i; if (i == null) return; const it = _kc.items[+i].item; if (e.target.checked) _kc.sel.add(it); else _kc.sel.delete(it); paint(); });
+  ov.querySelectorAll('[data-tone]').forEach(b => b.onclick = () => { _kc.tone = b.dataset.tone; paint(); });
+  ov.querySelector('#kc-price').onchange = e => { _kc.price = e.target.checked; paint(); };
+  ov.querySelector('#kc-each').onchange = e => { _kc.each = e.target.checked; paint(); };
+  ta.addEventListener('input', cnt);
+  ov.querySelector('#kc-copy').onclick = async () => { const t = ta.value; try { await navigator.clipboard.writeText(t); showToast('복사했습니다 · 채널 관리자센터에 붙여넣으세요'); } catch (e) { uiCopyBox(t, '복사해 주세요'); } };
+  paint();
 }
 
 // ---------- 환율 수정 ----------
