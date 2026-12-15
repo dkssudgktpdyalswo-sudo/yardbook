@@ -3113,7 +3113,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-15-x"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-15-y"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7560,11 +7560,11 @@ function fiClean(o) {
   for (const k of ['use', 'feel']) if (Array.isArray(o[k])) { const a = [...new Set(o[k].map(x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, 12)).filter(Boolean))].slice(0, 8); if (a.length) out[k] = a; }
   return out;
 }
-function fiUnit(o) { if (o.w && /^\d+(\.\d+)?$/.test(o.w)) o.w += '"'; if (o.g && /^\d+(\.\d+)?$/.test(o.g)) o.g += 'g/y'; return o; } // 숫자만 적었으면 단위: 폭 인치(") · 중량 g/y
+function fiUnit(o) { if (o.w && /^\d+(\.\d+)?$/.test(o.w)) o.w += '"'; if (o.g) { const m = /^(\d+(?:\.\d+)?)\s*(g|gr|g\/y|g\/yd|gy)?$/i.exec(o.g); if (m) o.g = m[1] + 'g/y'; } return o; } // 숫자만 적었으면 단위: 폭 인치(") · 중량 g/y
 function fiGet(item) { return fiUnit(fiClean(fiAll()[normalizeNameForMatch(item || '')])); }
 function fiCostRow(item) { const nk = normalizeNameForMatch(item || ''); return costs.find(c => !c.color && normalizeNameForMatch(c.item) === nk) || null; }
 function fiMixOf(item) { const c = fiCostRow(item); return fiGet(item).mix || (c && c.mix ? String(c.mix) : ''); }
-function fiPublic(item) { const o = fiGet(item); delete o.mix; return o; } // 고객 페이지용 (혼용률은 원래 있던 mix 칸으로 따로 감)
+function fiPublic(item) { const o = fiGet(item); delete o.mix; if (!o.g) { const c = fiCostRow(item); if (c && Number(c.weight) > 0) o.g = `${Number(c.weight)}g/y`; } return o; } // 고객 페이지용 (혼용률은 원래 있던 mix 칸으로 따로 감)
 function fiFilled(item) { const o = fiGet(item); if (!o.mix && fiMixOf(item)) o.mix = 1; return Object.keys(o).length; }
 function fiChipHtml(kind) {
   const base = kind === 'use' ? FI_USE : FI_FEEL, sel = _fi[kind];
@@ -7620,6 +7620,7 @@ async function saveFabricInfo() {
   showToast(isPremium() ? '원단 정보를 저장했습니다. 고객 페이지에도 반영됩니다' : '원단 정보를 저장했습니다');
   pubStockSchedule(); fiPatchPubIndex(item);
   if (currentTab === 'promo' && _promoSeg === 'photo') promoRenderPhotos();
+  try { siteRenderBox(); } catch (e) { /* 사이트 칸이 없으면 그냥 */ }
 }
 async function fiPatchPubIndex(item) { // 이미 올려둔 신상·Best 목록에도 소개·스펙만 바로 고쳐 넣음 (이미지는 그대로)
   if (!isPremium() || typeof db === 'undefined' || !db || !useFirebase) return false;
@@ -11378,6 +11379,7 @@ async function setStorePrice(item, price, extra) { // price(기본)와 extra({�
   const ok = await persistSettings();
   if (ok === false) { settings = before; return false; }
   siteSchedule(); // 고객 사이트 매장 판매가도 따라 바뀜
+  try { siteRenderBox(); } catch (e) { /* 사이트 칸이 없으면 그냥 */ }
   return true;
 }
 function specLabel(key) { return key ? key.replace(/\+/g, '') : '무지'; }
@@ -17687,17 +17689,31 @@ async function sitePut(map, key, dataUrl, st, extra) { // 바뀐 사진만 저�
 }
 async function siteLoadInfo() { // 「고객 사이트」 칸: 몇 품번이 올라가 있는지
   if ((!useFirebase && !window.__DEMO) || typeof db === 'undefined' || !db) return;
-  try { const d = await pubCol().doc('site_idx').get(); const o = d.exists ? JSON.parse(d.data().data || '{}') : null; _siteInfo = { n: o && o.items ? o.items.length : 0, at: o && o.at || null }; } catch (e) { /* 다음에 */ }
+  try { const d = await pubCol().doc('site_idx').get(); const o = d.exists ? JSON.parse(d.data().data || '{}') : null; _siteInfo = { n: o && o.items ? o.items.length : 0, at: o && o.at || null, names: o && o.items ? o.items.map(x => x.item) : [] }; } catch (e) { /* 다음에 */ }
   siteRenderBox();
+}
+function siteMiss() { // 사이트에 올라간 원단 중 폭 · 중량 · 혼용 · 판매가가 빠진 것 (지금 앱 값 기준)
+  const names = (_siteInfo && _siteInfo.names) || [], out = [];
+  for (const it of names) { const p = fiPublic(it), m = [];
+    if (!fiMixOf(it)) m.push('혼용'); if (!p.w) m.push('폭'); if (!p.g) m.push('중량');
+    if (!settings.sitePriceOff && !(Number(storePriceEntry(it).base) > 0)) m.push('판매가');
+    if (m.length) out.push({ it, m }); }
+  return out;
+}
+function siteMissHtml() {
+  const L = siteMiss(); if (!L.length) return '';
+  return `<details style="margin:10px 2px 0; font-size:12.5px;"><summary style="cursor:pointer;"><b style="color:#b3261e;">정보 빠진 원단 ${L.length}개</b> <span style="color:var(--muted);">· 사이트에 폭 · 중량 · 판매가가 안 나와요</span></summary>
+    <div style="margin-top:6px; border:1px solid var(--line,#e5e2dc); border-radius:8px; max-height:260px; overflow:auto;">${L.map(({ it, m }) => `<div style="display:flex; align-items:center; gap:8px; padding:7px 10px; border-bottom:1px solid #f0ede8;"><div style="flex:1; min-width:0;"><b>${esc(it)}</b> <span style="color:#b3261e;">${m.join(' · ')} 없음</span></div>${m.some(k => k !== '판매가') ? `<button type="button" class="cat-mini" onclick="openFabricInfo(${esc(JSON.stringify(it)).replace(/"/g, '&quot;')})">정보</button>` : ''}${m.includes('판매가') ? `<button type="button" class="cat-mini" onclick="editStorePrice(${esc(JSON.stringify(it)).replace(/"/g, '&quot;')})">판매가</button>` : ''}</div>`).join('')}</div>
+    <div style="color:var(--muted); margin-top:4px;">채우면 몇 초 뒤 사이트에 같이 바뀌어요</div></details>`;
 }
 function siteRenderBox() {
   const box = document.getElementById('site-box'); if (!box) return;
   const infoEl = document.getElementById('site-info'), infoKeep = infoEl ? infoEl.value : null; // 올리는 중에 다시 그려도 적던 안내 글은 그대로
   const at = _siteInfo && _siteInfo.at ? new Date(_siteInfo.at) : null, when = at && !isNaN(at) ? `${at.getMonth() + 1}.${at.getDate()} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` : '';
   box.innerHTML = `<div style="display:flex; align-items:center; gap:8px; padding:10px 12px; background:#f4f1ec; border-radius:8px;"><div style="flex:1; min-width:0; font-size:12.5px; line-height:1.5;"><b style="font-size:13.5px;">고객 사이트 (원단 라이브러리)</b><br><span style="color:var(--muted);">${_siteBusy ? esc(_siteProg || '올리는 중…') : _siteInfo && _siteInfo.n ? `${_siteInfo.n}품번 올라감 · ${when} 업데이트 · 바뀐 사진은 자동으로` : '소재 사진이 있는 품번을 사이트로 올립니다'}</span></div><button type="button" onclick="siteSync(true)" ${_siteBusy ? 'disabled' : ''} style="flex:none; border:none; background:var(--primary); color:#fff; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:700;">${_siteInfo && _siteInfo.n ? '사이트 업데이트' : '사이트 만들기'}</button></div><label style="display:flex; align-items:center; gap:7px; font-size:12.5px; margin:8px 2px 0; cursor:pointer; white-space:nowrap;"><input type="checkbox" style="width:auto; margin:0; flex:none;" ${settings.sitePriceOff ? '' : 'checked'} onchange="sitePriceSet(this.checked)"><span>사이트에 매장 판매가 보이기</span></label>
-    <div style="margin:10px 2px 0; font-size:12.5px;"><b>사이트 매장 안내</b> <span style="color:var(--muted);">영업시간 · 휴무 · 샘플 · 배송 안내 (사이트 첫 화면 「매장 안내」에 나옴)</span>
+    <div style="margin:10px 2px 0; font-size:12.5px;"><b>사이트 매장 안내</b> <span style="color:var(--muted);">영업시간 · 휴무 · 샘플 · 배송 안내 (사이트 맨 아래 「안내」에 나옴)</span>
     <textarea id="site-info" maxlength="400" rows="3" placeholder="예: 평일 08:00-17:00 · 토요일 08:00-13:00 · 일요일 휴무&#10;샘플감은 컬러당 1야드부터, 퀵 · 택배 발송 가능" style="width:100%; margin-top:5px; font-size:13px; padding:8px; box-sizing:border-box;">${esc(infoKeep != null ? infoKeep : settings.siteInfoText || '')}</textarea>
-    <div style="text-align:right; margin-top:4px;"><button type="button" class="cat-mini" onclick="siteInfoSave()">안내 저장</button></div></div>`;
+    <div style="text-align:right; margin-top:4px;"><button type="button" class="cat-mini" onclick="siteInfoSave()">안내 저장</button></div></div>${siteMissHtml()}`;
 }
 async function siteInfoSave() {
   const t = String((document.getElementById('site-info') || {}).value || '').replace(/\r/g, '').trim().slice(0, 400);
@@ -17783,7 +17799,7 @@ async function siteSync(manual) {
     for (const id of Object.keys(oldIdx)) if (!keep.has(id)) { removed++; try { await pubCol().doc('site_' + id).delete(); } catch (e) { /* 목록에서 빠지면 안 보임 */ } }
     const used = new Set(Object.values(map).map(x => x && x.p).filter(Boolean));
     for (const p of oldPaths) if (!used.has(p)) { try { await vidRef(p).delete(); } catch (e) { /* 이미 없음 */ } }
-    _siteInfo = { n: items.length, at };
+    _siteInfo = { n: items.length, at, names: items.map(x => x.item) };
     if (manual) showToast(`고객 사이트에 올렸습니다 · ${items.length}품번${st.up ? ` · 사진 ${st.up}장 새로 올림` : ''}${removed ? ` · ${removed}품번 내림` : ''}`);
     return true;
   } catch (err) {

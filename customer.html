@@ -183,7 +183,11 @@ body.site { max-width:none; background:#fff; }
 .st-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; } .st-chips button { border:1px solid #222; background:#fff; border-radius:20px; padding:5px 12px; font-size:12.5px; font-family:inherit; cursor:pointer; } .st-chips .clr { border:none; text-decoration:underline; color:#777; }
 .st-fbtn { display:none; } .st-flt .mh { display:none; }
 .st-seg { display:inline-flex; border:1px solid #222; border-radius:20px; overflow:hidden; } .st-seg a { padding:6px 16px; font-size:13px; font-weight:700; } .st-seg a.on { background:#222; color:#fff; }
-.st-foot { margin-top:50px; border-top:1px solid #ebe8e3; padding:30px 0 40px; font-size:13px; color:#777; line-height:1.8; } .st-foot b { color:#222; font-size:15px; letter-spacing:2px; }
+.st-foot { margin-top:50px; border-top:1px solid #ebe8e3; padding:30px 0 40px; font-size:13.5px; color:#666; line-height:1.8; display:grid; grid-template-columns:1.1fr 1fr 1.6fr; gap:16px 28px; } .st-foot b { color:#222; font-size:15px; letter-spacing:2px; } .st-foot small { display:block; font-size:11.5px; color:#999; letter-spacing:2px; } .st-foot a { color:#222; text-decoration:underline; } .st-foot .tx { white-space:pre-line; }
+.st-hero2 { background:#f6f4f0; padding:44px 0; } .st-hero2 .st-wrap { display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); gap:36px; align-items:center; }
+.st-hero2 small { font-size:12px; letter-spacing:3px; color:#888; } .st-hero2 h1 { font-size:clamp(26px, 3.4vw, 38px); font-weight:300; letter-spacing:-1px; line-height:1.25; margin:10px 0 20px; color:#222; word-break:keep-all; } .st-hero2 h1 b { font-weight:800; } .st-hero2 .bts { display:flex; gap:8px; flex-wrap:wrap; }
+.st-hero2 .trio { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; } .st-hero2 .trio a { aspect-ratio:1/1; border-radius:6px; background:#ebe8e3 center/cover no-repeat; position:relative; display:block; } .st-hero2 .trio span { position:absolute; left:10px; bottom:10px; background:#fff; font-size:12px; font-weight:800; padding:3px 8px; border-radius:2px; max-width:calc(100% - 20px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.st-quick { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:26px 0 0; } .st-quick b { font-size:12px; color:#999; letter-spacing:2px; margin-right:4px; font-weight:700; } .st-quick a { border:1px solid #ddd; border-radius:20px; padding:8px 15px; font-size:13.5px; background:#fff; white-space:nowrap; } .st-quick a:hover { border-color:#222; }
 /* 상세 */
 .st-det { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:44px; padding:28px 0; }
 .st-gal .main { position:relative; aspect-ratio:1/1; background:#f1efeb center/cover no-repeat; border-radius:6px; overflow:hidden; cursor:zoom-in; }
@@ -220,6 +224,8 @@ body.site { max-width:none; background:#fff; }
   .st-flt .done { position:fixed; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); }
   .st-det { grid-template-columns:1fr; gap:18px; padding:0 0 20px; } .st-gal { margin:0 -14px; } .st-gal .main { border-radius:0; } .st-gal .tn { padding:0 14px; } .st-gal .vbox { padding:0 14px; }
   .st-info h1 { font-size:25px; } .st-hero { height:58vh; } .st-sec { padding:30px 0 6px; }
+  .st-hero2 { padding:22px 0 20px; } .st-hero2 .st-wrap { grid-template-columns:minmax(0,1fr); gap:16px; } .st-hero2 h1 { margin:6px 0 14px; } .st-hero2 .trio { display:flex; overflow-x:auto; gap:8px; margin-right:-14px; padding-right:14px; scrollbar-width:none; } .st-hero2 .trio::-webkit-scrollbar { display:none; } .st-hero2 .trio a { flex:0 0 42%; }
+  .st-quick { flex-wrap:nowrap; overflow-x:auto; padding-top:18px; margin-right:-14px; padding-right:14px; scrollbar-width:none; } .st-quick::-webkit-scrollbar { display:none; } .st-quick b { display:none; } .st-foot { grid-template-columns:minmax(0,1fr); }
 }
 @media (min-width: 861px) { .st-flt .done { display:none; } .st-gal { position:sticky; top:84px; align-self:start; } body.site .bar { display:none; } body.site { padding-bottom:0; } }
 </style>
@@ -297,6 +303,8 @@ let stAutoVid = false; // 홈 「영상으로 보는 원단」에서 누르면 �
 document.addEventListener('click', e => {
   const qa = e.target.closest('[data-qa]'); if (qa) { e.preventDefault(); e.stopPropagation(); cartQuick(qa.getAttribute('data-qa')); return; }
   if (e.target.closest('a[data-vgo]')) stAutoVid = true;
+  const cs = e.target.closest('[data-cset]'); if (cs) { e.preventDefault(); cartLoad(); cartSet(cs.getAttribute('data-cset')); cartBarPaint(); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  const qf = e.target.closest('a[data-qf]'); if (qf) { e.preventDefault(); let o = null; try { o = JSON.parse(qf.getAttribute('data-qf')); } catch (er) { o = null; } if (o && stF[o.k] instanceof Set) { for (const k of Object.keys(stF)) if (stF[k] instanceof Set) stF[k].clear(); stF.q = ''; stF[o.k].add(o.v); } go({ p: 'all' }); return; }
   const bk = e.target.closest('a[data-back]'); if (bk) { e.preventDefault(); if (navDepth > 0) { navDepth--; history.back(); } else go(JSON.parse(bk.getAttribute('data-back')), true); return; }
   const a = e.target.closest('a[data-go]'); if (!a) return;
   e.preventDefault(); go(JSON.parse(a.getAttribute('data-go')));
@@ -444,6 +452,14 @@ let SITE = null;                 // { items, season, stock, at }
 const siteCache = {};            // id -> 품번 상세
 let stF = { mix: new Set(), use: new Set(), feel: new Set(), g: new Set(), sea: new Set(), pr: new Set(), col: new Set(), sp: new Set(), q: '', sort: 'rec' }, stFOpen = false, stImg = 0;
 const MIXW = [['면', /(^|[^a-z])(c|co|cot|cotton)\s*\d|면/i], ['린넨', /(^|[^a-z])(l|li|lin|linen)\s*\d|린넨/i], ['텐셀', /tencel|텐셀|lyocell|리오셀/i], ['폴리', /(^|[^a-z])(p|pe|poly|polyester)\s*\d|폴리/i], ['레이온', /(^|[^a-z])(r|ra|rayon|viscose|vis)\s*\d|레이온/i], ['나일론', /(^|[^a-z])(n|ny|nylon)\s*\d|나일론/i], ['울', /(^|[^a-z])(w|wo|wool)\s*\d|울/i], ['스판', /(^|[^a-z])(s|sp|span|spandex|pu|elastane|ea)\s*\d|스판/i], ['아크릴', /acrylic|아크릴/i], ['캐시미어', /cashmere|캐시미어/i]];
+const MIXN = [[/^(p|pe|pes|poly|polyester|폴리|폴리에스터)$/i, '폴리'], [/^(r|ra|ry|rayon|vis|viscose|레이온)$/i, '레이온'], [/^(n|ny|nylon|나일론)$/i, '나일론'], [/^(s|sp|span|spandex|pu|ea|el|elastane|op|스판)$/i, '스판'], [/^(c|co|cot|cotton|면)$/i, '면'], [/^(l|li|lin|linen|린넨|마)$/i, '린넨'], [/^(w|wo|wool|울)$/i, '울'], [/^(tencel|ly|lyocell|텐셀|리오셀)$/i, '텐셀'], [/^(a|ac|acr|acrylic|아크릴)$/i, '아크릴'], [/^(cash|cashmere|캐시미어)$/i, '캐시미어'], [/^(ace|acetate|아세테이트)$/i, '아세테이트'], [/^(m|mo|modal|모달)$/i, '모달'], [/^(silk|실크)$/i, '실크']];
+function stMixFull(m) { // 상세: 「Poly80 N10 C10」 → 「폴리 80% · 나일론 10% · 면 10%」 (모르는 약자는 그대로)
+  const t = String(m || '').trim(); if (!t) return ''; const out = [];
+  for (const tk of t.split(/[\s,/·+]+/).filter(Boolean)) { const r = /^([A-Za-z가-힣]+)\.?(\d+(?:\.\d+)?)%?$/.exec(tk) || /^(\d+(?:\.\d+)?)%?([A-Za-z가-힣]+)$/.exec(tk); if (!r) return t; const [nm, v] = /^\d/.test(r[1]) ? [r[2], r[1]] : [r[1], r[2]]; const f = MIXN.find(([re]) => re.test(nm)); out.push((f ? f[1] : nm) + ' ' + v + '%'); }
+  return out.join(' · ');
+}
+function stGs(v) { const t = String(v || '').trim(), r = /^(\d+(?:\.\d+)?)\s*(g|gr|g\/y|g\/yd|gy|g\/yard)?$/i.exec(t); return r ? r[1] + 'g/y' : t; } // 「260G」 · 「260」 → 「260g/y」 (gsm 같은 건 그대로)
+function stWs(v) { const t = String(v || '').trim(), r = /^(\d+(?:\.\d+)?)\s*("|”|″|inch|in|인치)?$/i.exec(t); return r ? r[1] + '"' : t; }
 function stMixes(m) { const t = String(m || ''); return MIXW.filter(([, r]) => r.test(t)).map(([n]) => n); }
 const GW = [['가벼움', 0, 150], ['중간', 150, 250], ['도톰', 250, 1e9]];
 function stGw(g) { return g ? (GW.find(([, a, b]) => g >= a && g < b) || [''])[0] : ''; }
@@ -454,32 +470,47 @@ const ICO = { // 특징 · 용도 아이콘 (선 그림)
   '원피스': '<path d="M9 3h6l-1 5 4 12H6l4-12z"/>', '팬츠': '<path d="M7 3h10l1 18h-4l-2-11-2 11H6z"/>', '스커트': '<path d="M8 4h8l4 16H4z"/>', '자켓': '<path d="M8 3 4 6v15h6l2-9 2 9h6V6l-4-3-4 6z"/>', '코트': '<path d="M8 3 4 6v16h7V9M16 3l4 3v16h-7"/><path d="M8 3l4 6 4-6"/>', '트레이닝': '<path d="M8 3 4 6v8h4V9h8v5h4V6l-4-3"/><path d="M8 14v7h3l1-5 1 5h3v-7"/>', '이너': '<path d="M9 3v4c-2 1-3 3-3 5v9h12v-9c0-2-1-4-3-5V3"/>', '아동복': '<path d="M9 7 6 9l1 3 2-1v8h6v-8l2 1 1-3-3-2c-1 1-5 1-6 0z"/><circle cx="12" cy="4" r="1.5"/>'
 };
 function stIco(n) { const p = ICO[n]; return p ? `<svg viewBox="0 0 24 24">${p}</svg>` : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/></svg>'; }
+function stSeaFix(S) { // 시즌 거르기: 신상 = 사이트 시즌, Best = 고른 시즌 (사진 칸은 기본이 F/W라 그대로 믿지 않음), 나머지 = 사진 칸
+  const sea = S.season === 'ss' || S.season === 'fw' ? S.season : season();
+  for (const x of S.items) if (x && (x.nw || (Array.isArray(x.best) && x.best.length))) x.sea = [...new Set([...(x.nw ? [sea] : []), ...(Array.isArray(x.best) ? x.best : [])])];
+}
 function stSea() { return SITE && (SITE.season === 'ss' || SITE.season === 'fw') ? SITE.season : season(); }
 function stHead(on, back) {
   const L = [['home', '홈'], ['all', '원단'], ['new', '신상']]; if (SITE.items.some(x => x.best)) L.push(['best', 'Best']); if (stockOpen()) L.push(['stock', '재고']);
   return `<div class="st-top"><div class="in">${back ? `<a class="st-back" href="${url(back)}" data-back='${JSON.stringify(back)}' aria-label="뒤로">‹<span>뒤로</span></a>` : ''}<a class="st-logo" href="${url({ p: 'home' })}" data-go='${JSON.stringify({ p: 'home' })}'>${LOGO ? logoHtml() : `<b>${esc(BRAND.name || '')}</b>`}</a><nav class="st-nav">${L.map(([k, n]) => `<a href="${url({ p: k })}" data-go='${JSON.stringify({ p: k })}' class="${k === on ? 'on' : ''}">${n}</a>`).join('')}</nav><span id="stcartp">${cartPill()}</span></div></div>`;
 }
-function stInfoBox() { // 매장 안내: 위치 · 연락 · 가게가 적은 안내(영업시간 · 휴무 · 샘플 · 배송)
-  const tel = BRAND.tel; if (!BRAND.loc && !tel && !BRAND.info && !BRAND.kakaoUrl) return '';
-  return `<div class="st-info2"><h3>매장 안내</h3>${BRAND.loc ? `<div><small>위치</small>${esc(BRAND.loc)}</div>` : ''}${tel || BRAND.kakaoUrl ? `<div><small>문의</small>${tel ? `<a href="tel:${esc(tel.replace(/[^0-9]/g, ''))}">${esc(tel)}</a>` : ''}${tel && BRAND.kakaoUrl ? '<br>' : ''}${BRAND.kakaoUrl ? `<a href="${esc(rqChatUrl())}">카카오톡 채널 상담</a>` : ''}</div>` : ''}${BRAND.info ? `<div style="grid-column:1/-1"><small>안내</small><div class="tx">${esc(BRAND.info)}</div></div>` : ''}</div>`;
+function stFoot() { // 아래: 가게 · 문의 · 안내 (홈 「매장 안내」를 합침)
+  const tel = BRAND.tel, t = tel ? `<a href="tel:${esc(tel.replace(/[^0-9]/g, ''))}">${esc(tel)}</a>` : '', k = BRAND.kakaoUrl ? `<a href="${esc(rqChatUrl())}">카카오톡 채널 상담</a>` : '';
+  return `<div class="st-wrap"><div class="st-foot"><div><b>${esc(BRAND.name || '')}</b>${BRAND.loc ? `<br>${esc(BRAND.loc)}` : ''}</div>${t || k ? `<div><small>문의</small>${t}${t && k ? '<br>' : ''}${k}</div>` : ''}${BRAND.info ? `<div class="tx"><small>안내</small>${esc(BRAND.info)}</div>` : ''}</div></div>`;
 }
-function stFoot() { const tel = BRAND.tel; return `<div class="st-wrap"><div class="st-foot"><b>${esc(BRAND.name || '')}</b><br>${BRAND.loc ? esc(BRAND.loc) + '<br>' : ''}${tel ? `TEL <a href="tel:${esc(tel.replace(/[^0-9]/g, ''))}">${esc(tel)}</a><br>` : ''}${BRAND.kakaoUrl ? `<a href="${esc(BRAND.kakaoUrl)}" style="text-decoration:underline;">카카오톡 채널</a>` : ''}</div></div>`; }
 function stWon(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); }
 function stCard(x, p) {
   const tag = x.nw ? '<em>NEW</em>' : (x.best ? '<em class="b">BEST</em>' : '');
-  const sp = [x.mix, x.w, x.gs].filter(Boolean).join(' · ');
+  const sp = [x.mix, x.w ? stWs(x.w) : '', x.gs ? stGs(x.gs) : ''].filter(Boolean).join(' · ');
   const go_ = { p: p || 'all', i: x.id }, inC = cartHas(x.id);
   return `<a class="st-card${inC ? ' in' : ''}" data-cid="${esc(x.id)}" href="${url(go_)}" data-go='${JSON.stringify(go_)}'><div class="ph"><img src="${esc(x.card)}" alt="${esc(x.item)}" loading="lazy">${tag}${vidMap[x.item] ? '<span class="vb">▶ 영상</span>' : ''}${inC ? '<span class="inb">✓ 담김</span>' : ''}${rqOn() ? `<button type="button" class="qa" data-qa="${esc(x.id)}" aria-label="스와치 담기">${inC ? '✓' : '+'}</button>` : ''}</div><div class="nm">${esc(x.item)}</div>${sp ? `<div class="sp">${esc(sp)}</div>` : ''}${x.pr > 0 ? `<div class="pr">${stWon(x.pr)}${x.px ? '-' + stWon(Math.max(x.pr, ...Object.values(x.px).map(Number))) : ''}<small>원 / y</small></div>` : ''}<div class="dots">${(x.dots || []).map(c => `<i style="background:${esc(c)}"></i>`).join('')}${x.n > (x.dots || []).length ? `<s>${(x.dots || []).length ? '+' + (x.n - (x.dots || []).length) : x.n + '컬러'}</s>` : ''}</div></a>`;
 }
+function stQuick(its) { // 홈 「빠른 찾기」: 실제로 있는 용도 · 스판 · 혼용 · 가벼움 · 가격대
+  const F = stFacets(its), top = (m, n, skip) => [...m.keys()].filter(v => !(skip || []).includes(v)).sort((a, b) => m.get(b) - m.get(a)).slice(0, n), Q = [];
+  for (const v of top(F.use, 4)) Q.push(['use', v, v + '용']);
+  if (F.sp.get('스판 있음') && F.sp.get('스판 없음')) Q.push(['sp', '스판 있음', '스판 있음']);
+  const mx = top(F.mix, 1)[0]; for (const v of top(F.mix, 2, [mx, '스판'])) Q.push(['mix', v, v]);
+  if (F.g.get('가벼움')) Q.push(['g', '가벼움', '가벼운 원단']);
+  const pr = PRB.find(b => F.pr.get(b[0])); if (pr && F.pr.size > 1) Q.push(['pr', pr[0], pr[0]]);
+  return Q.length >= 3 ? `<div class="st-quick"><b>빠른 찾기</b>${Q.slice(0, 8).map(([k, v, l]) => `<a href="${url({ p: 'all' })}" data-qf='${esc(JSON.stringify({ k, v }))}'>${esc(l)}</a>`).join('')}</div>` : '';
+}
 function stHome() {
   const its = SITE.items, nw = its.filter(x => x.nw), sea = stSea(), bs = its.filter(x => x.best && x.best.includes(sea)), bs2 = bs.length ? bs : its.filter(x => x.best);
-  const hero = nw[0] || its[0];
-  return stHead('home') + `<div class="st-hero" style="background-image:url('${esc(hero ? hero.big || hero.card : '')}')"><div class="cap"><div class="st-wrap"><small>${sea === 'ss' ? 'SPRING / SUMMER' : 'FALL / WINTER'}</small><h1>${nw.length ? `새로 들어온 원단<br><b>${esc(hero.item)}</b>${nw.length > 1 ? ` 외 ${nw.length - 1}품번` : ''}` : `<b>${esc(BRAND.name || '')}</b> 원단`}</h1><a class="st-btn dk" href="${url({ p: nw.length ? 'new' : 'all' })}" data-go='${JSON.stringify({ p: nw.length ? 'new' : 'all' })}'>${nw.length ? '신상 보기' : '원단 보기'} →</a></div></div></div>
-  <div class="st-wrap">${nw.length ? `<div class="st-sec"><div class="st-sh"><div><small>NEW ARRIVAL</small><h2>신상</h2></div><a href="${url({ p: 'new' })}" data-go='${JSON.stringify({ p: 'new' })}'>전체 보기</a></div><div class="st-grid">${nw.slice(0, 8).map(x => stCard(x, 'new')).join('')}</div></div>` : ''}
-  ${bs2.length ? `<div class="st-sec"><div class="st-sh"><div><small>BEST ITEM</small><h2>Best ${bs.length ? (sea === 'ss' ? 'S/S' : 'F/W') : ''}</h2></div><a href="${url({ p: 'best' })}" data-go='${JSON.stringify({ p: 'best' })}'>전체 보기</a></div><div class="st-grid">${bs2.slice(0, 8).map(x => stCard(x, 'best')).join('')}</div></div>` : ''}
-  ${stVidRow()}<div class="st-sec"><div class="st-sh"><div><small>FABRIC LIBRARY</small><h2>전체 원단</h2></div><a href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 찾기</a></div><div class="st-grid">${(its.filter(x => !x.nw && !x.best).length >= 4 ? its.filter(x => !x.nw && !x.best) : its).slice(0, 8).map(x => stCard(x, 'all')).join('')}</div><div style="text-align:center;margin-top:26px;"><a class="st-btn" href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 ${its.length}품번 모두 보기 →</a></div></div>${stInfoBox()}</div>` + stFoot();
+  const show = nw.length ? nw : bs2, trio = (show.length ? show : its).slice(0, 3), seen = new Set([...nw.slice(0, 8), ...bs2.slice(0, 8)].map(x => x.id));
+  const rest0 = its.filter(x => !seen.has(x.id)), rest = rest0.slice().sort((x, y) => ((y.best ? 2 : 0) + (y.nw ? 1 : 0)) - ((x.best ? 2 : 0) + (x.nw ? 1 : 0)) || String(y.date || '').localeCompare(String(x.date || ''))).slice(0, 8);
+  const sec = (sm, h2, more, list, p) => list.length ? `<div class="st-sec"><div class="st-sh"><div><small>${sm}</small><h2>${h2}</h2></div>${more ? `<a href="${url(more)}" data-go='${JSON.stringify(more)}'>전체 보기</a>` : ''}</div><div class="st-grid">${list.map(x => stCard(x, p)).join('')}</div></div>` : '';
+  const sl = sea === 'ss' ? 'S/S' : 'F/W';
+  return stHead('home') + `<div class="st-hero2"><div class="st-wrap"><div class="tx"><small>${nw.length ? sl + ' NEW ARRIVAL' : (BRAND.name ? 'FABRIC LIBRARY' : '')}</small><h1>${nw.length ? `새로 들어온 원단<br><b>${esc(nw[0].item)}</b>${nw.length > 1 ? ` 외 ${nw.length - 1}품번` : ''}` : `<b>${esc(BRAND.name || '')}</b> 원단`}</h1><div class="bts"><a class="st-btn dk" href="${url({ p: nw.length ? 'new' : 'all' })}" data-go='${JSON.stringify({ p: nw.length ? 'new' : 'all' })}'>${nw.length ? '신상 보기' : '원단 보기'} →</a>${nw.length && rqOn() ? `<button type="button" class="st-btn" data-cset="new">신상 스와치 한 번에 담기</button>` : ''}</div></div>
+  <div class="trio">${trio.map(x => { const g = { p: nw.length ? 'new' : 'all', i: x.id }; return `<a href="${url(g)}" data-go='${JSON.stringify(g)}' style="background-image:url('${esc(x.card || x.big || '')}')"><span>${esc(x.item)}</span></a>`; }).join('')}</div></div></div>
+  <div class="st-wrap">${stQuick(its)}${stVidRow()}${sec('NEW ARRIVAL', '신상', nw.length ? { p: 'new' } : null, nw.slice(0, 8), 'new')}${sec('BEST ITEM', 'Best ' + (bs.length ? sl : ''), { p: 'best' }, bs2.slice(0, 8), 'best')}
+  ${rest.length ? `<div class="st-sec"><div class="st-sh"><div><small>FABRIC LIBRARY</small><h2>${nw.length || bs2.length ? '더 많은 원단' : '전체 원단'}</h2></div><a href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 찾기</a></div><div class="st-grid">${rest.map(x => stCard(x, 'all')).join('')}</div></div>` : ''}<div style="text-align:center;margin-top:26px;"><a class="st-btn" href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 ${its.length}품번 모두 보기 →</a></div></div>` + stFoot();
 }
-const PRB = [['5,000원 미만', 0, 5000], ['5,000-7,000원', 5000, 7000], ['7,000-9,000원', 7000, 9000], ['9,000원 이상', 9000, 1e9]];
+const PRB = [['5,000원 미만', 0, 5000], ['5,000-6,900원', 5000, 7000], ['7,000-8,900원', 7000, 9000], ['9,000원 이상', 9000, 1e9]];
 function stPrB(x) { const p = Number(x.pr) || 0; return p > 0 ? (PRB.find(([, a, b]) => p >= a && p < b) || [''])[0] : ''; }
 const COLF = [['블랙 · 그레이', '#555'], ['화이트 · 아이보리', '#f3efe6'], ['베이지 · 브라운', '#a5825c'], ['레드 · 핑크', '#c9566b'], ['옐로 · 오렌지', '#e3a43a'], ['그린 · 카키', '#6f8a4e'], ['블루 · 네이비', '#3e5f97'], ['퍼플', '#8a6aa8']];
 function stColFam(hex) { // 사진 평균색 → 컬러 계열
@@ -524,8 +555,8 @@ function stLib(P) {
   const on = [...['mix', 'sp', 'col', 'pr', 'use', 'feel', 'g', 'sea'].flatMap(k => [...stF[k]].map(v => [k, v]))];
   const title = P.p === 'new' ? ['NEW ARRIVAL', '신상'] : P.p === 'best' ? ['BEST ITEM', 'Best'] : ['FABRIC LIBRARY', '원단 찾기'];
   const bestSeas = ['ss', 'fw'].filter(k => all.some(x => x.best && x.best.includes(k)));
-  return stHead(P.p) + `<div class="st-wrap"><div class="st-lay"><aside class="st-flt${stFOpen ? ' open' : ''}" id="stflt"><div class="mh"><b>거르기</b><button type="button" data-fclose aria-label="닫기">✕</button></div>${grp('mix', '혼용')}${F.sp.size > 1 ? grp('sp', '스판', ['스판 있음', '스판 없음']) : ''}${grp('col', '컬러 계열', COLF.map(c => c[0]), v => v)}${grp('pr', '가격대 (원/y)', PRB.map(p => p[0]))}${grp('use', '추천 용도')}${grp('feel', '특징')}${grp('g', '중량', ['가벼움', '중간', '도톰'], v => v === '가벼움' ? '가벼움 (150g/y 미만)' : v === '중간' ? '중간 (150-250g/y)' : '도톰 (250g/y 이상)')}${P.p === 'best' ? '' : grp('sea', '시즌', ['ss', 'fw'], v => v === 'ss' ? 'S/S' : 'F/W')}<button type="button" class="st-btn dk done" data-fclose>${list.length}개 원단 보기</button></aside>
-  <div><div class="st-sh"><div><small>${title[0]}</small><h2>${title[1]}</h2></div>${P.p === 'best' && bestSeas.length > 1 ? `<div class="st-seg">${bestSeas.map(k => `<a href="${url({ p: 'best', s: k })}" data-go='${JSON.stringify({ p: 'best', s: k })}' class="${k === sea ? 'on' : ''}">${k === 'ss' ? 'S/S' : 'F/W'}</a>`).join('')}</div>` : `<span style="font-size:13px;color:#888;">${list.length}품번</span>`}</div>
+  return stHead(P.p) + `<div class="st-wrap"><div class="st-lay"><aside class="st-flt${stFOpen ? ' open' : ''}" id="stflt"><div class="mh"><b>거르기</b><button type="button" data-fclose aria-label="닫기">✕</button></div>${grp('mix', '혼용')}${F.sp.size > 1 ? grp('sp', '스판', ['스판 있음', '스판 없음']) : ''}${grp('col', '컬러 계열', COLF.map(c => c[0]), v => v)}${grp('pr', '가격대 (원/y)', PRB.map(p => p[0]))}${grp('use', '추천 용도')}${grp('feel', '특징')}${grp('g', '중량', ['가벼움', '중간', '도톰'], v => v === '가벼움' ? '가벼움 (150g/y 미만)' : v === '중간' ? '중간 (150-249g/y)' : '도톰 (250g/y 이상)')}${P.p === 'best' ? '' : grp('sea', '시즌', ['ss', 'fw'], v => v === 'ss' ? 'S/S' : 'F/W')}<button type="button" class="st-btn dk done" data-fclose>${list.length}개 원단 보기</button></aside>
+  <div><div class="st-sh"><div><small>${title[0]}</small><h2>${title[1]}</h2></div><div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:#888;">${list.length}품번</span>${P.p === 'best' && bestSeas.length > 1 ? `<div class="st-seg">${bestSeas.map(k => `<a href="${url({ p: 'best', s: k })}" data-go='${JSON.stringify({ p: 'best', s: k })}' class="${k === sea ? 'on' : ''}">${k === 'ss' ? 'S/S' : 'F/W'}</a>`).join('')}</div>` : ''}</div></div>
   <div class="st-bar"><input class="q" id="stq" type="search" placeholder="품번 · 혼용 검색" value="${esc(stF.q)}" autocomplete="off"><select class="st-sort" id="stsort" aria-label="정렬">${[['rec', '추천순'], ['new', '신상순'], ...(all.some(x => x.pr > 0) ? [['plo', '가격 낮은순'], ['phi', '가격 높은순']] : [])].map(([k, n]) => `<option value="${k}"${stF.sort === k ? ' selected' : ''}>${n}</option>`).join('')}</select><button type="button" class="st-btn st-fbtn" data-fopen>거르기${on.length ? ' ' + on.length : ''}</button></div>
   ${on.length ? `<div class="st-chips">${on.map(([k, v]) => `<button type="button" data-fx="${k}" data-fv="${esc(v)}">${esc(k === 'sea' ? (v === 'ss' ? 'S/S' : 'F/W') : v)} ✕</button>`).join('')}<button type="button" class="clr" data-fclr>모두 지우기</button></div>` : ''}
   <div class="st-grid" id="stgrid">${list.length ? list.map(x => stCard(x, P.p)).join('') : '<div class="empty" style="grid-column:1/-1">맞는 원단이 없어요</div>'}</div></div></div></div>` + stFoot();
@@ -555,10 +586,10 @@ async function stDetail(P, x) {
   if (!o) { box.innerHTML = '<div class="empty">불러오지 못했어요</div>'; return; }
   if (rqItemId !== x.id) { rqSel.clear(); rqItemId = x.id; } rqItemName = o.item;
   const sea = stSea(), imgs = [];
-  const ord = sea === 'ss' ? ['ss', 'fw'] : ['fw', 'ss']; for (const k of ord) if (o.ph && o.ph[k]) imgs.push({ u: o.ph[k], l: k === 'ss' ? 'S/S' : 'F/W' });
+  const ord = sea === 'ss' ? ['ss', 'fw'] : ['fw', 'ss']; for (const k of ord) if (o.ph && o.ph[k]) imgs.push({ u: o.ph[k], l: k === 'ss' ? 'S/S' : 'F/W' }); if (imgs.length === 1) imgs[0].l = ''; // 사진이 한 장이면 시즌 글씨 안 붙임 (기본 칸이 F/W라 헷갈림)
   if (stImg >= imgs.length) stImg = 0;
   const vd = vidMap[o.item], info = o.info || {}, use = Array.isArray(info.use) ? info.use : [], feel = Array.isArray(info.feel) ? info.feel : [];
-  const spec = [['혼용', o.mix], ['폭', info.w], ['중량', info.g], ['조직', info.weave], ['가공', info.fin], ['원산지', info.org]].filter(r => typeof r[1] === 'string' && r[1]);
+  const spec = [['혼용', stMixFull(o.mix) || o.mix], ['폭', typeof info.w === 'string' ? stWs(info.w) : info.w], ['중량', typeof info.g === 'string' ? stGs(info.g) : info.g], ['조직', info.weave], ['가공', info.fin], ['원산지', info.org]].filter(r => typeof r[1] === 'string' && r[1]);
   const paint = () => {
     const cur = imgs[stImg];
     box.innerHTML = `<div class="st-det"><div class="st-gal"><div class="main" id="stmain" style="background-image:url('${esc(cur ? cur.u : '')}')"><span class="zm">⌕</span><span class="hint">${stHover() ? '마우스를 올리면 확대' : '눌러서 크게 보기'}</span></div>
@@ -882,11 +913,11 @@ function applyPub(raw) { // raw: { brand, pubIndex, site, vids, stock: { data, o
   let entries = [], sea = '';
   if (raw.pubIndex) { const o = JSON.parse(raw.pubIndex || '{}'); entries = Array.isArray(o.entries) ? o.entries : []; sea = o.season === 'ss' || o.season === 'fw' ? o.season : ''; }
   idx = { entries, season: sea }; // season: 가게가 고른 지금 시즌 (Best 첫 화면)
-  SITE = null; try { if (raw.site) { const o = JSON.parse(raw.site || '{}'); if (Array.isArray(o.items) && o.items.length) SITE = { items: o.items, season: idx.season || o.season, stock: !!o.stock, at: o.at }; } } catch (e) { SITE = null; } // 고객 사이트 (없으면 예전 화면)
+  SITE = null; try { if (raw.site) { const o = JSON.parse(raw.site || '{}'); if (Array.isArray(o.items) && o.items.length) SITE = { items: o.items, season: idx.season || o.season, stock: !!o.stock, at: o.at }; stSeaFix(SITE); } } catch (e) { SITE = null; } // 고객 사이트 (없으면 예전 화면)
   try { vidMap = raw.vids ? JSON.parse(raw.vids) : {}; } catch (e) { vidMap = {}; }
   if (raw.stock === 'err') sErr = true;
   else { sErr = false; let items = [], at = ''; const st = raw.stock || {}; if (st.data) { const o = JSON.parse(st.data || '{}'); items = Array.isArray(o.items) ? o.items : []; at = [o.checkedAt, o.updatedAt].filter(x => typeof x === 'string' && !isNaN(Date.parse(x))).sort().pop() || ''; } sIdx = { items: st.open ? items : [], open: !!st.open, at }; }
-  const bar = document.getElementById('bar'); if (bar) { const tel = BRAND.tel.replace(/[^0-9]/g, ''); bar.innerHTML = (tel ? `<a href="tel:${tel}">📞 전화하기</a>` : '') + (BRAND.kakaoUrl ? `<a class="ch" href="${esc(BRAND.kakaoUrl)}">💬 채널로 돌아가기</a>` : ''); bar.style.display = bar.innerHTML ? '' : 'none'; }
+  const bar = document.getElementById('bar'); if (bar) { const tel = BRAND.tel.replace(/[^0-9]/g, ''); bar.innerHTML = (tel ? `<a href="tel:${tel}">📞 전화하기</a>` : '') + (BRAND.kakaoUrl ? `<a class="ch" href="${esc(rqChatUrl())}">💬 카톡 상담</a>` : ''); bar.style.display = bar.innerHTML ? '' : 'none'; }
 }
 async function boot() {
   if (!SHOP_ID) { document.getElementById('app').innerHTML = '<div class="msg">주소가 올바르지 않아요.<br>가게에서 받은 링크를 다시 눌러 주세요.</div>'; const bar = document.getElementById('bar'); if (bar) bar.style.display = 'none'; return; } // 가게 코드 없는 주소
