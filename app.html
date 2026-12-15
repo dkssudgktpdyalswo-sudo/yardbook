@@ -3106,7 +3106,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-15-k"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-15-l"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7401,7 +7401,7 @@ function rqWatch() {
   try {
     _rqUnsub = shopCol('requests').orderBy('at', 'desc').limit(100).onSnapshot(snap => {
       _rqErr = false;
-      const list = []; snap.forEach(d => { const x = d.data() || {}; list.push({ id: d.id, ...x, atMs: x.at && x.at.toMillis ? x.at.toMillis() : 0 }); });
+      const list = []; snap.forEach(d => { const x = d.data() || {}; list.push({ id: d.id, ...x, ...(x.v === 2 && typeof x.qty === 'number' ? { qty: x.qty / 2 } : {}), atMs: x.at && x.at.toMillis ? x.at.toMillis() : 0 }); // v2: 샘플 야드를 반 야드 단위로 저장 (2.5야드 → 5) });
       if (_rqSeen) { const fresh = list.filter(r => !r.done && !_rqSeen.has(r.id)); if (fresh.length) showToast(`새 요청 · ${fresh[0].name || shNameOf(fresh[0].to) || ''} · ${RQ_KIND[fresh[0].kind] || ''}${fresh.length > 1 ? ` 외 ${fresh.length - 1}건` : ''} · 누르면 보기`, () => { switchTab('promo'); if (currentTab === 'promo') promoSeg('req'); }); }
       _rqSeen = new Set(list.map(r => r.id)); _rqList = list; rqBadge();
       if (currentTab === 'promo' && _promoSeg === 'req') rqRender();

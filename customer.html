@@ -625,12 +625,13 @@ function rqClose() { rq = null; document.getElementById('rqsheet').innerHTML = '
 function rqSync() {
   if (!rq || rq.step !== 'form') return;
   const v = id => { const e = document.getElementById(id); return e ? e.value : null; };
-  if (v('rq-qty') != null) { const n = Math.round(Number(v('rq-qty'))); rq.qty = n >= 1 && n <= 100 ? n : rq.qty; }
+  if (v('rq-qty') != null) { const n = Number(v('rq-qty')); if (rqQtyOk(n)) rq.qty = n; }
   if (v('rq-name') != null) rq.name = v('rq-name'); if (v('rq-tel') != null) rq.tel = v('rq-tel'); if (v('rq-memo') != null) rq.memo = v('rq-memo'); if (v('rq-cols') != null) rq.cols = v('rq-cols');
 }
 const RQ_QUICK = ['매장으로 올려주세요', '퀵으로 보내주세요', '택배로 보내주세요']; // 누르면 메모에 바로 들어감 (손님이 안 쳐도 되게)
 function rqQuick(i) { rqSync(); const t = RQ_QUICK[i]; if (!rq.memo.includes(t)) rq.memo = (rq.memo.trim() ? rq.memo.trim() + ', ' : '') + t; rqPaint(); }
 function rqPickCol(i) { rqSync(); if (rq.pick.has(i)) rq.pick.delete(i); else if (rq.pick.size < 20) rq.pick.add(i); rq.cols = rq.cl.filter((c, j) => rq.pick.has(j)).join(', '); rq.err = ''; rqPaint(); } // 신상·Best: 가게 컬러 목록에서 눌러서 고르기
+function rqQtyOk(n) { return n > 0 && Math.round(n * 2) === n * 2 && (Number.isInteger(n) ? n <= 100 : n <= 49.5); } // 0.5야드 단위, 정수는 100까지 · 반 야드는 49.5까지 (저장 규칙: 0-100 정수)
 function rqQtyFree() { rqSync(); rq.qtyFree = true; rq.err = ''; rqPaint(); setTimeout(() => { const e = document.getElementById('rq-qty'); if (e) { e.focus(); e.select(); } }, 30); } // 디자이너가 야드수를 직접 (예: 10야드)
 function rqSet(k, val) { rqSync(); rq[k] = val; rq.err = ''; rqPaint(); }
 function rqText() {
@@ -651,7 +652,7 @@ function rqPaint() {
     <div class="what"><b style="color:var(--ink)">${esc(rq.item)}</b>${!rq.free && rq.cols ? ' · ' + esc(rq.cols) : ''}</div>
     <label>무엇이 필요하세요?</label>
     <div class="rq-seg">${Object.keys(RQ_KIND).filter(k => k !== 'restock' || rq.hasOut).map(k => `<button type="button" class="${rq.kind === k ? 'on' : ''}" onclick="rqSet('kind','${k}')">${RQ_KIND[k]}</button>`).join('')}</div>
-    ${rq.kind === 'sample' ? `<label>컬러당 수량</label><div class="rq-seg">${[1, 2, 3, 5].map(n => `<button type="button" class="${!rq.qtyFree && rq.qty === n ? 'on' : ''}" onclick="rqSet('qtyFree',false);rqSet('qty',${n})">${n}야드</button>`).join('')}<button type="button" class="${rq.qtyFree ? 'on' : ''}" onclick="rqQtyFree()">직접 입력</button></div>${rq.qtyFree ? `<div class="rq-qf"><input id="rq-qty" type="number" inputmode="numeric" min="1" max="100" step="1" value="${rq.qty}" placeholder="야드"><span>야드 (컬러당 · 1-100)</span></div>` : ''}` : ''}
+    ${rq.kind === 'sample' ? `<label>컬러당 수량</label><div class="rq-seg">${[1, 2, 3, 5].map(n => `<button type="button" class="${!rq.qtyFree && rq.qty === n ? 'on' : ''}" onclick="rqSet('qtyFree',false);rqSet('qty',${n})">${n}야드</button>`).join('')}<button type="button" class="${rq.qtyFree ? 'on' : ''}" onclick="rqQtyFree()">직접 입력</button></div>${rq.qtyFree ? `<div class="rq-qf"><input id="rq-qty" type="number" inputmode="decimal" min="0.5" max="100" step="0.5" value="${rq.qty}" placeholder="야드"><span>야드 (컬러당 · 0.5 단위)</span></div>` : ''}` : ''}
     ${rq.free && rq.cl.length ? `<label>컬러 고르기 (여러 개 가능)</label><div class="rq-cols">${rq.cl.map((c, i) => `<button type="button" class="${rq.pick.has(i) ? 'on' : ''}" onclick="rqPickCol(${i})">${esc(c)}</button>`).join('')}</div>`
       : rq.free ? `<label>컬러 (번호나 이름)</label><input id="rq-cols" maxlength="100" placeholder="예: 3번, 5번 블랙" value="${esc(rq.cols)}">` : ''}
     ${rq.editWho ? `<label>${TO ? '이름 (선택)' : '상호 (필수)'}</label><input id="rq-name" maxlength="30" placeholder="${TO ? '예: 디자이너 김지은' : '예: 한빛봉제, 디자이너 김지은'}" autocomplete="${TO ? 'name' : 'organization'}" value="${esc(rq.name)}">
@@ -668,14 +669,14 @@ function rqPaint() {
 async function rqSend() {
   rqSync(); if (!rq || rqBusy) return;
   const name = rq.name.replace(/\s+/g, ' ').trim().slice(0, 30);
-  if (rq.kind === 'sample' && rq.qtyFree) { const n = Number((document.getElementById('rq-qty') || {}).value); if (!(n >= 1 && n <= 100) || Math.round(n) !== n) { rq.err = '샘플 야드수는 1-100 사이 숫자로 적어주세요.'; return rqPaint(); } rq.qty = n; }
+  if (rq.kind === 'sample' && rq.qtyFree) { const n = Number((document.getElementById('rq-qty') || {}).value); if (!rqQtyOk(n)) { rq.err = n > 49.5 && !Number.isInteger(n) ? '반 야드는 49.5야드까지 적을 수 있어요.' : '샘플 야드수를 0.5야드 단위로 적어주세요. (예: 2.5)'; return rqPaint(); } rq.qty = n; }
   if (!name && !TO) { rq.err = '상호를 적어주세요.'; rq.editWho = true; return rqPaint(); }
   if (!rqTelOk(rq.tel)) { rq.err = '연락받을 번호를 적어주세요.'; rq.editWho = true; return rqPaint(); }
   if (rq.free && rq.kind !== 'ask' && !rq.cols.trim()) { rq.err = rq.cl.length ? '컬러를 하나 이상 골라주세요.' : '컬러 번호나 이름을 적어주세요.'; return rqPaint(); }
   if (Date.now() - rqLastAt < 15000) { rq.err = '방금 요청을 보냈어요. 잠시 후 다시 보내주세요.'; return rqPaint(); }
   rqBusy = true; rq.err = ''; rqPaint();
   const tel = rqTelClean(rq.tel);
-  const doc = { at: firebase.firestore.FieldValue.serverTimestamp(), kind: rq.kind, item: rq.item.slice(0, 60), cols: rq.cols.replace(/\s+/g, ' ').trim().slice(0, 300), qty: rq.kind === 'sample' ? rq.qty : 0, name, memo: rq.memo.trim().slice(0, 200), ...(tel ? { tel } : {}), ...(TO ? { to: TO } : {}), done: false, v: 1 };
+  const doc = { at: firebase.firestore.FieldValue.serverTimestamp(), kind: rq.kind, item: rq.item.slice(0, 60), cols: rq.cols.replace(/\s+/g, ' ').trim().slice(0, 300), qty: rq.kind === 'sample' ? (Number.isInteger(rq.qty) ? rq.qty : Math.round(rq.qty * 2)) : 0, name, memo: rq.memo.trim().slice(0, 200), ...(tel ? { tel } : {}), ...(TO ? { to: TO } : {}), done: false, v: rq.kind === 'sample' && !Number.isInteger(rq.qty) ? 2 : 1 }; // v2 = 반 야드 단위
   try {
     if (!db) throw new Error('nodb');
     await db.collection('shops').doc(SHOP_ID).collection('requests').add(doc);
