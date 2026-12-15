@@ -178,6 +178,7 @@ body.site { max-width:none; background:#fff; }
 .st-flt h4 { font-size:11.5px; letter-spacing:2px; color:#999; margin:18px 0 6px; font-weight:700; } .st-flt h4:first-child { margin-top:0; }
 .st-flt label { display:flex; align-items:center; gap:8px; font-size:14px; padding:5px 0; color:#333; cursor:pointer; } .st-flt input { width:15px; height:15px; accent-color:#222; }
 .st-flt .cnt { color:#aaa; font-size:12px; margin-left:auto; }
+.st-sort { border:1px solid #ccc; background:#fff; border-radius:4px; padding:8px 8px; font-size:13.5px; font-family:inherit; color:#222; } .st-flt .cdot { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; vertical-align:-1px; border:1px solid rgba(0,0,0,.12); }
 .st-bar { display:flex; align-items:center; gap:8px; margin-bottom:16px; flex-wrap:wrap; } .st-bar .q { flex:1; min-width:160px; border:none; border-bottom:1px solid #222; padding:8px 2px; font-size:15px; outline:none; font-family:inherit; background:transparent; }
 .st-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; } .st-chips button { border:1px solid #222; background:#fff; border-radius:20px; padding:5px 12px; font-size:12.5px; font-family:inherit; cursor:pointer; } .st-chips .clr { border:none; text-decoration:underline; color:#777; }
 .st-fbtn { display:none; } .st-flt .mh { display:none; }
@@ -441,8 +442,8 @@ function detailView(P) {
 // ── 고객 사이트 (원단 라이브러리): 가게가 「사이트 만들기」를 했으면 site_idx 로 브랜드 사이트처럼 (안 했으면 예전 화면 그대로) ──
 let SITE = null;                 // { items, season, stock, at }
 const siteCache = {};            // id -> 품번 상세
-let stF = { mix: new Set(), use: new Set(), feel: new Set(), g: new Set(), sea: new Set(), q: '' }, stFOpen = false, stImg = 0;
-const MIXW = [['면', /(^|[^a-z])(c|co|cot|cotton)\s*\d|면/i], ['린넨', /(^|[^a-z])(l|li|lin|linen)\s*\d|린넨/i], ['텐셀', /tencel|텐셀|lyocell|리오셀/i], ['폴리', /(^|[^a-z])(p|pe|poly|polyester)\s*\d|폴리/i], ['레이온', /(^|[^a-z])(r|ra|rayon|viscose|vis)\s*\d|레이온/i], ['나일론', /(^|[^a-z])(n|ny|nylon)\s*\d|나일론/i], ['울', /(^|[^a-z])(w|wo|wool)\s*\d|울/i], ['스판', /(^|[^a-z])(sp|span|spandex|pu|elastane|ea)\s*\d|스판/i], ['아크릴', /acrylic|아크릴/i], ['캐시미어', /cashmere|캐시미어/i]];
+let stF = { mix: new Set(), use: new Set(), feel: new Set(), g: new Set(), sea: new Set(), pr: new Set(), col: new Set(), sp: new Set(), q: '', sort: 'rec' }, stFOpen = false, stImg = 0;
+const MIXW = [['면', /(^|[^a-z])(c|co|cot|cotton)\s*\d|면/i], ['린넨', /(^|[^a-z])(l|li|lin|linen)\s*\d|린넨/i], ['텐셀', /tencel|텐셀|lyocell|리오셀/i], ['폴리', /(^|[^a-z])(p|pe|poly|polyester)\s*\d|폴리/i], ['레이온', /(^|[^a-z])(r|ra|rayon|viscose|vis)\s*\d|레이온/i], ['나일론', /(^|[^a-z])(n|ny|nylon)\s*\d|나일론/i], ['울', /(^|[^a-z])(w|wo|wool)\s*\d|울/i], ['스판', /(^|[^a-z])(s|sp|span|spandex|pu|elastane|ea)\s*\d|스판/i], ['아크릴', /acrylic|아크릴/i], ['캐시미어', /cashmere|캐시미어/i]];
 function stMixes(m) { const t = String(m || ''); return MIXW.filter(([, r]) => r.test(t)).map(([n]) => n); }
 const GW = [['가벼움', 0, 150], ['중간', 150, 250], ['도톰', 250, 1e9]];
 function stGw(g) { return g ? (GW.find(([, a, b]) => g >= a && g < b) || [''])[0] : ''; }
@@ -478,26 +479,54 @@ function stHome() {
   ${bs2.length ? `<div class="st-sec"><div class="st-sh"><div><small>BEST ITEM</small><h2>Best ${bs.length ? (sea === 'ss' ? 'S/S' : 'F/W') : ''}</h2></div><a href="${url({ p: 'best' })}" data-go='${JSON.stringify({ p: 'best' })}'>전체 보기</a></div><div class="st-grid">${bs2.slice(0, 8).map(x => stCard(x, 'best')).join('')}</div></div>` : ''}
   ${stVidRow()}<div class="st-sec"><div class="st-sh"><div><small>FABRIC LIBRARY</small><h2>전체 원단</h2></div><a href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 찾기</a></div><div class="st-grid">${(its.filter(x => !x.nw && !x.best).length >= 4 ? its.filter(x => !x.nw && !x.best) : its).slice(0, 8).map(x => stCard(x, 'all')).join('')}</div><div style="text-align:center;margin-top:26px;"><a class="st-btn" href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 ${its.length}품번 모두 보기 →</a></div></div>${stInfoBox()}</div>` + stFoot();
 }
+const PRB = [['5,000원 미만', 0, 5000], ['5,000-7,000원', 5000, 7000], ['7,000-9,000원', 7000, 9000], ['9,000원 이상', 9000, 1e9]];
+function stPrB(x) { const p = Number(x.pr) || 0; return p > 0 ? (PRB.find(([, a, b]) => p >= a && p < b) || [''])[0] : ''; }
+const COLF = [['블랙 · 그레이', '#555'], ['화이트 · 아이보리', '#f3efe6'], ['베이지 · 브라운', '#a5825c'], ['레드 · 핑크', '#c9566b'], ['옐로 · 오렌지', '#e3a43a'], ['그린 · 카키', '#6f8a4e'], ['블루 · 네이비', '#3e5f97'], ['퍼플', '#8a6aa8']];
+function stColFam(hex) { // 사진 평균색 → 컬러 계열
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim()); if (!m) return '';
+  const n = parseInt(m[1], 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0; if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; }
+  if (l > .82 && sat < .45) return '화이트 · 아이보리';
+  if (sat < .14 || l < .14) return '블랙 · 그레이';
+  if ((h < 50 || h >= 345) && l < .55 && sat < .65) return '베이지 · 브라운';
+  if (h >= 20 && h < 50 && sat < .4) return '베이지 · 브라운';
+  if (h < 15 || h >= 330) return '레드 · 핑크';
+  if (h < 65) return '옐로 · 오렌지';
+  if (h < 170) return '그린 · 카키';
+  if (h < 255) return '블루 · 네이비';
+  if (h < 330) return h > 300 && l > .6 ? '레드 · 핑크' : '퍼플';
+  return '';
+}
+function stCols(x) { return [...new Set((x.dots || []).map(stColFam).filter(Boolean))]; }
+function stSp(x) { return stMixes(x.mix).includes('스판') ? '스판 있음' : '스판 없음'; }
+function stSort(list) {
+  const k = stF.sort, d = x => String(x.date || ''), sc = x => (x.best ? 2 : 0) + (x.nw ? 1 : 0);
+  const a = list.slice();
+  if (k === 'new') a.sort((x, y) => d(y).localeCompare(d(x)));
+  else if (k === 'plo' || k === 'phi') a.sort((x, y) => { const px = Number(x.pr) || 0, py = Number(y.pr) || 0; if (!px !== !py) return px ? -1 : 1; return k === 'plo' ? px - py : py - px; });
+  else a.sort((x, y) => sc(y) - sc(x) || d(y).localeCompare(d(x)));
+  return a;
+}
 function stFacets(list) { // 거르기 목록: 실제로 있는 것만
   const cnt = (f) => { const m = new Map(); for (const x of list) for (const v of f(x)) m.set(v, (m.get(v) || 0) + 1); return m; };
-  return { mix: cnt(x => stMixes(x.mix)), use: cnt(x => x.use || []), feel: cnt(x => x.feel || []), g: cnt(x => stGw(x.g) ? [stGw(x.g)] : []), sea: cnt(x => x.sea || []) };
+  return { mix: cnt(x => stMixes(x.mix)), use: cnt(x => x.use || []), feel: cnt(x => x.feel || []), g: cnt(x => stGw(x.g) ? [stGw(x.g)] : []), sea: cnt(x => x.sea || []), pr: cnt(x => stPrB(x) ? [stPrB(x)] : []), col: cnt(stCols), sp: cnt(x => x.mix ? [stSp(x)] : []) };
 }
 function stPass(x) {
   const has = (set, vals) => !set.size || vals.some(v => set.has(v));
-  if (!has(stF.mix, stMixes(x.mix)) || !has(stF.use, x.use || []) || !has(stF.feel, x.feel || []) || !has(stF.g, [stGw(x.g)]) || !has(stF.sea, x.sea || [])) return false;
+  if (!has(stF.mix, stMixes(x.mix)) || !has(stF.use, x.use || []) || !has(stF.feel, x.feel || []) || !has(stF.g, [stGw(x.g)]) || !has(stF.sea, x.sea || []) || !has(stF.pr, [stPrB(x)]) || !has(stF.col, stCols(x)) || !has(stF.sp, [stSp(x)])) return false;
   const q = norm(stF.q); return !q || norm(x.item + ' ' + x.mix).includes(q);
 }
 function stLib(P) {
   const all = SITE.items, sea = P.s === 'ss' || P.s === 'fw' ? P.s : stSea();
   const base = P.p === 'new' ? all.filter(x => x.nw) : P.p === 'best' ? all.filter(x => x.best && x.best.includes(sea)) : all;
-  const F = stFacets(base), list = base.filter(stPass);
-  const grp = (k, title, order, lbl) => { const m = F[k]; const ks = (order || [...m.keys()].sort((a, b) => m.get(b) - m.get(a))).filter(v => m.has(v)); return ks.length ? `<h4>${title}</h4>` + ks.map(v => `<label><input type="checkbox" data-f="${k}" value="${esc(v)}"${stF[k].has(v) ? ' checked' : ''}>${esc(lbl ? lbl(v) : v)}<span class="cnt">${m.get(v)}</span></label>`).join('') : ''; };
-  const on = [...['mix', 'use', 'feel', 'g', 'sea'].flatMap(k => [...stF[k]].map(v => [k, v]))];
+  const F = stFacets(base), list = stSort(base.filter(stPass));
+  const grp = (k, title, order, lbl) => { const m = F[k]; const ks = (order || [...m.keys()].sort((a, b) => m.get(b) - m.get(a))).filter(v => m.has(v)); return ks.length ? `<h4>${title}</h4>` + ks.map(v => `<label><input type="checkbox" data-f="${k}" value="${esc(v)}"${stF[k].has(v) ? ' checked' : ''}>${k === 'col' ? `<i class="cdot" style="background:${(COLF.find(c => c[0] === v) || ['', '#ccc'])[1]}"></i>` : ''}${esc(lbl ? lbl(v) : v)}<span class="cnt">${m.get(v)}</span></label>`).join('') : ''; };
+  const on = [...['mix', 'sp', 'col', 'pr', 'use', 'feel', 'g', 'sea'].flatMap(k => [...stF[k]].map(v => [k, v]))];
   const title = P.p === 'new' ? ['NEW ARRIVAL', '신상'] : P.p === 'best' ? ['BEST ITEM', 'Best'] : ['FABRIC LIBRARY', '원단 찾기'];
   const bestSeas = ['ss', 'fw'].filter(k => all.some(x => x.best && x.best.includes(k)));
-  return stHead(P.p) + `<div class="st-wrap"><div class="st-lay"><aside class="st-flt${stFOpen ? ' open' : ''}" id="stflt"><div class="mh"><b>거르기</b><button type="button" data-fclose aria-label="닫기">✕</button></div>${grp('mix', '혼용')}${grp('use', '추천 용도')}${grp('feel', '특징')}${grp('g', '중량', ['가벼움', '중간', '도톰'], v => v === '가벼움' ? '가벼움 (150g/y 미만)' : v === '중간' ? '중간 (150-250g/y)' : '도톰 (250g/y 이상)')}${P.p === 'best' ? '' : grp('sea', '시즌', ['ss', 'fw'], v => v === 'ss' ? 'S/S' : 'F/W')}<button type="button" class="st-btn dk done" data-fclose>${list.length}개 원단 보기</button></aside>
+  return stHead(P.p) + `<div class="st-wrap"><div class="st-lay"><aside class="st-flt${stFOpen ? ' open' : ''}" id="stflt"><div class="mh"><b>거르기</b><button type="button" data-fclose aria-label="닫기">✕</button></div>${grp('mix', '혼용')}${F.sp.size > 1 ? grp('sp', '스판', ['스판 있음', '스판 없음']) : ''}${grp('col', '컬러 계열', COLF.map(c => c[0]), v => v)}${grp('pr', '가격대 (원/y)', PRB.map(p => p[0]))}${grp('use', '추천 용도')}${grp('feel', '특징')}${grp('g', '중량', ['가벼움', '중간', '도톰'], v => v === '가벼움' ? '가벼움 (150g/y 미만)' : v === '중간' ? '중간 (150-250g/y)' : '도톰 (250g/y 이상)')}${P.p === 'best' ? '' : grp('sea', '시즌', ['ss', 'fw'], v => v === 'ss' ? 'S/S' : 'F/W')}<button type="button" class="st-btn dk done" data-fclose>${list.length}개 원단 보기</button></aside>
   <div><div class="st-sh"><div><small>${title[0]}</small><h2>${title[1]}</h2></div>${P.p === 'best' && bestSeas.length > 1 ? `<div class="st-seg">${bestSeas.map(k => `<a href="${url({ p: 'best', s: k })}" data-go='${JSON.stringify({ p: 'best', s: k })}' class="${k === sea ? 'on' : ''}">${k === 'ss' ? 'S/S' : 'F/W'}</a>`).join('')}</div>` : `<span style="font-size:13px;color:#888;">${list.length}품번</span>`}</div>
-  <div class="st-bar"><input class="q" id="stq" type="search" placeholder="품번 · 혼용 검색" value="${esc(stF.q)}" autocomplete="off"><button type="button" class="st-btn st-fbtn" data-fopen>거르기${on.length ? ' ' + on.length : ''}</button></div>
+  <div class="st-bar"><input class="q" id="stq" type="search" placeholder="품번 · 혼용 검색" value="${esc(stF.q)}" autocomplete="off"><select class="st-sort" id="stsort" aria-label="정렬">${[['rec', '추천순'], ['new', '신상순'], ...(all.some(x => x.pr > 0) ? [['plo', '가격 낮은순'], ['phi', '가격 높은순']] : [])].map(([k, n]) => `<option value="${k}"${stF.sort === k ? ' selected' : ''}>${n}</option>`).join('')}</select><button type="button" class="st-btn st-fbtn" data-fopen>거르기${on.length ? ' ' + on.length : ''}</button></div>
   ${on.length ? `<div class="st-chips">${on.map(([k, v]) => `<button type="button" data-fx="${k}" data-fv="${esc(v)}">${esc(k === 'sea' ? (v === 'ss' ? 'S/S' : 'F/W') : v)} ✕</button>`).join('')}<button type="button" class="clr" data-fclr>모두 지우기</button></div>` : ''}
   <div class="st-grid" id="stgrid">${list.length ? list.map(x => stCard(x, P.p)).join('') : '<div class="empty" style="grid-column:1/-1">맞는 원단이 없어요</div>'}</div></div></div></div>` + stFoot();
 }
@@ -505,10 +534,11 @@ function stWireLib(P) {
   const re = () => { const y = window.scrollY; app.innerHTML = stLib(P); stWireLib(P); window.scrollTo(0, y); };
   app.querySelectorAll('[data-f]').forEach(c => c.addEventListener('change', () => { const s = stF[c.dataset.f]; if (c.checked) s.add(c.value); else s.delete(c.value); re(); }));
   app.querySelectorAll('[data-fx]').forEach(b => b.addEventListener('click', () => { stF[b.dataset.fx].delete(b.dataset.fv); re(); }));
-  const clr = app.querySelector('[data-fclr]'); if (clr) clr.addEventListener('click', () => { for (const k of ['mix', 'use', 'feel', 'g', 'sea']) stF[k].clear(); re(); });
+  const clr = app.querySelector('[data-fclr]'); if (clr) clr.addEventListener('click', () => { for (const k of ['mix', 'use', 'feel', 'g', 'sea', 'pr', 'col', 'sp']) stF[k].clear(); re(); });
+  const so = document.getElementById('stsort'); if (so) so.addEventListener('change', () => { stF.sort = so.value; re(); });
   const fo = app.querySelector('[data-fopen]'); if (fo) fo.addEventListener('click', () => { stFOpen = true; re(); });
   app.querySelectorAll('[data-fclose]').forEach(fc => fc.addEventListener('click', () => { stFOpen = false; re(); }));
-  const q = document.getElementById('stq'); if (q) q.addEventListener('input', () => { stF.q = q.value; const list = (P.p === 'new' ? SITE.items.filter(x => x.nw) : P.p === 'best' ? SITE.items.filter(x => x.best && x.best.includes(P.s === 'ss' || P.s === 'fw' ? P.s : stSea())) : SITE.items).filter(stPass); document.getElementById('stgrid').innerHTML = list.length ? list.map(x => stCard(x, P.p)).join('') : '<div class="empty" style="grid-column:1/-1">맞는 원단이 없어요</div>'; });
+  const q = document.getElementById('stq'); if (q) q.addEventListener('input', () => { stF.q = q.value; const list = (P.p === 'new' ? SITE.items.filter(x => x.nw) : P.p === 'best' ? SITE.items.filter(x => x.best && x.best.includes(P.s === 'ss' || P.s === 'fw' ? P.s : stSea())) : SITE.items).filter(stPass); list.splice(0, list.length, ...stSort(list)); document.getElementById('stgrid').innerHTML = list.length ? list.map(x => stCard(x, P.p)).join('') : '<div class="empty" style="grid-column:1/-1">맞는 원단이 없어요</div>'; });
 }
 function stFind(P) { // 사이트 품번 (예전 신상 · Best 링크도 같은 품번으로)
   if (!SITE || !P.i) return null; let x = SITE.items.find(y => y.id === P.i);
