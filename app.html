@@ -3106,7 +3106,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-15-o"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-15-p"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -27068,17 +27068,18 @@ function qlTools() {
 }
 async function qlFontReady() { try { await Promise.race([document.fonts.load("10px 'Chango'", 'BAEK YA'), new Promise(r => setTimeout(r, 2500))]); } catch (e) { /* 기본 글꼴로 */ } }
 function qlSvg(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 2, margin: 0, scalable: true }); }
-const QL_EF = [['nm', '품번'], ['mix', '혼용'], ['g', '중량'], ['w', '폭'], ['org', '원산지'], ['base', '단가'], ['ex', '가공 단가']]; // 라벨에서만 고치는 칸
+const QL_EF = [['nm', '품번'], ['mix', '혼용'], ['g', '중량'], ['w', '폭'], ['org', '원산지'], ['base', '단가'], ['ex', '가공 단가']];
+const QL_FI = ['mix', 'g', 'w', 'org']; // 이 칸은 「사진 · 정보」 원단 정보에 같이 저장 (사이트에도 반영), 나머지는 라벨에만
 function qlAuto(it) { // 재고 · 소재 정보 · 매장 판매가에서 자동으로 채우는 값
   const info = fiGet(it.item) || {}, pe = storePriceEntry(it.item);
   const g = String(info.g || '').replace(/\s*\/\s*y\s*$/i, '').trim(), w = String(info.w || '').replace(/"\s*$/, 'in').replace(/인치$/, 'in').trim();
-  return { nm: it.item, mix: qlMixShort(it.mix || info.mix || ''), g: g ? g + (/g$/i.test(g) ? '/y' : '') : '', w, org: info.org || '', base: pe.base ? '@' + Number(pe.base).toLocaleString() : '', ex: Object.entries(pe.extra || {}).map(([k, v]) => `${k} @${Number(v).toLocaleString()}`).join(', ') };
+  return { nm: it.item, mix: fiMixOf(it.item) || it.mix || '', g: g ? g + (/g$/i.test(g) ? '/y' : '') : '', w, org: info.org || '', base: pe.base ? '@' + Number(pe.base).toLocaleString() : '', ex: Object.entries(pe.extra || {}).map(([k, v]) => `${k} @${Number(v).toLocaleString()}`).join(', ') };
 }
 function qlEditOf(item) { const m = settings.qlEdit; const e = m && typeof m === 'object' ? m[item] : null; return e && typeof e === 'object' ? e : null; }
 function qlData(it, temp) {
   const a = qlAuto(it), e = temp || qlEditOf(it.item) || {}, v = {};
   for (const [k] of QL_EF) v[k] = typeof e[k] === 'string' ? e[k] : a[k]; // 고친 칸은 고친 값 (비우면 그 줄 빠짐)
-  return { item: it.item, nm: v.nm || it.item, mixL: v.mix, g: v.g, w: v.w, org: v.org, base: v.base, ex: String(v.ex || '').split(/\s*,\s*/).filter(Boolean), url: pubItemUrl(it.item) };
+  return { item: it.item, nm: v.nm || it.item, mixL: qlMixShort(v.mix), g: v.g, w: v.w, org: v.org, base: v.base, ex: String(v.ex || '').split(/\s*,\s*/).filter(Boolean), url: pubItemUrl(it.item) };
 }
 function qlMixShort(m) { // 라벨용 혼용: 「Poly60 Rayon35 Span5」 → 「P60 R35 S5」 (소재 첫 글자 + 비율)
   const t = String(m || '').trim(), out = []; let hit = 0;
@@ -27178,7 +27179,7 @@ async function qlOpen(item) {
   const edOpen = it => {
     edIt = it; const a = qlAuto(it), cur = qlEditOf(it.item) || {}; edTmp = { ...cur };
     const val = k => typeof cur[k] === 'string' ? cur[k] : a[k];
-    edBox.innerHTML = `<div class="ql-edp"><div class="t"><b>${esc(it.item)}</b> 라벨만 고치기 <small>재고 · 판매가 · 사이트는 그대로</small></div>
+    edBox.innerHTML = `<div class="ql-edp"><div class="t"><b>${esc(it.item)}</b> 라벨 내용 고치기 <small>혼용 · 중량 · 폭 · 원산지는 「사진 · 정보」와 사이트에도 같이 저장 · 품번 · 단가는 라벨에만</small></div>
       <div class="f">${QL_EF.map(([k, l]) => `<label><span>${l}</span><input type="text" data-k="${k}" maxlength="${k === 'ex' ? 40 : 24}" value="${esc(val(k))}" placeholder="${k === 'ex' ? '예: 기모 @7,500, 텐타 @7,800' : '비우면 이 줄 빠짐'}"></label>`).join('')}</div>
       <div class="b"><button type="button" class="cat-mini gray" data-a="reset"${qlEditOf(it.item) ? '' : ' disabled'}>원래대로</button><span style="flex:1"></span><button type="button" class="cat-mini gray" data-a="close">취소</button><button type="button" class="cat-mini" data-a="save">저장</button></div></div>`;
     pv(); edBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -27189,10 +27190,26 @@ async function qlOpen(item) {
     const act = b.dataset.a; if (act === 'close') return edClose();
     const m = { ...(settings.qlEdit && typeof settings.qlEdit === 'object' ? settings.qlEdit : {}) };
     if (act === 'reset') delete m[edIt.item];
-    else { const a = qlAuto(edIt), o = {}; for (const [k] of QL_EF) { const inp = edBox.querySelector(`input[data-k="${k}"]`); const v = inp ? inp.value.replace(/\s+/g, ' ').trim() : a[k]; if (v !== a[k]) o[k] = v; } if (Object.keys(o).length) m[edIt.item] = o; else delete m[edIt.item]; } // 자동 값과 다른 칸만 저장
-    const before = settings; settings = { ...settings, qlEdit: m };
+    let fiAllNext = null;
+    if (act !== 'reset') {
+      const prevEd = qlEditOf(edIt.item) || {}, a = qlAuto(edIt), o = {}, nk = normalizeNameForMatch(edIt.item), all = { ...fiAll() }, cur = { ...fiClean(all[nk]) }; let fiCh = false;
+      for (const [k] of QL_EF) {
+        const inp = edBox.querySelector(`input[data-k="${k}"]`), v = inp ? inp.value.replace(/\s+/g, ' ').trim() : (typeof prevEd[k] === 'string' ? prevEd[k] : a[k]);
+        if (QL_FI.includes(k)) { // 원단 정보로: 라벨 · 사진 정보 · 사이트가 같은 값
+          if (v === a[k] && typeof prevEd[k] !== 'string') continue;
+          let val = v; if (k === 'g') val = val.replace(/^(\d+(?:\.\d+)?)\s*g(\s*\/\s*y)?$/i, '$1'); if (k === 'w') val = val.replace(/^(\d+(?:\.\d+)?)\s*(in|"|인치)$/i, '$1');
+          const c = fiCostRow(edIt.item);
+          if (!val || (k === 'mix' && c && c.mix && val === String(c.mix).replace(/\s+/g, ' ').trim())) delete cur[k]; else cur[k] = val;
+          fiCh = true;
+        } else if (v !== a[k]) o[k] = v;
+      }
+      if (Object.keys(o).length) m[edIt.item] = o; else delete m[edIt.item];
+      if (fiCh) { const cl = fiClean(cur); if (Object.keys(cl).length) all[nk] = cl; else delete all[nk]; fiAllNext = all; }
+    }
+    const before = settings; settings = { ...settings, qlEdit: m, ...(fiAllNext ? { fabricInfo: fiAllNext } : {}) };
     if ((await persistSettings()) === false) { settings = before; showToast('저장하지 못했습니다. 다시 눌러 주세요'); return; }
-    showToast(act === 'reset' ? '자동 값으로 돌렸습니다' : '라벨 내용을 저장했습니다'); edClose();
+    if (fiAllNext) { const u = _catUniverse.find(x => normalizeNameForMatch(x.item) === normalizeNameForMatch(edIt.item)); if (u) u.mix = fiMixOf(edIt.item); try { pubStockSchedule(); fiPatchPubIndex(edIt.item); siteSchedule(); } catch (e2) { /* 다음 동기화 때 */ } }
+    showToast(act === 'reset' ? '품번 · 단가를 자동 값으로 돌렸습니다' : fiAllNext ? '저장했습니다 · 원단 정보(사진 · 정보)와 사이트에도 반영' : '라벨 내용을 저장했습니다'); edClose();
   });
   ov.querySelector('#ql-list').addEventListener('click', e => { const r = e.target.closest('.ql-row'); if (r && !e.target.closest('input,button')) { const cb = r.querySelector('input[data-it]'); const it = cb && U.find(u => u.item === cb.dataset.it); if (it && _qlSel.has(it.item)) { focusIt = it; pv(); } } const b = e.target.closest('button[data-ed]'); if (!b) return; e.preventDefault(); const it = U.find(u => u.item === b.dataset.ed); if (it) edOpen(it); });
   list(); qlFontReady().then(() => { if (ov.isConnected) pv(); });
