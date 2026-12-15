@@ -6,6 +6,10 @@
 <meta name="referrer" content="no-referrer-when-downgrade">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="원단 보러 가기 · 컬러 · 샘플 신청">
+<meta property="og:description" content="원단 전 컬러와 혼용 · 중량 · 폭을 보고, 샘플 · 스와치를 바로 신청하세요.">
+<meta property="og:image" content="https://yardbook.kr/icon-512.png">
 <title>신상 · Best</title>
 <style>
 :root { --ink:#2f2f2f; --brand:#555555; --muted:#767676; --hair:#e3e3e3; --paper:#ffffff; --strip:#f7f7f7; --line2:#ececec; --line3:#e9e9e9; --line4:#e4e4e4; --tint:#f4f4f4; --tint2:#efefef; --faint:#a6a6a6; --faint2:#b8b8b8; }
@@ -93,6 +97,15 @@ a { color:inherit; text-decoration:none; }
 .vid-play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:64px; height:64px; border-radius:50%; background:rgba(0,0,0,.55); color:#fff; font-size:26px; display:flex; align-items:center; justify-content:center; padding-left:4px; } .vid-cap { position:absolute; left:10px; bottom:10px; background:rgba(0,0,0,.55); color:#fff; font-size:12.5px; font-weight:700; border-radius:7px; padding:4px 8px; }
 .vid video { object-fit:cover; height:min(58vh, 540px);  width:100%; max-height:70vh; border-radius:12px; background:#111; display:block; } .vid-load { padding:22px 0; text-align:center; color:#888; font-size:14px; background:#f3f1ee; border-radius:12px; }
 .rq-btn { display:block; width:calc(100% - 32px); margin:12px 16px 0; border:1.5px solid var(--brand); background:#fff; color:var(--brand); border-radius:12px; padding:13px 0; font-size:15.5px; font-weight:800; font-family:inherit; }
+.st-cartp { flex:none; border:1px solid #222; background:#222; color:#fff; border-radius:20px; padding:7px 13px; font-size:13px; font-weight:700; font-family:inherit; cursor:pointer; } .st-cartp b { margin-left:4px; }
+.st-acts .sw2 { background:#fff; color:#222; } .st-acts .sw2.in { background:#f3f1ee; }
+.st-sim { margin-top:46px; } .st-sim h2 { font-size:20px; font-weight:800; margin-bottom:16px; letter-spacing:-.3px; }
+.st-info2 { margin-top:46px; border:1px solid #ebe8e3; border-radius:6px; padding:22px 24px; display:grid; grid-template-columns:1fr 1fr; gap:18px 30px; font-size:14px; line-height:1.7; } .st-info2 h3 { grid-column:1/-1; font-size:17px; font-weight:800; margin:0; } .st-info2 small { display:block; font-size:12px; color:#999; letter-spacing:.5px; } .st-info2 .tx { white-space:pre-line; } .st-info2 a { text-decoration:underline; }
+.st-cw .c .p .np { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11.5px; color:#aaa; background:#f6f5f3; text-align:center; line-height:1.3; }
+.st-toast { position:fixed; left:50%; bottom:calc(26px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#222; color:#fff; padding:12px 18px; border-radius:22px; font-size:14px; z-index:70; box-shadow:0 4px 18px rgba(0,0,0,.2); white-space:nowrap; } .st-toast button { background:none; border:none; color:#ffd; font-weight:800; margin-left:10px; font-size:14px; font-family:inherit; text-decoration:underline; }
+.cart-it { display:flex; align-items:flex-start; gap:10px; padding:11px 0; border-bottom:1px solid var(--line2); } .cart-it img { width:46px; height:46px; object-fit:cover; border-radius:6px; flex:none; background:#f3f3f3; } .cart-it .t { flex:1; min-width:0; font-size:14.5px; } .cart-it .t small { display:block; font-size:12.5px; color:var(--muted); margin-top:2px; word-break:keep-all; } .cart-it button { flex:none; border:none; background:none; color:#999; font-size:18px; padding:2px 6px; font-family:inherit; }
+.cart-sets { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .cart-sets button { border:1px solid var(--hair); background:#fff; border-radius:18px; padding:7px 12px; font-size:13px; font-family:inherit; color:var(--ink); }
+.rq-agree { margin-top:16px; font-size:13px; color:var(--muted); line-height:1.55; } .rq-agree label.ck { display:flex !important; align-items:center; gap:8px; margin:0 !important; font-size:14px !important; color:var(--ink) !important; font-weight:700 !important; } .rq-agree label.ck input { width:20px !important; height:20px; padding:0 !important; flex:none; } .rq-agree details { margin-top:6px; } .rq-agree summary { cursor:pointer; text-decoration:underline; } .rq-agree p { margin-top:6px; background:var(--strip); padding:10px; border-radius:8px; }
 .rq-ov { position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.42); display:flex; align-items:flex-end; justify-content:center; }
 .rq-sh { width:100%; max-width:720px; max-height:92vh; overflow:auto; background:var(--paper); border-radius:18px 18px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); }
 .rq-sh h3 { margin:0; font-size:19px; font-weight:800; }
@@ -184,6 +197,7 @@ body.site { max-width:none; background:#fff; }
 .st-zoom { position:fixed; inset:0; z-index:60; background:#111; overflow:auto; -webkit-overflow-scrolling:touch; } .st-zoom img { display:block; width:240%; max-width:none; } .st-zoom.fit img { width:100%; margin:auto; }
 .st-zoom .x { position:fixed; right:14px; top:calc(14px + env(safe-area-inset-top)); z-index:61; width:42px; height:42px; border-radius:50%; border:none; background:rgba(255,255,255,.9); font-size:20px; } .st-zoom .t { position:fixed; left:14px; top:calc(18px + env(safe-area-inset-top)); z-index:61; color:#fff; font-size:13px; background:rgba(0,0,0,.45); padding:6px 10px; border-radius:14px; }
 @media (max-width: 860px) {
+  .st-cartp { position:absolute; right:10px; top:8px; padding:5px 10px; font-size:12px; z-index:2; } .st-info2 { grid-template-columns:1fr; padding:18px; }
   .st-top .in { height:auto; flex-wrap:wrap; gap:0; padding:12px 16px 0; position:relative; } .st-logo { width:100%; justify-content:center; } .st-back { position:absolute; left:8px; top:6px; z-index:2; margin:0; } .st-nav { width:100%; margin:8px 0 0; justify-content:space-around; gap:6px; overflow-x:auto; } .st-nav a { padding:8px 2px 10px; font-size:14.5px; }
   .st-wrap { padding:0 14px; } .st-grid { grid-template-columns:repeat(2, minmax(0,1fr)); gap:20px 10px; } .st-card .nm { font-size:14.5px; }
   .st-lay { grid-template-columns:1fr; gap:0; padding:16px 0; } .st-flt { display:none; } .st-flt.open { display:block; position:fixed; inset:0; z-index:40; background:#fff; overflow:auto; padding:20px 20px 90px; } .st-fbtn { display:inline-block; }
@@ -213,9 +227,9 @@ const THEMES = { // [새 시스템] 거래처가 보는 화면(고객 페이지�
 };
 function applyTheme(id) { const t = THEMES[id] || THEMES.white; const r = document.documentElement.style; for (const k of ['paper', 'strip', 'hair', 'ink', 'muted', 'brand', 'line2', 'line3', 'line4', 'tint', 'tint2', 'faint', 'faint2']) r.setProperty('--' + k, t[k]); const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', t.paper); }
 let LOGO = ''; let LOGO_AR = 0; // 로고 가로세로 비율 (옆으로 긴 로고는 그대로, 정사각형에 가까우면 크게) // [새 시스템] 가게 로고 - 가게의 공개 정보(public/brand)에서 읽음
-let BRAND = { name: '', loc: '', tel: '', kakaoUrl: '', req: true };
+let BRAND = { name: '', loc: '', tel: '', kakaoUrl: '', req: true, info: '' };
 async function loadBrand() { // 실패해도 페이지는 그대로 보이게
-  try { const d = await pubDocs().doc('brand').get(); if (d.exists) { const o = d.data(); BRAND = { name: String(o.name || ''), loc: String(o.loc || ''), tel: String(o.tel || ''), kakaoUrl: /^https:\/\//.test(o.kakaoUrl || '') ? o.kakaoUrl : '', req: o.req !== false }; LOGO = /^data:image\//.test(o.logo || '') ? o.logo : ''; LOGO_AR = Number(o.logoAR) || 0; const th = THEMES[o.theme] ? o.theme : 'pink'; applyTheme(th); try { localStorage.setItem('theme_' + SHOP_ID, th); } catch (e) { /* 저장 못 해도 괜찮음 */ } } } catch (e) { /* 기본값 */ }
+  try { const d = await pubDocs().doc('brand').get(); if (d.exists) { const o = d.data(); BRAND = { info: String(o.info || '').slice(0, 400), name: String(o.name || ''), loc: String(o.loc || ''), tel: String(o.tel || ''), kakaoUrl: /^https:\/\//.test(o.kakaoUrl || '') ? o.kakaoUrl : '', req: o.req !== false }; LOGO = /^data:image\//.test(o.logo || '') ? o.logo : ''; LOGO_AR = Number(o.logoAR) || 0; const th = THEMES[o.theme] ? o.theme : 'pink'; applyTheme(th); try { localStorage.setItem('theme_' + SHOP_ID, th); } catch (e) { /* 저장 못 해도 괜찮음 */ } } } catch (e) { /* 기본값 */ }
 }
 function logoHtml() { const k = LOGO_AR > 0 && LOGO_AR < 4 ? (LOGO_AR < 1.6 ? 1.9 : (LOGO_AR < 2.6 ? 1.6 : 1.3)) : 1; return LOGO ? `<img src="${LOGO}" alt="${esc(BRAND.name)}"${k !== 1 ? ` class="sq" style="--k:${k}"` : ''}>` : `<b style="font-size:20px;letter-spacing:1px;">${esc(BRAND.name)}</b>`; }
 const cfg = { apiKey: "AIzaSyBwa4XEphHw4wVnaTJL3sqnDMi-7s1aFEc", authDomain: "yardbook-aa187.firebaseapp.com", projectId: "yardbook-aa187", appId: "1:764131860752:web:577f15b4082d3aa6868595" }; // [새 시스템] 새 Firebase 프로젝트 설정값
@@ -425,7 +439,11 @@ function stIco(n) { const p = ICO[n]; return p ? `<svg viewBox="0 0 24 24">${p}<
 function stSea() { return SITE && (SITE.season === 'ss' || SITE.season === 'fw') ? SITE.season : season(); }
 function stHead(on, back) {
   const L = [['home', '홈'], ['all', '원단'], ['new', '신상']]; if (SITE.items.some(x => x.best)) L.push(['best', 'Best']); if (stockOpen()) L.push(['stock', '재고']);
-  return `<div class="st-top"><div class="in">${back ? `<a class="st-back" href="${url(back)}" data-back='${JSON.stringify(back)}' aria-label="뒤로">‹<span>뒤로</span></a>` : ''}<a class="st-logo" href="${url({ p: 'home' })}" data-go='${JSON.stringify({ p: 'home' })}'>${LOGO ? logoHtml() : `<b>${esc(BRAND.name || '')}</b>`}</a><nav class="st-nav">${L.map(([k, n]) => `<a href="${url({ p: k })}" data-go='${JSON.stringify({ p: k })}' class="${k === on ? 'on' : ''}">${n}</a>`).join('')}</nav></div></div>`;
+  return `<div class="st-top"><div class="in">${back ? `<a class="st-back" href="${url(back)}" data-back='${JSON.stringify(back)}' aria-label="뒤로">‹<span>뒤로</span></a>` : ''}<a class="st-logo" href="${url({ p: 'home' })}" data-go='${JSON.stringify({ p: 'home' })}'>${LOGO ? logoHtml() : `<b>${esc(BRAND.name || '')}</b>`}</a><nav class="st-nav">${L.map(([k, n]) => `<a href="${url({ p: k })}" data-go='${JSON.stringify({ p: k })}' class="${k === on ? 'on' : ''}">${n}</a>`).join('')}</nav><span id="stcartp">${cartPill()}</span></div></div>`;
+}
+function stInfoBox() { // 매장 안내: 위치 · 연락 · 가게가 적은 안내(영업시간 · 휴무 · 샘플 · 배송)
+  const tel = BRAND.tel; if (!BRAND.loc && !tel && !BRAND.info && !BRAND.kakaoUrl) return '';
+  return `<div class="st-info2"><h3>매장 안내</h3>${BRAND.loc ? `<div><small>위치</small>${esc(BRAND.loc)}</div>` : ''}${tel || BRAND.kakaoUrl ? `<div><small>문의</small>${tel ? `<a href="tel:${esc(tel.replace(/[^0-9]/g, ''))}">${esc(tel)}</a>` : ''}${tel && BRAND.kakaoUrl ? '<br>' : ''}${BRAND.kakaoUrl ? `<a href="${esc(rqChatUrl())}">카카오톡 채널 상담</a>` : ''}</div>` : ''}${BRAND.info ? `<div style="grid-column:1/-1"><small>안내</small><div class="tx">${esc(BRAND.info)}</div></div>` : ''}</div>`;
 }
 function stFoot() { const tel = BRAND.tel; return `<div class="st-wrap"><div class="st-foot"><b>${esc(BRAND.name || '')}</b><br>${BRAND.loc ? esc(BRAND.loc) + '<br>' : ''}${tel ? `TEL <a href="tel:${esc(tel.replace(/[^0-9]/g, ''))}">${esc(tel)}</a><br>` : ''}${BRAND.kakaoUrl ? `<a href="${esc(BRAND.kakaoUrl)}" style="text-decoration:underline;">카카오톡 채널</a>` : ''}</div></div>`; }
 function stWon(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); }
@@ -441,7 +459,7 @@ function stHome() {
   return stHead('home') + `<div class="st-hero" style="background-image:url('${esc(hero ? hero.big || hero.card : '')}')"><div class="cap"><div class="st-wrap"><small>${sea === 'ss' ? 'SPRING / SUMMER' : 'FALL / WINTER'}</small><h1>${nw.length ? `새로 들어온 원단<br><b>${esc(hero.item)}</b>${nw.length > 1 ? ` 외 ${nw.length - 1}품번` : ''}` : `<b>${esc(BRAND.name || '')}</b> 원단`}</h1><a class="st-btn dk" href="${url({ p: nw.length ? 'new' : 'all' })}" data-go='${JSON.stringify({ p: nw.length ? 'new' : 'all' })}'>${nw.length ? '신상 보기' : '원단 보기'} →</a></div></div></div>
   <div class="st-wrap">${nw.length ? `<div class="st-sec"><div class="st-sh"><div><small>NEW ARRIVAL</small><h2>신상</h2></div><a href="${url({ p: 'new' })}" data-go='${JSON.stringify({ p: 'new' })}'>전체 보기</a></div><div class="st-grid">${nw.slice(0, 8).map(x => stCard(x, 'new')).join('')}</div></div>` : ''}
   ${bs2.length ? `<div class="st-sec"><div class="st-sh"><div><small>BEST ITEM</small><h2>Best ${bs.length ? (sea === 'ss' ? 'S/S' : 'F/W') : ''}</h2></div><a href="${url({ p: 'best' })}" data-go='${JSON.stringify({ p: 'best' })}'>전체 보기</a></div><div class="st-grid">${bs2.slice(0, 8).map(x => stCard(x, 'best')).join('')}</div></div>` : ''}
-  <div class="st-sec"><div class="st-sh"><div><small>FABRIC LIBRARY</small><h2>전체 원단</h2></div><a href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 찾기</a></div><div class="st-grid">${(its.filter(x => !x.nw && !x.best).length >= 4 ? its.filter(x => !x.nw && !x.best) : its).slice(0, 8).map(x => stCard(x, 'all')).join('')}</div><div style="text-align:center;margin-top:26px;"><a class="st-btn" href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 ${its.length}품번 모두 보기 →</a></div></div></div>` + stFoot();
+  <div class="st-sec"><div class="st-sh"><div><small>FABRIC LIBRARY</small><h2>전체 원단</h2></div><a href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 찾기</a></div><div class="st-grid">${(its.filter(x => !x.nw && !x.best).length >= 4 ? its.filter(x => !x.nw && !x.best) : its).slice(0, 8).map(x => stCard(x, 'all')).join('')}</div><div style="text-align:center;margin-top:26px;"><a class="st-btn" href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 ${its.length}품번 모두 보기 →</a></div></div>${stInfoBox()}</div>` + stFoot();
 }
 function stFacets(list) { // 거르기 목록: 실제로 있는 것만
   const cnt = (f) => { const m = new Map(); for (const x of list) for (const v of f(x)) m.set(v, (m.get(v) || 0) + 1); return m; };
@@ -501,9 +519,9 @@ async function stDetail(P, x) {
       <div class="st-info"><div class="st-crumb"><a href="${url(back)}" data-go='${JSON.stringify(back)}'>${back.p === 'new' ? '신상' : back.p === 'best' ? 'Best' : back.p === 'home' ? '홈' : '원단'}</a> › ${esc(o.item)}</div><div class="tags">${x.nw ? '<em>NEW</em>' : ''}${x.best ? `<em class="b">BEST ${x.best.map(s => s === 'ss' ? 'S/S' : 'F/W').join(' · ')}</em>` : ''}</div><h1>${esc(o.item)}</h1>${x.pr > 0 ? `<div class="st-pr"><span>매장 판매가</span><b>${stWon(x.pr)}</b>원 / y${x.px ? Object.keys(x.px).map(k => `<i>${esc(k)} <b>${stWon(x.px[k])}</b>원</i>`).join('') : ''}</div>` : ''}
       ${spec.length ? `<table>${spec.map(([k, v]) => `<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</table>` : ''}${typeof info.desc === 'string' && info.desc ? `<div class="desc">${esc(info.desc)}</div>` : ''}
       ${feel.length ? `<h3>특징</h3><div class="st-fe">${feel.map(v => `<div>${stIco(v)}${esc(v)}</div>`).join('')}</div>` : ''}${use.length ? `<h3>추천 용도</h3><div class="st-fe">${use.map(v => `<div>${stIco(v)}${esc(v)}</div>`).join('')}</div>` : ''}
-      <h3>컬러 ${o.cols.length}${rqOn() ? ' <span style="font-weight:500;color:#999;font-size:12.5px;">· 눌러서 고르면 샘플 요청</span>' : ''}</h3><div class="st-cw">${o.cols.map((c, i) => `<div class="c${c.s === 2 ? ' out' : ''}${rqSel.has(c.d) ? ' pick' : ''}" data-ci="${i}"><div class="p" style="${c.t ? `background-image:url('${esc(c.t)}')` : (c.k ? `background:${esc(c.k)}` : '')}">${rqOn() ? `<span class="k">${rqSel.has(c.d) ? '✓' : '+'}</span>` : ''}${c.t ? `<button type="button" class="z" data-cz="${i}" aria-label="크게 보기">⌕</button>` : ''}</div><div class="n">${esc(c.d)}${c.s === 2 ? '<span class="s">품절</span>' : c.s === 1 ? '<span class="s" style="color:#a66">샘플가능</span>' : ''}</div></div>`).join('')}</div>
-      <div class="st-acts">${rqOn() ? `<button type="button" class="dk" id="strq">${rqSel.size ? `컬러 ${rqSel.size}개 샘플 요청` : '샘플 · 문의 요청'}</button>` : ''}${BRAND.kakaoUrl ? `<a href="${esc(BRAND.kakaoUrl)}">카톡 문의</a>` : ''}</div>
-      <div class="st-note">· 화면 색은 모니터 · 휴대폰마다 조금 다를 수 있어요.${SITE.stock ? '<br>· 품절 표시는 수시로 바뀌어요. 정확한 수량은 담당자와 확인해 주세요.' : ''}</div></div></div>`;
+      <h3>컬러 ${o.cols.length}${rqOn() ? ' <span style="font-weight:500;color:#999;font-size:12.5px;">· 눌러서 고르면 샘플 요청</span>' : ''}</h3><div class="st-cw">${o.cols.map((c, i) => `<div class="c${c.s === 2 ? ' out' : ''}${rqSel.has(c.d) ? ' pick' : ''}" data-ci="${i}"><div class="p" style="${c.t ? `background-image:url('${esc(c.t)}')` : (c.k ? `background:${esc(c.k)}` : '')}">${rqOn() ? `<span class="k">${rqSel.has(c.d) ? '✓' : '+'}</span>` : ''}${c.t ? `<button type="button" class="z" data-cz="${i}" aria-label="크게 보기">⌕</button>` : (c.k ? '' : '<span class="np">사진<br>준비 중</span>')}</div><div class="n">${esc(c.d)}${c.s === 2 ? '<span class="s">품절</span>' : c.s === 1 ? '<span class="s" style="color:#a66">샘플가능</span>' : ''}</div></div>`).join('')}</div>
+      <div class="st-acts">${rqOn() ? `<button type="button" class="dk" id="strq">${rqSel.size ? `컬러 ${rqSel.size}개 샘플 요청` : '샘플 · 문의 요청'}</button><button type="button" class="sw2${cartHas(x.id) ? ' in' : ''}" id="stsw">${cartHas(x.id) && !rqSel.size ? '스와치 담김 ✓' : `스와치 담기${rqSel.size ? ` (컬러 ${rqSel.size})` : ''}`}</button>` : ''}${BRAND.kakaoUrl ? `<a href="${esc(rqChatUrl())}">카톡 상담</a>` : ''}</div>
+      <div class="st-note">· 화면 색은 모니터 · 휴대폰마다 조금 다를 수 있어요.${SITE.stock ? '<br>· 품절 표시는 수시로 바뀌어요. 정확한 수량은 담당자와 확인해 주세요.' : ''}</div></div></div>${stSimHtml(x)}`;
     const main = document.getElementById('stmain');
     if (main && cur) {
       if (stHover()) { // PC: 마우스 따라 확대 (사진 안에서)
@@ -517,8 +535,84 @@ async function stDetail(P, x) {
     box.querySelectorAll('[data-cz]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); const c = o.cols[+b.dataset.cz]; stZoom(c.t, o.item + ' · ' + c.d, true); }));
     if (rqOn()) box.querySelectorAll('[data-ci]').forEach(el => el.addEventListener('click', () => { const c = o.cols[+el.dataset.ci]; if (rqSel.has(c.d)) rqSel.delete(c.d); else if (rqSel.size < 20) rqSel.add(c.d); paint(); }));
     const rb = document.getElementById('strq'); if (rb) rb.addEventListener('click', () => rqOpen(o.item, !rqSel.size, o.cols.map(c => c.d)));
+    const sb = document.getElementById('stsw'); if (sb) sb.addEventListener('click', () => { if (cartHas(x.id) && !rqSel.size) { cartOpen(); return; } cartAdd(x, o, [...rqSel]); rqSel.clear(); paint(); stToast(`스와치에 담았어요 · ${CART.length}품번`, '보기', cartOpen); });
   };
   paint(); logView(P.p === 'home' ? 'all' : P.p, o.item);
+}
+function stSimHtml(x) { // 비슷한 원단: 혼용 · 두께 · 용도 · 특징이 겹치는 순 (사이트 안에서 더 둘러보게)
+  const mx = new Set(stMixes(x.mix)), gw = stGw(x.g), us = new Set(x.use || []), fe = new Set(x.feel || []);
+  const sc = SITE.items.filter(y => y.id !== x.id).map(y => {
+    let v = 0; for (const m of stMixes(y.mix)) if (mx.has(m)) v += 3;
+    if (gw && stGw(y.g) === gw) v += 2; if (x.g && y.g) v += Math.max(0, 2 - Math.abs(x.g - y.g) / 40);
+    for (const u of (y.use || [])) if (us.has(u)) v += 1; for (const f of (y.feel || [])) if (fe.has(f)) v += .7;
+    return { y, v };
+  }).filter(a => a.v >= 3).sort((a, b) => b.v - a.v).slice(0, 4);
+  return sc.length ? `<div class="st-sim"><h2>비슷한 원단</h2><div class="st-grid">${sc.map(a => stCard(a.y, 'all')).join('')}</div></div>` : '';
+}
+let stToastT = 0;
+function stToast(t, act, fn) { let d = document.getElementById('sttoast'); if (!d) { d = document.createElement('div'); d.id = 'sttoast'; d.className = 'st-toast'; document.body.appendChild(d); } d.innerHTML = esc(t) + (act ? `<button type="button">${esc(act)}</button>` : ''); d.style.display = ''; const b = d.querySelector('button'); if (b && fn) b.onclick = () => { d.style.display = 'none'; fn(); }; clearTimeout(stToastT); stToastT = setTimeout(() => { d.style.display = 'none'; }, 3200); }
+// ── 스와치 담기: 여러 품번을 담아 한 번에 신청 (이 휴대폰에만 기억) → 품번마다 요청 하나씩 (요청함 규칙 그대로) ──
+let CART = [], cartSt = null;
+function cartKey() { return 'ybCart:' + SHOP_ID; }
+function cartLoad() { try { const a = JSON.parse(localStorage.getItem(cartKey()) || '[]'); CART = Array.isArray(a) ? a.filter(c => c && typeof c.id === 'string' && typeof c.item === 'string').slice(0, 30) : []; } catch (e) { CART = []; } }
+function cartSave() { try { localStorage.setItem(cartKey(), JSON.stringify(CART)); } catch (e) { /* 기억 못 해도 지금은 됨 */ } const p = document.getElementById('stcartp'); if (p) p.innerHTML = cartPill(); }
+function cartHas(id) { return CART.some(c => c.id === id); }
+function cartPill() { return rqOn() && CART.length ? `<button type="button" class="st-cartp" onclick="cartOpen()">스와치<b>${CART.length}</b></button>` : ''; }
+function cartAdd(x, o, cols) {
+  const c = CART.find(a => a.id === x.id);
+  if (c) { if (cols.length) c.cols = [...new Set([...(c.cols || []), ...cols])].slice(0, 20); }
+  else { if (CART.length >= 30) { stToast('스와치는 한 번에 30품번까지 담을 수 있어요'); return; } CART.push({ id: x.id, item: (o && o.item) || x.item, card: x.card || '', cols: cols.slice(0, 20) }); }
+  cartSave();
+}
+function cartSet(kind) { // 시즌 세트 한 번에 담기
+  const sea = kind === 'ss' || kind === 'fw' ? kind : '', its = SITE.items.filter(y => kind === 'new' ? y.nw : (y.best || []).includes(sea));
+  let n = 0; for (const y of its) if (!cartHas(y.id) && CART.length < 30) { CART.push({ id: y.id, item: y.item, card: y.card || '', cols: [] }); n++; }
+  cartSave(); cartPaint(); if (n) stToast(`${n}품번을 담았어요`);
+}
+function cartOpen() { cartLoad(); const w = rqSaved(); cartSt = { name: w.name, tel: w.tel, how: 'store', addr: '', memo: '', agree: rqAgreed(), err: '', step: 'form', busy: false }; cartPaint(); }
+function cartClose() { cartSt = null; document.getElementById('rqsheet').innerHTML = ''; document.body.style.overflow = ''; }
+function cartSync() { if (!cartSt) return; const v = id => { const e = document.getElementById(id); return e ? e.value : null; }; for (const [k, id] of [['name', 'ct-name'], ['tel', 'ct-tel'], ['addr', 'ct-addr'], ['memo', 'ct-memo']]) if (v(id) != null) cartSt[k] = v(id); const a = document.getElementById('ct-agree'); if (a) cartSt.agree = a.checked; }
+function cartDel(i) { cartSync(); CART.splice(i, 1); cartSave(); cartPaint(); }
+function cartHow(h) { cartSync(); cartSt.how = h; cartSt.err = ''; cartPaint(); }
+const CART_HOW = { store: '매장에서 받기', parcel: '택배', quick: '퀵' };
+function cartPaint() {
+  const el = document.getElementById('rqsheet'); if (!cartSt) { el.innerHTML = ''; return; }
+  document.body.style.overflow = 'hidden';
+  if (cartSt.step === 'done') { el.innerHTML = `<div class="rq-ov" onclick="if(event.target===this)cartClose()"><div class="rq-sh"><div class="rq-done"><div class="big">✓</div><b>스와치 신청이 전달됐어요</b><p>${esc(BRAND.name || '가게')}에서 준비해서 ${cartSt.how === 'store' ? '매장에서 드릴게요. 오실 때 상호를 말씀해 주세요.' : '연락드릴게요.'}</p></div><button type="button" class="rq-sub" onclick="cartClose()">닫기</button></div></div>`; return; }
+  const sea = stSea(), nNew = SITE.items.filter(y => y.nw).length, nSS = SITE.items.filter(y => (y.best || []).includes('ss')).length, nFW = SITE.items.filter(y => (y.best || []).includes('fw')).length;
+  el.innerHTML = `<div class="rq-ov" onclick="if(event.target===this)cartClose()"><div class="rq-sh">
+    <h3>스와치 신청 <span style="font-weight:600;color:var(--muted);font-size:15px">${CART.length}품번</span></h3>
+    ${CART.length ? CART.map((c, i) => `<div class="cart-it">${c.card ? `<img src="${esc(c.card)}" alt="">` : '<img alt="">'}<div class="t"><b>${esc(c.item)}</b><small>${c.cols && c.cols.length ? esc(c.cols.join(', ')) : '전 컬러'}</small></div><button type="button" onclick="cartDel(${i})" aria-label="빼기">✕</button></div>`).join('') : '<div class="what" style="padding:14px 0">아직 담은 원단이 없어요. 원단 화면에서 「스와치 담기」를 눌러 주세요.</div>'}
+    ${nNew || nSS || nFW ? `<label>세트로 담기</label><div class="cart-sets">${nNew ? `<button type="button" onclick="cartSync();cartSet('new')">신상 전체 ${nNew}</button>` : ''}${(sea === 'ss' ? [['ss', nSS], ['fw', nFW]] : [['fw', nFW], ['ss', nSS]]).filter(a => a[1]).map(([k, n]) => `<button type="button" onclick="cartSync();cartSet('${k}')">Best ${k === 'ss' ? 'S/S' : 'F/W'} ${n}</button>`).join('')}</div>` : ''}
+    <label>상호 (필수)</label><input id="ct-name" maxlength="30" placeholder="예: 한빛봉제, 디자이너 김지은" autocomplete="organization" value="${esc(cartSt.name)}">
+    <label>연락받을 번호 (필수)</label><input id="ct-tel" type="tel" inputmode="tel" maxlength="20" placeholder="예: 010-1234-5678" autocomplete="tel" value="${esc(cartSt.tel)}">
+    <label>받는 방법</label><div class="rq-seg">${Object.keys(CART_HOW).map(k => `<button type="button" class="${cartSt.how === k ? 'on' : ''}" onclick="cartHow('${k}')">${CART_HOW[k]}</button>`).join('')}</div>
+    ${cartSt.how === 'store' ? '<div class="rq-cap" style="text-align:left;margin-top:6px">준비되면 매장 카운터에서 받아 가세요.</div>' : `<label>${cartSt.how === 'parcel' ? '받을 주소' : '받을 곳 (주소 · 공장 이름)'}</label><input id="ct-addr" maxlength="120" placeholder="예: 서울 중구 ○○로 00, 3층 한빛봉제" autocomplete="street-address" value="${esc(cartSt.addr)}">`}
+    <label>메모 (선택)</label><textarea id="ct-memo" maxlength="120" placeholder="예: 이번 주 금요일까지 필요해요">${esc(cartSt.memo)}</textarea>
+    ${rqAgreeHtml('ct-agree', cartSt.agree)}
+    ${cartSt.err ? `<div class="rq-err">${esc(cartSt.err)}</div>` : ''}
+    <button type="button" class="rq-go" onclick="cartSend()"${cartSt.busy || !CART.length ? ' disabled' : ''}>${cartSt.busy ? '보내는 중…' : `${CART.length}품번 스와치 신청하기`}</button>
+    <button type="button" class="rq-sub" onclick="cartClose()">닫기</button></div></div>`;
+}
+async function cartSend() {
+  cartSync(); if (!cartSt || cartSt.busy || !CART.length) return;
+  const name = cartSt.name.replace(/\s+/g, ' ').trim().slice(0, 30), tel = rqTelClean(cartSt.tel), addr = cartSt.addr.replace(/\s+/g, ' ').trim();
+  cartSt.err = !name ? '상호를 적어주세요.' : !rqTelOk(tel) ? '연락받을 번호를 적어주세요.' : cartSt.how !== 'store' && !addr ? '받을 곳을 적어주세요.' : !cartSt.agree ? '개인정보 수집 · 이용에 동의해 주세요.' : Date.now() - rqLastAt < 15000 ? '방금 요청을 보냈어요. 잠시 후 다시 보내주세요.' : '';
+  if (cartSt.err) return cartPaint();
+  cartSt.busy = true; cartPaint();
+  const n = CART.length, head = `[스와치 ${n}품번 묶음] ${CART_HOW[cartSt.how]}${addr ? ' · ' + addr : ''}`, memo = (head + (cartSt.memo.trim() ? ' · ' + cartSt.memo.trim() : '')).slice(0, 200);
+  let ok = 0;
+  try {
+    if (!db) throw new Error('nodb');
+    for (const c of CART) { await db.collection('shops').doc(SHOP_ID).collection('requests').add({ at: firebase.firestore.FieldValue.serverTimestamp(), kind: 'swatch', item: c.item.slice(0, 60), cols: (c.cols && c.cols.length ? c.cols.join(', ') : '전 컬러').slice(0, 300), qty: 0, name, memo, tel, ...(TO ? { to: TO } : {}), done: false, v: 1 }); ok++; }
+    try { localStorage.setItem('rqWho_' + SHOP_ID, JSON.stringify({ name, tel })); localStorage.setItem('rqAgree_' + SHOP_ID, '1'); } catch (e) { /* 괜찮음 */ }
+    rqLastAt = Date.now(); CART = []; cartSave(); cartSt.step = 'done';
+  } catch (e) { CART.splice(0, ok); cartSave(); cartSt.err = (ok ? `${ok}품번은 보냈어요. ` : '') + (BRAND.kakaoUrl ? '나머지를 보내지 못했어요. 잠시 후 다시 누르거나 카톡 채널로 문의해 주세요.' : '나머지를 보내지 못했어요. 잠시 후 다시 눌러 주세요.'); }
+  cartSt.busy = false; cartPaint();
+}
+function rqAgreed() { try { return localStorage.getItem('rqAgree_' + SHOP_ID) === '1'; } catch (e) { return false; } }
+function rqAgreeHtml(id, on) { // 개인정보 수집 · 이용 동의 (필수)
+  return `<div class="rq-agree"><label class="ck"><input type="checkbox" id="${id}"${on ? ' checked' : ''}> 개인정보 수집 · 이용에 동의합니다 (필수)</label><details><summary>자세히</summary><p>· 받는 곳: ${esc(BRAND.name || '가게')}<br>· 항목: 상호(이름), 연락처, 받을 주소(택배 · 퀵일 때)<br>· 목적: 샘플 · 스와치 · 문의 요청 확인과 연락, 발송<br>· 보관: 요청을 처리한 뒤 가게가 지울 때까지 (지워 달라고 하시면 바로 지워요)<br>· 동의하지 않으시면 요청을 보낼 수 없어요. 대신 전화나 카톡으로 문의하실 수 있어요.</p></details></div>`;
 }
 function stHover() { try { return typeof matchMedia === 'function' && matchMedia('(hover:hover)').matches; } catch (e) { return false; } } // 마우스 있는 기기 (PC)
 function stZoom(u, t, fit) { // 크게 보기: 폰은 손가락으로 밀어서 보기 (처음부터 크게), 한 번 더 누르면 닫기
@@ -613,7 +707,7 @@ function rqTelClean(t) { return String(t || '').replace(/[^0-9+\- ]/g, '').repla
 function rqChatUrl() { const u = BRAND.kakaoUrl; return /^https:\/\/pf\.kakao\.com\/_[A-Za-z0-9]+\/?$/.test(u) ? u.replace(/\/?$/, '/chat') : u; } // 채널 홈 대신 바로 1:1 채팅
 function rqOpen(item, free, cl) {
   if (!item) return;
-  rq = { cl: Array.isArray(cl) ? cl.filter(x => typeof x === 'string' && x).slice(0, 80) : [], pick: new Set(), item: String(item), free: !!free, kind: 'sample', qty: 1, cols: free ? '' : [...rqSel].join(', '), name: rqSaved().name, tel: rqSaved().tel, editWho: !rqTelOk(rqSaved().tel) || (!rqSaved().name && !TO), memo: '', step: 'form', err: '', failed: false };
+  rq = { cl: Array.isArray(cl) ? cl.filter(x => typeof x === 'string' && x).slice(0, 80) : [], pick: new Set(), item: String(item), free: !!free, kind: 'sample', qty: 1, cols: free ? '' : [...rqSel].join(', '), name: rqSaved().name, tel: rqSaved().tel, editWho: !rqTelOk(rqSaved().tel) || (!rqSaved().name && !TO), memo: '', step: 'form', err: '', failed: false, agreeOk: rqAgreed(), agree: false };
   if (!rq.free) { // 재고 화면: 고른 컬러 중 품절(또는 샘플만 가능)이 있으면 「재입고 알림」도 고를 수 있게, 전부 품절이면 처음부터 재입고 알림
     const o = sCache[rqItemId], st = new Map(((o && o.cols) || []).map(c => [typeof c.d === 'string' && c.d ? c.d : c.c, c.s]));
     const ss = [...rqSel].map(c => st.get(c) || 0);
@@ -626,6 +720,7 @@ function rqSync() {
   if (!rq || rq.step !== 'form') return;
   const v = id => { const e = document.getElementById(id); return e ? e.value : null; };
   if (v('rq-qty') != null) { const n = Number(v('rq-qty')); if (rqQtyOk(n)) rq.qty = n; }
+  { const a = document.getElementById('rq-agree'); if (a) rq.agree = a.checked; }
   if (v('rq-name') != null) rq.name = v('rq-name'); if (v('rq-tel') != null) rq.tel = v('rq-tel'); if (v('rq-memo') != null) rq.memo = v('rq-memo'); if (v('rq-cols') != null) rq.cols = v('rq-cols');
 }
 const RQ_QUICK = ['매장으로 올려주세요', '퀵으로 보내주세요', '택배로 보내주세요']; // 누르면 메모에 바로 들어감 (손님이 안 쳐도 되게)
@@ -661,6 +756,7 @@ function rqPaint() {
     : `<div class="rq-who"><span>보내는 분</span><b>${esc(rq.name || '')}</b><em>${esc(rq.tel)}</em><button type="button" onclick="rqSet('editWho', true)">바꾸기</button></div>`}
     <label>${rq.kind === 'ask' ? '문의 내용' : '메모 (선택)'}</label><textarea id="rq-memo" maxlength="200" placeholder="${memoPh}">${esc(rq.memo)}</textarea>
     ${rq.kind === 'ask' || rq.kind === 'restock' ? '' : `<div class="rq-quick">${RQ_QUICK.map((t, i) => `<button type="button" onclick="rqQuick(${i})">${esc(t)}</button>`).join('')}</div>`}
+    ${rq.agreeOk ? '' : rqAgreeHtml('rq-agree', rq.agree)}
     ${rq.err ? `<div class="rq-err">${esc(rq.err)}</div>` : ''}
     ${rq.failed ? alt : `<button type="button" class="rq-go" id="rq-go" onclick="rqSend()"${rqBusy ? ' disabled' : ''}>${rqBusy ? '보내는 중…' : '요청 보내기'}</button>`}
     <button type="button" class="rq-sub" onclick="rqClose()">닫기</button>
@@ -673,6 +769,7 @@ async function rqSend() {
   if (!name && !TO) { rq.err = '상호를 적어주세요.'; rq.editWho = true; return rqPaint(); }
   if (!rqTelOk(rq.tel)) { rq.err = '연락받을 번호를 적어주세요.'; rq.editWho = true; return rqPaint(); }
   if (rq.free && rq.kind !== 'ask' && !rq.cols.trim()) { rq.err = rq.cl.length ? '컬러를 하나 이상 골라주세요.' : '컬러 번호나 이름을 적어주세요.'; return rqPaint(); }
+  if (!rq.agreeOk && !rq.agree) { rq.err = '개인정보 수집 · 이용에 동의해 주세요.'; return rqPaint(); }
   if (Date.now() - rqLastAt < 15000) { rq.err = '방금 요청을 보냈어요. 잠시 후 다시 보내주세요.'; return rqPaint(); }
   rqBusy = true; rq.err = ''; rqPaint();
   const tel = rqTelClean(rq.tel);
@@ -680,8 +777,8 @@ async function rqSend() {
   try {
     if (!db) throw new Error('nodb');
     await db.collection('shops').doc(SHOP_ID).collection('requests').add(doc);
-    try { localStorage.setItem('rqWho_' + SHOP_ID, JSON.stringify({ name, tel })); } catch (e) { /* 기억 못 해도 괜찮음 */ }
-    rqLastAt = Date.now(); rq.step = 'done'; rq.name = name; rq.tel = tel; rq.editWho = false;
+    try { localStorage.setItem('rqWho_' + SHOP_ID, JSON.stringify({ name, tel })); localStorage.setItem('rqAgree_' + SHOP_ID, '1'); } catch (e) { /* 기억 못 해도 괜찮음 */ }
+    rq.agreeOk = true; rqLastAt = Date.now(); rq.step = 'done'; rq.name = name; rq.tel = tel; rq.editWho = false;
     if (!rq.free) { rqSel.clear(); document.querySelectorAll('.sw.pick').forEach(x => x.classList.remove('pick')); }
   } catch (e) {
     rq.failed = true; rq.err = BRAND.kakaoUrl ? '요청을 보내지 못했어요. 아래 버튼을 누르면 내용이 복사되고 카톡 채팅이 열려요. 붙여넣기만 하면 돼요.' : '요청을 보내지 못했어요. 전화로 문의해주세요.';
@@ -697,7 +794,7 @@ async function rqKakao() { // 채널 채팅은 글을 미리 채울 수 없어�
   if (sh) sh.insertAdjacentHTML('beforeend', `<div class="rq-err" style="color:var(--ink)">${ok ? '요청 문구를 복사했어요. 채팅창에 붙여넣어 주세요.' : '채팅창에 아래 문구를 보내주세요.<br>' + esc(t)}</div>`);
   if (BRAND.kakaoUrl) setTimeout(() => { location.href = rqChatUrl(); }, ok ? 900 : 2500);
 }
-window.addEventListener('popstate', () => { if (rq) rqClose(); });
+window.addEventListener('popstate', () => { if (rq) rqClose(); if (cartSt) cartClose(); });
 function o_open_ok(sd) { try { return sd.exists && JSON.parse(sd.data().data || '{}').open === true; } catch (e) { return false; } }
 async function boot() {
   if (!SHOP_ID) { document.getElementById('app').innerHTML = '<div class="msg">주소가 올바르지 않아요.<br>가게에서 받은 링크를 다시 눌러 주세요.</div>'; const bar = document.getElementById('bar'); if (bar) bar.style.display = 'none'; return; } // 가게 코드 없는 주소
@@ -705,7 +802,7 @@ async function boot() {
   try {
     if (!db && SHOP_ID === 'sample') db = demoDb(); // 체험 화면에서 만든 링크
     if (!db) { firebase.initializeApp(cfg); db = firebase.firestore(); try { const cur = await new Promise(r => { const un = firebase.auth().onAuthStateChanged(u => { un(); r(u); }); }); if (!cur) await firebase.auth().signInAnonymously(); } catch (e) { /* 규칙이 열려 있으면 인증 없이도 읽힘 */ } /* 같은 컴퓨터에서 가게 앱에 로그인돼 있으면 그 로그인을 그대로 씀 (익명 로그인으로 바꾸면 가게 앱 로그인이 풀림) */ }
-    await loadBrand();
+    await loadBrand(); cartLoad();
     { const bar = document.getElementById('bar'); const tel = BRAND.tel.replace(/[^0-9]/g, ''); bar.innerHTML = (tel ? `<a href="tel:${tel}">📞 전화하기</a>` : '') + (BRAND.kakaoUrl ? `<a class="ch" href="${esc(BRAND.kakaoUrl)}">💬 채널로 돌아가기</a>` : ''); if (!bar.innerHTML) bar.style.display = 'none'; }
     const d = await pubDocs().doc('pubIndex').get();
     let entries = [], sea = '';

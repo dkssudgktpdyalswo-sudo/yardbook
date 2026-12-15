@@ -3106,7 +3106,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-15-q"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-15-r"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3272,7 +3272,7 @@ function logoScale(key) { // 옆으로 긴 글자 로고(가로가 세로의 4�
 }
 async function publishBrand() { // 고객 페이지·장부 링크가 읽는 공개 정보 (누구나 읽을 수 있는 곳이라 사업자번호·계좌는 안 넣음)
   try {
-    await shopCol('public').doc('brand').set({ name: shopDisplayName(), loc: settings.shopLoc || '', tel: settings.bizTel || '', kakaoUrl: settings.kakaoUrl || '', nb: settings.ledgerNewOff ? 0 : 1, logo: BRAND_IMG.logoWeb || '', logoAR: Number(BRAND_IMG.logoWebAR) || 0, theme: curTheme(), req: !(settings && settings.reqOff), updatedAt: new Date().toISOString() });
+    await shopCol('public').doc('brand').set({ name: shopDisplayName(), loc: settings.shopLoc || '', tel: settings.bizTel || '', kakaoUrl: settings.kakaoUrl || '', info: String(settings.siteInfoText || '').slice(0, 400), nb: settings.ledgerNewOff ? 0 : 1, logo: BRAND_IMG.logoWeb || '', logoAR: Number(BRAND_IMG.logoWebAR) || 0, theme: curTheme(), req: !(settings && settings.reqOff), updatedAt: new Date().toISOString() });
   } catch (e) { showToast('고객 페이지용 가게 정보를 올리지 못했습니다'); }
 }
 function shopCol(name) { if (typeof db === 'undefined' || !db) throw new Error('nodb'); if (!SHOP_ID) throw new Error('noshop'); return db.collection('shops').doc(SHOP_ID).collection(name); }
@@ -17633,8 +17633,19 @@ async function siteLoadInfo() { // 「고객 사이트」 칸: 몇 품번이 올
 }
 function siteRenderBox() {
   const box = document.getElementById('site-box'); if (!box) return;
+  const infoEl = document.getElementById('site-info'), infoKeep = infoEl ? infoEl.value : null; // 올리는 중에 다시 그려도 적던 안내 글은 그대로
   const at = _siteInfo && _siteInfo.at ? new Date(_siteInfo.at) : null, when = at && !isNaN(at) ? `${at.getMonth() + 1}.${at.getDate()} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` : '';
-  box.innerHTML = `<div style="display:flex; align-items:center; gap:8px; padding:10px 12px; background:#f4f1ec; border-radius:8px;"><div style="flex:1; min-width:0; font-size:12.5px; line-height:1.5;"><b style="font-size:13.5px;">고객 사이트 (원단 라이브러리)</b><br><span style="color:var(--muted);">${_siteBusy ? esc(_siteProg || '올리는 중…') : _siteInfo && _siteInfo.n ? `${_siteInfo.n}품번 올라감 · ${when} 업데이트 · 바뀐 사진은 자동으로` : '소재 사진이 있는 품번을 사이트로 올립니다'}</span></div><button type="button" onclick="siteSync(true)" ${_siteBusy ? 'disabled' : ''} style="flex:none; border:none; background:var(--primary); color:#fff; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:700;">${_siteInfo && _siteInfo.n ? '사이트 업데이트' : '사이트 만들기'}</button></div><label style="display:flex; align-items:center; gap:7px; font-size:12.5px; margin:8px 2px 0; cursor:pointer; white-space:nowrap;"><input type="checkbox" style="width:auto; margin:0; flex:none;" ${settings.sitePriceOff ? '' : 'checked'} onchange="sitePriceSet(this.checked)"><span>사이트에 매장 판매가 보이기</span></label>`;
+  box.innerHTML = `<div style="display:flex; align-items:center; gap:8px; padding:10px 12px; background:#f4f1ec; border-radius:8px;"><div style="flex:1; min-width:0; font-size:12.5px; line-height:1.5;"><b style="font-size:13.5px;">고객 사이트 (원단 라이브러리)</b><br><span style="color:var(--muted);">${_siteBusy ? esc(_siteProg || '올리는 중…') : _siteInfo && _siteInfo.n ? `${_siteInfo.n}품번 올라감 · ${when} 업데이트 · 바뀐 사진은 자동으로` : '소재 사진이 있는 품번을 사이트로 올립니다'}</span></div><button type="button" onclick="siteSync(true)" ${_siteBusy ? 'disabled' : ''} style="flex:none; border:none; background:var(--primary); color:#fff; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:700;">${_siteInfo && _siteInfo.n ? '사이트 업데이트' : '사이트 만들기'}</button></div><label style="display:flex; align-items:center; gap:7px; font-size:12.5px; margin:8px 2px 0; cursor:pointer; white-space:nowrap;"><input type="checkbox" style="width:auto; margin:0; flex:none;" ${settings.sitePriceOff ? '' : 'checked'} onchange="sitePriceSet(this.checked)"><span>사이트에 매장 판매가 보이기</span></label>
+    <div style="margin:10px 2px 0; font-size:12.5px;"><b>사이트 매장 안내</b> <span style="color:var(--muted);">영업시간 · 휴무 · 샘플 · 배송 안내 (사이트 첫 화면 「매장 안내」에 나옴)</span>
+    <textarea id="site-info" maxlength="400" rows="3" placeholder="예: 평일 08:00-17:00 · 토요일 08:00-13:00 · 일요일 휴무&#10;샘플감은 컬러당 1야드부터, 퀵 · 택배 발송 가능" style="width:100%; margin-top:5px; font-size:13px; padding:8px; box-sizing:border-box;">${esc(infoKeep != null ? infoKeep : settings.siteInfoText || '')}</textarea>
+    <div style="text-align:right; margin-top:4px;"><button type="button" class="cat-mini" onclick="siteInfoSave()">안내 저장</button></div></div>`;
+}
+async function siteInfoSave() {
+  const t = String((document.getElementById('site-info') || {}).value || '').replace(/\r/g, '').trim().slice(0, 400);
+  if (t === String(settings.siteInfoText || '')) { showToast('바뀐 내용이 없습니다'); return; }
+  const before = settings; settings = { ...settings, siteInfoText: t };
+  if ((await persistSettings()) === false) { settings = before; showToast('저장하지 못했습니다'); return; }
+  await publishBrand(); showToast('매장 안내를 저장했습니다 · 사이트에 바로 반영');
 }
 async function sitePriceSet(on) {
   const before = settings; settings = { ...settings, sitePriceOff: !on };
