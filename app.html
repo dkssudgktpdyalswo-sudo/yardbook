@@ -1694,6 +1694,7 @@
   #pm-req { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 4px 14px 14px; margin-top: 8px; }
   .rq-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 4px; font-size: 13px; color: var(--muted); }
   .rq-row { border-bottom: 1px solid #f0ede6; padding: 12px 0; }
+  .st-pd { display: inline-flex; gap: 4px; margin-left: auto; } .st-pop td.rk { width: 22px; font-weight: 800; color: var(--muted); text-align: center; } .st-pop td.n { white-space: nowrap; text-align: right; } .st-pop td.n .mut { font-size: 11px; font-weight: 400; }
   .rq-grp .rq-h { flex-wrap: wrap; gap: 6px; } .rq-gl { margin: 6px 0 2px; border-left: 3px solid #e6e1d8; padding-left: 10px; } .rq-gi { font-size: 14px; padding: 3px 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; } .rq-gi.done { color: var(--muted); text-decoration: line-through; } .rq-k.sm { font-size: 10.5px; padding: 1px 6px; }
   .rq-row.done { opacity: .55; }
   .rq-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -3112,7 +3113,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-15-w"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-15-x"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7219,6 +7220,21 @@ function stData() {
   const custs = [...cu.values()].sort((a, b) => (a.c ? 0 : 1) - (b.c ? 0 : 1) || b.n - a.n);
   return { days, tot, today, yest, w1, w0, todayCust, items, custs };
 }
+// 인기 원단: 사이트 · 고객 페이지에서 품번 본 횟수 + 손님 요청(샘플감 · 스와치 · 문의 · 재입고) → 「이번 주 뜨는 원단」 (새로 남기는 기록 없음)
+let _stPopDays = 7;
+function stPop(days) {
+  const now = new Date(); now.setHours(0, 0, 0, 0); const since = now.getTime() - (days - 1) * 864e5, m = new Map();
+  const g = name => { const k = normalizeNameForMatch(name); if (!k) return null; if (!m.has(k)) m.set(k, { i: name, v: 0, cs: new Set(), site: 0, rq: { sample: 0, swatch: 0, ask: 0, restock: 0 }, who: new Set() }); return m.get(k); };
+  for (const v of _sh.views) { if (!v.i || v.at < since) continue; const r = g(v.i); if (!r) continue; r.v++; const c = shNameOf(v.to); if (c) r.cs.add(c); if (v.p === 'all' || v.p === 'home') r.site++; }
+  for (const q of (typeof _rqList !== 'undefined' ? _rqList : [])) { if (!q.item || (q.atMs || 0) < since) continue; const r = g(q.item); if (!r) continue; if (r.rq[q.kind] != null) r.rq[q.kind]++; r.who.add((q.name || '') + '|' + String(q.tel || '').replace(/[^0-9]/g, '')); }
+  return [...m.values()].map(r => ({ ...r, nrq: r.rq.sample + r.rq.swatch + r.rq.ask + r.rq.restock, sc: r.v + 4 * (r.rq.sample + r.rq.swatch + r.rq.ask + r.rq.restock) })).filter(r => r.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 15);
+}
+function stPopHtml() {
+  const L = stPop(_stPopDays), mx = Math.max(1, ...L.map(r => r.sc)), rqTxt = r => [['sample', '샘플'], ['swatch', '스와치'], ['ask', '문의'], ['restock', '재입고']].filter(([k]) => r.rq[k]).map(([k, n]) => `${n} ${r.rq[k]}`).join(' · ');
+  return `<div class="sh-card"><h4 style="flex-wrap:wrap"><span style="white-space:nowrap">인기 원단</span> <small>본 횟수 + 손님 요청</small><span class="r st-pd">${[7, 30].map(d => `<button type="button" class="cat-mini${_stPopDays === d ? '' : ' gray'}" onclick="_stPopDays=${d}; stRender()">${d}일</button>`).join('')}</span></h4>
+    ${L.length ? `<table class="st-t st-pop">${L.map((r, i) => `<tr><td class="rk">${i + 1}</td><td><b>${esc(r.i)}</b>${r.site ? '<span class="st-tg a">사이트</span>' : ''}<div class="st-bw"><i style="width:${Math.round(r.sc / mx * 100)}%"></i></div></td><td class="n">${r.v ? r.v + '회' : '-'}<div class="mut">본 횟수</div></td><td class="n">${r.nrq ? `<b>${r.nrq}건</b><div class="mut">${esc(rqTxt(r))}</div>` : '<span class="mut">-</span>'}</td><td class="mut">${r.who.size ? `요청 ${r.who.size}곳` : ''}${r.who.size && r.cs.size ? '<br>' : ''}${r.cs.size ? `거래처 ${r.cs.size}곳` : ''}</td></tr>`).join('')}</table>
+      <div class="st-note">많이 보고 많이 신청한 원단일수록 위에 있어요 (요청 1건 = 본 횟수 4번으로 계산). Best를 정하거나, 영상 찍을 원단 · 발주할 원단을 고를 때 참고하세요.</div>` : '<div class="rx-empty">아직 기록이 없습니다. 손님이 사이트 · 고객 페이지에서 품번을 열거나 샘플 · 스와치를 신청하면 쌓입니다.</div>'}</div>`;
+}
 function stRender() {
   const box = document.getElementById('pm-stat'); if (!box) return;
   if (!isPremium()) { box.innerHTML = '<div class="sh-card"><div class="rx-empty">고객 페이지를 쓰는 가게에서 열립니다.</div></div>'; return; }
@@ -7241,8 +7257,7 @@ function stRender() {
       ${_sh.views.length || _sh.sends.length ? `<div class="st-lg"><span><i class="s1"></i>신상</span><span><i class="s2"></i>베스트</span><span><i class="s3"></i>재고</span><span><b class="st-sent">●</b> 링크 보낸 날</span></div>
       <div class="st-note">페이지가 열린 횟수입니다. 같은 휴대폰이 같은 화면을 30분 안에 다시 열면 한 번으로 세고, 가게 앱으로 로그인한 휴대폰은 세지 않습니다.<div class="st-me"><b>카톡으로 여는 내 폰 · 직원 폰 빼기</b> 카톡 안에서 열면 앱 로그인을 몰라서 방문으로 셉니다. 아래 링크를 나와의 채팅에 보내 그 폰에서 한 번 누르면, 그 폰 카톡은 이후로 안 셉니다. <button type="button" class="cat-mini gray" onclick="shMeCopy()">빼기 링크 복사</button></div></div>` : ''}</div>
     <div class="st-two">
-      <div class="sh-card"><h4>많이 본 품번 <small>최근 7일 · 품번을 눌러 연 횟수</small></h4>
-        ${D.items.length ? `<table class="st-t">${D.items.map(r => `<tr><td>${esc(r.i)}${tagOf(r)}<div class="st-bw"><i style="width:${Math.round(r.n / imax * 100)}%"></i></div></td><td class="n">${r.n}회</td><td class="mut">${r.cs.size ? `거래처 ${r.cs.size}곳` : ''}</td></tr>`).join('')}</table>` : '<div class="rx-empty">아직 품번을 연 기록이 없습니다</div>'}</div>
+      ${stPopHtml()}
       <div class="sh-card"><h4>많이 본 거래처 <small>최근 7일 · 누르면 그 거래처 본 기록</small></h4>
         ${D.custs.length ? `<table class="st-t">${D.custs.slice(0, 12).map(r => `<tr${r.c ? ` style="cursor:pointer" onclick="promoSeg('share'); shFind(${escJsonAttr(r.c)})"` : ''}><td><b>${r.c ? esc(r.c) : '공용 링크'}</b><div class="mut">${r.c ? `마지막 ${esc(shWhen(r.last))}${r.lastI ? ' · ' + esc(r.lastI) : ''}` : '거래처 모름 (카톡 채널 · 인스타 등)'}</div></td><td class="n">${r.n}회</td></tr>`).join('')}</table>` : '<div class="rx-empty">최근 7일 방문이 없습니다</div>'}</div>
     </div>`;
