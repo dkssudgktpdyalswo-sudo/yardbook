@@ -500,7 +500,7 @@ function stQuick(its) { // 홈 「빠른 찾기」: 실제로 있는 용도 · �
   return Q.length >= 3 ? `<div class="st-quick"><b>빠른 찾기</b>${Q.slice(0, 8).map(([k, v, l]) => `<a href="${url({ p: 'all' })}" data-qf='${esc(JSON.stringify({ k, v }))}'>${esc(l)}</a>`).join('')}</div>` : '';
 }
 function stHome() {
-  const its = SITE.items, nw = its.filter(x => x.nw), sea = stSea(), bs = its.filter(x => x.best && x.best.includes(sea)), bs2 = bs.length ? bs : its.filter(x => x.best);
+  const its = SITE.items, nw = its.filter(x => x.nw), sea = stSea(), bo = (x, y) => (x.bo != null ? x.bo : 999) - (y.bo != null ? y.bo : 999), bs = its.filter(x => x.best && x.best.includes(sea)).sort(bo), bs2 = bs.length ? bs : its.filter(x => x.best).sort(bo);
   const show = nw.length ? nw : bs2, trio = (show.length ? show : its).slice(0, 3), seen = new Set([...nw.slice(0, 8), ...bs2.slice(0, 8)].map(x => x.id));
   const rest0 = its.filter(x => !seen.has(x.id)), rest = rest0.slice().sort((x, y) => ((y.best ? 2 : 0) + (y.nw ? 1 : 0)) - ((x.best ? 2 : 0) + (x.nw ? 1 : 0)) || String(y.date || '').localeCompare(String(x.date || ''))).slice(0, 8);
   const sec = (sm, h2, more, list, p) => list.length ? `<div class="st-sec"><div class="st-sh"><div><small>${sm}</small><h2>${h2}</h2></div>${more ? `<a href="${url(more)}" data-go='${JSON.stringify(more)}'>전체 보기</a>` : ''}</div><div class="st-grid">${list.map(x => stCard(x, p)).join('')}</div></div>` : '';
@@ -535,7 +535,7 @@ function stSort(list) {
   const a = list.slice();
   if (k === 'new') a.sort((x, y) => d(y).localeCompare(d(x)));
   else if (k === 'plo' || k === 'phi') a.sort((x, y) => { const px = Number(x.pr) || 0, py = Number(y.pr) || 0; if (!px !== !py) return px ? -1 : 1; return k === 'plo' ? px - py : py - px; });
-  else a.sort((x, y) => sc(y) - sc(x) || d(y).localeCompare(d(x)));
+  else { const o = x => x.best ? (x.bo != null ? x.bo : 999) : x.nw ? (x.nwo != null ? x.nwo : 999) : 999; a.sort((x, y) => sc(y) - sc(x) || o(x) - o(y) || d(y).localeCompare(d(x))); } // 추천순: Best · 신상은 가게가 정한 순서
   return a;
 }
 function stFacets(list) { // 거르기 목록: 실제로 있는 것만

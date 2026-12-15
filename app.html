@@ -1282,7 +1282,7 @@
     #ledger-controls { max-width: 760px; } /* 원장 검색줄은 PC에서 입력칸이 끝없이 늘어나지 않게 */
     /* 홍보: 왼쪽 = 품번 고르기, 오른쪽 = 이미지 설정·만들기 (스크롤해도 오른쪽은 따라옴) */
     #promoPane #cat-body { display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-rows: auto auto 1fr; column-gap: 20px; align-items: start; }
-    #promoPane #cat-body > #cat-new-scope, #promoPane #cat-body > #cat-stock-scope { grid-column: 1; grid-row: 1 / span 3; }
+    #promoPane #cat-body > #cat-left { grid-column: 1; grid-row: 1 / span 3; min-width: 0; }
     #promoPane #cat-body > .cat-box { grid-column: 2; grid-row: 1; margin-top: 0; }
     #promoPane #cat-body > .cat-actbar { grid-column: 2; grid-row: 2; position: sticky; top: 12px; bottom: auto; margin-top: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     #pm-share { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 14px; align-items: start; } /* 오른쪽 칸 카드끼리 붙게 (왼쪽 긴 카드 높이에 맞춰 벌어지지 않게) */
@@ -1395,6 +1395,31 @@
   .cl-tag { display: inline-block; font-size: 10px; font-weight: 700; color: var(--primary-dark); background: var(--b-info); border-radius: 6px; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; }
   .cat-sec-h { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--primary-dark); }
   .cat-sec-h small { font-weight: 500; color: var(--muted); margin-left: 4px; }
+  .cat-src-lb { font-size: 12px; color: var(--muted); margin: 2px 0 6px; }
+  .cat-src { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+  .cat-src button { border: 1.5px solid var(--border); background: #fff; border-radius: 10px; padding: 8px 9px; text-align: left; cursor: pointer; min-width: 0; }
+  .cat-src button b { display: block; font-size: 14px; color: var(--text, #222); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-src button small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-src button.on { border-color: var(--primary); background: #eef4f8; } .cat-src button.on b { color: var(--primary-dark); }
+  .cat-best-row { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0ede8; align-items: flex-start; }
+  .cat-best-row .nm { width: 96px; flex: none; } .cat-best-row .nm b { display: block; font-size: 13.5px; word-break: keep-all; } .cat-best-row .nm small { color: var(--muted); font-size: 11.5px; }
+  .cat-best-row .cs { flex: 1; display: flex; flex-wrap: wrap; gap: 5px; }
+  .cat-best-row .cs button, .cat-pills button { border: 1px solid var(--border); background: #fff; border-radius: 14px; padding: 4px 10px; font-size: 12.5px; font-weight: 700; color: #3d4f6b; cursor: pointer; }
+  .cat-best-row .cs button.on, .cat-pills button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .cat-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .cat-warn { display: flex; align-items: center; gap: 8px; background: #fff4e5; color: #8a5a00; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; margin: 0 0 8px; } .cat-warn span { flex: 1; } .cat-warn small { font-weight: 500; } .cat-warn a { color: #8a5a00; white-space: nowrap; }
+  .cat-out { display: flex; background: #e8edf5; border-radius: 9px; padding: 3px; margin-bottom: 10px; } .cat-out button { flex: 1; border: none; background: none; border-radius: 7px; padding: 8px 4px; font-size: 13px; font-weight: 700; color: #3d4f6b; cursor: pointer; } .cat-out button.on { background: #fff; color: #222; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+  .st-wrap2 { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  @media (max-width: 860px) { .st-wrap2 { grid-template-columns: minmax(0, 1fr); padding: 12px; } .cat-src { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sx-secs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .sx-secs button { border: 1.5px solid var(--border); background: #fff; border-radius: 10px; padding: 8px 10px; text-align: left; cursor: pointer; min-width: 0; } .sx-secs button b { display: block; font-size: 14.5px; } .sx-secs button small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sx-secs button.on { border-color: var(--primary); background: #eef4f8; } .sx-secs button.on b { color: var(--primary-dark); }
+  .sx-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 6px 0 4px; } .sx-h b { font-size: 15px; } .sx-h small { color: var(--muted); font-size: 12px; font-weight: 400; }
+  .sx-row { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-bottom: 1px solid #f0ede8; } .sx-row .th { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; background: #eee; flex: none; } .sx-row .nm { flex: 1; min-width: 0; } .sx-row .nm b { display: block; font-size: 14px; } .sx-row .nm small { color: var(--muted); font-size: 11.5px; }
+  .sx-row .mv { border: none; background: var(--b-sub, #eef0f3); color: #555; border-radius: 6px; padding: 6px 8px; font-size: 11px; cursor: pointer; } .sx-row .mv:disabled { opacity: .3; }
+  .sx-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; } .sx-card h4 { font-size: 14.5px; margin: 0 0 4px; }
+  .sx-set { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f0ede8; font-size: 13.5px; } .sx-set:last-child { border-bottom: none; } .sx-set .t { flex: 1; min-width: 0; } .sx-set .t b { display: block; } .sx-set .t small { color: var(--muted); font-size: 11.5px; } .sx-set .v { font-weight: 800; font-size: 12.5px; white-space: nowrap; cursor: pointer; color: var(--primary-dark); } .sx-set .v.red { color: #b3261e; }
+  .sx-right { background: #f6f4ef; border-radius: 10px; padding: 10px; }
   .cat-mini { border: none; background: var(--b-info); color: var(--primary-dark); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; flex: none; }
   .du-tag { font-size: 12px; font-weight: 700; color: var(--primary); margin-top: 4px; } .du-tag.ed { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; } .du-tag.ed:hover { color: var(--primary-dark); }
   .du-add { border: 1px dashed #c9c2b6; background: none; color: var(--muted); font: inherit; font-size: 11.5px; font-weight: 700; border-radius: 6px; padding: 2px 8px; margin-top: 4px; cursor: pointer; } .du-add:hover { border-color: var(--primary); color: var(--primary); }
@@ -1932,7 +1957,8 @@
   <div id="pm-main">
   <div id="pm-grace"></div>
   <div class="pm-sum" id="pm-sum" style="display:none;"></div><!-- 숫자 카드 3개는 아래 탭과 겹쳐서 숨김 (사진 없는 품번 수는 「이미지 꾸미기 · 사진」 제목에) -->
-  <div class="pm-seg"><button type="button" id="pm-seg-new" onclick="promoSeg('new')">신상/베스트</button><button type="button" id="pm-seg-stock" onclick="promoSeg('stock')">재고표</button><button type="button" id="pm-seg-share" onclick="promoSeg('share')">거래처</button><button type="button" id="pm-seg-stat" onclick="promoSeg('stat')">방문</button><button type="button" id="pm-seg-req" onclick="promoSeg('req')">요청<span class="pm-badge hidden" id="pm-req-n"></span></button><button type="button" id="pm-seg-photo" onclick="promoSeg('photo')">사진·정보</button></div>
+  <div class="pm-seg"><button type="button" id="pm-seg-site" onclick="promoSeg('site')">사이트</button><button type="button" id="pm-seg-img" onclick="promoSeg('img')">이미지 · 문구</button><button type="button" id="pm-seg-req" onclick="promoSeg('req')">요청<span class="pm-badge hidden" id="pm-req-n"></span></button><button type="button" id="pm-seg-stat" onclick="promoSeg('stat')">방문</button><button type="button" id="pm-seg-share" onclick="promoSeg('share')">거래처</button><button type="button" id="pm-seg-photo" onclick="promoSeg('photo')">사진·정보</button></div>
+  <div id="pm-site" class="hidden"></div>
   <div id="pm-host"></div>
   <div id="pm-photo" class="hidden"></div>
   <div id="pm-req" class="hidden"></div>
@@ -2482,9 +2508,12 @@
       <button type="button" id="cat-mode-new" onclick="catSetMode('new')">신상</button>
       <button type="button" id="cat-mode-stock" onclick="catSetMode('stock')">재고표</button>
     </div>
+    <div id="cat-left">
+    <div id="cat-src"></div>
+    <div id="cat-best-scope" style="display:none;"></div>
     <div id="cat-new-scope" style="display:none;">
-      <div class="publinks"><button type="button" onclick="event.stopPropagation(); openMoreMenu(this)" data-menu="[[&quot;링크 복사&quot;,&quot;pubCopyLink('')&quot;],[&quot;열어보기&quot;,&quot;pubOpenLink('')&quot;],[&quot;고객 사이트 만들기 · 관리&quot;,&quot;openPubModal()&quot;],[&quot;QR 라벨 인쇄 (폼텍 3154)&quot;,&quot;qlOpen()&quot;],[&quot;카톡 채널 신상 문구&quot;,&quot;kcOpen()&quot;]]">고객 페이지 ▾</button></div>
-      <div id="pub-now"></div><!-- 고객 페이지(신상 · Best)에 지금 올라가 있는 품번 -->
+      <div class="publinks" style="display:none;"><button type="button" onclick="event.stopPropagation(); openMoreMenu(this)" data-menu="[[&quot;링크 복사&quot;,&quot;pubCopyLink('')&quot;],[&quot;열어보기&quot;,&quot;pubOpenLink('')&quot;],[&quot;고객 사이트 만들기 · 관리&quot;,&quot;openPubModal()&quot;],[&quot;QR 라벨 인쇄 (폼텍 3154)&quot;,&quot;qlOpen()&quot;],[&quot;카톡 채널 신상 문구&quot;,&quot;kcOpen()&quot;]]">고객 페이지 ▾</button></div>
+      <div id="pub-now" style="display:none;"></div><!-- 고객 페이지(신상 · Best)에 지금 올라가 있는 품번 → 「사이트」 탭으로 옮김 (예전 화면 호환으로 남겨 둠) -->
       <div class="cat-sec-h"><span>신상 목록 <small id="cat-new-sum"></small></span><button type="button" id="cat-new-clear" class="cat-mini gray" onclick="catNewClearAll()" style="display:none;">전체 삭제</button></div>
       <div id="cat-sel-list"></div>
       <div class="cat-sec-h" style="margin-top:12px;"><span>신상 추가</span></div>
@@ -2507,20 +2536,23 @@
         <button type="button" id="cat-stock-clear" class="cat-mini gray" onclick="catClearItems()" style="display:none;">전체 비우기</button>
       </div>
     </div>
+    </div><!-- /cat-left -->
     <div class="cat-box folded" id="cat-box">
       <div class="cat-fold-h" onclick="catFoldToggle()"><span>이미지 꾸미기 · 사진 <small id="cat-fold-sum"></small></span><b id="cat-fold-arr">▾</b></div>
-      <div class="cat-sec-h cat-pc-only" style="margin-top:0;"><span>이미지</span></div>
+      <div class="cat-out"><button type="button" class="on">카톡 · 인스타 이미지</button><button type="button" onclick="kcOpen()">채널 신상 문구</button></div>
+      <div id="cat-nophoto"></div>
       <label>제목</label>
       <input id="cat-title" type="text" style="width:100%;">
       <label>형식</label>
-      <select id="cat-format" onchange="catUpdateCount()" style="width:100%;">
+      <div id="cat-fmt-pills"></div>
+      <select id="cat-format" onchange="catUpdateCount()" style="width:100%; display:none;">
         <option value="chat">카톡 대화용 (세로로 긴 이미지)</option>
         <option value="promo">채널 메시지용 (4:3)</option>
         <option value="ig34">인스타 게시물 3:4 (1080×1440 · 프로필에서 안 잘림)</option>
         <option value="ig45">인스타 게시물 4:5 (1080×1350)</option>
       </select>
       <div id="cat-design"></div>
-      <details id="cat-more" style="margin-top:8px;"><summary style="font-size:13px; font-weight:600; color:var(--primary-dark); cursor:pointer;">재고 표시 · BEST 컬러</summary>
+      <details id="cat-more" style="margin-top:8px;"><summary style="font-size:13px; font-weight:600; color:var(--primary-dark); cursor:pointer;">더 보기 <span style="font-weight:400; color:var(--muted);">재고 표시 · BEST 컬러</span></summary>
       <div id="cat-opts">
       <label>재고 표시</label>
       <select id="cat-display" onchange="catOnDisplayChange()" style="width:100%;">
@@ -2538,16 +2570,17 @@
         <div id="cat-bestpick"></div>
       </div>
       </div></details>
-      <div id="cat-photo-wrap"><label>소재 사진</label>
+      <div id="cat-photo-wrap" style="display:none;"><label>소재 사진</label>
       <div id="cat-photo-list" style="max-height:200px; overflow-y:auto;"></div></div>
       <input type="file" id="cat-photo-input" accept="image/*" style="display:none;" onchange="catPhotoChosen(this)">
-      <button type="button" class="cat-mini" onclick="openColorPhotoModal()" style="width:100%; margin-top:8px; padding:9px 4px;">컬러 사진 등록</button>
+      <button type="button" class="cat-mini" onclick="openColorPhotoModal()" style="display:none;">컬러 사진 등록</button>
     </div>
     <div class="cat-actbar">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;"><div id="cat-count" style="font-size:12px; color:var(--primary-dark); font-weight:600;"></div><span id="cat-sea-box" style="margin-left:auto;"></span><a href="#" onclick="generateCatalog('preview');return false;" style="font-size:12px; color:var(--primary); flex:none;">미리보기</a></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;"><div id="cat-count" style="font-size:12px; color:var(--primary-dark); font-weight:600;"></div><span id="cat-sea-box" style="margin-left:auto;"></span></div>
       <div style="display:flex; gap:6px;">
-        <button type="button" onclick="generateCatalog('share')" style="flex:1;border:none;background:var(--b-info);color:var(--primary-dark);border-radius:8px;padding:11px 4px;font-size:13.5px;font-weight:700;"><span class="kakao-lbl">카톡으로 보내기</span></button>
-        <button type="button" id="pub-go-btn" data-menu="[[&quot;#고객 페이지에 올리기&quot;],[&quot;신상 입고&quot;,&quot;pubGo('new')&quot;],[&quot;Best · F/W&quot;,&quot;pubGo('best_fw')&quot;],[&quot;Best · S/S&quot;,&quot;pubGo('best_ss')&quot;],[&quot;#관리&quot;],[&quot;올라간 목록 · 링크 관리&quot;,&quot;openPubModal()&quot;]]" onclick="event.stopPropagation(); openMoreMenu(this)" style="flex:1;border:none;background:var(--primary);color:#fff;border-radius:8px;padding:11px 4px;font-size:13.5px;font-weight:700;">고객 페이지에 올리기 ▾</button>
+        <button type="button" onclick="generateCatalog('preview')" style="flex:1;border:none;background:var(--b-info);color:var(--primary-dark);border-radius:8px;padding:11px 4px;font-size:13.5px;font-weight:700;">미리보기</button>
+        <button type="button" onclick="generateCatalog('share')" style="flex:1.4;border:none;background:var(--primary);color:#fff;border-radius:8px;padding:11px 4px;font-size:13.5px;font-weight:700;"><span class="kakao-lbl">카톡으로 보내기</span></button>
+        <button type="button" id="pub-go-btn" style="display:none;" hidden></button><!-- 고객 페이지 올리기는 「사이트」 탭으로 -->
       </div>
     </div>
     <div id="pub-block" class="pub-block-off"><!-- 고객 페이지 올리기는 아래 고정 줄의 「고객 페이지에 올리기 ▾」로 옮김 (예전: 화면 맨 아래) -->
@@ -3113,7 +3146,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-15-y"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-16-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7046,7 +7079,7 @@ function unitCalcDetail(spVal, rateOverride) {
 
 // ===== 홍보 탭 (대표·매니저) =====
 // 신상 목록·재고표·사진을 한 화면에서. 이미지 만들기·고객 페이지는 기존 기능 그대로 씀
-let _promoSeg = (() => { try { const v = localStorage.getItem('promoSeg'); return ['new', 'stock', 'photo', 'req', 'share', 'stat'].includes(v) ? v : 'new'; } catch (e) { return 'new'; } })();
+let _promoSeg = (() => { try { const v = localStorage.getItem('promoSeg'); return ['site', 'img', 'photo', 'req', 'share', 'stat'].includes(v) ? v : (v === 'new' || v === 'stock') ? 'img' : 'site'; } catch (e) { return 'site'; } })(); // 예전 「신상/베스트」 · 「재고표」 → 「이미지 · 문구」
 let _pmPhotoQ = '', _pmPhotoOnlyMissing = false, _pmInfoOnlyMissing = false;
 const PM_SW = ['#d9c7a7', '#7d8a6a', '#2f3a4a', '#b5584a', '#e7e1d6', '#4d5f7a', '#a9845e', '#1f2226'];
 function pmPreviewHtml(i) { // 프리미엄 안내: 기능마다 예시 화면 (가짜 가게 · 가짜 거래처)
@@ -7094,15 +7127,18 @@ function promoEnter() {
   promoSeg(_promoSeg, true);
 }
 function promoSeg(seg, quiet) {
+  if (seg === 'new' || seg === 'stock') { if (seg !== 'stock' || _catSrc !== 'stock') _catSrc = seg === 'stock' ? 'stock' : (catSrcIsBest() ? _catSrc : 'new'); try { localStorage.setItem('catSrc', _catSrc); } catch (e) {} seg = 'img'; quiet = true; } // 예전 이름으로 불러도 「이미지 · 문구」
   _promoSeg = seg; try { localStorage.setItem('promoSeg', seg); } catch (e) {}
-  for (const k of ['new', 'stock', 'photo', 'req', 'share', 'stat']) document.getElementById('pm-seg-' + k).classList.toggle('on', k === seg);
-  document.getElementById('pm-host').classList.toggle('hidden', seg === 'photo' || seg === 'req' || seg === 'share' || seg === 'stat');
+  for (const k of ['site', 'img', 'photo', 'req', 'share', 'stat']) document.getElementById('pm-seg-' + k).classList.toggle('on', k === seg);
+  document.getElementById('pm-host').classList.toggle('hidden', seg !== 'img');
+  document.getElementById('pm-site').classList.toggle('hidden', seg !== 'site');
   document.getElementById('pm-stat').classList.toggle('hidden', seg !== 'stat');
   document.getElementById('pm-photo').classList.toggle('hidden', seg !== 'photo');
   document.getElementById('pm-req').classList.toggle('hidden', seg !== 'req');
   document.getElementById('pm-share').classList.toggle('hidden', seg !== 'share');
-  if (seg === 'new') pubNowLoad();
-  if (seg === 'photo') promoRenderPhotos(); else if (seg === 'req') rqRender(); else if (seg === 'share') shEnter(); else if (seg === 'stat') stEnter(); else if (_catMode !== seg || quiet) catSetMode(seg, quiet ? true : undefined);
+  if (seg === 'img' || seg === 'site') pubNowLoad();
+  if (seg === 'photo') promoRenderPhotos(); else if (seg === 'req') rqRender(); else if (seg === 'share') shEnter(); else if (seg === 'stat') stEnter(); else if (seg === 'site') siteTabEnter();
+  else { const m = _catSrc === 'stock' ? 'stock' : 'new'; if (_catMode !== m || quiet) catSetMode(m, quiet ? true : undefined); else catSrcApply(); }
   renderPromoSummary();
 }
 function renderPromoSummary() {
@@ -7114,7 +7150,7 @@ function renderPromoSummary() {
   const noPhoto = known.filter(it => !_catPhotos[normalizeNameForMatch(it)] && !_catPhotos[normalizeNameForMatch(it) + '@ss']).length;
   const pend = items.length - known.length;
   if (pend) catPhotoLoad(items.map(normalizeNameForMatch)).then(ch => { if (ch || pend) { const e2 = document.getElementById('pm-sum'); if (e2 && currentTab === 'promo') renderPromoSummary(); } });
-  el.innerHTML = `<div class="pm-card" onclick="promoSeg('new')"><small>신상</small><b>${items.length}<i>품번</i></b><span>${na.length}컬러</span></div>
+  el.innerHTML = `<div class="pm-card" onclick="promoSeg('img')"><small>신상</small><b>${items.length}<i>품번</i></b><span>${na.length}컬러</span></div>
     <div class="pm-card${noPhoto ? ' warn' : ''}" onclick="_pmPhotoOnlyMissing=true; _pmInfoOnlyMissing=false; promoSeg('photo')"><small>신상 사진 없음</small><b>${pend ? '…' : noPhoto}<i>품번</i></b><span>${noPhoto ? '사진 등록 필요' : (items.length ? '모두 등록' : '-')}</span></div>
     <div class="pm-card" onclick="promoSeg('stock')"><small>재고표 묶음</small><b>${catPresets().length}<i>개</i></b><span>${catPresets().length ? esc(catPresets().slice(-1)[0].name) : '저장한 묶음 없음'}</span></div>`;
 }
@@ -7197,6 +7233,7 @@ async function shLoad(force) {
   _sh.loading = false;
   if (currentTab === 'promo' && _promoSeg === 'share') shRender();
   if (currentTab === 'promo' && _promoSeg === 'stat') stRender();
+  if (currentTab === 'promo' && _promoSeg === 'site') siteTabRender();
 }
 // ===== 고객 페이지 방문 통계 (홍보 탭 [방문]): 본 기록(views)을 날짜별로 셈 · 새로 남기는 것 없음 =====
 function stEnter() { stRender(); shLoad(); }
@@ -14743,7 +14780,7 @@ function catRenderPhotos() {
   const items = catPicked(cfg);
   const wrap = document.getElementById('cat-photo-wrap');
   if (items.length === 0 || items.length > 15) { box.innerHTML = ''; _catPhotoRows = []; if (wrap) wrap.style.display = 'none'; return; } // 15개 넘게 고르면 등록칸은 숨김 (등록된 사진은 그대로 첫 장에 들어감)
-  if (wrap) wrap.style.display = '';
+  if (wrap) wrap.style.display = 'none'; // 사진 등록은 「사진·정보」 탭 (여기엔 「사진 없는 품번」 한 줄만)
   {
     _catPhotoRows = items.map(it => ({ key: catPhotoKey(it), item: it.item }));
     box.innerHTML = _catPhotoRows.map((r, i) => {
@@ -14885,12 +14922,12 @@ function catDesignRender() {
     + `<label class="cd-sw pick${list.includes(cur) ? '' : ' on'}" title="직접 고르기">직접<input type="color" value="${cur}" onchange="catDesignSet({ ${key}: this.value }, true)"></label>`;
   box.innerHTML = `<label>디자인</label>
     <div class="cd-kinds">${kindBtn('card', '카드형', '컬러 칸 3줄')}${kindBtn('list', '목록형', '한 줄에 한 컬러')}${kindBtn('sig', '시그니처' + (SHOP_SIG ? '' : ' 🔒'), SHOP_SIG ? '우리 가게 전용' : '운영자 설정')}</div>
-    ${sig ? '' : `<label>배경색</label><div class="cd-sws">${sw(CD_BG, 'bg', D.bg)}</div>
+    ${sig ? '' : `<details class="cd-more" ${window._cdMoreOpen ? 'open' : ''} ontoggle="window._cdMoreOpen=this.open" style="margin-top:8px;"><summary style="font-size:13px; font-weight:600; color:var(--primary-dark); cursor:pointer;">색 · 맨 아래 문구 · 보일 것</summary><label>배경색</label><div class="cd-sws">${sw(CD_BG, 'bg', D.bg)}</div>
     <label>포인트색 <small>(이름표·BEST·번호)</small></label><div class="cd-sws">${sw(CD_AC, 'ac', D.ac)}</div>
     <div class="mut" style="font-size:12px;margin:8px 0 2px;">혼용률 밑 한 줄 소개는 품번마다 「정보 › 한 줄 소개」에 적으면 나옵니다.</div>
     <label>맨 아래 문구</label><input type="text" maxlength="80" value="${esc(D.foot != null ? D.foot : catDefaultFoot())}" oninput="catDesignSet({ foot: this.value })">
     <label>보일 것</label><div class="cd-chks"><label><input type="checkbox" ${D.no ? 'checked' : ''} onchange="catDesignSet({ no: this.checked })"> 스왓치 번호</label><label><input type="checkbox" ${D.mix ? 'checked' : ''} onchange="catDesignSet({ mix: this.checked })"> 혼용률</label><label><input type="checkbox" ${D.tags ? 'checked' : ''} onchange="catDesignSet({ tags: this.checked })"> 원단 정보</label><label><input type="checkbox" ${D.vars ? 'checked' : ''} onchange="catDesignSet({ vars: this.checked })"> 무지/기모</label></div>
-    <div class="cd-help">BEST·재고 표시는 아래 「재고 표시 · BEST 컬러」에서 정합니다. 글씨 색은 배경에 맞춰 자동으로 바뀝니다.</div>`}`;
+    <div class="cd-help">BEST·재고 표시는 아래 「더 보기」에서 정합니다. 글씨 색은 배경에 맞춰 자동으로 바뀝니다.</div></details>`}`;
 }
 async function buildCatalogPages(cfg, items) {
   const FM = CAT_FMT[cfg.format] || null; // 크기가 정해진 형식 (없으면 카톡 대화용)
@@ -15221,6 +15258,71 @@ const CAT_DEFAULT_TITLE = { stock: '재고 현황', new: '신상 입고' };
 function catLoadPrefs() { try { return JSON.parse(localStorage.getItem('catalogPrefs') || '{}') || {}; } catch (e) { return {}; } }
 function catSavePrefs(cfg) { try { localStorage.setItem('catalogPrefs', JSON.stringify({ display: { stock: cfg.stockDisplay, new: cfg.newDisplay }, low: cfg.low, bestColor: cfg.bestColor, bestDays: cfg.bestDays })); } catch (e) { /* 저장 못 해도 상관없음 */ } }
 function openCatalogModal() { switchTab('promo'); }
+// ── 「이미지 · 문구」: 무엇으로 만들지 (신상 목록 · 사이트 Best S/S · Best F/W · 재고표) ──
+let _catSrc = (() => { try { const v = localStorage.getItem('catSrc'); if (['new', 'best_ss', 'best_fw', 'stock'].includes(v)) return v; return localStorage.getItem('catMode') === 'stock' ? 'stock' : 'new'; } catch (e) { return 'new'; } })();
+const _catBestSels = {}; // 'best_ss' → Set('품목|컬러') : 이번에 이미지에 넣을 컬러 (처음엔 사이트에 올릴 때 고른 컬러)
+function catSrcIsBest() { return _catSrc === 'best_ss' || _catSrc === 'best_fw'; }
+function catBsEntries() { return _pubIdx && catSrcIsBest() ? _pubIdx.entries.filter(e => e.sec === _catSrc) : []; }
+function catBsItems() { return catBsEntries().map(e => e.item); }
+function catBsSel() {
+  const sec = _catSrc; if (_catBestSels[sec]) return _catBestSels[sec];
+  const S = new Set(); if (!_catUniverse.length) _catUniverse = catalogUniverse();
+  for (const e of catBsEntries()) { const nk = normalizeNameForMatch(e.item), u = _catUniverse.find(x => normalizeNameForMatch(x.item) === nk); if (!u) continue;
+    const gs = catGroupsOf(u), cl = new Set(e.cl || []); let pick = gs.filter(g => cl.has(custColorLabel(g))); if (!pick.length) pick = gs;
+    pick.forEach(g => catGroupMembers(g).forEach(m => S.add(m.item + '|' + m.color))); }
+  if (_pubIdx) _catBestSels[sec] = S; return S;
+}
+function catSrcPick(v) {
+  if (!['new', 'best_ss', 'best_fw', 'stock'].includes(v)) return;
+  const wasBest = catSrcIsBest(); _catSrc = v; try { localStorage.setItem('catSrc', v); } catch (e) {}
+  const m = v === 'stock' ? 'stock' : 'new';
+  if (_catMode !== m) catSetMode(m); else { if (wasBest !== catSrcIsBest() || catSrcIsBest()) { const t = document.getElementById('cat-title'); if (t) t.value = catSrcIsBest() ? 'Best Item' : CAT_DEFAULT_TITLE[m]; } catSrcApply(); }
+}
+function catSrcApply() { // 고른 출처에 맞게 왼쪽 칸 · 제목 · 개수
+  const box = document.getElementById('cat-src'); if (!box) return;
+  if (_catSrc === 'stock' && _catMode !== 'stock') _catSrc = 'new';
+  if (_catSrc !== 'stock' && _catMode === 'stock') _catSrc = 'stock';
+  const best = catSrcIsBest(), na = naList(), nIt = new Set(na.map(x => normalizeNameForMatch(x.k.split('|')[0]))).size;
+  const cnt = sec => _pubIdx ? _pubIdx.entries.filter(e => e.sec === sec).length : '…';
+  const B = [['new', `신상 ${nIt}`, '신상 목록 · 입고하면 쌓임'], ['best_ss', `Best S/S ${cnt('best_ss')}`, '사이트 Best 그대로'], ['best_fw', `Best F/W ${cnt('best_fw')}`, '사이트 Best 그대로'], ['stock', '재고표', catPresets().length ? `저장한 묶음 ${catPresets().length}개` : '품번 골라서']];
+  box.innerHTML = `<div class="cat-src-lb">무엇으로 만들까요</div><div class="cat-src">${B.map(([k, t, d]) => `<button type="button" class="${_catSrc === k ? 'on' : ''}" onclick="catSrcPick('${k}')"><b>${t}</b><small>${d}</small></button>`).join('')}</div>`;
+  document.getElementById('cat-new-scope').style.display = _catMode === 'new' && !best ? '' : 'none';
+  document.getElementById('cat-best-scope').style.display = best ? '' : 'none';
+  if (best) { const t = document.getElementById('cat-title'); if (t && (!t.value.trim() || t.value === CAT_DEFAULT_TITLE.new)) t.value = 'Best Item'; catBsRender(); }
+  else { const t = document.getElementById('cat-title'); if (t && t.value === 'Best Item') t.value = CAT_DEFAULT_TITLE[_catMode]; }
+  try { catUpdateCount(); } catch (e) { /* 처음 그릴 때 칸이 덜 만들어졌으면 그냥 */ }
+}
+function catBsRender() {
+  const box = document.getElementById('cat-best-scope'); if (!box) return;
+  if (!_pubIdx) { box.innerHTML = '<div class="rx-empty" style="padding:12px 0;">사이트 목록을 불러오는 중…</div>'; return; }
+  if (!_catUniverse.length) _catUniverse = catalogUniverse();
+  const E = catBsEntries(), S = catBsSel(), lab = PUB_SHORT[_catSrc];
+  if (!E.length) { box.innerHTML = `<div class="rx-empty" style="padding:14px 0;">사이트 ${lab}가 비어 있습니다 · <a href="#" onclick="event.preventDefault(); _siteSec='${_catSrc}'; promoSeg('site')">사이트 탭에서 넣기</a></div>`; return; }
+  box.innerHTML = `<div class="cat-sec-h"><span>넣을 컬러 <small>사이트 ${lab} ${E.length}품번 · 눌러서 빼기 / 넣기</small></span><span style="display:flex; gap:4px;"><button type="button" class="cat-mini" onclick="catBsAll(true)">모두</button><button type="button" class="cat-mini gray" onclick="catBsAll(false)">처음대로</button></span></div>` + E.map(e => {
+    const nk = normalizeNameForMatch(e.item), u = _catUniverse.find(x => normalizeNameForMatch(x.item) === nk);
+    if (!u) return `<div class="cat-best-row"><div class="nm"><b>${esc(e.item)}</b><small>지금 재고 목록에 없음</small></div></div>`;
+    const gs = catGroupsOf(u), on = g => catGroupMembers(g).some(m => S.has(m.item + '|' + m.color)), n = gs.filter(on).length;
+    return `<div class="cat-best-row"><div class="nm"><b>${esc(e.item)}</b><small>${n}/${gs.length}컬러</small></div><div class="cs">${gs.map((g, gi) => `<button type="button" class="${on(g) ? 'on' : ''}" onclick="catBsColToggle(${_catUniverse.indexOf(u)}, ${gi})">${esc(custColorLabel(g))}</button>`).join('')}</div></div>`;
+  }).join('');
+}
+function catBsColToggle(ui, gi) {
+  const u = _catUniverse[ui]; if (!u) return; const g = catGroupsOf(u)[gi]; if (!g) return; const S = catBsSel(), ks = catGroupMembers(g).map(m => m.item + '|' + m.color);
+  if (ks.some(k => S.has(k))) ks.forEach(k => S.delete(k)); else ks.forEach(k => S.add(k));
+  catBsRender(); catUpdateCount();
+}
+function catBsAll(all) {
+  if (!all) { delete _catBestSels[_catSrc]; catBsRender(); catUpdateCount(); return; }
+  const S = catBsSel(); for (const it of catBsItems()) { const nk = normalizeNameForMatch(it), u = _catUniverse.find(x => normalizeNameForMatch(x.item) === nk); if (u) u.colors.forEach(c => S.add(c.item + '|' + c.color)); }
+  catBsRender(); catUpdateCount();
+}
+const CAT_FMT_SHORT = { chat: '카톡 대화', promo: '채널 4:3', ig34: '인스타 3:4', ig45: '인스타 4:5' };
+function catFmtPick(v) { const f = document.getElementById('cat-format'); if (!f) return; f.value = v; catUpdateCount(); }
+function catSrcAfterCount(cfg, items) { // 크기 버튼 · 사진 없는 품번 한 줄
+  const fp = document.getElementById('cat-fmt-pills'); if (fp) fp.innerHTML = `<div class="cat-pills">${Object.keys(CAT_FMT_SHORT).map(k => `<button type="button" class="${cfg.format === k ? 'on' : ''}" onclick="catFmtPick('${k}')">${CAT_FMT_SHORT[k]}</button>`).join('')}</div>`;
+  const np = document.getElementById('cat-nophoto'); if (!np) return;
+  let miss = []; try { miss = items.filter(it => (normalizeNameForMatch(it.item) in _catPhotos || catPhotoKey(it) in _catPhotos) && !catItemPhoto(it)); } catch (e) { miss = []; }
+  np.innerHTML = miss.length ? `<div class="cat-warn"><span>사진 없는 품번 ${miss.length}개 <small>(${esc(miss.slice(0, 2).map(x => x.item).join(', '))}${miss.length > 2 ? ' 외' : ''})</small></span><a href="#" onclick="event.preventDefault(); _pmPhotoOnlyMissing=true; _pmInfoOnlyMissing=false; promoSeg('photo')">사진 넣기</a></div>` : '';
+}
 function catInit() { // 홍보 탭에 들어올 때 한 번: 재고·신상 목록·설정 불러오기
   _catUniverse = catalogUniverse();
   catDesignRender();
@@ -15256,6 +15358,7 @@ function catSetMode(m, init) {
   document.getElementById('cat-new-scope').style.display = m === 'new' ? '' : 'none';
   catOnDisplayChange();
   renderCatalogScope();
+  catSrcApply();
 }
 function catOnDisplayChange() { document.getElementById('cat-low-wrap').style.display = document.getElementById('cat-display').value === 'status' ? '' : 'none'; }
 // ㄱㄴㄷ 줄 (재고 탭과 같은 분류): 누르면 그 글자로 시작하는 품번이 전부 보임 → 이름을 외워서 칠 필요 없음
@@ -15397,7 +15500,8 @@ function readCatalogCfg() {
     bestColor: document.getElementById('cat-bestcolor').checked,
     bestDays: parseInt(document.getElementById('cat-bestdays').value) || 90,
     hideOut: false, // 재고 없는 컬러도 "재고없음"으로 같이 보여줌
-    sel: _catSel,
+    sel: catSrcIsBest() && _catMode === 'new' ? catBsSel() : _catSel,
+    ...(catSrcIsBest() && _catMode === 'new' ? { noNewTag: true } : {}),
     itemsSel: _catMode === 'stock' ? _catItems : null,
     format: (v => CAT_FMT[v] ? v : 'chat')(document.getElementById('cat-format').value)
   };
@@ -15405,7 +15509,7 @@ function readCatalogCfg() {
   cfg.newDisplay = _catMode === 'new' ? display : _catPrefDisplay.new;
   return cfg;
 }
-function catPicked(cfg) { return (cfg.mode === 'stock' && _catItems.size === 0) ? [] : selectCatalogItems(cfg, _catUniverse); } // 재고표는 품목을 하나라도 골라야 만들어짐
+function catPicked(cfg) { if (cfg.mode === 'stock' && _catItems.size === 0) return []; const out = selectCatalogItems(cfg, _catUniverse); if (cfg.mode === 'new' && cfg.sel !== _catSel) { const ord = catBsItems().map(normalizeNameForMatch); out.sort((a, b) => ord.indexOf(normalizeNameForMatch(a.item)) - ord.indexOf(normalizeNameForMatch(b.item))); } return out; } // Best는 사이트 순서대로 // 재고표는 품목을 하나라도 골라야 만들어짐
 function catImageCount(items, wide, cols) { // wide: false / true / 한 장당 타일 수
   return items.reduce((n, it) => n + catSplitGroups(it, wide, cols).length + (catItemPhoto(it) ? 1 : 0), 0); }
 function catUpdateCount() {
@@ -15416,7 +15520,7 @@ function catUpdateCount() {
   document.getElementById('cat-count').textContent = items.length === 0 ? (cfg.mode === 'new' ? '신상 목록이 비어 있습니다' : '품목을 검색해서 추가해 주세요') : `이미지 ${nImg}장${FM ? ` (${FM.label})` : ''} · ${items.length}품목 · ${colors}컬러${FM && !FM.insta && nImg > 6 ? ' · 채널 캐러셀은 6장까지' : ''}${FM && FM.insta && nImg > 20 ? ' · 인스타는 한 게시물에 20장까지' : ''}`;
   { const sb = document.getElementById('cat-sea-box'); if (sb) sb.innerHTML = (settings && settings.catSeason) || swatchInfo.some(x => x.orderSpring != null) ? catSeasonSeg() : ''; } // S/S 번호를 쓰는 가게만
   catRenderPhotos(); catRenderBestPick(); catFoldSum();
-  { const pb = document.getElementById('pub-go-btn'); if (pb) pb.style.display = cfg.mode === 'new' ? '' : 'none'; } // 고객 페이지 올리기는 신상/베스트에서만
+  catSrcAfterCount(cfg, items); // 사진 없는 품번 줄 · 크기 버튼 (고객 페이지 올리기는 「사이트」 탭으로 옮김)
 }
 async function generateCatalog(mode) {
   const cfg = readCatalogCfg();
@@ -15466,6 +15570,7 @@ async function pubLoadIndex() {
 }
 async function pubSaveIndex(idx) {
   await pubCol().doc('pubIndex').set({ stamp: SCHEMA_STAMP, kind: 'pubIndex', data: JSON.stringify({ v: 1, updatedAt: new Date().toISOString(), entries: idx.entries, ...(settings && settings.pubBestFirst ? { season: settings.pubBestFirst } : {}) }) });
+  try { siteSchedule(); } catch (e) { /* 사이트를 안 만든 가게는 그냥 */ } // 신상 · Best 넣고 빼고 순서 → 사이트도 따라감
 }
 function pubBestFirst() { return settings && (settings.pubBestFirst === 'ss' || settings.pubBestFirst === 'fw') ? settings.pubBestFirst : ''; }
 function pubBestSeg() { // 고객 페이지 Best: S/S · F/W 중 먼저 보일 것 (안 고르면 달 기준: 3-8월 S/S)
@@ -15475,7 +15580,7 @@ function pubBestSeg() { // 고객 페이지 Best: S/S · F/W 중 먼저 보일 �
 async function pubBestFirstSet(x) {
   if (pubBestFirst() === x) return; const before = settings; settings = { ...settings, pubBestFirst: x === 'ss' ? 'ss' : 'fw' };
   if ((await persistSettings()) === false) { settings = before; showToast('저장하지 못했습니다'); return; }
-  try { pubNowRender(); renderPubList(); } catch (e) {}
+  try { pubNowRender(); renderPubList(); siteTabRender(); } catch (e) {}
   try { const d = await pubCol().doc('pubIndex').get(); const o = d.exists ? JSON.parse(d.data().data || '{}') : { v: 1, entries: [] }; o.season = settings.pubBestFirst; await pubCol().doc('pubIndex').set({ stamp: SCHEMA_STAMP, kind: 'pubIndex', data: JSON.stringify(o) }); if (_pubIdx) _pubIdx.season = o.season; }
   catch (e) { showToast('고객 페이지에 반영하지 못했습니다 (인터넷 연결을 확인해 주세요)'); return; }
   showToast(`고객 페이지 Best에서 ${x === 'ss' ? 'S/S' : 'F/W'}가 먼저 보입니다`);
@@ -15528,17 +15633,18 @@ function catFoldSum() { // 접힌 「이미지 꾸미기 · 사진」 제목에 
   el.textContent = [fl, t ? `「${t}」` : '', noPh ? `사진 없는 품번 ${noPh}` : ''].filter(Boolean).join(' · ');
 }
 async function publishCatalog() { return pubSeasonRun(publishCatalogRun); }
-async function publishCatalogRun() {
+async function publishCatalogRun(opt) { // opt: { sec, keys } = 「사이트」 탭에서 품번 하나 넣기 (신상 목록 · 화면은 안 건드림)
   if (_pubBusy) return;
-  const sec = document.getElementById('pub-sec').value;
+  const sec = opt && opt.sec || document.getElementById('pub-sec').value;
   const isBestSec = sec === 'best_fw' || sec === 'best_ss';
   const cfg = { ...readCatalogCfg(), format: 'chat', cardStyle: true, noFooter: true, display: 'none', ...(isBestSec ? { noNewTag: true, title: 'Best Item' } : {}) }; // 고객 페이지 신상/Best 이미지엔 재고(있음/소량/야드)를 넣지 않음 - 재고는 재고 탭에서만 // 고객 페이지는 폰 세로 화면이라 세로로 긴 이미지, 전화/주소/QR은 페이지 자체에 있으니 이미지 아래 문구는 뺌
-  const items = catPicked(cfg);
+  if (opt) { cfg.mode = 'new'; cfg.sel = new Set(opt.keys || []); cfg.itemsSel = null; cfg.title = isBestSec ? 'Best Item' : CAT_DEFAULT_TITLE.new; cfg.noNewTag = isBestSec; }
+  const items = opt ? selectCatalogItems(cfg, _catUniverse) : catPicked(cfg);
   if (items.length === 0) { showToast(cfg.mode === 'new' ? '올릴 컬러를 먼저 검색해서 추가해 주세요' : '올릴 품목을 먼저 검색해서 추가해 주세요'); return; }
   if (items.length > 20) { showToast(`품목이 ${items.length}개입니다 - 한 번에 20개까지 올릴 수 있습니다`); return; }
   if (typeof db === 'undefined' || !db) { showToast('서버에 연결돼 있어야 올릴 수 있습니다'); return; }
   _pubBusy = true;
-  const btn = document.getElementById('pub-btn'); const btnTxt = btn.textContent;
+  const btn = document.getElementById('pub-btn') || { textContent: '' }; const btnTxt = btn.textContent;
   try {
     await catPhotoLoad([...items.map(catPhotoKey), ...items.flatMap(it => it.colors.map(c => c.nk))], true);
     let idx;
@@ -15549,7 +15655,7 @@ async function publishCatalogRun() {
     for (const it of items) {
       btn.textContent = `${done + 1}/${items.length} 올리는 중`;
       const id = pubId(sec, it.item);
-      const files = await renderStatementImages(await buildCatalogPages(cfg, [it]), '', '고객페이지', CAT_IMG_W, { scale: 2.5, jpgOnPhone: true });
+      const files = opt && opt.noPages ? [] : await renderStatementImages(await buildCatalogPages(cfg, [it]), '', '고객페이지', CAT_IMG_W, { scale: 2.5, jpgOnPhone: true }); // 사이트가 있는 가게는 손님이 사이트만 봐서 예전 페이지용 그림은 안 만듦 (바로 끝남)
       const pages = [];
       for (const f of files) pages.push(await pubFileToJpeg(f, 1500, 1750000)); // 고객 페이지는 폰/PC 화면에서 크게 보이는 이미지라 1500px - 문서 1MB를 넘으면 조각으로 나눠 저장
       const thumb = await pubThumb(it);
@@ -15562,7 +15668,7 @@ async function publishCatalogRun() {
       done++;
     }
     if (sec === 'new') idx.entries = [...newEntries.reverse(), ...idx.entries]; else idx.entries = [...idx.entries, ...newEntries];
-    await pubSaveIndex(idx); _pubIdx = idx; _pubNowAt = Date.now(); pubNowRender(); renderCatalogScope();
+    await pubSaveIndex(idx); _pubIdx = idx; _pubNowAt = Date.now(); pubNowRender(); if (!opt) renderCatalogScope();
     showToast(`고객 페이지(${PUB_SECS[sec]})에 ${done}개 품목을 올렸습니다`);
   } catch (e) {
     showToast(e && e.message === 'toobig' ? '이미지가 너무 커서 올리지 못했습니다 (컬러를 나눠서 올려 주세요)' : '올리지 못했습니다 (인터넷 연결을 확인해 주세요)');
@@ -17404,7 +17510,7 @@ function pubNowLoad(force) {
   if (_pubNowLoading || (!force && _pubIdx && Date.now() - _pubNowAt < 60000)) { pubNowRender(); return; }
   if (typeof db === 'undefined' || !db) { pubNowRender(); return; }
   _pubNowLoading = true; pubNowRender();
-  pubLoadIndex().then(ix => { _pubIdx = ix; _pubNowAt = Date.now(); }).catch(() => {}).finally(() => { _pubNowLoading = false; pubNowRender(); renderCatalogScope(); });
+  pubLoadIndex().then(ix => { _pubIdx = ix; _pubNowAt = Date.now(); }).catch(() => {}).finally(() => { _pubNowLoading = false; pubNowRender(); renderCatalogScope(); if (currentTab === 'promo' && _promoSeg === 'img') catSrcApply(); if (currentTab === 'promo' && _promoSeg === 'site') siteTabRender(); });
 }
 function pubSecsOf(item) { const nk = normalizeNameForMatch(item); return _pubIdx ? PUB_ORDER.filter(sec => _pubIdx.entries.some(e => e.sec === sec && normalizeNameForMatch(e.item) === nk)) : []; }
 const PUB_SHORT = { new: '신상', best_fw: 'Best F/W', best_ss: 'Best S/S' };
@@ -17707,6 +17813,7 @@ function siteMissHtml() {
     <div style="color:var(--muted); margin-top:4px;">채우면 몇 초 뒤 사이트에 같이 바뀌어요</div></details>`;
 }
 function siteRenderBox() {
+  try { if (typeof _promoSeg !== 'undefined' && _promoSeg === 'site' && currentTab === 'promo') siteTabRender(); } catch (e) { /* 사이트 탭이 안 열려 있으면 그냥 */ }
   const box = document.getElementById('site-box'); if (!box) return;
   const infoEl = document.getElementById('site-info'), infoKeep = infoEl ? infoEl.value : null; // 올리는 중에 다시 그려도 적던 안내 글은 그대로
   const at = _siteInfo && _siteInfo.at ? new Date(_siteInfo.at) : null, when = at && !isNaN(at) ? `${at.getMonth() + 1}.${at.getDate()} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` : '';
@@ -17715,12 +17822,114 @@ function siteRenderBox() {
     <textarea id="site-info" maxlength="400" rows="3" placeholder="예: 평일 08:00-17:00 · 토요일 08:00-13:00 · 일요일 휴무&#10;샘플감은 컬러당 1야드부터, 퀵 · 택배 발송 가능" style="width:100%; margin-top:5px; font-size:13px; padding:8px; box-sizing:border-box;">${esc(infoKeep != null ? infoKeep : settings.siteInfoText || '')}</textarea>
     <div style="text-align:right; margin-top:4px;"><button type="button" class="cat-mini" onclick="siteInfoSave()">안내 저장</button></div></div>${siteMissHtml()}`;
 }
-async function siteInfoSave() {
-  const t = String((document.getElementById('site-info') || {}).value || '').replace(/\r/g, '').trim().slice(0, 400);
+// ── 홍보 「사이트」 탭: 사이트에 나가는 신상 · Best를 바로 고치기 + 주소 · 점검 · 설정 · 매장에서 ──
+let _siteSec = 'new', _siteQ = '', _siteBusyItem = '', _siteOpen = '', _siteCandMore = false;
+function siteTabEnter() {
+  siteTabRender();
+  if (typeof db === 'undefined' || !db) return;
+  Promise.allSettled([pubLoadIndex().then(ix => { _pubIdx = ix; _pubNowAt = Date.now(); }), siteLoadInfo()]).then(() => { if (_promoSeg === 'site') siteTabRender(); });
+  try { if (!_sh.loadedAt && !_sh.loading) shLoad(); } catch (e) { /* 방문 기록은 후보에만 씀 */ }
+}
+function siteSecEntries(sec) { return _pubIdx ? _pubIdx.entries.filter(e => e.sec === sec) : []; }
+function siteHas(sec, item) { const nk = normalizeNameForMatch(item); return siteSecEntries(sec).some(e => normalizeNameForMatch(e.item) === nk); }
+function siteCands(sec) { // 넣을 만한 품번: 신상 = 신상 목록에 있거나 최근 30일 입고 · 발주중 / Best = 요청 · 많이 본 원단
+  if (!_catUniverse.length) _catUniverse = catalogUniverse();
+  const has = it => siteHas(sec, it), out = [];
+  if (sec === 'new') {
+    const na = new Set(naList().map(x => normalizeNameForMatch(x.k.split('|')[0]))), cut = catCandCut();
+    for (const u of _catUniverse) { if (has(u.item)) continue; const inNa = na.has(normalizeNameForMatch(u.item)), rc = u.colors.filter(c => c.pending || (c.newestIn && c.newestIn >= cut));
+      if (!inNa && !rc.length) continue; const last = rc.reduce((m, c) => (c.newestIn && c.newestIn > m ? c.newestIn : m), '');
+      out.push({ item: u.item, why: [inNa ? '신상 목록' : '', last ? `${(m => m ? +m[1] + '.' + +m[2] : last)(/(\d{1,2})[-./](\d{1,2})$/.exec(String(last)))} 입고` : rc.some(c => c.pending) ? '발주중' : ''].filter(Boolean).join(' · '), k: (inNa ? '2' : '1') + (last || '') }); }
+    out.sort((a, b) => b.k.localeCompare(a.k));
+  } else {
+    let P = []; try { P = stPop(30); } catch (e) { P = []; }
+    for (const r of P) { if (has(r.i)) continue; if (!_catUniverse.some(u => normalizeNameForMatch(u.item) === normalizeNameForMatch(r.i))) continue; out.push({ item: r.i, why: [r.nrq ? `요청 ${r.who.size}곳` : '', r.v ? `본 횟수 ${r.v}` : ''].filter(Boolean).join(' · ') }); }
+  }
+  return out.slice(0, 12);
+}
+function siteTabRender() {
+  const box = document.getElementById('pm-site'); if (!box || _promoSeg !== 'site') return;
+  if (!_catUniverse.length) _catUniverse = catalogUniverse();
+  const S = { new: ['신상', '홈 맨 위 · 신상 화면'], best_ss: ['Best S/S', 'Best · S/S'], best_fw: ['Best F/W', 'Best · F/W'] };
+  const E = siteSecEntries(_siteSec), loading = !_pubIdx;
+  const rows = loading ? '<div class="rx-empty" style="padding:14px 0;">불러오는 중…</div>' : E.length ? E.map((e, k) => {
+    const u = _catUniverse.find(x => normalizeNameForMatch(x.item) === normalizeNameForMatch(e.item)), onSite = !_siteInfo || !_siteInfo.names || !_siteInfo.names.length || _siteInfo.names.some(n => normalizeNameForMatch(n) === normalizeNameForMatch(e.item));
+    return `<div class="sx-row">${e.thumb ? `<img class="th" src="${e.thumb}" alt="">` : '<div class="th"></div>'}<div class="nm"><b>${esc(e.item)}</b><small>${[u ? `컬러 ${catGroupsOf(u).length}개` : '재고 목록에 없음', onSite ? '' : '<span style="color:#b3261e;">사진 없어 사이트에 안 보임</span>'].filter(Boolean).join(' · ')}</small></div>
+      <button type="button" class="mv" ${k === 0 ? 'disabled' : ''} onclick="siteTabMove('${escAttr(e.id)}', -1)" aria-label="위로">▲</button><button type="button" class="mv" ${k === E.length - 1 ? 'disabled' : ''} onclick="siteTabMove('${escAttr(e.id)}', 1)" aria-label="아래로">▼</button><button type="button" class="cat-mini gray" onclick="siteTabRemove('${escAttr(e.id)}')">빼기</button></div>`;
+  }).join('') : `<div class="rx-empty" style="padding:14px 0;">${S[_siteSec][0]}에 올린 품번이 없습니다 · 아래에서 넣어 주세요</div>`;
+  const q = _siteQ.trim(), found = q ? _catUniverse.filter(u => matchesSearchWords(q, u.item, u.cat) && !siteHas(_siteSec, u.item)).slice(0, 12) : [];
+  const addRow = (item, why) => `<div class="sx-row"><div class="nm"><b>${esc(item)}</b>${why ? `<small>${esc(why)}</small>` : ''}</div>${_siteBusyItem === item ? '<small style="color:var(--muted);">올리는 중…</small>' : `<button type="button" class="cat-mini" ${_siteBusyItem ? 'disabled' : ''} onclick="siteTabAdd(${esc(JSON.stringify(item)).replace(/"/g, '&quot;')})">넣기</button>`}</div>`;
+  const cands0 = loading ? [] : siteCands(_siteSec), cands = _siteCandMore ? cands0 : cands0.slice(0, 5);
+  const left = `<div class="sx-secs">${Object.keys(S).map(k => `<button type="button" class="${_siteSec === k ? 'on' : ''}" onclick="_siteSec='${k}'; _siteQ=''; _siteCandMore=false; siteTabRender()"><b>${S[k][0]} ${loading ? '' : siteSecEntries(k).length}</b><small>${S[k][1]}</small></button>`).join('')}</div>
+    <div class="sx-h"><b>${S[_siteSec][0]} <small>${E.length}품번 · ▲▼ 순서 = 사이트 순서 · 바꾸면 바로 반영</small></b></div>${rows}
+    <input id="site-q" class="rx-in" style="width:100%; margin-top:12px;" placeholder="품번 검색해서 ${S[_siteSec][0]}에 넣기" value="${esc(_siteQ)}" oninput="_siteQ=this.value; siteTabRender()">
+    ${found.map(u => addRow(u.item, '')).join('')}${q && !found.length ? '<div class="rx-empty" style="padding:8px 0;">검색 결과가 없습니다 (이미 들어 있는 품번은 안 보여요)</div>' : ''}
+    ${!q && cands.length ? `<div class="sx-h" style="margin-top:12px;"><b>${_siteSec === 'new' ? '신상 후보' : 'Best 후보'} <small>${_siteSec === 'new' ? '신상 목록 · 최근 30일 입고 · 발주중' : '최근 30일 요청 · 많이 본 원단'}</small></b></div>${cands.map(c => addRow(c.item, c.why)).join('')}${cands0.length > 5 ? `<button type="button" class="cat-more-btn" onclick="_siteCandMore=!_siteCandMore; siteTabRender()">${_siteCandMore ? '후보 접기' : `후보 더 보기 (${cands0.length - 5})`}</button>` : ''}` : ''}`;
+  const right = `<div class="sx-right">${siteTabAddrHtml()}${siteTabCheckHtml()}${siteTabSetHtml()}
+    <div class="sx-card" style="margin:0;"><h4>매장에서</h4>
+      <div class="sx-set"><div class="t"><b>QR 라벨 인쇄</b><small>폼텍 3154 · 스와치 카드용</small></div><span class="v" onclick="qlOpen()">열기 ›</span></div>
+      <div class="sx-set"><div class="t"><b>사이트 QR 이미지</b><small>매장 패널 · 명함에 크게 인쇄</small></div><span class="v" onclick="siteQrSave()">받기 ›</span></div>
+      <div class="sx-set"><div class="t"><b>자세한 설정</b><small>사이트 만들기 · 재고 페이지 · 숨길 품번</small></div><span class="v" onclick="openPubModal()">열기 ›</span></div></div></div>`;
+  htmlKeepInput(box, `<div class="st-wrap2"><div>${left}</div>${right}</div>`);
+}
+function siteTabAddrHtml() {
+  const has = _siteInfo && _siteInfo.n > 0, at = has && _siteInfo.at ? new Date(_siteInfo.at) : null;
+  const when = at && !isNaN(at) ? `${at.getMonth() + 1}.${at.getDate()} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` : '';
+  const url = pubLinkUrl(''), shown = url.replace(/^https?:\/\//, '');
+  return `<div class="sx-card"><div style="font-size:12px; color:var(--muted);">내 사이트</div><div style="font-size:16px; font-weight:800; word-break:break-all;">${esc(shown)}</div>
+    <div style="font-size:12px; margin-top:2px; color:${has ? '#2e6b3f' : 'var(--muted)'};">${_siteProg ? esc(_siteProg) : has ? `● ${_siteInfo.n}품번${when ? ` · ${when} 반영` : ''}` : _siteInfo ? '아직 사이트를 안 만들었어요' : '불러오는 중…'}</div>
+    <div style="display:flex; gap:6px; margin-top:10px;">${has || !_siteInfo ? `<button type="button" class="cat-mini" style="flex:1; padding:9px 4px; background:var(--primary); color:#fff;" onclick="pubCopyLink('')">링크 복사</button><button type="button" class="cat-mini" style="flex:1; padding:9px 4px;" onclick="pubOpenLink('')">열어보기</button><button type="button" class="cat-mini" style="flex:1; padding:9px 4px;" onclick="siteQrSave()">QR 이미지</button>` : `<button type="button" class="cat-mini" style="flex:1; padding:10px 4px; background:var(--primary); color:#fff;" onclick="openPubModal()">사이트 만들기</button>`}</div></div>`;
+}
+function siteTabCheckHtml() {
+  if (!_siteInfo || !(_siteInfo.n > 0)) return '';
+  const miss = siteMiss(), F = scfAll(), fl = {}; for (const [k, v] of Object.entries(F)) { if (v !== 'out' && v !== 'stop') continue; const nk = k.split('|')[0]; fl[nk] = (fl[nk] || 0) + 1; }
+  const flN = Object.values(fl).reduce((a, b) => a + b, 0);
+  const names = new Set((_siteInfo.names || []).map(normalizeNameForMatch)), hidden = _pubIdx ? [...new Set(_pubIdx.entries.map(e => e.item))].filter(it => !names.has(normalizeNameForMatch(it))) : [];
+  const row = (key, t, d, n, red) => `<div class="sx-set"><div class="t"><b>${t}</b><small>${d}</small></div><span class="v${red && n ? ' red' : ''}" onclick="_siteOpen=_siteOpen==='${key}'?'':'${key}'; siteTabRender()">${n}개 ${_siteOpen === key ? '▾' : '›'}</span></div>`;
+  const nameOf = nk => { const u = _catUniverse.find(x => normalizeNameForMatch(x.item) === nk); return u ? u.item : nk; };
+  const btn = (t, fn) => `<button type="button" class="cat-mini" onclick="${fn}">${t}</button>`, js = it => esc(JSON.stringify(it)).replace(/"/g, '&quot;');
+  const list = L => `<div style="border:1px solid #ebe7e0; border-radius:8px; margin:0 0 6px; max-height:240px; overflow:auto; background:#fff;">${L}</div>`;
+  return `<div class="sx-card"><h4>점검</h4>
+    ${row('miss', '정보 빠진 원단', '폭 · 중량 · 판매가가 사이트에 안 나와요', miss.length, true)}${_siteOpen === 'miss' && miss.length ? list(miss.map(({ it, m }) => `<div class="sx-row" style="padding:6px 8px;"><div class="nm"><b>${esc(it)}</b><small style="color:#b3261e;">${m.join(' · ')} 없음</small></div>${m.some(k => k !== '판매가') ? btn('정보', `openFabricInfo(${js(it)})`) : ''}${m.includes('판매가') ? btn('판매가', `editStorePrice(${js(it)})`) : ''}</div>`).join('')) : ''}
+    ${row('flag', '품절 · 진행 불가 컬러', '재고 품번 ⋯ 메뉴에서 표시해요', flN, false)}${_siteOpen === 'flag' && flN ? list(Object.entries(fl).map(([nk, n]) => `<div class="sx-row" style="padding:6px 8px;"><div class="nm"><b>${esc(nameOf(nk))}</b><small>${n}컬러 표시</small></div>${btn('고치기', `scfOpen(${js(nameOf(nk))})`)}</div>`).join('')) : ''}
+    ${row('hide', '사이트에 안 보이는 신상 · Best', '사진이 없으면 사이트에 안 올라가요', hidden.length, true)}${_siteOpen === 'hide' && hidden.length ? list(hidden.map(it => `<div class="sx-row" style="padding:6px 8px;"><div class="nm"><b>${esc(it)}</b><small>소재 사진 없음</small></div>${btn('사진 넣기', `_pmPhotoQ=${js(it)}; promoSeg('photo')`)}</div>`).join('')) : ''}</div>`;
+}
+function siteTabSetHtml() {
+  const info = String(settings.siteInfoText || ''), m = new Date().getMonth() + 1, c = pubBestFirst() || ((m >= 3 && m <= 8) ? 'ss' : 'fw');
+  return `<div class="sx-card"><h4>설정</h4>
+    <div class="sx-set"><div class="t"><b>매장 판매가 보이기</b><small>원단 카드 · 상세에 「X원 / y」</small></div><input type="checkbox" style="width:auto; flex:none; transform:scale(1.25);" ${settings.sitePriceOff ? '' : 'checked'} onchange="sitePriceSet(this.checked)"></div>
+    <div class="sx-set"><div class="t"><b>사이트 첫 시즌</b><small>Best를 먼저 보여줄 시즌</small></div><span class="cat-sea">${['ss', 'fw'].map(x => `<button type="button" class="${c === x ? 'on' : ''}" onclick="pubBestFirstSet('${x}')">${x === 'ss' ? 'S/S' : 'F/W'}</button>`).join('')}</span></div>
+    <div class="sx-set" style="display:block;"><div class="t" style="display:flex; align-items:center;"><div style="flex:1;"><b>매장 안내 글</b><small>영업시간 · 휴무 · 샘플 · 배송 (사이트 맨 아래)</small></div><span class="v" onclick="_siteOpen=_siteOpen==='info'?'':'info'; siteTabRender()">${_siteOpen === 'info' ? '접기 ▾' : info ? '고치기 ›' : '쓰기 ›'}</span></div>
+      ${_siteOpen === 'info' ? `<textarea id="site-info2" maxlength="400" rows="3" placeholder="예: 평일 08:00-17:00 · 토요일 08:00-13:00 · 일요일 휴무&#10;샘플감은 컬러당 1야드부터, 퀵 · 택배 발송 가능" style="width:100%; margin-top:6px; font-size:13px; padding:8px; box-sizing:border-box;">${esc(info)}</textarea><div style="text-align:right; margin-top:4px;"><button type="button" class="cat-mini" onclick="siteInfoSave('site-info2')">안내 저장</button></div>` : info ? `<div style="font-size:12px; color:var(--muted); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(info.split('\n')[0])}</div>` : ''}</div></div>`;
+}
+async function siteTabMove(id, dir) { await pubMove(id, dir); catBsReset(); siteTabRender(); }
+async function siteTabRemove(id) { await pubRemove(id); catBsReset(); siteTabRender(); }
+function catBsReset() { for (const k of Object.keys(_catBestSels)) delete _catBestSels[k]; }
+async function siteTabAdd(item) { // 고른 칸에 품번 하나 올리기 (예전 고객 페이지 이미지도 같이 만들어 둠). 컬러: 신상 = 신상 목록 컬러, 없으면 전 컬러
+  if (_siteBusyItem || _pubBusy) { showToast('올리는 중입니다. 잠시만요'); return; }
+  if (!_catUniverse.length) _catUniverse = catalogUniverse();
+  const nk = normalizeNameForMatch(item), u = _catUniverse.find(x => normalizeNameForMatch(x.item) === nk); if (!u) { showToast('품번을 찾지 못했습니다'); return; }
+  let keys = _siteSec === 'new' ? naList().map(x => x.k).filter(k => normalizeNameForMatch(k.split('|')[0]) === nk) : [];
+  if (!keys.length) keys = u.colors.map(c => c.item + '|' + c.color);
+  const sec = _siteSec; _siteBusyItem = item; _siteQ = ''; siteTabRender();
+  try { _catSeasonOv = sec === 'best_ss' ? 'ss' : sec === 'best_fw' ? 'fw' : null; await publishCatalogRun({ sec, keys, noPages: !!(_siteInfo && _siteInfo.n > 0) }); }
+  finally { _catSeasonOv = null; _siteBusyItem = ''; catBsReset(); siteTabRender(); }
+}
+async function siteQrSave() { // 사이트 주소 QR (크게 · 흰 여백) PNG 저장
+  try { await qlTools(); } catch (e) { showToast('QR을 만들지 못했습니다 (인터넷 연결을 확인해 주세요)'); return; }
+  const url = pubLinkUrl(''), q = qrcode(0, 'H'); q.addData(url); q.make();
+  const n = q.getModuleCount(), cell = Math.max(8, Math.floor(1600 / (n + 8))), size = cell * (n + 8), cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); x.fillStyle = '#111';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect((c + 4) * cell, (r + 4) * cell, cell, cell);
+  const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = `사이트_QR_${SHOP_ID}.png`; document.body.appendChild(a); a.click(); a.remove();
+  showToast('사이트 QR 이미지를 저장했습니다');
+}
+async function siteInfoSave(elId) {
+  const t = String((document.getElementById(elId || 'site-info') || {}).value || '').replace(/\r/g, '').trim().slice(0, 400);
   if (t === String(settings.siteInfoText || '')) { showToast('바뀐 내용이 없습니다'); return; }
   const before = settings; settings = { ...settings, siteInfoText: t };
   if ((await persistSettings()) === false) { settings = before; showToast('저장하지 못했습니다'); return; }
-  await publishBrand(); showToast('매장 안내를 저장했습니다 · 사이트에 바로 반영');
+  await publishBrand(); showToast('매장 안내를 저장했습니다 · 사이트에 바로 반영'); if (elId) { _siteOpen = ''; siteTabRender(); }
 }
 async function sitePriceSet(on) {
   const before = settings; settings = { ...settings, sitePriceOff: !on };
@@ -17759,6 +17968,7 @@ async function siteSync(manual) {
     };
     let pubIdx = null; try { pubIdx = await pubLoadIndex(); } catch (e) { pubIdx = null; }
     const secOf = new Map(); for (const e of ((pubIdx && pubIdx.entries) || [])) { const k = normalizeNameForMatch(e.item); if (!secOf.has(k)) secOf.set(k, new Set()); secOf.get(k).add(e.sec); }
+    const ordOf = { new: new Map(), best: new Map() }; { const cn = { new: 0, best_ss: 0, best_fw: 0 }; for (const e of ((pubIdx && pubIdx.entries) || [])) { if (!(e.sec in cn)) continue; const k = normalizeNameForMatch(e.item), m = e.sec === 'new' ? ordOf.new : ordOf.best, i = cn[e.sec]++; if (!m.has(k) || m.get(k) > i) m.set(k, i); } } // 「사이트」 탭에서 정한 순서
     const open = pubStockIsOpen(), stOf = c => c.stock <= 0 ? 2 : (c.stock <= PUBSTOCK_SAMPLE_Y ? 1 : 0), sea = siteSeason();
     const items = [], usedCard = new Set(); let wrote = 0;
     for (const a of U) {
@@ -17787,11 +17997,12 @@ async function siteSync(manual) {
       const pe = settings.sitePriceOff ? { base: 0, extra: {} } : storePriceEntry(a.it.item), pr = Number(pe.base) || 0, px = pr > 0 && Object.keys(pe.extra).length ? pe.extra : null;
       items.push({ id, item: a.it.item, mix: a.it.mix || '', ...(pr > 0 ? { pr } : {}), ...(px ? { px } : {}), ...(info.use ? { use: info.use } : {}), ...(info.feel ? { feel: info.feel } : {}), ...(gN ? { g: gN } : {}), ...(info.w ? { w: info.w } : {}), ...(info.g ? { gs: info.g } : {}),
         card: map[cardKey] ? map[cardKey].u : (pf || ps).u, big: (sea === 'ss' ? (ps || pf) : (pf || ps)).u, sea: [...(ps ? ['ss'] : []), ...(pf ? ['fw'] : [])], n: cols.length, dots: cols.filter(c => c.k).slice(0, 7).map(c => c.k),
-        ...(secs.has('new') ? { nw: 1 } : {}), ...(secs.has('best_ss') || secs.has('best_fw') ? { best: [...secs].filter(x => /^best_/.test(x)).map(x => x.slice(5)) } : {}), date, h });
+        ...(secs.has('new') ? { nw: 1, nwo: ordOf.new.get(k0) || 0 } : {}), ...(secs.has('best_ss') || secs.has('best_fw') ? { best: [...secs].filter(x => /^best_/.test(x)).map(x => x.slice(5)), bo: ordOf.best.get(k0) || 0 } : {}), date, h });
     }
     { const live = new Set(U.flatMap(a => [a.f, a.s, ...a.cks.flat()])); for (const k of Object.keys(map)) if (k.startsWith('c:') ? !usedCard.has(k) : !live.has(k)) delete map[k]; } // 지운 품번 · 컬러 · 안 쓰는 카드 사진 기록 정리 // 지운 품번 · 컬러의 사진 기록 정리
     if (!items.length && Object.keys(oldIdx).length && !(manual && (await uiConfirm('올릴 품번이 하나도 없는 걸로 보입니다.\n고객 사이트를 비우시겠습니까?')))) return false; // 불러오기 문제로 통째로 지워지는 사고 방지
-    items.sort((x, y) => (y.nw || 0) - (x.nw || 0) || String(y.date).localeCompare(String(x.date)) || x.item.localeCompare(y.item, 'ko'));
+    const oo = x => x.nw ? x.nwo || 0 : x.best ? x.bo || 0 : 1e6;
+    items.sort((x, y) => (y.nw || 0) - (x.nw || 0) || (y.best ? 1 : 0) - (x.best ? 1 : 0) || oo(x) - oo(y) || String(y.date).localeCompare(String(x.date)) || x.item.localeCompare(y.item, 'ko')); // 신상(정한 순서) → Best(정한 순서) → 날짜
     const at = new Date().toISOString();
     await pubCol().doc('site_ph').set({ stamp: SCHEMA_STAMP, kind: 'sitePh', data: JSON.stringify(map) });
     await pubCol().doc('site_idx').set({ stamp: SCHEMA_STAMP, kind: 'siteIdx', data: JSON.stringify({ v: 1, at, season: sea, stock: open, items }) });
@@ -27175,31 +27386,71 @@ function qlMixShort(m) { // 라벨용 혼용: 「Poly60 Rayon35 Span5」 → 「
   t.replace(/([A-Za-z\u3131-\uD7A3]+)[\s:]*(\d+(?:\.\d+)?)\s*%?/g, (_, w, n) => { out.push(w[0].toUpperCase() + n); hit++; return ''; });
   return hit ? out.join(' ') : t;
 }
-function qlLabelHtml(d) {
-  const un = t => [...t].reduce((a, ch) => a + (/[\u3131-\uD7A3]/.test(ch) ? 1 : /\s/.test(ch) ? .3 : /[A-Z@#%&MW]/.test(ch) ? .68 : .56), 0) || 1;
-  const fit = (u, max) => Math.max(6, Math.min(max, Math.floor(14.2 / u / .3528 * 2) / 2)); // 왼쪽 칸(14.5mm)에 꽉 차게
-  const nm = d.nm || d.item, sp = nm.lastIndexOf(' '), one = fit(un(nm), 26), parts = sp > 0 ? [nm.slice(0, sp), nm.slice(sp + 1)] : null;
-  const twoF = parts ? fit(Math.max(un(parts[0]), un(parts[1])), 16) : 0, two = parts && twoF > one + .5 ? parts : null; // 「면스판 343」처럼 두 줄이 더 크게 들어가면 두 줄
-  const nf = two ? twoF : one;
-  const rows = [['혼용', d.mixL], ['중량', d.g], ['폭', d.w], ['원산지', d.org]].filter(r => r[1]);
-  return `<div class="ql-l"><div class="c1"><div class="n" style="font-size:${nf}pt">${two ? two.map(esc).join('<br>') : esc(nm)}</div></div>${rows.length ? `<div class="g${rows.length >= 4 || [...(d.mixL || '')].length > 12 ? ' tight' : ''}">${rows.map(([k, v]) => `<i>${k}</i><span${k === '혼용' ? ` class="mx${[...v].length > 13 ? ' xs' : [...v].length > 8 ? ' sm' : ''}"` : ''}>${esc(v)}</span>`).join('')}</div>` : ''}<div class="pr">${d.base ? `<b>${esc(d.base)}</b>` : ''}${d.ex.slice(0, 2).map(x => `<small>${esc(x)}</small>`).join('')}${d.base ? '<small class="u">원/y</small>' : ''}</div><div class="qq"><div class="q">${qlSvg(d.url)}</div><em>전 컬러 보기</em></div></div>`;
+function qlLabelHtml(d) { // 처음 크기는 대략 · 실제로 칸에 맞추는 건 qlFitHtml (글꼴을 불러온 뒤 재서 줄임)
+  const un = t => [...t].reduce((a, ch) => a + (/[ㄱ-힣]/.test(ch) ? 1 : /\s/.test(ch) ? .3 : /[A-Z@#%&MW]/.test(ch) ? .68 : .56), 0) || 1;
+  const fit = (u, max) => Math.max(7, Math.min(max, Math.floor(14 / u / .3528 * 2) / 2));
+  const nm = d.nm || d.item, sp = nm.lastIndexOf(' '), one = fit(un(nm), 24), parts = sp > 0 ? [nm.slice(0, sp), nm.slice(sp + 1)] : null;
+  const twoF = parts ? fit(Math.max(un(parts[0]), un(parts[1])), 15) : 0, two = parts && twoF > one + .5 ? parts : null; // 「면스판 343」처럼 두 줄이 더 크게 들어가면 두 줄
+  const rows = [['혼용', d.mixL], ['중량', d.g], ['폭', d.w], ['원산지', d.org]].filter(r => r[1]), r4 = rows.length >= 4, wide = rows.some(r => r[0].length > 2);
+  const mxLong = [...(d.mixL || '')].length > 11; // 긴 혼용은 두 줄까지
+  const price = d.base || d.ex.length;
+  return `<div class="ql-l"><div class="c1"><div class="n${two ? ' two' : ''}" style="font-size:${two ? twoF : one}pt">${two ? two.map(esc).join('<br>') : esc(nm)}</div></div>`
+    + (rows.length ? `<i class="vl"></i><div class="g${r4 ? ' r4' : ''}${wide ? ' wl' : ''}">${rows.map(([k, v]) => `<div class="rw"><i>${k}</i><span${k === '혼용' && mxLong ? ' class="mx"' : ''}>${esc(v)}</span></div>`).join('')}</div>` : '<div class="g"></div>')
+    + (price ? `<div class="pr">${d.base ? `<b>${esc(d.base)}</b>` : ''}${d.ex.slice(0, 2).map(x => `<small>${esc(x)}</small>`).join('')}${d.base ? '<small class="u">원/y</small>' : ''}</div>` : '')
+    + `<div class="qq"><div class="q">${qlSvg(d.url)}</div><em>전 컬러 보기</em></div></div>`;
 }
 function qlCss(root) {
-  const ox = Number(settings.qlOffX) || 0, oy = Number(settings.qlOffY) || 0;
-  return `${root === '#printArea' ? '@page{size:A4 portrait;margin:0}body:has(#printArea .ql-sheet){margin:0!important;padding:0!important}' : ''}
-${root} .ql-sheet{width:210mm;height:297mm;box-sizing:border-box;padding:${QL.top + oy}mm 0 0 ${QL.left + ox}mm;display:grid;grid-template-columns:repeat(${QL.cols},${QL.w}mm);grid-auto-rows:${QL.h}mm;column-gap:${QL.gap}mm;background:#fff;overflow:hidden;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-${root} .ql-sheet:last-child{break-after:auto;page-break-after:auto}
-${root} .ql-sheet.ln .ql-l,${root} .ql-sheet.ln .ql-e{outline:.2mm dashed #999;outline-offset:-.1mm}
-${root} .ql-l{flex:none;width:${QL.w}mm;height:${QL.h}mm;box-sizing:border-box;display:flex;align-items:stretch;gap:1mm;padding:1mm 2.6mm;color:#111;overflow:hidden;font-family:'Pretendard','Noto Sans KR',sans-serif;background:#fff}
-${root} .ql-l .c1{flex:none;width:14.5mm;display:flex;flex-direction:column;min-width:0;overflow:hidden}
-${root} .ql-l .lg{display:block;height:1.9mm;max-width:15mm;object-fit:contain;object-position:center;margin:0 auto}${root} .ql-l .lt{font:400 4.6pt/1 'Chango','Pretendard',sans-serif;letter-spacing:.2px;text-align:center;white-space:nowrap;overflow:hidden}
-${root} .ql-l .n{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;line-height:1.02;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:clip}
-${root} .ql-l .g{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;column-gap:1.2mm;row-gap:.25mm;align-content:center;position:relative;padding-left:1.1mm;font-size:6.8pt;line-height:1.12;column-gap:1mm;white-space:nowrap;overflow:hidden}
-${root} .ql-l .g::before,${root} .ql-l .pr::before{content:'';position:absolute;left:0;top:22%;bottom:22%;border-left:.1mm solid #555}${root} .ql-l .g i{font-style:normal;font-size:4.6pt;letter-spacing:0;color:#666;align-self:center}${root} .ql-l .g span{overflow:hidden;text-overflow:ellipsis}${root} .ql-l .g span.mx{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-height:1.1}${root} .ql-l .g span.mx.sm{font-size:6.1pt}${root} .ql-l .g.tight{font-size:6.3pt;row-gap:0;line-height:1.06}${root} .ql-l .g.tight i{font-size:4.3pt}${root} .ql-l .g span.mx.xs{font-size:5.4pt}
-${root} .ql-l .pr{flex:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right;line-height:1.05;position:relative;padding-left:1.1mm;white-space:nowrap}
-${root} .ql-l .pr b{font-size:8.5pt;font-weight:900;letter-spacing:-.2px}${root} .ql-l .pr small{font-size:4.4pt;white-space:nowrap;margin-top:.35mm}${root} .ql-l .pr small.u{color:#666}
-${root} .ql-l .qq{flex:none;display:flex;flex-direction:column;align-items:center}${root} .ql-l .q{width:9.2mm;height:9.2mm}${root} .ql-l .q svg{width:100%;height:100%;display:block}
-${root} .ql-l .qq em{font-style:normal;font-size:3.2pt;font-weight:700;letter-spacing:-.15px;margin-top:.3mm;white-space:nowrap}`;
+  const ox = Number(settings.qlOffX) || 0, oy = Number(settings.qlOffY) || 0, R = root, F = `'Pretendard Variable','Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif`;
+  return `${R === '#printArea' ? '@page{size:A4 portrait;margin:0}body:has(#printArea .ql-sheet){margin:0!important;padding:0!important}' : ''}
+${R} .ql-sheet{width:210mm;height:297mm;box-sizing:border-box;padding:${QL.top + oy}mm 0 0 ${QL.left + ox}mm;display:grid;grid-template-columns:repeat(${QL.cols},${QL.w}mm);grid-auto-rows:${QL.h}mm;column-gap:${QL.gap}mm;background:#fff;overflow:hidden;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+${R} .ql-sheet:last-child{break-after:auto;page-break-after:auto}
+${R} .ql-sheet.ln .ql-l,${R} .ql-sheet.ln .ql-e{outline:.2mm dashed #999;outline-offset:-.1mm}
+${R} .ql-l{flex:none;width:${QL.w}mm;height:${QL.h}mm;box-sizing:border-box;display:flex;align-items:center;gap:1.4mm;padding:1.1mm 2.3mm 1.1mm 2.6mm;color:#111;background:#fff;overflow:hidden;font-family:${F};font-feature-settings:'tnum' 1;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+${R} .ql-l *{box-sizing:border-box}
+${R} .ql-l .c1{flex:none;width:14.4mm;height:12.6mm;display:flex;align-items:center;justify-content:center;overflow:hidden}
+${R} .ql-l .n{font-weight:800;letter-spacing:-.035em;line-height:1;text-align:center;white-space:nowrap}${R} .ql-l .n.two{line-height:1.04}
+${R} .ql-l .vl{flex:none;align-self:center;width:0;height:7.6mm;border-left:.12mm solid #bdbdbd}
+${R} .ql-l .g{flex:1 1 auto;min-width:0;height:12.6mm;display:flex;flex-direction:column;justify-content:center;gap:.45mm;overflow:hidden}${R} .ql-l .g.r4{gap:.12mm}
+${R} .ql-l .rw{display:flex;align-items:baseline;gap:.9mm;min-width:0}
+${R} .ql-l .rw i{flex:none;width:3.3mm;font-style:normal;font-size:4.2pt;font-weight:500;color:#8a8a8a;letter-spacing:-.02em;line-height:1}${R} .ql-l .g.wl .rw i{width:4.6mm}
+${R} .ql-l .rw span{flex:1 1 auto;min-width:0;font-size:6.5pt;font-weight:600;letter-spacing:-.01em;line-height:1.12;white-space:nowrap;overflow:hidden}
+${R} .ql-l .g.r4 .rw span{font-size:5.7pt}
+${R} .ql-l .rw span.mx{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.05}
+${R} .ql-l .pr{flex:none;max-width:15.5mm;height:12.6mm;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;white-space:nowrap;overflow:hidden}
+${R} .ql-l .pr b{font-size:9.2pt;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+${R} .ql-l .pr small{font-size:4.6pt;font-weight:500;color:#333;line-height:1.15;margin-top:.15mm}${R} .ql-l .pr small.u{font-size:4.2pt;color:#8a8a8a}
+${R} .ql-l .qq{flex:none;width:10.6mm;height:12.6mm;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-left:.3mm}
+${R} .ql-l .q{width:9.9mm;height:9.9mm}${R} .ql-l .q svg{width:100%;height:100%;display:block}
+${R} .ql-l .qq em{font-style:normal;font-size:3.4pt;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:.7mm;white-space:nowrap}`;
+}
+async function qlFitHtml(html) { // 글꼴을 불러온 뒤, 보이지 않는 곳에 실제 크기로 그려서 칸을 넘는 글씨만 줄임 → 줄인 크기를 그대로 담은 HTML
+  const tmp = document.createElement('div'); tmp.style.cssText = 'position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none;';
+  tmp.innerHTML = `<style>${qlCss('#qlfit')}</style><div id="qlfit">${html}</div>`; document.body.appendChild(tmp);
+  try {
+    const txt = tmp.textContent.slice(0, 4000);
+    if (document.fonts && document.fonts.load) await Promise.race([Promise.all([500, 600, 700, 800].map(w => document.fonts.load(`${w} 16px "Pretendard Variable"`, txt).catch(() => null))), new Promise(r => setTimeout(r, 2500))]);
+    try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* 그냥 잰다 */ }
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    qlFit(tmp.querySelector('#qlfit'));
+    return tmp.querySelector('#qlfit').innerHTML;
+  } finally { tmp.remove(); }
+}
+function qlFit(root) { // 넘치는 글씨만 조금씩 줄임 (품번 · 정보 · 단가). 소수점까지 재서 잘리는 글씨가 없게
+  const px = el => parseFloat(getComputedStyle(el).fontSize) || 10, set = (el, v) => { el.style.fontSize = v.toFixed(2) + 'px'; };
+  const tw = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; }, bw = el => el.getBoundingClientRect().width, bh = el => el.getBoundingClientRect().height;
+  for (const l of root.querySelectorAll('.ql-l')) {
+    if (!(l.getBoundingClientRect().width > 0)) continue; // 화면에 안 그려지는 곳(크기를 못 잼)에선 그대로
+    const n = l.querySelector('.n'), c1 = l.querySelector('.c1');
+    if (n && c1) { let f = px(n), k = 0; while ((tw(n) > bw(c1) - .4 || bh(n) > bh(c1) - .2) && f > 9 && k++ < 160) set(n, f -= .25); }
+    const g = l.querySelector('.g');
+    if (g) {
+      for (const sp of g.querySelectorAll('.rw span')) { const mx = sp.classList.contains('mx'); let f = px(sp), k = 0; while ((mx ? bh(sp) > f * 1.05 * 2 + .6 : tw(sp) > bw(sp) - .3) && f > 5.4 && k++ < 80) set(sp, f -= .2); }
+      { const sps = [...g.querySelectorAll('.rw span')], m = Math.min(...sps.map(px)); if (sps.length && isFinite(m)) sps.forEach(sp => set(sp, m)); } // 한 칸 안 글씨 크기는 똑같이 (제일 작게 줄인 것에 맞춤)
+      let k = 0; while (g.scrollHeight > g.clientHeight + .5 && k++ < 40) { let moved = false; for (const sp of g.querySelectorAll('.rw span')) { const f = px(sp); if (f > 5.4) { set(sp, f - .2); moved = true; } } if (!moved) break; }
+    }
+    const pr = l.querySelector('.pr');
+    if (pr) { const mw = parseFloat(getComputedStyle(pr).maxWidth) || 9e9; for (const el of pr.querySelectorAll('b, small')) { let f = px(el), k = 0; while (tw(el) > mw - .3 && f > 5.4 && k++ < 80) set(el, f -= .2); } } // 단가 칸 최대 너비(15.5mm)를 넘을 때만
+  }
 }
 function qlSheets(list, start, lines) {
   const per = QL.cols * QL.rows, slots = Array(Math.max(0, Math.min(per, start) - 1)).fill(null).concat(list), out = [];
@@ -27232,7 +27483,7 @@ async function qlOpen(item) {
   const U = catalogUniverse().slice().sort((a, b) => String(a.item).localeCompare(String(b.item), 'ko', { numeric: true }));
   const onSite = it => !siteIds || siteIds.has(siteItemId(it));
   let edIt = null, edTmp = null, focusIt = item ? U.find(u => u.item === item) || null : null; // 고치는 중인 품번 · 입력 중인 값 · 미리보기로 볼 품번(마지막에 고른 것)
-  const pv = () => { const first = edIt || (focusIt && (_qlSel.has(focusIt.item) || !_qlSel.size) ? focusIt : null) || [...U].reverse().find(u => _qlSel.has(u.item)) || U.find(onSite) || U[0]; ov.querySelector('#ql-pv').innerHTML = first ? `<style>${qlCss('#ql-pv')}#ql-pv{display:flex;justify-content:center;background:#eee;border-radius:8px;padding:12px 0;overflow:hidden}#ql-pv .ql-l{flex:none;border-radius:1mm}</style>${qlLabelHtml(qlData(first, edIt === first ? edTmp : null))}` : ''; const box = ov.querySelector('#ql-pv'), l = box.querySelector('.ql-l'); if (l) l.style.zoom = Math.min(1.9, Math.max(.8, (box.clientWidth - 16) / 237)).toFixed(3); }; // 폰: 창 너비에 맞춰 확대 (라벨이 줄어들어 가운데 칸이 사라지던 것)
+  const pv = () => { const first = edIt || (focusIt && (_qlSel.has(focusIt.item) || !_qlSel.size) ? focusIt : null) || [...U].reverse().find(u => _qlSel.has(u.item)) || U.find(onSite) || U[0]; ov.querySelector('#ql-pv').innerHTML = first ? `<style>${qlCss('#ql-pv')}#ql-pv{display:flex;justify-content:center;background:#eee;border-radius:8px;padding:12px 0;overflow:hidden}#ql-pv .ql-l{flex:none;border-radius:1mm}</style>${qlLabelHtml(qlData(first, edIt === first ? edTmp : null))}` : ''; const box = ov.querySelector('#ql-pv'), zoomIt = () => { const l = box.querySelector('.ql-l'); if (l) l.style.zoom = Math.min(1.9, Math.max(.8, (box.clientWidth - 16) / 237)).toFixed(3); }; zoomIt(); const l0 = box.querySelector('.ql-l'), tk = (pv.tk = (pv.tk || 0) + 1); if (l0) qlFitHtml(l0.outerHTML.replace(/ style="zoom:[^"]*"/, '')).then(h => { if (pv.tk !== tk || !box.isConnected) return; const cur = box.querySelector('.ql-l'); if (!cur) return; const t = document.createElement('div'); t.innerHTML = h; const nl = t.querySelector('.ql-l'); if (nl) { cur.replaceWith(nl); zoomIt(); } }).catch(() => {}); }; // 폰: 창 너비에 맞춰 확대 (라벨이 줄어들어 가운데 칸이 사라지던 것)
   const list = () => {
     const q = normalizeNameForMatch(_qlQ), rows = U.filter(u => !q || normalizeNameForMatch(u.item).includes(q) || normalizeNameForMatch(u.mix || '').includes(q)).slice(0, 300);
     const n = [..._qlSel.values()].reduce((a, b) => a + b, 0);
@@ -27256,7 +27507,8 @@ async function qlOpen(item) {
     const data = []; for (const u of U) { const c = _qlSel.get(u.item); if (c) { const d = qlData(u); for (let i = 0; i < c; i++) data.push(d); } }
     if (!data.length) return;
     const st = Math.min(54, Math.max(1, parseInt(ov.querySelector('#ql-start').value) || 1));
-    document.getElementById('printArea').innerHTML = `<style>${qlCss('#printArea')}</style>` + qlSheets(data, st, ov.querySelector('#ql-ln').checked);
+    showToast('인쇄 준비 중…'); let sheets = qlSheets(data, st, ov.querySelector('#ql-ln').checked); try { sheets = await qlFitHtml(sheets); } catch (e) { /* 못 재면 기본 크기로 */ }
+    document.getElementById('printArea').innerHTML = `<style>${qlCss('#printArea')}</style>` + sheets;
     setTimeout(() => window.print(), 150);
   };
   const edBox = ov.querySelector('#ql-ed');
