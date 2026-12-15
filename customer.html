@@ -106,6 +106,7 @@ a { color:inherit; text-decoration:none; }
 .cart-it { display:flex; align-items:flex-start; gap:10px; padding:11px 0; border-bottom:1px solid var(--line2); } .cart-it img { width:46px; height:46px; object-fit:cover; border-radius:6px; flex:none; background:#f3f3f3; } .cart-it .t { flex:1; min-width:0; font-size:14.5px; } .cart-it .t small { display:block; font-size:12.5px; color:var(--muted); margin-top:2px; word-break:keep-all; } .cart-it button { flex:none; border:none; background:none; color:#999; font-size:18px; padding:2px 6px; font-family:inherit; }
 .cart-sets { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .cart-sets button { border:1px solid var(--hair); background:#fff; border-radius:18px; padding:7px 12px; font-size:13px; font-family:inherit; color:var(--ink); }
 .rq-agree { margin-top:16px; font-size:13px; color:var(--muted); line-height:1.55; } .rq-agree label.ck { display:flex !important; align-items:center; gap:8px; margin:0 !important; font-size:14px !important; color:var(--ink) !important; font-weight:700 !important; } .rq-agree label.ck input { width:20px !important; height:20px; padding:0 !important; flex:none; } .rq-agree details { margin-top:6px; } .rq-agree summary { cursor:pointer; text-decoration:underline; } .rq-agree p { margin-top:6px; background:var(--strip); padding:10px; border-radius:8px; }
+.boot-ld { min-height:70vh; display:flex; align-items:center; justify-content:center; } .boot-ld .sp { width:28px; height:28px; border:3px solid #e6e6e6; border-top-color:#888; border-radius:50%; animation:bootsp .8s linear infinite; } @keyframes bootsp { to { transform:rotate(360deg); } }
 .rq-ov { position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.42); display:flex; align-items:flex-end; justify-content:center; }
 .rq-sh { width:100%; max-width:720px; max-height:92vh; overflow:auto; background:var(--paper); border-radius:18px 18px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); }
 .rq-sh h3 { margin:0; font-size:19px; font-weight:800; }
@@ -228,9 +229,8 @@ const THEMES = { // [새 시스템] 거래처가 보는 화면(고객 페이지�
 function applyTheme(id) { const t = THEMES[id] || THEMES.white; const r = document.documentElement.style; for (const k of ['paper', 'strip', 'hair', 'ink', 'muted', 'brand', 'line2', 'line3', 'line4', 'tint', 'tint2', 'faint', 'faint2']) r.setProperty('--' + k, t[k]); const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', t.paper); }
 let LOGO = ''; let LOGO_AR = 0; // 로고 가로세로 비율 (옆으로 긴 로고는 그대로, 정사각형에 가까우면 크게) // [새 시스템] 가게 로고 - 가게의 공개 정보(public/brand)에서 읽음
 let BRAND = { name: '', loc: '', tel: '', kakaoUrl: '', req: true, info: '' };
-async function loadBrand() { // 실패해도 페이지는 그대로 보이게
-  try { const d = await pubDocs().doc('brand').get(); if (d.exists) { const o = d.data(); BRAND = { info: String(o.info || '').slice(0, 400), name: String(o.name || ''), loc: String(o.loc || ''), tel: String(o.tel || ''), kakaoUrl: /^https:\/\//.test(o.kakaoUrl || '') ? o.kakaoUrl : '', req: o.req !== false }; LOGO = /^data:image\//.test(o.logo || '') ? o.logo : ''; LOGO_AR = Number(o.logoAR) || 0; const th = THEMES[o.theme] ? o.theme : 'pink'; applyTheme(th); try { localStorage.setItem('theme_' + SHOP_ID, th); } catch (e) { /* 저장 못 해도 괜찮음 */ } } } catch (e) { /* 기본값 */ }
-}
+function applyBrand(o) { if (!o) return; BRAND = { info: String(o.info || '').slice(0, 400), name: String(o.name || ''), loc: String(o.loc || ''), tel: String(o.tel || ''), kakaoUrl: /^https:\/\//.test(o.kakaoUrl || '') ? o.kakaoUrl : '', req: o.req !== false }; LOGO = /^data:image\//.test(o.logo || '') ? o.logo : ''; LOGO_AR = Number(o.logoAR) || 0; const th = THEMES[o.theme] ? o.theme : 'pink'; applyTheme(th); try { localStorage.setItem('theme_' + SHOP_ID, th); } catch (e) { /* 저장 못 해도 괜찮음 */ } }
+async function loadBrand() { try { const d = await pubDocs().doc('brand').get(); if (d.exists) applyBrand(d.data()); } catch (e) { /* 기본값 */ } } // 실패해도 페이지는 그대로 보이게
 function logoHtml() { const k = LOGO_AR > 0 && LOGO_AR < 4 ? (LOGO_AR < 1.6 ? 1.9 : (LOGO_AR < 2.6 ? 1.6 : 1.3)) : 1; return LOGO ? `<img src="${LOGO}" alt="${esc(BRAND.name)}"${k !== 1 ? ` class="sq" style="--k:${k}"` : ''}>` : `<b style="font-size:20px;letter-spacing:1px;">${esc(BRAND.name)}</b>`; }
 const cfg = { apiKey: "AIzaSyBwa4XEphHw4wVnaTJL3sqnDMi-7s1aFEc", authDomain: "yardbook-aa187.firebaseapp.com", projectId: "yardbook-aa187", appId: "1:764131860752:web:577f15b4082d3aa6868595" }; // [새 시스템] 새 Firebase 프로젝트 설정값
 const SHOP_ID = (() => { try { const v = new URLSearchParams(location.search).get('shop'); if (v && /^[a-z0-9-]{2,30}$/.test(v)) return v; } catch (e) { /* 가게 코드 없음 */ } return ''; })(); // [새 시스템] 어느 가게 페이지인지
@@ -246,7 +246,7 @@ let TO = '';
 (() => { try { const q = new URLSearchParams(location.search); if (q.get('me') === '1' && SHOP_ID) { localStorage.setItem('cpMe_' + SHOP_ID, '1'); q.delete('me'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); window.__meSet = 1; } } catch (e) { /* 저장 못 하면 그대로 */ } })(); // 가게 사람 폰: 「방문에서 빼기」 링크를 한 번 열면 이 브라우저(카톡 등)는 방문으로 안 셈
 function isOwnerDevice() { try { return localStorage.getItem('cpMe_' + SHOP_ID) === '1'; } catch (e) { return false; } } // 가게 앱으로 로그인한 휴대폰이면 본 기록에 안 남김
 function logView(p, i) { // 화면 열림 기록 (같은 화면은 30분에 한 번만). 실패해도 화면엔 아무 영향 없음
-  if (!db || isOwnerDevice() || !['new', 'best', 'stock'].includes(p)) return;
+  if (!db || isOwnerDevice() || !['new', 'best', 'stock', 'home', 'all'].includes(p)) return; // home · all: 고객 사이트 (보안 규칙에 home · all 추가 게시 필요)
   const key = p + '|' + (i || '');
   try {
     const m = JSON.parse(localStorage.getItem('vw_' + SHOP_ID) || '{}');
@@ -355,6 +355,7 @@ function stockAtTxt() { // 가게 앱이 마지막으로 재고를 확인한 때
   return `재고 ${day} ${hm} 기준`;
 }
 function listView(P) {
+  if (!idx && !loadErr) return `<div class="boot-ld"><div class="sp"></div></div>`; // 불러오는 동안: 예전 신상/Best 화면 대신 빈 화면 + 도는 표시
   if (!idx) return head(P.p) + (loadErr ? `<div class="msg">불러오지 못했어요.<br>잠시 후 다시 시도해주세요.<br><button onclick="boot()">다시 불러오기</button></div>` : '<div class="skel"></div><div class="skel"></div><div class="skel"></div>');
   const all = idx.entries;
   if (P.p === 'best') {
@@ -796,29 +797,44 @@ async function rqKakao() { // 채널 채팅은 글을 미리 채울 수 없어�
 }
 window.addEventListener('popstate', () => { if (rq) rqClose(); if (cartSt) cartClose(); });
 function o_open_ok(sd) { try { return sd.exists && JSON.parse(sd.data().data || '{}').open === true; } catch (e) { return false; } }
+// 빨리 열기: ① 지난번 받은 내용(이 폰에 저장)으로 바로 그림 ② 문서 5개를 한꺼번에 받아 새 내용이면 다시 그림 ③ 로그인은 기다리지 않음 (공개 문서는 로그인 없이 읽힘)
+function pubCacheKey() { return 'ybPub:' + SHOP_ID; }
+function pubCacheRead() { try { const o = JSON.parse(localStorage.getItem(pubCacheKey()) || 'null'); return o && o.v === 1 ? o : null; } catch (e) { return null; } }
+function pubCacheWrite(o) { try { localStorage.setItem(pubCacheKey(), JSON.stringify({ v: 1, ...o })); } catch (e) { /* 저장 공간 부족 등: 다음엔 서버에서 */ } }
+function applyPub(raw) { // raw: { brand, pubIndex, site, vids, stock: { data, open } } - 문서 내용(문자열) 그대로
+  if (raw.brand) applyBrand(raw.brand);
+  let entries = [], sea = '';
+  if (raw.pubIndex) { const o = JSON.parse(raw.pubIndex || '{}'); entries = Array.isArray(o.entries) ? o.entries : []; sea = o.season === 'ss' || o.season === 'fw' ? o.season : ''; }
+  idx = { entries, season: sea }; // season: 가게가 고른 지금 시즌 (Best 첫 화면)
+  SITE = null; try { if (raw.site) { const o = JSON.parse(raw.site || '{}'); if (Array.isArray(o.items) && o.items.length) SITE = { items: o.items, season: idx.season || o.season, stock: !!o.stock, at: o.at }; } } catch (e) { SITE = null; } // 고객 사이트 (없으면 예전 화면)
+  try { vidMap = raw.vids ? JSON.parse(raw.vids) : {}; } catch (e) { vidMap = {}; }
+  if (raw.stock === 'err') sErr = true;
+  else { sErr = false; let items = [], at = ''; const st = raw.stock || {}; if (st.data) { const o = JSON.parse(st.data || '{}'); items = Array.isArray(o.items) ? o.items : []; at = [o.checkedAt, o.updatedAt].filter(x => typeof x === 'string' && !isNaN(Date.parse(x))).sort().pop() || ''; } sIdx = { items: st.open ? items : [], open: !!st.open, at }; }
+  const bar = document.getElementById('bar'); if (bar) { const tel = BRAND.tel.replace(/[^0-9]/g, ''); bar.innerHTML = (tel ? `<a href="tel:${tel}">📞 전화하기</a>` : '') + (BRAND.kakaoUrl ? `<a class="ch" href="${esc(BRAND.kakaoUrl)}">💬 채널로 돌아가기</a>` : ''); bar.style.display = bar.innerHTML ? '' : 'none'; }
+}
 async function boot() {
   if (!SHOP_ID) { document.getElementById('app').innerHTML = '<div class="msg">주소가 올바르지 않아요.<br>가게에서 받은 링크를 다시 눌러 주세요.</div>'; const bar = document.getElementById('bar'); if (bar) bar.style.display = 'none'; return; } // 가게 코드 없는 주소
-  loadErr = false; idx = null; sIdx = null; sErr = false; render();
+  loadErr = false; idx = null; sIdx = null; sErr = false; cartLoad();
+  const cached = SHOP_ID !== 'sample' ? pubCacheRead() : null; let shownKey = '';
+  if (cached) { try { applyPub(cached); shownKey = JSON.stringify(cached); } catch (e) { idx = null; SITE = null; } }
+  render();
   try {
     if (!db && SHOP_ID === 'sample') db = demoDb(); // 체험 화면에서 만든 링크
-    if (!db) { firebase.initializeApp(cfg); db = firebase.firestore(); try { const cur = await new Promise(r => { const un = firebase.auth().onAuthStateChanged(u => { un(); r(u); }); }); if (!cur) await firebase.auth().signInAnonymously(); } catch (e) { /* 규칙이 열려 있으면 인증 없이도 읽힘 */ } /* 같은 컴퓨터에서 가게 앱에 로그인돼 있으면 그 로그인을 그대로 씀 (익명 로그인으로 바꾸면 가게 앱 로그인이 풀림) */ }
-    await loadBrand(); cartLoad();
-    { const bar = document.getElementById('bar'); const tel = BRAND.tel.replace(/[^0-9]/g, ''); bar.innerHTML = (tel ? `<a href="tel:${tel}">📞 전화하기</a>` : '') + (BRAND.kakaoUrl ? `<a class="ch" href="${esc(BRAND.kakaoUrl)}">💬 채널로 돌아가기</a>` : ''); if (!bar.innerHTML) bar.style.display = 'none'; }
-    const d = await pubDocs().doc('pubIndex').get();
-    let entries = [], sea = '';
-    if (d.exists) { try { const o = JSON.parse(d.data().data || '{}'); entries = Array.isArray(o.entries) ? o.entries : []; sea = o.season === 'ss' || o.season === 'fw' ? o.season : ''; } catch (e) { throw e; } }
-    idx = { entries, season: sea }; // season: 가게가 고른 지금 시즌 (Best 첫 화면)
-    try { const sd0 = await pubDocs().doc('site_idx').get(); if (sd0.exists) { const o = JSON.parse(sd0.data().data || '{}'); if (Array.isArray(o.items) && o.items.length) SITE = { items: o.items, season: idx.season || o.season, stock: !!o.stock, at: o.at }; } } catch (e) { SITE = null; } // 고객 사이트 (없으면 예전 화면)
-    try { const vd = await pubDocs().doc('pubvids').get(); vidMap = vd.exists && vd.data().m ? JSON.parse(vd.data().m) : {}; } catch (e) { vidMap = {}; } // 소재 영상 목록 (작은 문서 하나)
-    try { // 재고 탭: 서버의 최신 재고 상태 (실패해도 신상/Best는 그대로 보임)
-      const sd = await pubDocs().doc('pubstock_idx').get();
-      let items = [];
-      let at = '';
-      if (sd.exists) { const o = JSON.parse(sd.data().data || '{}'); items = Array.isArray(o.items) ? o.items : []; at = [o.checkedAt, o.updatedAt].filter(x => typeof x === 'string' && !isNaN(Date.parse(x))).sort().pop() || ''; }
-      sIdx = { items: (o_open_ok(sd) ? items : []), open: o_open_ok(sd), at };
-    } catch (e) { sErr = true; }
-  } catch (e) { loadErr = true; idx = null; }
-  render();
+    if (!db) { firebase.initializeApp(cfg); db = firebase.firestore(); try { firebase.auth().onAuthStateChanged(u => { if (!u) firebase.auth().signInAnonymously().catch(() => {}); }); } catch (e) { /* 규칙이 열려 있으면 인증 없이도 읽힘 */ } } /* 같은 컴퓨터에서 가게 앱에 로그인돼 있으면 그 로그인을 그대로 씀 (익명 로그인으로 바꾸면 가게 앱 로그인이 풀림) */
+    const g = id => pubDocs().doc(id).get();
+    const [b, pi, si, vd, sd] = await Promise.allSettled([g('brand'), g('pubIndex'), g('site_idx'), g('pubvids'), g('pubstock_idx')]);
+    if (pi.status !== 'fulfilled') throw pi.reason;
+    const val = r => r.status === 'fulfilled' && r.value.exists ? r.value.data() : null;
+    const raw = { brand: val(b), pubIndex: val(pi) ? val(pi).data || '{}' : '', site: val(si) ? val(si).data || '' : '', vids: val(vd) && val(vd).m ? val(vd).m : '', stock: sd.status === 'fulfilled' ? (sd.value.exists ? { data: sd.value.data().data || '', open: o_open_ok(sd.value) } : {}) : 'err' };
+    if (raw.brand) raw.brand = { ...raw.brand };
+    JSON.parse(raw.pubIndex || '{}'); // 깨진 문서면 아래 catch로
+    const key = JSON.stringify({ v: 1, ...raw });
+    if (raw.stock !== 'err' && SHOP_ID !== 'sample') pubCacheWrite(raw);
+    if (key === shownKey) return; // 저장해 둔 것과 같음: 다시 그리지 않음
+    applyPub(raw);
+  } catch (e) { if (!cached) { loadErr = true; idx = null; } else return; }
+  if (cached && (rq || cartSt)) return; // 요청 · 스와치 창을 쓰는 중이면 그대로 (새 내용은 다음 화면부터)
+  const y = window.scrollY; render(); if (cached && y) window.scrollTo(0, y); // 저장해 둔 내용으로 보던 자리 그대로
 }
 boot();
 if (window.__meSet) { const n = document.createElement('div'); n.textContent = '이 휴대폰은 이제 방문 기록에 안 셉니다'; n.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;font-size:14px;font-weight:700;padding:11px 16px;border-radius:10px;z-index:99;white-space:nowrap'; document.body.appendChild(n); setTimeout(() => n.remove(), 3500); }
