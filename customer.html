@@ -133,6 +133,7 @@ body.site { max-width:none; background:#fff; }
 .st-wrap { max-width:1180px; margin:0 auto; padding:0 20px; }
 .st-top { position:sticky; top:0; z-index:15; background:rgba(255,255,255,.96); backdrop-filter:blur(6px); border-bottom:1px solid #ebe8e3; }
 .st-top .in { max-width:1180px; margin:0 auto; padding:0 20px; display:flex; align-items:center; gap:24px; height:64px; }
+.st-back { display:flex; align-items:center; gap:2px; font-size:30px; line-height:1; color:#222; padding:0 6px 4px 0; margin-right:-10px; } .st-back span { font-size:14px; font-weight:700; margin-left:2px; }
 .st-logo { display:flex; align-items:center; } .st-logo img { height:24px; display:block; } .st-logo img.sq { height:calc(24px * var(--k)); } .st-logo b { font-size:19px; letter-spacing:3px; font-weight:900; }
 .st-nav { display:flex; gap:26px; margin-left:auto; font-size:14px; letter-spacing:.3px; } .st-nav a { color:#555; padding:6px 0; border-bottom:2px solid transparent; white-space:nowrap; } .st-nav a.on { color:#111; font-weight:700; border-bottom-color:#111; }
 .st-hero { position:relative; height:min(62vh, 520px); background:#efece7 center/cover no-repeat; }
@@ -179,7 +180,7 @@ body.site { max-width:none; background:#fff; }
 .st-zoom { position:fixed; inset:0; z-index:60; background:#111; overflow:auto; -webkit-overflow-scrolling:touch; } .st-zoom img { display:block; width:240%; max-width:none; } .st-zoom.fit img { width:100%; margin:auto; }
 .st-zoom .x { position:fixed; right:14px; top:calc(14px + env(safe-area-inset-top)); z-index:61; width:42px; height:42px; border-radius:50%; border:none; background:rgba(255,255,255,.9); font-size:20px; } .st-zoom .t { position:fixed; left:14px; top:calc(18px + env(safe-area-inset-top)); z-index:61; color:#fff; font-size:13px; background:rgba(0,0,0,.45); padding:6px 10px; border-radius:14px; }
 @media (max-width: 860px) {
-  .st-top .in { height:auto; flex-wrap:wrap; gap:0; padding:12px 16px 0; } .st-logo { width:100%; justify-content:center; } .st-nav { width:100%; margin:8px 0 0; justify-content:space-around; gap:6px; overflow-x:auto; } .st-nav a { padding:8px 2px 10px; font-size:14.5px; }
+  .st-top .in { height:auto; flex-wrap:wrap; gap:0; padding:12px 16px 0; position:relative; } .st-logo { width:100%; justify-content:center; } .st-back { position:absolute; left:8px; top:6px; z-index:2; margin:0; } .st-nav { width:100%; margin:8px 0 0; justify-content:space-around; gap:6px; overflow-x:auto; } .st-nav a { padding:8px 2px 10px; font-size:14.5px; }
   .st-wrap { padding:0 14px; } .st-grid { grid-template-columns:repeat(2, minmax(0,1fr)); gap:20px 10px; } .st-card .nm { font-size:14.5px; }
   .st-lay { grid-template-columns:1fr; gap:0; padding:16px 0; } .st-flt { display:none; } .st-flt.open { display:block; position:fixed; inset:0; z-index:40; background:#fff; overflow:auto; padding:20px 20px 90px; } .st-fbtn { display:inline-block; }
   .st-flt .mh { display:flex; justify-content:space-between; align-items:center; margin:-4px 0 12px; font-size:17px; } .st-flt .mh button { border:none; background:none; font-size:22px; padding:4px 8px; }
@@ -258,12 +259,14 @@ const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
 
 function params() { const q = new URLSearchParams(location.search); return { p: ['home', 'all', 'new', 'best', 'stock'].includes(q.get('p')) ? q.get('p') : (SITE ? 'home' : 'new'), i: q.get('i') || '', s: q.get('s') || '' }; }
 function url(o) { const q = new URLSearchParams(); q.set('shop', SHOP_ID); q.set('p', o.p); if (o.s) q.set('s', o.s); if (o.i) q.set('i', o.i); return '?' + q.toString(); }
-function go(o, replace) { scrollMap[location.search] = window.scrollY; history[replace ? 'replaceState' : 'pushState']({}, '', url(o)); render(); }
+function go(o, replace) { scrollMap[location.search] = window.scrollY; if (!replace) navDepth++; history[replace ? 'replaceState' : 'pushState']({}, '', url(o)); render(); }
+let navDepth = 0; // 이 페이지 안에서 옮겨 다닌 횟수 (뒤로가기: 있으면 브라우저 뒤로, 처음 들어온 화면이면 목록으로)
 document.addEventListener('click', e => {
+  const bk = e.target.closest('a[data-back]'); if (bk) { e.preventDefault(); if (navDepth > 0) { navDepth--; history.back(); } else go(JSON.parse(bk.getAttribute('data-back')), true); return; }
   const a = e.target.closest('a[data-go]'); if (!a) return;
   e.preventDefault(); go(JSON.parse(a.getAttribute('data-go')));
 });
-window.addEventListener('popstate', render);
+window.addEventListener('popstate', () => { navDepth = Math.max(0, navDepth - 1); render(); });
 
 function season() { const m = new Date().getMonth() + 1; return (m >= 3 && m <= 8) ? 'ss' : 'fw'; }
 function isRecent(d) { const m = /^(\d\d)\.(\d\d)\.(\d\d)$/.exec(d || ''); if (!m) return false; const t = new Date(2000 + +m[1], +m[2] - 1, +m[3]); return (Date.now() - t.getTime()) / 864e5 <= 7; }
@@ -416,9 +419,9 @@ const ICO = { // 특징 · 용도 아이콘 (선 그림)
 };
 function stIco(n) { const p = ICO[n]; return p ? `<svg viewBox="0 0 24 24">${p}</svg>` : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/></svg>'; }
 function stSea() { return SITE && (SITE.season === 'ss' || SITE.season === 'fw') ? SITE.season : season(); }
-function stHead(on) {
+function stHead(on, back) {
   const L = [['home', '홈'], ['all', '원단'], ['new', '신상']]; if (SITE.items.some(x => x.best)) L.push(['best', 'Best']); if (stockOpen()) L.push(['stock', '재고']);
-  return `<div class="st-top"><div class="in"><a class="st-logo" href="${url({ p: 'home' })}" data-go='${JSON.stringify({ p: 'home' })}'>${LOGO ? logoHtml() : `<b>${esc(BRAND.name || '')}</b>`}</a><nav class="st-nav">${L.map(([k, n]) => `<a href="${url({ p: k })}" data-go='${JSON.stringify({ p: k })}' class="${k === on ? 'on' : ''}">${n}</a>`).join('')}</nav></div></div>`;
+  return `<div class="st-top"><div class="in">${back ? `<a class="st-back" href="${url(back)}" data-back='${JSON.stringify(back)}' aria-label="뒤로">‹<span>뒤로</span></a>` : ''}<a class="st-logo" href="${url({ p: 'home' })}" data-go='${JSON.stringify({ p: 'home' })}'>${LOGO ? logoHtml() : `<b>${esc(BRAND.name || '')}</b>`}</a><nav class="st-nav">${L.map(([k, n]) => `<a href="${url({ p: k })}" data-go='${JSON.stringify({ p: k })}' class="${k === on ? 'on' : ''}">${n}</a>`).join('')}</nav></div></div>`;
 }
 function stFoot() { const tel = BRAND.tel; return `<div class="st-wrap"><div class="st-foot"><b>${esc(BRAND.name || '')}</b><br>${BRAND.loc ? esc(BRAND.loc) + '<br>' : ''}${tel ? `TEL <a href="tel:${esc(tel.replace(/[^0-9]/g, ''))}">${esc(tel)}</a><br>` : ''}${BRAND.kakaoUrl ? `<a href="${esc(BRAND.kakaoUrl)}" style="text-decoration:underline;">카카오톡 채널</a>` : ''}</div></div>`; }
 function stCard(x, p) {
@@ -474,7 +477,7 @@ function stFind(P) { // 사이트 품번 (예전 신상 · Best 링크도 같은
 }
 async function stDetail(P, x) {
   const back = { p: P.p === 'home' ? 'home' : P.p }; if (P.s) back.s = P.s;
-  app.innerHTML = stHead(P.p) + `<div class="st-wrap"><div id="stdet"><div class="skel" style="height:360px;margin:20px 0"></div></div></div>` + stFoot();
+  app.innerHTML = stHead(P.p, back) + `<div class="st-wrap"><div id="stdet"><div class="skel" style="height:360px;margin:20px 0"></div></div></div>` + stFoot();
   window.scrollTo(0, 0); document.title = x.item + ' · ' + (BRAND.name || '');
   let o = siteCache[x.id]; if (!o) { try { const d = await pubDocs().doc('site_' + x.id).get(); if (d.exists) { o = JSON.parse(d.data().data || '{}'); siteCache[x.id] = o; } } catch (e) { o = null; } }
   if (params().i !== P.i) return;
