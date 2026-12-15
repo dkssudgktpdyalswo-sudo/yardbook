@@ -3094,7 +3094,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-15-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-15-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -9553,7 +9553,7 @@ function renderInv() {
           <div class="name">${esc(ig.item)}${itemChina ? ` <span style="font-weight:400;font-size:12px;color:var(--muted);">#${esc(itemChina)}</span>` : ''}${storePriceViewHtml(ig.item)}</div>
           ${mixMap.get(normalizeNameForMatch(ig.item)) ? `<div class="sub" style="font-size:11px; color:#8a8a8a; margin-top:1px;">혼용률 ${esc(mixMap.get(normalizeNameForMatch(ig.item)))}</div>` : ''}
           <div class="sub">${catIsAuto(ig.item, ig.cat) ? '' : `분류 ${esc(ig.cat)} · `}컬러 ${seasonView ? `${seasonView} ${viewColors.length}종` : `${ig.colors.length}종`}${itemCarry ? ` · <span class="carry-chip">이월 ${fmtCarry(itemCarry)}</span>` : ''}</div>
-          <div style="margin-top:4px;">${moreBtn([['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}</div>
+          <div style="margin-top:4px;">${moreBtn([...(isPremium() ? [['고객 페이지 링크 복사', `pubItemLinkCopy(${JSON.stringify(ig.item)})`]] : []), ['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}</div>
         </div>
         <div class="total">
           <div class="num">${itemTotal.toLocaleString()}y</div>
@@ -9668,7 +9668,7 @@ function invPcvRender(list, itemGroups, x) {
   const det = wrap.querySelector('.pcv-right'), ig = sel.ig, ik = sel.ik; invThNeed(ig.item);
   const { hasSpring, seasonView, viewColors } = invSeasonColors(ig, ik);
   const china = findItemChinaCode(ig.cat, ig.item);
-  det.innerHTML = `<div class="pcv-dh"><div class="t"><h3>${esc(ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</h3><div class="mut">${esc(sel.mix ? '혼용률 ' + sel.mix : '')}${!catIsAuto(ig.item, ig.cat) ? `${sel.mix ? ' · ' : ''}분류 ${esc(ig.cat)}` : ''}</div></div><div class="b">${moreBtn([['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}<button type="button" class="pcv-btn k" onclick="openRollAddModalFor(${escJsonAttr(ig.item)}, '')">+ 입고</button></div></div>
+  det.innerHTML = `<div class="pcv-dh"><div class="t"><h3>${esc(ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</h3><div class="mut">${esc(sel.mix ? '혼용률 ' + sel.mix : '')}${!catIsAuto(ig.item, ig.cat) ? `${sel.mix ? ' · ' : ''}분류 ${esc(ig.cat)}` : ''}</div></div><div class="b">${moreBtn([...(isPremium() ? [['고객 페이지 링크 복사', `pubItemLinkCopy(${JSON.stringify(ig.item)})`]] : []), ['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}<button type="button" class="pcv-btn k" onclick="openRollAddModalFor(${escJsonAttr(ig.item)}, '')">+ 입고</button></div></div>
     <div class="pcv-facts"><div><span>재고</span><b>${sel.qty.toLocaleString()}y</b></div><div><span>절 · 난단</span><b>절 ${sel.jeol}${sel.nan ? `<br>난단 ${sel.nan}` : ''}</b></div><div><span>컬러</span><b>${sel.colors}종</b></div><div><span>매장가</span><b class="sp">${esc(storePriceViewHtml(ig.item).replace(/<[^>]+>/g, '').trim().replace(/^매장 /, '')).split(' · ').join('<br>') || '-'}</b></div><div><span>이월 남음</span><b>${sel.carry ? fmtCarry(sel.carry) : '-'}</b></div>${sel.low ? `<div><span>재고 부족</span><b class="w">${sel.low}컬러</b></div>` : ''}</div>
     ${hasSpring ? `<div class="season-tog">${['전체', 'S/S', 'F/W'].map(v => `<span class="chip${(seasonView || '전체') === v ? ' active' : ''}" onclick="setSeasonView('${escAttr(ik)}','${v}')">${v}</span>`).join('')}<span class="season-legend"><i style="background:#2f8f6b"></i>S/S 번호<i style="background:var(--primary)"></i>F/W 번호</span></div>` : ''}
     <div class="pcv-row pcv-head pcv-c"><span>번호</span><span>컬러</span><span class="r">절 · 난단</span><span class="r">재고</span><span>이월 · 발주 · 원가</span><span></span></div>`;
@@ -17293,6 +17293,16 @@ async function ledgerOff() {
 }
 function pubLinkUrl(p) { const q = 'customer.html?shop=' + SHOP_ID + (p ? '&p=' + p : ''); try { return new URL(q, location.href).href; } catch (e) { return q; } } // p 없으면 고객 페이지 첫 화면 (신상 · Best · 재고 탭 다 있음)
 function pubOpenLink(p) { window.open(pubLinkUrl(p), '_blank'); }
+function pubItemUrl(item) { // 품번 하나의 고객 사이트 주소 (사이트를 안 만들었으면 고객 페이지 첫 화면)
+  const it = catalogUniverse().find(u => normalizeNameForMatch(u.item) === normalizeNameForMatch(item));
+  return it && _siteInfo && _siteInfo.n > 0 ? pubLinkUrl('all') + '&i=' + siteItemId(it) : pubLinkUrl('');
+}
+async function pubItemLinkCopy(item) { // 카톡 문의에 사진 여러 장 대신 링크 하나로 답장
+  if (!_siteInfo) await siteLoadInfo();
+  const t = `[${item}] 컬러 · 원단 정보 보기\n${pubItemUrl(item)}`;
+  const ok = () => showToast(_siteInfo && _siteInfo.n > 0 ? '링크 복사 완료 · 카톡에 붙여넣기' : '고객 페이지 링크를 복사했습니다 (품번별 링크는 고객 사이트를 만들면)');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => uiCopyBox(t, '복사해 주세요')); else uiCopyBox(t, '복사해 주세요');
+}
 function pubCopyLink(p) {
   const u = pubLinkUrl(p);
   const ok = () => showToast('링크 복사 완료');
