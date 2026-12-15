@@ -97,6 +97,19 @@ a { color:inherit; text-decoration:none; }
 .vid-play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:64px; height:64px; border-radius:50%; background:rgba(0,0,0,.55); color:#fff; font-size:26px; display:flex; align-items:center; justify-content:center; padding-left:4px; } .vid-cap { position:absolute; left:10px; bottom:10px; background:rgba(0,0,0,.55); color:#fff; font-size:12.5px; font-weight:700; border-radius:7px; padding:4px 8px; }
 .vid video { object-fit:cover; height:min(58vh, 540px);  width:100%; max-height:70vh; border-radius:12px; background:#111; display:block; } .vid-load { padding:22px 0; text-align:center; color:#888; font-size:14px; background:#f3f1ee; border-radius:12px; }
 .rq-btn { display:block; width:calc(100% - 32px); margin:12px 16px 0; border:1.5px solid var(--brand); background:#fff; color:var(--brand); border-radius:12px; padding:13px 0; font-size:15.5px; font-weight:800; font-family:inherit; }
+.st-card .ph .qa { position:absolute; right:7px; bottom:7px; width:32px; height:32px; border-radius:50%; border:none; background:rgba(255,255,255,.95); color:#222; font-size:20px; font-weight:700; line-height:1; box-shadow:0 1px 5px rgba(0,0,0,.2); cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; z-index:2; }
+.st-card .ph .inb { position:absolute; left:8px; bottom:8px; background:#222; color:#fff; font-size:11.5px; font-weight:700; border-radius:12px; padding:4px 9px; z-index:2; } .st-card.in .ph .qa { background:#222; color:#fff; } .st-card .ph .vb { position:absolute; left:8px; top:8px; background:rgba(0,0,0,.55); color:#fff; font-size:11px; border-radius:10px; padding:3px 8px; } .st-card .ph em ~ .vb { top:34px; }
+.cartbar { position:fixed; left:50%; transform:translateX(-50%); width:calc(100% - 20px); max-width:560px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:30; background:#222; color:#fff; border-radius:16px; display:flex; align-items:center; gap:10px; padding:10px 12px; box-shadow:0 6px 22px rgba(0,0,0,.28); cursor:pointer; }
+.cartbar .cbth { display:flex; flex:none; width:auto; height:auto; background:none; } .cartbar .cbth img { width:32px; height:32px; border-radius:8px; border:2px solid #222; margin-left:-9px; object-fit:cover; background:#555; } .cartbar .cbth img:first-child { margin-left:0; }
+.cartbar b { flex:1; min-width:0; font-size:14px; } .cartbar b small { display:block; font-size:11.5px; color:#bbb; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .cartbar em { flex:none; font-style:normal; background:#fff; color:#222; border-radius:10px; padding:9px 12px; font-size:13.5px; font-weight:800; }
+body.hascart.site { padding-bottom:calc(150px + env(safe-area-inset-bottom)); }
+.st-cw .c .p .inb { position:absolute; left:4px; top:4px; background:#222; color:#fff; font-size:10px; font-weight:700; border-radius:9px; padding:2px 6px; }
+.st-cw .c.dead .p { filter:grayscale(1); opacity:.45; } .st-cw .c.dead { cursor:not-allowed; }
+.st-acts2 { margin-top:10px; font-size:13.5px; color:#777; display:flex; gap:14px; } .st-acts2 a, .st-acts2 button { color:#444; text-decoration:underline; background:none; border:none; padding:0; font-size:13.5px; font-family:inherit; cursor:pointer; }
+.cart-it .ks { display:flex; gap:6px; align-items:center; margin-top:7px; flex-wrap:wrap; } .cart-it .ks .seg { display:flex; background:var(--line4); border-radius:8px; padding:2px; } .cart-it .ks .seg button { border:none; background:none; border-radius:6px; padding:5px 10px; font-size:12.5px; font-weight:700; color:var(--muted); font-family:inherit; } .cart-it .ks .seg button.on { background:var(--brand); color:#fff; }
+.cart-it .ks .qy { display:flex; align-items:center; gap:4px; font-size:12.5px; color:var(--muted); } .cart-it .ks .qy button { width:28px; height:28px; border:1px solid var(--hair); background:#fff; border-radius:7px; font-size:15px; font-family:inherit; color:var(--ink); padding:0; } .cart-it .ks .qy b { min-width:44px; text-align:center; color:var(--ink); font-size:13.5px; }
+.st-vrow { display:flex; gap:12px; overflow-x:auto; scrollbar-width:none; padding-bottom:4px; } .st-vrow::-webkit-scrollbar { display:none; } .st-vrow a { flex:none; width:180px; aspect-ratio:3/4; border-radius:8px; background:#eee center/cover no-repeat; position:relative; overflow:hidden; } .st-vrow a::after { content:'▶'; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.92); color:#222; font-size:16px; display:flex; align-items:center; justify-content:center; } .st-vrow a span { position:absolute; left:10px; bottom:9px; right:10px; color:#fff; font-size:13px; font-weight:700; text-shadow:0 1px 4px rgba(0,0,0,.6); }
+@media (min-width: 861px) { .cartbar { bottom:22px; } body.hascart.site { padding-bottom:110px; } .st-vrow a { width:220px; } }
 .st-cartp { flex:none; border:1px solid #222; background:#222; color:#fff; border-radius:20px; padding:7px 13px; font-size:13px; font-weight:700; font-family:inherit; cursor:pointer; } .st-cartp b { margin-left:4px; }
 .st-acts .sw2 { background:#fff; color:#222; } .st-acts .sw2.in { background:#f3f1ee; }
 .st-sim { margin-top:46px; } .st-sim h2 { font-size:20px; font-weight:800; margin-bottom:16px; letter-spacing:-.3px; }
@@ -279,7 +292,10 @@ function params() { const q = new URLSearchParams(location.search); return { p: 
 function url(o) { const q = new URLSearchParams(); q.set('shop', SHOP_ID); q.set('p', o.p); if (o.s) q.set('s', o.s); if (o.i) q.set('i', o.i); return '?' + q.toString(); }
 function go(o, replace) { scrollMap[location.search] = window.scrollY; if (!replace) navDepth++; history[replace ? 'replaceState' : 'pushState']({}, '', url(o)); render(); }
 let navDepth = 0; // 이 페이지 안에서 옮겨 다닌 횟수 (뒤로가기: 있으면 브라우저 뒤로, 처음 들어온 화면이면 목록으로)
+let stAutoVid = false; // 홈 「영상으로 보는 원단」에서 누르면 품번 화면에서 영상 바로 재생
 document.addEventListener('click', e => {
+  const qa = e.target.closest('[data-qa]'); if (qa) { e.preventDefault(); e.stopPropagation(); cartQuick(qa.getAttribute('data-qa')); return; }
+  if (e.target.closest('a[data-vgo]')) stAutoVid = true;
   const bk = e.target.closest('a[data-back]'); if (bk) { e.preventDefault(); if (navDepth > 0) { navDepth--; history.back(); } else go(JSON.parse(bk.getAttribute('data-back')), true); return; }
   const a = e.target.closest('a[data-go]'); if (!a) return;
   e.preventDefault(); go(JSON.parse(a.getAttribute('data-go')));
@@ -451,8 +467,8 @@ function stWon(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); }
 function stCard(x, p) {
   const tag = x.nw ? '<em>NEW</em>' : (x.best ? '<em class="b">BEST</em>' : '');
   const sp = [x.mix, x.w, x.gs].filter(Boolean).join(' · ');
-  const go_ = { p: p || 'all', i: x.id };
-  return `<a class="st-card" href="${url(go_)}" data-go='${JSON.stringify(go_)}'><div class="ph"><img src="${esc(x.card)}" alt="${esc(x.item)}" loading="lazy">${tag}</div><div class="nm">${esc(x.item)}</div>${sp ? `<div class="sp">${esc(sp)}</div>` : ''}${x.pr > 0 ? `<div class="pr">${stWon(x.pr)}${x.px ? '-' + stWon(Math.max(x.pr, ...Object.values(x.px).map(Number))) : ''}<small>원 / y</small></div>` : ''}<div class="dots">${(x.dots || []).map(c => `<i style="background:${esc(c)}"></i>`).join('')}${x.n > (x.dots || []).length ? `<s>${(x.dots || []).length ? '+' + (x.n - (x.dots || []).length) : x.n + '컬러'}</s>` : ''}</div></a>`;
+  const go_ = { p: p || 'all', i: x.id }, inC = cartHas(x.id);
+  return `<a class="st-card${inC ? ' in' : ''}" data-cid="${esc(x.id)}" href="${url(go_)}" data-go='${JSON.stringify(go_)}'><div class="ph"><img src="${esc(x.card)}" alt="${esc(x.item)}" loading="lazy">${tag}${vidMap[x.item] ? '<span class="vb">▶ 영상</span>' : ''}${inC ? '<span class="inb">✓ 담김</span>' : ''}${rqOn() ? `<button type="button" class="qa" data-qa="${esc(x.id)}" aria-label="스와치 담기">${inC ? '✓' : '+'}</button>` : ''}</div><div class="nm">${esc(x.item)}</div>${sp ? `<div class="sp">${esc(sp)}</div>` : ''}${x.pr > 0 ? `<div class="pr">${stWon(x.pr)}${x.px ? '-' + stWon(Math.max(x.pr, ...Object.values(x.px).map(Number))) : ''}<small>원 / y</small></div>` : ''}<div class="dots">${(x.dots || []).map(c => `<i style="background:${esc(c)}"></i>`).join('')}${x.n > (x.dots || []).length ? `<s>${(x.dots || []).length ? '+' + (x.n - (x.dots || []).length) : x.n + '컬러'}</s>` : ''}</div></a>`;
 }
 function stHome() {
   const its = SITE.items, nw = its.filter(x => x.nw), sea = stSea(), bs = its.filter(x => x.best && x.best.includes(sea)), bs2 = bs.length ? bs : its.filter(x => x.best);
@@ -460,7 +476,7 @@ function stHome() {
   return stHead('home') + `<div class="st-hero" style="background-image:url('${esc(hero ? hero.big || hero.card : '')}')"><div class="cap"><div class="st-wrap"><small>${sea === 'ss' ? 'SPRING / SUMMER' : 'FALL / WINTER'}</small><h1>${nw.length ? `새로 들어온 원단<br><b>${esc(hero.item)}</b>${nw.length > 1 ? ` 외 ${nw.length - 1}품번` : ''}` : `<b>${esc(BRAND.name || '')}</b> 원단`}</h1><a class="st-btn dk" href="${url({ p: nw.length ? 'new' : 'all' })}" data-go='${JSON.stringify({ p: nw.length ? 'new' : 'all' })}'>${nw.length ? '신상 보기' : '원단 보기'} →</a></div></div></div>
   <div class="st-wrap">${nw.length ? `<div class="st-sec"><div class="st-sh"><div><small>NEW ARRIVAL</small><h2>신상</h2></div><a href="${url({ p: 'new' })}" data-go='${JSON.stringify({ p: 'new' })}'>전체 보기</a></div><div class="st-grid">${nw.slice(0, 8).map(x => stCard(x, 'new')).join('')}</div></div>` : ''}
   ${bs2.length ? `<div class="st-sec"><div class="st-sh"><div><small>BEST ITEM</small><h2>Best ${bs.length ? (sea === 'ss' ? 'S/S' : 'F/W') : ''}</h2></div><a href="${url({ p: 'best' })}" data-go='${JSON.stringify({ p: 'best' })}'>전체 보기</a></div><div class="st-grid">${bs2.slice(0, 8).map(x => stCard(x, 'best')).join('')}</div></div>` : ''}
-  <div class="st-sec"><div class="st-sh"><div><small>FABRIC LIBRARY</small><h2>전체 원단</h2></div><a href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 찾기</a></div><div class="st-grid">${(its.filter(x => !x.nw && !x.best).length >= 4 ? its.filter(x => !x.nw && !x.best) : its).slice(0, 8).map(x => stCard(x, 'all')).join('')}</div><div style="text-align:center;margin-top:26px;"><a class="st-btn" href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 ${its.length}품번 모두 보기 →</a></div></div>${stInfoBox()}</div>` + stFoot();
+  ${stVidRow()}<div class="st-sec"><div class="st-sh"><div><small>FABRIC LIBRARY</small><h2>전체 원단</h2></div><a href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 찾기</a></div><div class="st-grid">${(its.filter(x => !x.nw && !x.best).length >= 4 ? its.filter(x => !x.nw && !x.best) : its).slice(0, 8).map(x => stCard(x, 'all')).join('')}</div><div style="text-align:center;margin-top:26px;"><a class="st-btn" href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 ${its.length}품번 모두 보기 →</a></div></div>${stInfoBox()}</div>` + stFoot();
 }
 function stFacets(list) { // 거르기 목록: 실제로 있는 것만
   const cnt = (f) => { const m = new Map(); for (const x of list) for (const v of f(x)) m.set(v, (m.get(v) || 0) + 1); return m; };
@@ -520,9 +536,11 @@ async function stDetail(P, x) {
       <div class="st-info"><div class="st-crumb"><a href="${url(back)}" data-go='${JSON.stringify(back)}'>${back.p === 'new' ? '신상' : back.p === 'best' ? 'Best' : back.p === 'home' ? '홈' : '원단'}</a> › ${esc(o.item)}</div><div class="tags">${x.nw ? '<em>NEW</em>' : ''}${x.best ? `<em class="b">BEST ${x.best.map(s => s === 'ss' ? 'S/S' : 'F/W').join(' · ')}</em>` : ''}</div><h1>${esc(o.item)}</h1>${x.pr > 0 ? `<div class="st-pr"><span>매장 판매가</span><b>${stWon(x.pr)}</b>원 / y${x.px ? Object.keys(x.px).map(k => `<i>${esc(k)} <b>${stWon(x.px[k])}</b>원</i>`).join('') : ''}</div>` : ''}
       ${spec.length ? `<table>${spec.map(([k, v]) => `<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</table>` : ''}${typeof info.desc === 'string' && info.desc ? `<div class="desc">${esc(info.desc)}</div>` : ''}
       ${feel.length ? `<h3>특징</h3><div class="st-fe">${feel.map(v => `<div>${stIco(v)}${esc(v)}</div>`).join('')}</div>` : ''}${use.length ? `<h3>추천 용도</h3><div class="st-fe">${use.map(v => `<div>${stIco(v)}${esc(v)}</div>`).join('')}</div>` : ''}
-      <h3>컬러 ${o.cols.length}${rqOn() ? ' <span style="font-weight:500;color:#999;font-size:12.5px;">· 눌러서 고르면 샘플 요청</span>' : ''}</h3><div class="st-cw">${o.cols.map((c, i) => `<div class="c${c.s === 2 ? ' out' : ''}${rqSel.has(c.d) ? ' pick' : ''}" data-ci="${i}"><div class="p" style="${c.t ? `background-image:url('${esc(c.t)}')` : (c.k ? `background:${esc(c.k)}` : '')}">${rqOn() ? `<span class="k">${rqSel.has(c.d) ? '✓' : '+'}</span>` : ''}${c.t ? `<button type="button" class="z" data-cz="${i}" aria-label="크게 보기">⌕</button>` : (c.k ? '' : '<span class="np">사진<br>준비 중</span>')}</div><div class="n">${esc(c.d)}${c.s === 2 ? '<span class="s">품절</span>' : c.s === 1 ? '<span class="s" style="color:#a66">샘플가능</span>' : ''}</div></div>`).join('')}</div>
-      <div class="st-acts">${rqOn() ? `<button type="button" class="dk" id="strq">${rqSel.size ? `컬러 ${rqSel.size}개 샘플 요청` : '샘플 · 문의 요청'}</button><button type="button" class="sw2${cartHas(x.id) ? ' in' : ''}" id="stsw">${cartHas(x.id) && !rqSel.size ? '스와치 담김 ✓' : `스와치 담기${rqSel.size ? ` (컬러 ${rqSel.size})` : ''}`}</button>` : ''}${BRAND.kakaoUrl ? `<a href="${esc(rqChatUrl())}">카톡 상담</a>` : ''}</div>
-      <div class="st-note">· 화면 색은 모니터 · 휴대폰마다 조금 다를 수 있어요.${SITE.stock ? '<br>· 품절 표시는 수시로 바뀌어요. 정확한 수량은 담당자와 확인해 주세요.' : ''}</div></div></div>${stSimHtml(x)}`;
+      <h3>컬러 ${o.cols.length}${rqOn() ? ' <span style="font-weight:500;color:#999;font-size:12.5px;">· 눌러서 고르면 그 컬러만 담겨요</span>' : ''}</h3><div class="st-cw">${o.cols.map((c, i) => `<div class="c${c.s === 2 ? ' out' : ''}${stDead(c) ? ' dead' : ''}${rqSel.has(c.d) ? ' pick' : ''}" data-ci="${i}"><div class="p" style="${c.t ? `background-image:url('${esc(c.t)}')` : (c.k ? `background:${esc(c.k)}` : '')}">${rqOn() && !stDead(c) ? `<span class="k">${rqSel.has(c.d) ? '✓' : '+'}</span>` : ''}${cartColIn(x.id, c.d) ? `<span class="inb">${esc(cartColIn(x.id, c.d))}</span>` : ''}${c.t ? `<button type="button" class="z" data-cz="${i}" aria-label="크게 보기">⌕</button>` : (c.k ? '' : '<span class="np">사진<br>준비 중</span>')}</div><div class="n">${esc(c.d)}${c.x === 'stop' ? '<span class="s">진행 불가</span>' : c.x === 'out' ? '<span class="s">품절</span>' : c.s === 2 ? '<span class="s">품절</span>' : c.s === 1 ? '<span class="s" style="color:#a66">샘플가능</span>' : ''}</div></div>`).join('')}</div>
+      ${rqOn() ? `<div class="st-acts"><button type="button" class="dk${cartHas(x.id, 'sample') && !rqSel.size ? ' in' : ''}" id="stsm">${cartHas(x.id, 'sample') && !rqSel.size ? '✓ 샘플 담김' : `샘플 담기${rqSel.size ? ` (컬러 ${rqSel.size})` : ''}`}</button><button type="button" class="sw2${cartHas(x.id, 'swatch') ? ' in' : ''}" id="stsw">${cartHas(x.id, 'swatch') && !rqSel.size ? '✓ 스와치 담김' : `스와치 담기${rqSel.size ? ` (컬러 ${rqSel.size})` : ''}`}</button></div>` : ''}
+      <div class="st-acts2">${rqOn() ? '<button type="button" id="strq">바로 문의하기</button>' : ''}${BRAND.kakaoUrl ? `<a href="${esc(rqChatUrl())}">카톡 상담</a>` : ''}</div>
+      <div class="st-note" style="margin-top:8px">${rqOn() ? '· 컬러를 고르고 담으면 그 컬러만, 안 고르면 전 컬러로 담겨요. 여러 원단을 담아 한 번에 신청하세요.<br>' : ''}
+· 화면 색은 모니터 · 휴대폰마다 조금 다를 수 있어요.${SITE.stock ? '<br>· 품절 표시는 수시로 바뀌어요. 정확한 수량은 담당자와 확인해 주세요.' : ''}</div></div></div>${stSimHtml(x)}`;
     const main = document.getElementById('stmain');
     if (main && cur) {
       if (stHover()) { // PC: 마우스 따라 확대 (사진 안에서)
@@ -534,9 +552,12 @@ async function stDetail(P, x) {
     box.querySelectorAll('[data-img]').forEach(b => b.addEventListener('click', () => { stImg = +b.dataset.img; paint(); }));
     const vb = box.querySelector('[data-vid]'); if (vb) vb.addEventListener('click', () => { const vbx = document.getElementById('vidBox'); if (vbx && !vbx.innerHTML) { vbx.innerHTML = `<div class="vid-cover" id="vidBtnIn" style="height:auto;aspect-ratio:1/1;">${vd.p ? `<img src="${esc(vd.p)}" alt="">` : ''}<span class="vid-play">▶</span><span class="vid-cap" style="position:absolute;left:10px;bottom:10px;color:#fff;font-size:12.5px;background:rgba(0,0,0,.5);padding:4px 8px;border-radius:7px;">원단 영상</span></div>`; vidPlay(o.item); vbx.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
     box.querySelectorAll('[data-cz]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); const c = o.cols[+b.dataset.cz]; stZoom(c.t, o.item + ' · ' + c.d, true); }));
-    if (rqOn()) box.querySelectorAll('[data-ci]').forEach(el => el.addEventListener('click', () => { const c = o.cols[+el.dataset.ci]; if (rqSel.has(c.d)) rqSel.delete(c.d); else if (rqSel.size < 20) rqSel.add(c.d); paint(); }));
-    const rb = document.getElementById('strq'); if (rb) rb.addEventListener('click', () => rqOpen(o.item, !rqSel.size, o.cols.map(c => c.d)));
-    const sb = document.getElementById('stsw'); if (sb) sb.addEventListener('click', () => { if (cartHas(x.id) && !rqSel.size) { cartOpen(); return; } cartAdd(x, o, [...rqSel]); rqSel.clear(); paint(); stToast(`스와치에 담았어요 · ${CART.length}품번`, '보기', cartOpen); });
+    if (rqOn()) box.querySelectorAll('[data-ci]').forEach(el => el.addEventListener('click', () => { const c = o.cols[+el.dataset.ci]; if (stDead(c)) { stToast(c.x === 'stop' ? '진행이 어려운 컬러예요' : '품절된 컬러예요'); return; } if (rqSel.has(c.d)) rqSel.delete(c.d); else if (rqSel.size < 20) rqSel.add(c.d); paint(); }));
+    const rb = document.getElementById('strq'); if (rb) rb.addEventListener('click', () => rqOpen(o.item, !rqSel.size, o.cols.filter(c => !stDead(c)).map(c => c.d)));
+    const addK = kind => { if (cartHas(x.id, kind) && !rqSel.size) { cartOpen(); return; } cartAdd(x, o, [...rqSel], kind); rqSel.clear(); paint(); stToast(`${kind === 'sample' ? '샘플' : '스와치'}로 담았어요 · ${CART.length}건`, '보기', cartOpen); };
+    const sb = document.getElementById('stsw'); if (sb) sb.addEventListener('click', () => addK('swatch'));
+    const smb = document.getElementById('stsm'); if (smb) smb.addEventListener('click', () => addK('sample'));
+    if (stAutoVid) { stAutoVid = false; const vb0 = box.querySelector('[data-vid]'); if (vb0) setTimeout(() => vb0.click(), 50); }
   };
   paint(); logView(P.p === 'home' ? 'all' : P.p, o.item);
 }
@@ -552,39 +573,60 @@ function stSimHtml(x) { // 비슷한 원단: 혼용 · 두께 · 용도 · 특�
 }
 let stToastT = 0;
 function stToast(t, act, fn) { let d = document.getElementById('sttoast'); if (!d) { d = document.createElement('div'); d.id = 'sttoast'; d.className = 'st-toast'; document.body.appendChild(d); } d.innerHTML = esc(t) + (act ? `<button type="button">${esc(act)}</button>` : ''); d.style.display = ''; const b = d.querySelector('button'); if (b && fn) b.onclick = () => { d.style.display = 'none'; fn(); }; clearTimeout(stToastT); stToastT = setTimeout(() => { d.style.display = 'none'; }, 3200); }
-// ── 스와치 담기: 여러 품번을 담아 한 번에 신청 (이 휴대폰에만 기억) → 품번마다 요청 하나씩 (요청함 규칙 그대로) ──
+// ── 샘플 · 스와치 담기: 여러 품번을 담아 한 번에 신청 (이 휴대폰에만 기억) → 담은 줄마다 요청 하나씩 (요청함 규칙 그대로) ──
 let CART = [], cartSt = null;
 function cartKey() { return 'ybCart:' + SHOP_ID; }
-function cartLoad() { try { const a = JSON.parse(localStorage.getItem(cartKey()) || '[]'); CART = Array.isArray(a) ? a.filter(c => c && typeof c.id === 'string' && typeof c.item === 'string').slice(0, 30) : []; } catch (e) { CART = []; } }
-function cartSave() { try { localStorage.setItem(cartKey(), JSON.stringify(CART)); } catch (e) { /* 기억 못 해도 지금은 됨 */ } const p = document.getElementById('stcartp'); if (p) p.innerHTML = cartPill(); }
-function cartHas(id) { return CART.some(c => c.id === id); }
-function cartPill() { return rqOn() && CART.length ? `<button type="button" class="st-cartp" onclick="cartOpen()">스와치<b>${CART.length}</b></button>` : ''; }
-function cartAdd(x, o, cols) {
-  const c = CART.find(a => a.id === x.id);
+function cartLoad() { try { const a = JSON.parse(localStorage.getItem(cartKey()) || '[]'); CART = Array.isArray(a) ? a.filter(c => c && typeof c.id === 'string' && typeof c.item === 'string').map(c => ({ ...c, kind: c.kind === 'sample' ? 'sample' : 'swatch', qty: rqQtyOk(Number(c.qty)) ? Number(c.qty) : 1, cols: Array.isArray(c.cols) ? c.cols.filter(x => typeof x === 'string') : [] })).slice(0, 30) : []; } catch (e) { CART = []; } }
+function cartSave() { try { localStorage.setItem(cartKey(), JSON.stringify(CART)); } catch (e) { /* 기억 못 해도 지금은 됨 */ } const p = document.getElementById('stcartp'); if (p) p.innerHTML = cartPill(); cartBarPaint(); }
+function cartHas(id, kind) { return CART.some(c => c.id === id && (!kind || c.kind === kind)); }
+function cartColIn(id, d) { const ks = CART.filter(c => c.id === id && (c.cols || []).includes(d)).map(c => c.kind === 'sample' ? '샘플' : '스와치'); return ks.join('·'); }
+function cartPill() { return rqOn() && CART.length ? `<button type="button" class="st-cartp" onclick="cartOpen()">담은 원단<b>${CART.length}</b></button>` : ''; }
+function stDead(c) { return c && (c.x === 'out' || c.x === 'stop'); } // 가게가 직접 「품절 · 진행 불가」로 표시한 컬러: 못 고름
+function cartAdd(x, o, cols, kind) {
+  kind = kind === 'sample' ? 'sample' : 'swatch';
+  const c = CART.find(a => a.id === x.id && a.kind === kind);
   if (c) { if (cols.length) c.cols = [...new Set([...(c.cols || []), ...cols])].slice(0, 20); }
-  else { if (CART.length >= 30) { stToast('스와치는 한 번에 30품번까지 담을 수 있어요'); return; } CART.push({ id: x.id, item: (o && o.item) || x.item, card: x.card || '', cols: cols.slice(0, 20) }); }
+  else { if (CART.length >= 30) { stToast('한 번에 30건까지 담을 수 있어요'); return; } CART.push({ id: x.id, item: (o && o.item) || x.item, card: x.card || '', cols: cols.slice(0, 20), kind, qty: 1 }); }
   cartSave();
 }
-function cartSet(kind) { // 시즌 세트 한 번에 담기
+function cartQuick(id) { // 목록 사진의 「+」: 스와치(전 컬러)로 바로 담기, 담긴 걸 누르면 목록 열기
+  const x = SITE && SITE.items.find(y => y.id === id); if (!x) return;
+  if (cartHas(id)) { cartOpen(); return; }
+  cartAdd(x, null, [], 'swatch'); const cards = [];
+  document.querySelectorAll('.st-card').forEach(a0 => { if (a0.getAttribute('data-cid') === id) cards.push(a0); }); cards.forEach(a => { a.outerHTML = stCard(x, (JSON.parse(a.getAttribute('data-go') || '{}').p) || 'all'); });
+  stToast(`스와치로 담았어요 · ${CART.length}건`, '보기', cartOpen);
+}
+function cartBarPaint() { // 화면 아래 「담은 원단」 바: 하나라도 담으면 늘 보임
+  let b = document.getElementById('cartbar');
+  const show = rqOn() && !!SITE && document.body.classList.contains('site') && CART.length > 0 && !cartSt && !rq;
+  document.body.classList.toggle('hascart', show);
+  if (!show) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'cartbar'; b.className = 'cartbar'; b.addEventListener('click', cartOpen); document.body.appendChild(b); }
+  const last = CART[CART.length - 1], nS = CART.filter(c => c.kind === 'sample').length, nW = CART.length - nS;
+  b.innerHTML = `<div class="cbth">${CART.slice(-3).reverse().map(c => `<img src="${esc(c.card || '')}" alt="">`).join('')}</div><b>${[nS ? `샘플 ${nS}` : '', nW ? `스와치 ${nW}` : ''].filter(Boolean).join(' · ')} 담김<small>방금: ${esc(last.item)}${last.cols && last.cols.length ? ' · ' + esc(last.cols.slice(0, 2).join(', ')) + (last.cols.length > 2 ? ' 외' : '') : ' · 전 컬러'}</small></b><em>신청하기 →</em>`;
+}
+function cartSet(kind) { // 시즌 세트 한 번에 담기 (스와치)
   const sea = kind === 'ss' || kind === 'fw' ? kind : '', its = SITE.items.filter(y => kind === 'new' ? y.nw : (y.best || []).includes(sea));
-  let n = 0; for (const y of its) if (!cartHas(y.id) && CART.length < 30) { CART.push({ id: y.id, item: y.item, card: y.card || '', cols: [] }); n++; }
+  let n = 0; for (const y of its) if (!cartHas(y.id, 'swatch') && CART.length < 30) { CART.push({ id: y.id, item: y.item, card: y.card || '', cols: [], kind: 'swatch', qty: 1 }); n++; }
   cartSave(); cartPaint(); if (n) stToast(`${n}품번을 담았어요`);
 }
-function cartOpen() { cartLoad(); const w = rqSaved(); cartSt = { name: w.name, tel: w.tel, how: 'store', addr: '', memo: '', agree: rqAgreed(), err: '', step: 'form', busy: false }; cartPaint(); }
-function cartClose() { cartSt = null; document.getElementById('rqsheet').innerHTML = ''; document.body.style.overflow = ''; }
+function cartOpen() { cartLoad(); const w = rqSaved(); cartSt = { name: w.name, tel: w.tel, how: 'store', addr: '', memo: '', agree: rqAgreed(), err: '', step: 'form', busy: false }; cartBarPaint(); cartPaint(); }
+function cartClose() { cartSt = null; document.getElementById('rqsheet').innerHTML = ''; document.body.style.overflow = ''; cartBarPaint(); if (SITE && document.body.classList.contains('site')) { const y = window.scrollY; render(); window.scrollTo(0, y); } }
 function cartSync() { if (!cartSt) return; const v = id => { const e = document.getElementById(id); return e ? e.value : null; }; for (const [k, id] of [['name', 'ct-name'], ['tel', 'ct-tel'], ['addr', 'ct-addr'], ['memo', 'ct-memo']]) if (v(id) != null) cartSt[k] = v(id); const a = document.getElementById('ct-agree'); if (a) cartSt.agree = a.checked; }
 function cartDel(i) { cartSync(); CART.splice(i, 1); cartSave(); cartPaint(); }
+function cartKind(i, k) { cartSync(); const c = CART[i]; if (!c || c.kind === k) return; const dup = CART.find((a, j) => j !== i && a.id === c.id && a.kind === k); if (dup) { dup.cols = [...new Set([...(dup.cols || []), ...(c.cols || [])])].slice(0, 20); if (!(c.cols || []).length) dup.cols = []; CART.splice(i, 1); } else c.kind = k; cartSave(); cartPaint(); }
+function cartQty(i, d) { cartSync(); const c = CART[i]; if (!c) return; const n = Math.round((Number(c.qty) + d) * 2) / 2; if (rqQtyOk(n)) c.qty = n; cartSave(); cartPaint(); }
 function cartHow(h) { cartSync(); cartSt.how = h; cartSt.err = ''; cartPaint(); }
 const CART_HOW = { store: '매장에서 받기', parcel: '택배', quick: '퀵' };
 function cartPaint() {
   const el = document.getElementById('rqsheet'); if (!cartSt) { el.innerHTML = ''; return; }
   document.body.style.overflow = 'hidden';
-  if (cartSt.step === 'done') { el.innerHTML = `<div class="rq-ov" onclick="if(event.target===this)cartClose()"><div class="rq-sh"><div class="rq-done"><div class="big">✓</div><b>스와치 신청이 전달됐어요</b><p>${esc(BRAND.name || '가게')}에서 준비해서 ${cartSt.how === 'store' ? '매장에서 드릴게요. 오실 때 상호를 말씀해 주세요.' : '연락드릴게요.'}</p></div><button type="button" class="rq-sub" onclick="cartClose()">닫기</button></div></div>`; return; }
+  if (cartSt.step === 'done') { el.innerHTML = `<div class="rq-ov" onclick="if(event.target===this)cartClose()"><div class="rq-sh"><div class="rq-done"><div class="big">✓</div><b>신청이 전달됐어요</b><p>${esc(BRAND.name || '가게')}에서 준비해서 ${cartSt.how === 'store' ? '매장에서 드릴게요. 오실 때 상호를 말씀해 주세요.' : '연락드릴게요.'}</p></div><button type="button" class="rq-sub" onclick="cartClose()">닫기</button></div></div>`; return; }
   const sea = stSea(), nNew = SITE.items.filter(y => y.nw).length, nSS = SITE.items.filter(y => (y.best || []).includes('ss')).length, nFW = SITE.items.filter(y => (y.best || []).includes('fw')).length;
   el.innerHTML = `<div class="rq-ov" onclick="if(event.target===this)cartClose()"><div class="rq-sh">
-    <h3>스와치 신청 <span style="font-weight:600;color:var(--muted);font-size:15px">${CART.length}품번</span></h3>
-    ${CART.length ? CART.map((c, i) => `<div class="cart-it">${c.card ? `<img src="${esc(c.card)}" alt="">` : '<img alt="">'}<div class="t"><b>${esc(c.item)}</b><small>${c.cols && c.cols.length ? esc(c.cols.join(', ')) : '전 컬러'}</small></div><button type="button" onclick="cartDel(${i})" aria-label="빼기">✕</button></div>`).join('') : '<div class="what" style="padding:14px 0">아직 담은 원단이 없어요. 원단 화면에서 「스와치 담기」를 눌러 주세요.</div>'}
-    ${nNew || nSS || nFW ? `<label>세트로 담기</label><div class="cart-sets">${nNew ? `<button type="button" onclick="cartSync();cartSet('new')">신상 전체 ${nNew}</button>` : ''}${(sea === 'ss' ? [['ss', nSS], ['fw', nFW]] : [['fw', nFW], ['ss', nSS]]).filter(a => a[1]).map(([k, n]) => `<button type="button" onclick="cartSync();cartSet('${k}')">Best ${k === 'ss' ? 'S/S' : 'F/W'} ${n}</button>`).join('')}</div>` : ''}
+    <h3>샘플 · 스와치 신청 <span style="font-weight:600;color:var(--muted);font-size:15px">${CART.length}건</span></h3>
+    ${CART.length ? CART.map((c, i) => `<div class="cart-it">${c.card ? `<img src="${esc(c.card)}" alt="">` : '<img alt="">'}<div class="t"><b>${esc(c.item)}</b><small>${c.cols && c.cols.length ? esc(c.cols.join(', ')) : '전 컬러'}</small><div class="ks"><div class="seg"><button type="button" class="${c.kind === 'swatch' ? 'on' : ''}" onclick="cartKind(${i},'swatch')">스와치</button><button type="button" class="${c.kind === 'sample' ? 'on' : ''}" onclick="cartKind(${i},'sample')">샘플감</button></div>${c.kind === 'sample' ? `<div class="qy">컬러당<button type="button" onclick="cartQty(${i},-0.5)" aria-label="줄이기">−</button><b>${c.qty}야드</b><button type="button" onclick="cartQty(${i},0.5)" aria-label="늘리기">+</button></div>` : ''}</div></div><button type="button" onclick="cartDel(${i})" aria-label="빼기">✕</button></div>`).join('') : '<div class="what" style="padding:14px 0">아직 담은 원단이 없어요. 원단 화면에서 「샘플 담기」나 「스와치 담기」를 눌러 주세요.</div>'}
+    ${nNew || nSS || nFW ? `<label>스와치 세트로 담기</label><div class="cart-sets">${nNew ? `<button type="button" onclick="cartSync();cartSet('new')">신상 전체 ${nNew}</button>` : ''}${(sea === 'ss' ? [['ss', nSS], ['fw', nFW]] : [['fw', nFW], ['ss', nSS]]).filter(a => a[1]).map(([k, n]) => `<button type="button" onclick="cartSync();cartSet('${k}')">Best ${k === 'ss' ? 'S/S' : 'F/W'} ${n}</button>`).join('')}</div>` : ''}
     <label>상호 (필수)</label><input id="ct-name" maxlength="30" placeholder="예: 한빛봉제, 디자이너 김지은" autocomplete="organization" value="${esc(cartSt.name)}">
     <label>연락받을 번호 (필수)</label><input id="ct-tel" type="tel" inputmode="tel" maxlength="20" placeholder="예: 010-1234-5678" autocomplete="tel" value="${esc(cartSt.tel)}">
     <label>받는 방법</label><div class="rq-seg">${Object.keys(CART_HOW).map(k => `<button type="button" class="${cartSt.how === k ? 'on' : ''}" onclick="cartHow('${k}')">${CART_HOW[k]}</button>`).join('')}</div>
@@ -592,7 +634,7 @@ function cartPaint() {
     <label>메모 (선택)</label><textarea id="ct-memo" maxlength="120" placeholder="예: 이번 주 금요일까지 필요해요">${esc(cartSt.memo)}</textarea>
     ${rqAgreeHtml('ct-agree', cartSt.agree)}
     ${cartSt.err ? `<div class="rq-err">${esc(cartSt.err)}</div>` : ''}
-    <button type="button" class="rq-go" onclick="cartSend()"${cartSt.busy || !CART.length ? ' disabled' : ''}>${cartSt.busy ? '보내는 중…' : `${CART.length}품번 스와치 신청하기`}</button>
+    <button type="button" class="rq-go" onclick="cartSend()"${cartSt.busy || !CART.length ? ' disabled' : ''}>${cartSt.busy ? '보내는 중…' : `${CART.length}건 신청하기`}</button>
     <button type="button" class="rq-sub" onclick="cartClose()">닫기</button></div></div>`;
 }
 async function cartSend() {
@@ -601,15 +643,19 @@ async function cartSend() {
   cartSt.err = !name ? '상호를 적어주세요.' : !rqTelOk(tel) ? '연락받을 번호를 적어주세요.' : cartSt.how !== 'store' && !addr ? '받을 곳을 적어주세요.' : !cartSt.agree ? '개인정보 수집 · 이용에 동의해 주세요.' : Date.now() - rqLastAt < 15000 ? '방금 요청을 보냈어요. 잠시 후 다시 보내주세요.' : '';
   if (cartSt.err) return cartPaint();
   cartSt.busy = true; cartPaint();
-  const n = CART.length, head = `[스와치 ${n}품번 묶음] ${CART_HOW[cartSt.how]}${addr ? ' · ' + addr : ''}`, memo = (head + (cartSt.memo.trim() ? ' · ' + cartSt.memo.trim() : '')).slice(0, 200);
+  const n = CART.length, head = `[신청 ${n}건 묶음] ${CART_HOW[cartSt.how]}${addr ? ' · ' + addr : ''}`, memo = (head + (cartSt.memo.trim() ? ' · ' + cartSt.memo.trim() : '')).slice(0, 200);
   let ok = 0;
   try {
     if (!db) throw new Error('nodb');
-    for (const c of CART) { await db.collection('shops').doc(SHOP_ID).collection('requests').add({ at: firebase.firestore.FieldValue.serverTimestamp(), kind: 'swatch', item: c.item.slice(0, 60), cols: (c.cols && c.cols.length ? c.cols.join(', ') : '전 컬러').slice(0, 300), qty: 0, name, memo, tel, ...(TO ? { to: TO } : {}), done: false, v: 1 }); ok++; }
+    for (const c of CART) { const smp = c.kind === 'sample', q = Number(c.qty) || 1; await db.collection('shops').doc(SHOP_ID).collection('requests').add({ at: firebase.firestore.FieldValue.serverTimestamp(), kind: smp ? 'sample' : 'swatch', item: c.item.slice(0, 60), cols: (c.cols && c.cols.length ? c.cols.join(', ') : '전 컬러').slice(0, 300), qty: smp ? (Number.isInteger(q) ? q : Math.round(q * 2)) : 0, name, memo, tel, ...(TO ? { to: TO } : {}), done: false, v: smp && !Number.isInteger(q) ? 2 : 1 }); ok++; } // v2 = 반 야드 단위
     try { localStorage.setItem('rqWho_' + SHOP_ID, JSON.stringify({ name, tel })); localStorage.setItem('rqAgree_' + SHOP_ID, '1'); } catch (e) { /* 괜찮음 */ }
     rqLastAt = Date.now(); CART = []; cartSave(); cartSt.step = 'done';
-  } catch (e) { CART.splice(0, ok); cartSave(); cartSt.err = (ok ? `${ok}품번은 보냈어요. ` : '') + (BRAND.kakaoUrl ? '나머지를 보내지 못했어요. 잠시 후 다시 누르거나 카톡 채널로 문의해 주세요.' : '나머지를 보내지 못했어요. 잠시 후 다시 눌러 주세요.'); }
+  } catch (e) { CART.splice(0, ok); cartSave(); cartSt.err = (ok ? `${ok}건은 보냈어요. ` : '') + (BRAND.kakaoUrl ? '나머지를 보내지 못했어요. 잠시 후 다시 누르거나 카톡 채널로 문의해 주세요.' : '나머지를 보내지 못했어요. 잠시 후 다시 눌러 주세요.'); }
   cartSt.busy = false; cartPaint();
+}
+function stVidRow() { // 홈: 영상 올린 원단 모아 보기 (표지 사진만 불러오고, 누르면 품번 화면에서 재생)
+  const its = SITE.items.filter(x => vidMap[x.item] && vidMap[x.item].p).slice(0, 12); if (!its.length) return '';
+  return `<div class="st-sec"><div class="st-sh"><div><small>FABRIC IN MOTION</small><h2>영상으로 보는 원단</h2></div></div><div class="st-vrow">${its.map(x => { const g = { p: 'all', i: x.id }; return `<a href="${url(g)}" data-go='${JSON.stringify(g)}' data-vgo="1" style="background-image:url('${esc(vidMap[x.item].p)}')"><span>${esc(x.item)}</span></a>`; }).join('')}</div></div>`;
 }
 function rqAgreed() { try { return localStorage.getItem('rqAgree_' + SHOP_ID) === '1'; } catch (e) { return false; } }
 function rqAgreeHtml(id, on) { // 개인정보 수집 · 이용 동의 (필수)
@@ -625,7 +671,7 @@ function stZoom(u, t, fit) { // 크게 보기: 폰은 손가락으로 밀어서 
   if (!fit) { const im = d.querySelector('img'); const c = () => { d.scrollLeft = (im.offsetWidth - d.clientWidth) / 2; d.scrollTop = (im.offsetHeight - d.clientHeight) / 2; }; if (im.complete) c(); else im.addEventListener('load', c); }
 }
 function stRender(P) { // 사이트 화면 그리기 (못 그리면 false → 예전 화면)
-  if (!SITE) return false; document.body.classList.add('site');
+  if (!SITE) return false; document.body.classList.add('site'); setTimeout(cartBarPaint, 0);
   if (P.p === 'stock') { document.body.classList.remove('site'); return false; }
   if (P.i) { const x = stFind(P); if (!x) { document.body.classList.remove('site'); return false; } stDetail(P, x); return true; }
   document.title = BRAND.name || '원단';

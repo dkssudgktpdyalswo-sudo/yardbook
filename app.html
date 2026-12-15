@@ -1329,6 +1329,8 @@
   .ql-list { max-height: 260px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
   .ql-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid #f0f0f0; font-size: 13px; } .ql-row:last-child { border-bottom: none; } .ql-row.on { background: #f3f7fa; }
   .ql-row label { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; } .ql-row label input { width: auto; margin: 0; flex: none; } .ql-row small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scf-list { max-height: 55vh; overflow: auto; border: 1px solid var(--border); border-radius: 8px; } .scf-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #f0f0f0; font-size: 13.5px; } .scf-row:last-child { border-bottom: none; } .scf-row .nm { flex: 1; min-width: 0; font-weight: 700; }
+  .scf-seg { display: flex; flex: none; background: #f0efed; border-radius: 8px; padding: 2px; } .scf-seg button { border: none; background: none; border-radius: 6px; padding: 6px 9px; font-size: 12.5px; font-weight: 700; color: var(--muted); } .scf-seg button.on { background: var(--primary); color: #fff; } .scf-seg button.on.out { background: #b45309; } .scf-seg button.on.stop { background: #6b7280; }
   .ql-edb { flex: none; border: none; background: none; font-size: 15px; padding: 2px 4px; cursor: pointer; opacity: .75; } .ql-edb:hover { opacity: 1; }
   .ql-ed-tag { font-style: normal; color: #b45309; font-weight: 700; }
   .ql-edp { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 8px; background: #fafafa; } .ql-edp .t { font-size: 13px; margin-bottom: 8px; } .ql-edp .t small { color: var(--muted); margin-left: 4px; }
@@ -1689,6 +1691,7 @@
   #pm-req { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 4px 14px 14px; margin-top: 8px; }
   .rq-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 4px; font-size: 13px; color: var(--muted); }
   .rq-row { border-bottom: 1px solid #f0ede6; padding: 12px 0; }
+  .rq-grp .rq-h { flex-wrap: wrap; gap: 6px; } .rq-gl { margin: 6px 0 2px; border-left: 3px solid #e6e1d8; padding-left: 10px; } .rq-gi { font-size: 14px; padding: 3px 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; } .rq-gi.done { color: var(--muted); text-decoration: line-through; } .rq-k.sm { font-size: 10.5px; padding: 1px 6px; }
   .rq-row.done { opacity: .55; }
   .rq-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .rq-h b { font-size: 15px; }
@@ -3106,7 +3109,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-15-s"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-15-t"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7455,8 +7458,46 @@ function rqRender() {
     <div class="rq-top"><span>장부 링크 신상 배너 <b style="color:${settings.ledgerNewOff ? '#b0601a' : '#1f7a3a'}">${settings.ledgerNewOff ? '꺼짐' : '켜짐'}</b> <small class="mut">거래처 장부 잔액 아래 「신상 보기」</small></span>${isOwner() ? `<button type="button" class="cat-mini gray" onclick="lgNewToggle()">${settings.ledgerNewOff ? '켜기' : '끄기'}</button>` : ''}</div>
     ${_rqErr ? '<div class="rx-empty">요청을 불러오지 못했습니다. 보안 규칙(firestore.rules) 최신본을 게시했는지 확인해 주세요</div>' : ''}
     ${!_rqErr && !open.length ? `<div class="rx-empty">새 요청이 없습니다.<br><small>손님이 고객 페이지에서 컬러를 고르고 샘플감·스와치·문의를 보내면 여기에 쌓입니다.</small></div>` : ''}
-    ${open.map(row).join('')}
-    ${done.length ? `<button type="button" class="rx-link" style="margin-top:10px" onclick="_rqShowDone=!_rqShowDone; rqRender()">${_rqShowDone ? '처리한 요청 접기' : `처리한 요청 ${done.length}건 보기`}</button>${_rqShowDone ? done.map(row).join('') : ''}` : ''}`;
+    ${rqGroups(open).map(g => g.length > 1 ? rqGroupRow(g) : row(g[0])).join('')}
+    ${done.length ? `<button type="button" class="rx-link" style="margin-top:10px" onclick="_rqShowDone=!_rqShowDone; rqRender()">${_rqShowDone ? '처리한 요청 접기' : `처리한 요청 ${done.length}건 보기`}</button>${_rqShowDone ? rqGroups(done).map(g => g.length > 1 ? rqGroupRow(g) : row(g[0])).join('') : ''}` : ''}`;
+}
+// 한 사람이 한 번에(30분 안에) 보낸 요청은 한 칸으로 묶어 보기 (사이트 「신청 N건 묶음」 + 따로 보낸 것도)
+const RQ_BUNDLE_RE = /^\[(신청 \d+건|스와치 \d+품번) 묶음\]\s*/;
+function rqGroups(list) {
+  const out = [];
+  for (const r of list) {
+    const k = [r.name || '', String(r.tel || '').replace(/[^0-9]/g, ''), r.to || ''].join('|'), g = out[out.length - 1];
+    if (g && g.k === k && k !== '||' && Math.abs((g.last || 0) - (r.atMs || 0)) <= 30 * 60000) { g.push(r); g.last = r.atMs || g.last; }
+    else { const ng = [r]; ng.k = k; ng.last = r.atMs || 0; out.push(ng); }
+  }
+  return out;
+}
+function rqGroupRow(g) {
+  const r0 = g[0], ids = g.map(r => r.id), memos = [...new Set(g.map(r => String(r.memo || '').replace(RQ_BUNDLE_RE, '').trim()).filter(Boolean))];
+  const cnt = {}; g.forEach(r => { const k = RQ_KIND[r.kind] || '요청'; cnt[k] = (cnt[k] || 0) + 1; });
+  const idsJ = esc(JSON.stringify(ids)), allDone = g.every(r => r.done);
+  return `<div class="rq-row rq-grp${allDone ? ' done' : ''}">
+      <div class="rq-h"><b>${esc(r0.name || shNameOf(r0.to) || '-')}</b>${r0.tel ? `<a class="rq-tel" href="tel:${esc(String(r0.tel).replace(/[^0-9+]/g, ''))}">${esc(r0.tel)}</a>` : ''}${Object.entries(cnt).map(([k, n]) => `<span class="rq-k">${esc(k)} ${n}</span>`).join('')}<span class="rq-t">${g.length}건 한 번에 · ${esc(rqWhen(r0.atMs))}</span></div>
+      <div class="rq-gl">${g.map(r => `<div class="rq-gi${r.done ? ' done' : ''}"><span class="rq-k sm ${esc(r.kind || '')}">${esc(RQ_KIND[r.kind] || '요청')}</span><b>${esc(r.item || '')}</b>${r.cols ? ' · ' + esc(r.cols) : ''}${r.kind === 'sample' && r.qty ? ` · 컬러당 ${esc(r.qty)}야드` : ''}</div>`).join('')}</div>
+      ${memos.length ? `<div class="rq-m">${memos.map(esc).join('<br>')}</div>` : ''}
+      <div class="rq-a">${allDone ? `<span style="font-size:12px;color:var(--muted);align-self:center">처리 완료${r0.doneBy ? ' · ' + esc(r0.doneBy) : ''}</span><button type="button" class="cat-mini gray" onclick='rqDoneMany(${idsJ}, false)'>되돌리기</button>` : `<button type="button" class="cat-mini" onclick='rqDoneMany(${idsJ}, true)'>${g.length}건 처리 완료</button>`}<button type="button" class="cat-mini gray" onclick='rqCopyMany(${idsJ})'>문구 복사</button>${isOwner() ? `<button type="button" class="cat-mini gray" onclick='rqDeleteMany(${idsJ})'>삭제</button>` : ''}</div>
+    </div>`;
+}
+async function rqDoneMany(ids, v) {
+  if (!canSeeSales()) return;
+  try { const by = String((ME && ME.name) || '').slice(0, 30), at = new Date().toISOString(); await Promise.all(ids.map(id => shopCol('requests').doc(id).update({ done: !!v, doneAt: at, doneBy: by }))); showToast(v ? `${ids.length}건 처리 완료로 표시했습니다` : '처리 전으로 되돌렸습니다'); }
+  catch (e) { showToast('저장하지 못했습니다. 인터넷 연결을 확인해 주세요'); }
+}
+async function rqCopyMany(ids) {
+  const g = ids.map(id => _rqList.find(x => x.id === id)).filter(Boolean); if (!g.length) return;
+  const r0 = g[0], memos = [...new Set(g.map(r => String(r.memo || '').replace(RQ_BUNDLE_RE, '').trim()).filter(Boolean))];
+  const t = `[요청 ${g.length}건] ${r0.name || shNameOf(r0.to) || ''}${r0.tel ? ' ' + r0.tel : ''}\n` + g.map(r => `· ${RQ_KIND[r.kind] || '요청'} ${r.item || ''}${r.cols ? ' · ' + r.cols : ''}${r.kind === 'sample' && r.qty ? ` · 컬러당 ${r.qty}야드` : ''}`).join('\n') + (memos.length ? '\n' + memos.join('\n') : '');
+  try { await navigator.clipboard.writeText(t); showToast('요청 문구를 복사했습니다'); } catch (e) { await uiCopyBox(t); }
+}
+async function rqDeleteMany(ids) {
+  if (!isOwner()) return;
+  if (!(await uiConfirm(`이 요청 ${ids.length}건을 지우시겠습니까?\n지우면 되돌릴 수 없습니다.`))) return;
+  try { await Promise.all(ids.map(id => shopCol('requests').doc(id).delete())); showToast('요청을 지웠습니다'); } catch (e) { showToast('지우지 못했습니다'); }
 }
 async function rqDone(id, v) {
   if (!canSeeSales()) return;
@@ -9568,7 +9609,7 @@ function renderInv() {
           <div class="name">${esc(ig.item)}${itemChina ? ` <span style="font-weight:400;font-size:12px;color:var(--muted);">#${esc(itemChina)}</span>` : ''}${storePriceViewHtml(ig.item)}</div>
           ${mixMap.get(normalizeNameForMatch(ig.item)) ? `<div class="sub" style="font-size:11px; color:#8a8a8a; margin-top:1px;">혼용률 ${esc(mixMap.get(normalizeNameForMatch(ig.item)))}</div>` : ''}
           <div class="sub">${catIsAuto(ig.item, ig.cat) ? '' : `분류 ${esc(ig.cat)} · `}컬러 ${seasonView ? `${seasonView} ${viewColors.length}종` : `${ig.colors.length}종`}${itemCarry ? ` · <span class="carry-chip">이월 ${fmtCarry(itemCarry)}</span>` : ''}</div>
-          <div style="margin-top:4px;">${moreBtn([...(isPremium() ? [['고객 페이지 링크 복사', `pubItemLinkCopy(${JSON.stringify(ig.item)})`], ['QR 라벨 인쇄', `qlOpen(${JSON.stringify(ig.item)})`]] : []), ['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}</div>
+          <div style="margin-top:4px;">${moreBtn([...(isPremium() ? [['고객 페이지 링크 복사', `pubItemLinkCopy(${JSON.stringify(ig.item)})`], ['QR 라벨 인쇄', `qlOpen(${JSON.stringify(ig.item)})`], ['사이트 컬러 표시 (품절 · 진행 불가)', `scfOpen(${JSON.stringify(ig.item)})`]] : []), ['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}</div>
         </div>
         <div class="total">
           <div class="num">${itemTotal.toLocaleString()}y</div>
@@ -9683,7 +9724,7 @@ function invPcvRender(list, itemGroups, x) {
   const det = wrap.querySelector('.pcv-right'), ig = sel.ig, ik = sel.ik; invThNeed(ig.item);
   const { hasSpring, seasonView, viewColors } = invSeasonColors(ig, ik);
   const china = findItemChinaCode(ig.cat, ig.item);
-  det.innerHTML = `<div class="pcv-dh"><div class="t"><h3>${esc(ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</h3><div class="mut">${esc(sel.mix ? '혼용률 ' + sel.mix : '')}${!catIsAuto(ig.item, ig.cat) ? `${sel.mix ? ' · ' : ''}분류 ${esc(ig.cat)}` : ''}</div></div><div class="b">${moreBtn([...(isPremium() ? [['고객 페이지 링크 복사', `pubItemLinkCopy(${JSON.stringify(ig.item)})`], ['QR 라벨 인쇄', `qlOpen(${JSON.stringify(ig.item)})`]] : []), ['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}<button type="button" class="pcv-btn k" onclick="openRollAddModalFor(${escJsonAttr(ig.item)}, '')">+ 입고</button></div></div>
+  det.innerHTML = `<div class="pcv-dh"><div class="t"><h3>${esc(ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</h3><div class="mut">${esc(sel.mix ? '혼용률 ' + sel.mix : '')}${!catIsAuto(ig.item, ig.cat) ? `${sel.mix ? ' · ' : ''}분류 ${esc(ig.cat)}` : ''}</div></div><div class="b">${moreBtn([...(isPremium() ? [['고객 페이지 링크 복사', `pubItemLinkCopy(${JSON.stringify(ig.item)})`], ['QR 라벨 인쇄', `qlOpen(${JSON.stringify(ig.item)})`], ['사이트 컬러 표시 (품절 · 진행 불가)', `scfOpen(${JSON.stringify(ig.item)})`]] : []), ['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}<button type="button" class="pcv-btn k" onclick="openRollAddModalFor(${escJsonAttr(ig.item)}, '')">+ 입고</button></div></div>
     <div class="pcv-facts"><div><span>재고</span><b>${sel.qty.toLocaleString()}y</b></div><div><span>절 · 난단</span><b>절 ${sel.jeol}${sel.nan ? `<br>난단 ${sel.nan}` : ''}</b></div><div><span>컬러</span><b>${sel.colors}종</b></div><div><span>매장가</span><b class="sp">${esc(storePriceViewHtml(ig.item).replace(/<[^>]+>/g, '').trim().replace(/^매장 /, '')).split(' · ').join('<br>') || '-'}</b></div><div><span>이월 남음</span><b>${sel.carry ? fmtCarry(sel.carry) : '-'}</b></div>${sel.low ? `<div><span>재고 부족</span><b class="w">${sel.low}컬러</b></div>` : ''}</div>
     ${hasSpring ? `<div class="season-tog">${['전체', 'S/S', 'F/W'].map(v => `<span class="chip${(seasonView || '전체') === v ? ' active' : ''}" onclick="setSeasonView('${escAttr(ik)}','${v}')">${v}</span>`).join('')}<span class="season-legend"><i style="background:#2f8f6b"></i>S/S 번호<i style="background:var(--primary)"></i>F/W 번호</span></div>` : ''}
     <div class="pcv-row pcv-head pcv-c"><span>번호</span><span>컬러</span><span class="r">절 · 난단</span><span class="r">재고</span><span>이월 · 발주 · 원가</span><span></span></div>`;
@@ -17698,7 +17739,7 @@ async function siteSync(manual) {
       for (let gi = 0; gi < a.gs.length; gi++) {
         const g = a.gs[gi]; let ph = null;
         for (const k of a.cks[gi]) { ph = await ent(k, true); if (ph) break; }
-        const col = { d: custColorLabel(g) };
+        const col = { d: custColorLabel(g) }; { const fl = scfGet(a.it.item, g); if (fl) col.x = fl; } // 가게가 직접 표시한 품절 · 진행 불가
         if (ph) { col.t = ph.u; if (ph.c) col.k = ph.c; }
         if (open) { const ms = [g.main, ...g.variants.map(v => v.c)], ss = ms.map(stOf); col.s = Math.min(...ss); if (ms.length > 1) col.v = [{ n: '무지', s: ss[0] }, ...g.variants.map((v, i) => ({ n: v.label, s: ss[i + 1] }))]; }
         cols.push(col);
@@ -27229,6 +27270,38 @@ async function qlOpen(item) {
   });
   ov.querySelector('#ql-list').addEventListener('click', e => { const r = e.target.closest('.ql-row'); if (r && !e.target.closest('input,button')) { const cb = r.querySelector('input[data-it]'); const it = cb && U.find(u => u.item === cb.dataset.it); if (it && _qlSel.has(it.item)) { focusIt = it; pv(); } } const b = e.target.closest('button[data-ed]'); if (!b) return; e.preventDefault(); const it = U.find(u => u.item === b.dataset.ed); if (it) edOpen(it); });
   list(); qlFontReady().then(() => { if (ov.isConnected) pv(); });
+}
+
+
+// ---------- 사이트 컬러 표시: 스와치엔 있지만 품절 · 진행 불가인 컬러를 직접 표시 → 고객 사이트에 표시 · 못 고름 ----------
+// 저장: settings.siteColFlag[다듬은 품번 + '|' + 컬러 키] = 'out'(품절) | 'stop'(진행 불가)
+function scfKey(item, g) { return normalizeNameForMatch(item) + '|' + (g && g.main ? g.main.nk || normalizeNameForMatch(g.main.color) : ''); }
+function scfAll() { const o = settings && settings.siteColFlag; return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+function scfGet(item, g) { const v = scfAll()[scfKey(item, g)]; return v === 'out' || v === 'stop' ? v : ''; }
+async function scfOpen(item) {
+  const it = catalogUniverse().find(u => normalizeNameForMatch(u.item) === normalizeNameForMatch(item)); if (!it) { showToast('품번을 찾지 못했습니다'); return; }
+  const gs = catGroupsOf(it), cur = {}; gs.forEach((g, i) => { cur[i] = scfGet(it.item, g); });
+  const old = document.getElementById('scfModal'); if (old) old.remove();
+  const ov = document.createElement('div'); ov.className = 'sm-ov'; ov.id = 'scfModal';
+  const L = { '': '판매 중', out: '품절', stop: '진행 불가' };
+  const paint = () => { ov.querySelector('#scf-list').innerHTML = gs.map((g, i) => `<div class="scf-row"><span class="nm">${esc(custColorLabel(g))}</span><div class="scf-seg">${Object.keys(L).map(k => `<button type="button" data-i="${i}" data-v="${k}" class="${cur[i] === k ? 'on' + (k ? ' ' + k : '') : ''}">${L[k]}</button>`).join('')}</div></div>`).join(''); };
+  ov.innerHTML = `<div class="sm-box rx-box" style="max-width:480px;"><div class="rx-top"><h3>${esc(it.item)} · 사이트 컬러 표시</h3><button type="button" class="rx-x" aria-label="닫기">✕</button></div>
+    <div class="rx-sub">스와치엔 있지만 지금 팔 수 없는 컬러를 표시하세요. 고객 사이트에 「품절」 · 「진행 불가」로 보이고, 손님이 그 컬러는 고를 수 없습니다. 재고 · 장부는 바뀌지 않습니다.</div>
+    <div id="scf-list" class="scf-list"></div>
+    <div class="rx-acts"><button type="button" class="ui-btn ui-btn-sub" id="scf-cancel">닫기</button><button type="button" class="ui-btn ui-btn-main" id="scf-save">저장</button></div></div>`;
+  document.body.appendChild(ov); paint();
+  const close = () => ov.remove();
+  ov.querySelector('.rx-x').onclick = close; ov.querySelector('#scf-cancel').onclick = close; ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+  ov.querySelector('#scf-list').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; cur[+b.dataset.i] = b.dataset.v; paint(); });
+  ov.querySelector('#scf-save').onclick = async () => {
+    const m = { ...scfAll() }; let ch = 0;
+    gs.forEach((g, i) => { const k = scfKey(it.item, g), v = cur[i]; if ((m[k] || '') !== v) { ch++; if (v) m[k] = v; else delete m[k]; } });
+    if (!ch) { close(); showToast('바뀐 내용이 없습니다'); return; }
+    const before = settings; settings = { ...settings, siteColFlag: m };
+    if ((await persistSettings()) === false) { settings = before; showToast('저장하지 못했습니다. 다시 눌러 주세요'); return; }
+    close(); showToast('저장했습니다 · 고객 사이트에 곧 반영');
+    try { if (!(_siteInfo && _siteInfo.n > 0)) await siteLoadInfo(); siteSchedule(); } catch (e) { /* 다음 「사이트 업데이트」 때 */ }
+  };
 }
 
 // ---------- 환율 수정 ----------
