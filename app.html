@@ -1326,6 +1326,11 @@
   .swb-ex-bar { display: inline-flex; gap: 4px; flex-wrap: wrap; vertical-align: middle; margin-left: 6px; }
   .swb-ex-chip { border: 1px solid #e2d8c6; background: #faf6ef; color: #7a6a4f; border-radius: 14px; padding: 2px 9px; font-size: 11.5px; font-weight: 700; }
   .swb-ex-chip.add { border-style: dashed; background: #fff; }
+  .ql-list { max-height: 260px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .ql-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid #f0f0f0; font-size: 13px; } .ql-row:last-child { border-bottom: none; } .ql-row.on { background: #f3f7fa; }
+  .ql-row label { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; } .ql-row label input { width: auto; margin: 0; flex: none; } .ql-row small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ql-row > input { width: 56px; flex: none; padding: 4px 6px; text-align: right; }
+  .ql-opt { display: flex; flex-direction: column; gap: 7px; margin: 10px 0 4px; font-size: 12.5px; } .ql-opt label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .ql-opt input[type=number] { width: 60px; padding: 4px 6px; } .ql-opt input[type=checkbox] { width: auto; margin: 0; } .ql-opt small { color: var(--muted); }
   .publinks { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; } .publinks b { font-size: 13px; font-weight: 800; margin-right: 4px; } .publinks button { border: 1px solid var(--border); background: #fff; color: var(--primary-dark); border-radius: 8px; padding: 7px 11px; font-size: 12.5px; font-weight: 700; }
   .pubnow { background: #fff; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; padding: 0 12px; }
   .pubnow-h { width: 100%; display: flex; align-items: center; gap: 8px; border: none; background: none; padding: 11px 0; font: inherit; color: var(--text); text-align: left; }
@@ -2464,7 +2469,7 @@
       <button type="button" id="cat-mode-stock" onclick="catSetMode('stock')">재고표</button>
     </div>
     <div id="cat-new-scope" style="display:none;">
-      <div class="publinks"><button type="button" onclick="event.stopPropagation(); openMoreMenu(this)" data-menu="[[&quot;링크 복사&quot;,&quot;pubCopyLink('')&quot;],[&quot;열어보기&quot;,&quot;pubOpenLink('')&quot;],[&quot;고객 사이트 만들기 · 관리&quot;,&quot;openPubModal()&quot;]]">고객 페이지 ▾</button></div>
+      <div class="publinks"><button type="button" onclick="event.stopPropagation(); openMoreMenu(this)" data-menu="[[&quot;링크 복사&quot;,&quot;pubCopyLink('')&quot;],[&quot;열어보기&quot;,&quot;pubOpenLink('')&quot;],[&quot;고객 사이트 만들기 · 관리&quot;,&quot;openPubModal()&quot;],[&quot;QR 라벨 인쇄 (폼텍 3154)&quot;,&quot;qlOpen()&quot;]]">고객 페이지 ▾</button></div>
       <div id="pub-now"></div><!-- 고객 페이지(신상 · Best)에 지금 올라가 있는 품번 -->
       <div class="cat-sec-h"><span>신상 목록 <small id="cat-new-sum"></small></span><button type="button" id="cat-new-clear" class="cat-mini gray" onclick="catNewClearAll()" style="display:none;">전체 삭제</button></div>
       <div id="cat-sel-list"></div>
@@ -3094,7 +3099,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-15-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-15-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -9553,7 +9558,7 @@ function renderInv() {
           <div class="name">${esc(ig.item)}${itemChina ? ` <span style="font-weight:400;font-size:12px;color:var(--muted);">#${esc(itemChina)}</span>` : ''}${storePriceViewHtml(ig.item)}</div>
           ${mixMap.get(normalizeNameForMatch(ig.item)) ? `<div class="sub" style="font-size:11px; color:#8a8a8a; margin-top:1px;">혼용률 ${esc(mixMap.get(normalizeNameForMatch(ig.item)))}</div>` : ''}
           <div class="sub">${catIsAuto(ig.item, ig.cat) ? '' : `분류 ${esc(ig.cat)} · `}컬러 ${seasonView ? `${seasonView} ${viewColors.length}종` : `${ig.colors.length}종`}${itemCarry ? ` · <span class="carry-chip">이월 ${fmtCarry(itemCarry)}</span>` : ''}</div>
-          <div style="margin-top:4px;">${moreBtn([...(isPremium() ? [['고객 페이지 링크 복사', `pubItemLinkCopy(${JSON.stringify(ig.item)})`]] : []), ['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}</div>
+          <div style="margin-top:4px;">${moreBtn([...(isPremium() ? [['고객 페이지 링크 복사', `pubItemLinkCopy(${JSON.stringify(ig.item)})`], ['QR 라벨 인쇄', `qlOpen(${JSON.stringify(ig.item)})`]] : []), ['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}</div>
         </div>
         <div class="total">
           <div class="num">${itemTotal.toLocaleString()}y</div>
@@ -9668,7 +9673,7 @@ function invPcvRender(list, itemGroups, x) {
   const det = wrap.querySelector('.pcv-right'), ig = sel.ig, ik = sel.ik; invThNeed(ig.item);
   const { hasSpring, seasonView, viewColors } = invSeasonColors(ig, ik);
   const china = findItemChinaCode(ig.cat, ig.item);
-  det.innerHTML = `<div class="pcv-dh"><div class="t"><h3>${esc(ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</h3><div class="mut">${esc(sel.mix ? '혼용률 ' + sel.mix : '')}${!catIsAuto(ig.item, ig.cat) ? `${sel.mix ? ' · ' : ''}분류 ${esc(ig.cat)}` : ''}</div></div><div class="b">${moreBtn([...(isPremium() ? [['고객 페이지 링크 복사', `pubItemLinkCopy(${JSON.stringify(ig.item)})`]] : []), ['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}<button type="button" class="pcv-btn k" onclick="openRollAddModalFor(${escJsonAttr(ig.item)}, '')">+ 입고</button></div></div>
+  det.innerHTML = `<div class="pcv-dh"><div class="t"><h3>${esc(ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</h3><div class="mut">${esc(sel.mix ? '혼용률 ' + sel.mix : '')}${!catIsAuto(ig.item, ig.cat) ? `${sel.mix ? ' · ' : ''}분류 ${esc(ig.cat)}` : ''}</div></div><div class="b">${moreBtn([...(isPremium() ? [['고객 페이지 링크 복사', `pubItemLinkCopy(${JSON.stringify(ig.item)})`], ['QR 라벨 인쇄', `qlOpen(${JSON.stringify(ig.item)})`]] : []), ['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}<button type="button" class="pcv-btn k" onclick="openRollAddModalFor(${escJsonAttr(ig.item)}, '')">+ 입고</button></div></div>
     <div class="pcv-facts"><div><span>재고</span><b>${sel.qty.toLocaleString()}y</b></div><div><span>절 · 난단</span><b>절 ${sel.jeol}${sel.nan ? `<br>난단 ${sel.nan}` : ''}</b></div><div><span>컬러</span><b>${sel.colors}종</b></div><div><span>매장가</span><b class="sp">${esc(storePriceViewHtml(ig.item).replace(/<[^>]+>/g, '').trim().replace(/^매장 /, '')).split(' · ').join('<br>') || '-'}</b></div><div><span>이월 남음</span><b>${sel.carry ? fmtCarry(sel.carry) : '-'}</b></div>${sel.low ? `<div><span>재고 부족</span><b class="w">${sel.low}컬러</b></div>` : ''}</div>
     ${hasSpring ? `<div class="season-tog">${['전체', 'S/S', 'F/W'].map(v => `<span class="chip${(seasonView || '전체') === v ? ' active' : ''}" onclick="setSeasonView('${escAttr(ik)}','${v}')">${v}</span>`).join('')}<span class="season-legend"><i style="background:#2f8f6b"></i>S/S 번호<i style="background:var(--primary)"></i>F/W 번호</span></div>` : ''}
     <div class="pcv-row pcv-head pcv-c"><span>번호</span><span>컬러</span><span class="r">절 · 난단</span><span class="r">재고</span><span>이월 · 발주 · 원가</span><span></span></div>`;
@@ -11303,6 +11308,7 @@ async function setStorePrice(item, price, extra) { // price(기본)와 extra({�
   settings = { ...settings, storePrices: m };
   const ok = await persistSettings();
   if (ok === false) { settings = before; return false; }
+  siteSchedule(); // 고객 사이트 매장 판매가도 따라 바뀜
   return true;
 }
 function specLabel(key) { return key ? key.replace(/\+/g, '') : '무지'; }
@@ -17616,7 +17622,12 @@ async function siteLoadInfo() { // 「고객 사이트」 칸: 몇 품번이 올
 function siteRenderBox() {
   const box = document.getElementById('site-box'); if (!box) return;
   const at = _siteInfo && _siteInfo.at ? new Date(_siteInfo.at) : null, when = at && !isNaN(at) ? `${at.getMonth() + 1}.${at.getDate()} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` : '';
-  box.innerHTML = `<div style="display:flex; align-items:center; gap:8px; padding:10px 12px; background:#f4f1ec; border-radius:8px;"><div style="flex:1; min-width:0; font-size:12.5px; line-height:1.5;"><b style="font-size:13.5px;">고객 사이트 (원단 라이브러리)</b><br><span style="color:var(--muted);">${_siteBusy ? esc(_siteProg || '올리는 중…') : _siteInfo && _siteInfo.n ? `${_siteInfo.n}품번 올라감 · ${when} 업데이트 · 바뀐 사진은 자동으로` : '소재 사진이 있는 품번을 사이트로 올립니다'}</span></div><button type="button" onclick="siteSync(true)" ${_siteBusy ? 'disabled' : ''} style="flex:none; border:none; background:var(--primary); color:#fff; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:700;">${_siteInfo && _siteInfo.n ? '사이트 업데이트' : '사이트 만들기'}</button></div>`;
+  box.innerHTML = `<div style="display:flex; align-items:center; gap:8px; padding:10px 12px; background:#f4f1ec; border-radius:8px;"><div style="flex:1; min-width:0; font-size:12.5px; line-height:1.5;"><b style="font-size:13.5px;">고객 사이트 (원단 라이브러리)</b><br><span style="color:var(--muted);">${_siteBusy ? esc(_siteProg || '올리는 중…') : _siteInfo && _siteInfo.n ? `${_siteInfo.n}품번 올라감 · ${when} 업데이트 · 바뀐 사진은 자동으로` : '소재 사진이 있는 품번을 사이트로 올립니다'}</span></div><button type="button" onclick="siteSync(true)" ${_siteBusy ? 'disabled' : ''} style="flex:none; border:none; background:var(--primary); color:#fff; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:700;">${_siteInfo && _siteInfo.n ? '사이트 업데이트' : '사이트 만들기'}</button></div><label style="display:flex; align-items:center; gap:7px; font-size:12.5px; margin:8px 2px 0; cursor:pointer; white-space:nowrap;"><input type="checkbox" style="width:auto; margin:0; flex:none;" ${settings.sitePriceOff ? '' : 'checked'} onchange="sitePriceSet(this.checked)"><span>사이트에 매장 판매가 보이기</span></label>`;
+}
+async function sitePriceSet(on) {
+  const before = settings; settings = { ...settings, sitePriceOff: !on };
+  if ((await persistSettings()) === false) { settings = before; siteRenderBox(); return; }
+  if (_siteInfo && _siteInfo.n) { showToast(on ? '사이트에 매장 판매가를 보입니다 · 곧 반영' : '사이트에서 매장 판매가를 숨깁니다 · 곧 반영'); siteSchedule(); }
 }
 async function siteSync(manual) {
   if (!isPremium()) { if (manual) showToast('고객 사이트는 프리미엄 기능입니다'); return false; }
@@ -17675,7 +17686,8 @@ async function siteSync(manual) {
       const id = siteItemId(a.it), h = pubStockHash(JSON.stringify(doc));
       if (!oldIdx[id] || oldIdx[id].h !== h) { await pubCol().doc('site_' + id).set({ stamp: SCHEMA_STAMP, kind: 'siteItem', data: JSON.stringify(doc) }); wrote++; }
       const gN = parseFloat(String(info.g || '').replace(/[^0-9.]/g, '')) || 0;
-      items.push({ id, item: a.it.item, mix: a.it.mix || '', ...(info.use ? { use: info.use } : {}), ...(info.feel ? { feel: info.feel } : {}), ...(gN ? { g: gN } : {}), ...(info.w ? { w: info.w } : {}), ...(info.g ? { gs: info.g } : {}),
+      const pe = settings.sitePriceOff ? { base: 0, extra: {} } : storePriceEntry(a.it.item), pr = Number(pe.base) || 0, px = pr > 0 && Object.keys(pe.extra).length ? pe.extra : null;
+      items.push({ id, item: a.it.item, mix: a.it.mix || '', ...(pr > 0 ? { pr } : {}), ...(px ? { px } : {}), ...(info.use ? { use: info.use } : {}), ...(info.feel ? { feel: info.feel } : {}), ...(gN ? { g: gN } : {}), ...(info.w ? { w: info.w } : {}), ...(info.g ? { gs: info.g } : {}),
         card: map[cardKey] ? map[cardKey].u : (pf || ps).u, big: (sea === 'ss' ? (ps || pf) : (pf || ps)).u, sea: [...(ps ? ['ss'] : []), ...(pf ? ['fw'] : [])], n: cols.length, dots: cols.filter(c => c.k).slice(0, 7).map(c => c.k),
         ...(secs.has('new') ? { nw: 1 } : {}), ...(secs.has('best_ss') || secs.has('best_fw') ? { best: [...secs].filter(x => /^best_/.test(x)).map(x => x.slice(5)) } : {}), date, h });
     }
@@ -27036,6 +27048,102 @@ async function printSampleStmt(mode) { // mode 없음 = 종이 인쇄, 'share' =
   setTimeout(() => window.print(), 100);
   renderSampleStmt();
   render();
+}
+
+
+// ---------- 매장 스와치 QR 라벨 (폼텍 LS-3154 · 62.7×15mm · A4 54칸) ----------
+// 품번 크게 · 혼용 · 매장 판매가(@) · 원산지 | Best/New · 중량/폭 | 전 컬러 보기 + QR(그 품번 고객 사이트 페이지)
+const QL = { w: 62.7, h: 15, cols: 3, rows: 18, top: 13.5, left: 7.2, gap: 3.75 };
+let _qlSel = new Map(), _qlQ = '', _qlSecs = null;
+function qlTools() { return vidScript('qr.js?v=' + APP_CODE_VERSION, () => typeof window.qrcode === 'function'); }
+function qlSvg(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 2, margin: 0, scalable: true }); }
+function qlData(it) {
+  const info = fiGet(it.item) || {}, pe = storePriceEntry(it.item), secs = (_qlSecs && _qlSecs.get(normalizeNameForMatch(it.item))) || new Set();
+  const g = String(info.g || '').replace(/\s*\/\s*y\s*$/i, '').trim(), w = String(info.w || '').replace(/"\s*$/, 'in').replace(/인치$/, 'in').trim();
+  const ex = Object.entries(pe.extra || {}).map(([k, v]) => `${k} @${Number(v).toLocaleString()}`);
+  return { item: it.item, mix: it.mix || info.mix || '', org: info.org || '', tag: [...secs].some(x => /^best_/.test(x)) ? 'Best Item' : secs.has('new') ? 'New Item' : '', spec: [g, w].filter(Boolean).join(' / '), base: pe.base ? '@' + Number(pe.base).toLocaleString() : '', ex, url: pubItemUrl(it.item) };
+}
+function qlLabelHtml(d) {
+  const nLen = [...d.item].length, nf = nLen <= 5 ? 13.5 : nLen <= 7 ? 11.5 : nLen <= 10 ? 9 : 7.5;
+  let l2, l3, c2x = '';
+  if (!d.ex.length) { l2 = d.mix; l3 = [d.base, d.org].filter(Boolean).join(' '); }
+  else if (d.ex.length === 1) { l2 = [d.mix, d.org].filter(Boolean).join(' · '); l3 = [d.base, d.ex[0]].filter(Boolean).join(' · '); }
+  else { l2 = [d.mix, d.org].filter(Boolean).join(' · '); l3 = d.base; c2x = d.ex.slice(0, 2).map(esc).join('<br>'); }
+  return `<div class="ql-l"><div class="c1"><div class="n" style="font-size:${nf}pt">${esc(d.item)}</div>${l2 ? `<div class="m">${esc(l2)}</div>` : ''}${l3 ? `<div class="p${d.ex.length === 1 ? ' sm' : ''}">${esc(l3)}</div>` : ''}</div>${d.tag || d.spec || c2x ? `<div class="c2">${[d.tag, d.spec].filter(Boolean).map(esc).join('<br>')}${c2x ? `<div class="x">${c2x}</div>` : ''}</div>` : ''}<div class="c3"><span>전 컬러</span><span>보기</span></div><div class="q">${qlSvg(d.url)}</div></div>`;
+}
+function qlCss(root) {
+  const ox = Number(settings.qlOffX) || 0, oy = Number(settings.qlOffY) || 0;
+  return `${root === '#printArea' ? '@page{size:A4 portrait;margin:0}body:has(#printArea .ql-sheet){margin:0!important;padding:0!important}' : ''}
+${root} .ql-sheet{width:210mm;height:297mm;box-sizing:border-box;padding:${QL.top + oy}mm 0 0 ${QL.left + ox}mm;display:grid;grid-template-columns:repeat(${QL.cols},${QL.w}mm);grid-auto-rows:${QL.h}mm;column-gap:${QL.gap}mm;background:#fff;overflow:hidden;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+${root} .ql-sheet:last-child{break-after:auto;page-break-after:auto}
+${root} .ql-sheet.ln .ql-l,${root} .ql-sheet.ln .ql-e{outline:.2mm dashed #999;outline-offset:-.1mm}
+${root} .ql-l{width:${QL.w}mm;height:${QL.h}mm;box-sizing:border-box;display:flex;align-items:stretch;padding:1mm 1.3mm 1mm 2mm;color:#111;overflow:hidden;font-family:'Noto Serif KR','Nanum Myeongjo',serif;background:#fff}
+${root} .ql-l .c1{display:flex;flex-direction:column;justify-content:center;min-width:0;flex:0 1 auto;overflow:hidden}
+${root} .ql-l .n{font-weight:800;line-height:1.05;letter-spacing:-.2px;font-family:'Pretendard','Noto Sans KR',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${root} .ql-l .m,${root} .ql-l .p{font-size:5.6pt;line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}${root} .ql-l .m{margin-top:.6mm}${root} .ql-l .p.sm{font-size:5.1pt}
+${root} .ql-l .c2{flex:none;border-left:.25mm solid #333;margin:.2mm 0 0 1.3mm;padding:0 1.1mm;font-size:5.6pt;line-height:1.25;align-self:flex-start;white-space:nowrap}${root} .ql-l .c2 .x{font-size:5pt;margin-top:.3mm}
+${root} .ql-l .c3{flex:none;border-left:.25mm solid #333;padding:0 1.1mm;margin-left:auto;align-self:center;height:9.5mm;display:flex;flex-direction:column;justify-content:center;font:700 5.6pt/1.25 'Pretendard','Noto Sans KR',sans-serif;white-space:nowrap}
+${root} .ql-l .q{flex:none;width:12.6mm;height:12.6mm;align-self:center}${root} .ql-l .q svg{width:100%;height:100%;display:block}`;
+}
+function qlSheets(list, start, lines) {
+  const per = QL.cols * QL.rows, slots = Array(Math.max(0, Math.min(per, start) - 1)).fill(null).concat(list), out = [];
+  for (let i = 0; i < slots.length; i += per) out.push(`<div class="ql-sheet${lines ? ' ln' : ''}">${slots.slice(i, i + per).map(d => d ? qlLabelHtml(d) : '<div class="ql-e"></div>').join('')}</div>`);
+  return out.join('');
+}
+async function qlOpen(item) {
+  if (!isPremium()) { showToast('QR 라벨은 프리미엄에서 쓸 수 있습니다'); return; }
+  const old = document.getElementById('qlModal'); if (old) old.remove();
+  try { await qlTools(); } catch (e) { showToast('QR 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요'); return; }
+  _qlSel = new Map(); _qlQ = ''; if (item) _qlSel.set(item, 1);
+  const ov = document.createElement('div'); ov.className = 'sm-ov'; ov.id = 'qlModal';
+  ov.innerHTML = `<div class="sm-box rx-box" style="max-width:560px;"><div class="rx-top"><h3>QR 라벨 인쇄 · 폼텍 3154</h3><button type="button" class="rx-x" aria-label="닫기">✕</button></div>
+    <div class="rx-sub">62.7×15mm · A4 한 장 54칸. QR을 찍으면 그 품번의 전 컬러 페이지가 열립니다. 단가는 재고의 매장 판매가, 중량 · 폭 · 원산지는 소재 정보에서 가져옵니다.</div>
+    <div id="ql-warn"></div><div class="ql-pv" id="ql-pv"></div>
+    <div style="display:flex; gap:6px; margin:10px 0 6px;"><input type="search" id="ql-q" placeholder="품번 검색" style="flex:1;"><button type="button" class="cat-mini gray" id="ql-all">사이트 품번 전체</button><button type="button" class="cat-mini gray" id="ql-none">선택 해제</button></div>
+    <div class="ql-list" id="ql-list"></div>
+    <div class="ql-opt"><label>시작 칸 <input type="number" id="ql-start" min="1" max="54" value="1"> <small>(쓰다 남은 장이면 비어 있는 첫 칸 번호)</small></label>
+    <label><input type="checkbox" id="ql-ln"> 칸 테두리도 인쇄 <small>(일반 종이로 위치 맞춰 볼 때)</small></label>
+    <label>위치 맞춤 가로 <input type="number" id="ql-ox" step="0.5" value="${Number(settings.qlOffX) || 0}"> 세로 <input type="number" id="ql-oy" step="0.5" value="${Number(settings.qlOffY) || 0}"> mm <small>(+는 오른쪽 · 아래)</small></label></div>
+    <div class="rx-acts"><button type="button" class="ui-btn ui-btn-sub" id="ql-cancel">닫기</button><button type="button" class="ui-btn ui-btn-main" id="ql-print">인쇄</button></div></div>`;
+  document.body.appendChild(ov);
+  const close = () => ov.remove();
+  ov.querySelector('.rx-x').onclick = close; ov.querySelector('#ql-cancel').onclick = close; ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+  if (!(_siteInfo && _siteInfo.n > 0)) await siteLoadInfo();
+  if (!ov.isConnected) return;
+  _qlSecs = new Map(); try { const pi = await pubLoadIndex(); for (const e of ((pi && pi.entries) || [])) { const k = normalizeNameForMatch(e.item); if (!_qlSecs.has(k)) _qlSecs.set(k, new Set()); _qlSecs.get(k).add(e.sec); } } catch (e) { /* 태그 없이 */ }
+  let siteIds = null; try { const d = await pubCol().doc('site_idx').get(); const o = d.exists ? JSON.parse(d.data().data || '{}') : null; siteIds = new Set(((o && o.items) || []).map(x => x.id)); } catch (e) { siteIds = null; }
+  if (!ov.isConnected) return;
+  if (!(_siteInfo && _siteInfo.n > 0)) ov.querySelector('#ql-warn').innerHTML = `<div style="background:#fff4e5; border-radius:8px; padding:9px 11px; font-size:12.5px; line-height:1.5; margin-bottom:8px;">고객 사이트를 아직 안 만들어서 QR이 고객 페이지 첫 화면으로 열립니다. 「고객 페이지 ▾ → 고객 사이트 만들기 · 관리」에서 먼저 만들면 품번 페이지로 바로 열립니다.</div>`;
+  const U = catalogUniverse().slice().sort((a, b) => String(a.item).localeCompare(String(b.item), 'ko', { numeric: true }));
+  const onSite = it => !siteIds || siteIds.has(siteItemId(it));
+  const pv = () => { const first = U.find(u => _qlSel.has(u.item)) || U.find(onSite) || U[0]; ov.querySelector('#ql-pv').innerHTML = first ? `<style>${qlCss('#ql-pv')}#ql-pv{display:flex;justify-content:center;background:#eee;border-radius:8px;padding:12px 0;overflow:hidden}#ql-pv .ql-l{zoom:1.9;border-radius:1mm}</style>${qlLabelHtml(qlData(first))}` : ''; };
+  const list = () => {
+    const q = normalizeNameForMatch(_qlQ), rows = U.filter(u => !q || normalizeNameForMatch(u.item).includes(q) || normalizeNameForMatch(u.mix || '').includes(q)).slice(0, 300);
+    const n = [..._qlSel.values()].reduce((a, b) => a + b, 0);
+    ov.querySelector('#ql-list').innerHTML = rows.map(u => { const c = _qlSel.get(u.item) || 0; return `<div class="ql-row${c ? ' on' : ''}"><label><input type="checkbox" data-it="${esc(u.item)}" ${c ? 'checked' : ''}><b>${esc(u.item)}</b><small>${esc(u.mix || '')}${onSite(u) ? '' : ' · 사이트에 없음'}</small></label>${c ? `<input type="number" min="1" max="54" value="${c}" data-n="${esc(u.item)}" title="장수">` : ''}</div>`; }).join('') || '<div class="rx-empty">품번이 없습니다</div>';
+    const per = QL.cols * QL.rows, st = Math.min(per, Math.max(1, parseInt(ov.querySelector('#ql-start').value) || 1)), pages = n ? Math.ceil((n + st - 1) / per) : 0;
+    const pb = ov.querySelector('#ql-print'); pb.disabled = !n; pb.textContent = n ? `${n}칸 인쇄 · A4 ${pages}장` : '인쇄';
+    pv();
+  };
+  ov.querySelector('#ql-q').addEventListener('input', e => { _qlQ = e.target.value; list(); });
+  ov.querySelector('#ql-all').onclick = () => { U.filter(onSite).forEach(u => { if (!_qlSel.has(u.item)) _qlSel.set(u.item, 1); }); list(); };
+  ov.querySelector('#ql-none').onclick = () => { _qlSel.clear(); list(); };
+  ov.querySelector('#ql-start').addEventListener('input', list);
+  ov.querySelector('#ql-list').addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.it != null) { if (t.checked) _qlSel.set(t.dataset.it, 1); else _qlSel.delete(t.dataset.it); list(); }
+    else if (t.dataset.n != null) { _qlSel.set(t.dataset.n, Math.min(54, Math.max(1, parseInt(t.value) || 1))); list(); }
+  });
+  ov.querySelector('#ql-print').onclick = async () => {
+    const ox = Math.max(-10, Math.min(10, Number(ov.querySelector('#ql-ox').value) || 0)), oy = Math.max(-10, Math.min(10, Number(ov.querySelector('#ql-oy').value) || 0));
+    if (ox !== (Number(settings.qlOffX) || 0) || oy !== (Number(settings.qlOffY) || 0)) { const before = settings; settings = { ...settings, qlOffX: ox, qlOffY: oy }; if ((await persistSettings()) === false) settings = before; }
+    const data = []; for (const u of U) { const c = _qlSel.get(u.item); if (c) { const d = qlData(u); for (let i = 0; i < c; i++) data.push(d); } }
+    if (!data.length) return;
+    const st = Math.min(54, Math.max(1, parseInt(ov.querySelector('#ql-start').value) || 1));
+    document.getElementById('printArea').innerHTML = `<style>${qlCss('#printArea')}</style>` + qlSheets(data, st, ov.querySelector('#ql-ln').checked);
+    setTimeout(() => window.print(), 150);
+  };
+  list();
 }
 
 // ---------- 환율 수정 ----------
