@@ -2552,6 +2552,7 @@
   <div class="modal">
     <h3>고객 페이지</h3>
     <div id="pub-links"></div>
+    <div id="site-box" style="margin-top:10px;"></div>
     <div id="pub-stock-box" style="display:flex; gap:8px; margin-top:10px;"></div>
     <div id="pub-hide-box" style="display:none; margin-top:8px; padding:10px; background:#f4f1ec; border-radius:8px;">
       <div id="pub-open-row" style="margin-bottom:8px;"></div>
@@ -3093,7 +3094,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-15-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-15-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7180,13 +7181,13 @@ function stEnter() { stRender(); shLoad(); }
 function stDayKey(ms) { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
 function stData() {
   const now = new Date(); now.setHours(0, 0, 0, 0); const t0 = now.getTime(), day = 864e5;
-  const days = []; for (let i = 13; i >= 0; i--) { const t = t0 - i * day; days.push({ t, k: stDayKey(t), new: 0, best: 0, stock: 0, items: 0, sent: 0 }); }
+  const days = []; for (let i = 13; i >= 0; i--) { const t = t0 - i * day; days.push({ t, k: stDayKey(t), new: 0, best: 0, stock: 0, site: 0, items: 0, sent: 0 }); }
   const byK = new Map(days.map(d => [d.k, d]));
   const visits = _sh.views.filter(v => !v.i), itemViews = _sh.views.filter(v => v.i);
-  for (const v of visits) { const d = byK.get(stDayKey(v.at)); if (d && (v.p === 'new' || v.p === 'best' || v.p === 'stock')) d[v.p]++; }
+  for (const v of visits) { const d = byK.get(stDayKey(v.at)); if (d) { if (v.p === 'new' || v.p === 'best' || v.p === 'stock') d[v.p]++; else if (v.p === 'home' || v.p === 'all') d.site++; } } // 고객 사이트 홈 · 원단 찾기
   for (const v of itemViews) { const d = byK.get(stDayKey(v.at)); if (d) d.items++; }
   for (const x of _sh.sends) { const d = byK.get(stDayKey(x.at)); if (d) d.sent++; }
-  const tot = d => d.new + d.best + d.stock;
+  const tot = d => d.new + d.best + d.stock + d.site;
   const today = days[13], yest = days[12];
   const w1 = days.slice(7).reduce((a, d) => a + tot(d), 0), w0 = days.slice(0, 7).reduce((a, d) => a + tot(d), 0);
   const todayCust = new Set(_sh.views.filter(v => v.at >= t0 && shNameOf(v.to)).map(v => shNameOf(v.to))).size;
@@ -7273,7 +7274,7 @@ function shRender() {
   const rows = [...st.values()].filter(r => shTokenOf(r.c) || r.n);
   const rank = r => (r.sent && (!r.last || r.last < r.sent) && now - r.sent >= SH_NUDGE_DAYS * 864e5) ? 0 : (r.sent && (!r.last || r.last < r.sent)) ? 1 : 2;
   rows.sort((a, b) => rank(a) - rank(b) || (b.last || b.sent) - (a.last || a.sent));
-  const pName = { new: '신상', best: 'Best', stock: '재고' };
+  const pName = { new: '신상', best: 'Best', stock: '재고', home: '홈', all: '원단' };
   const seenRow = r => {
     const rk = rank(r);
     const t = rk === 2 ? `${esc(shWhen(r.last))}${r.lastI ? ' · ' + esc(r.lastI) : r.lastP ? ' · ' + pName[r.lastP] + ' 화면' : ''} · ${r.n}회` : `${esc(shWhen(r.sent))} 보냄 · 아직 안 봄`;
@@ -17303,7 +17304,7 @@ async function openPubModal() {
   document.getElementById('pub-links').innerHTML = PUB_LINKS.map(([p, nm]) => `<div style="display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #f0f0f0;"><div style="flex:1; min-width:0;"><div style="font-size:13px; font-weight:700;">${esc(nm)}</div><div style="font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(pubLinkUrl(p))}</div></div><button type="button" onclick="pubOpenLink('${p}')" style="border:none; background:var(--primary); color:#fff; border-radius:7px; padding:7px 11px; font-size:12px; font-weight:700; flex:none;">열어보기</button><button type="button" onclick="pubCopyLink('${p}')" style="border:none; background:var(--b-info); color:#3d4f6b; border-radius:7px; padding:7px 11px; font-size:12px; font-weight:600; flex:none;">복사</button></div>`).join('');
   const box = document.getElementById('pub-list');
   box.innerHTML = '<div style="font-size:12px; color:var(--muted); padding:10px 0;">불러오는 중...</div>';
-  _pubHideUnlocked = false; pubStockRenderBox(); pubHideRender(); { const hq = document.getElementById('pub-hide-q'); if (hq) hq.value = ''; pubHideSearch(); }
+  _pubHideUnlocked = false; pubStockRenderBox(); siteRenderBox(); siteLoadInfo(); pubHideRender(); { const hq = document.getElementById('pub-hide-q'); if (hq) hq.value = ''; pubHideSearch(); }
   try { _pubIdx = await pubLoadIndex(); _pubNowAt = Date.now(); pubNowRender(); } catch (e) { _pubIdx = null; box.innerHTML = '<div style="font-size:12px; color:#a33; padding:10px 0;">목록을 불러오지 못했습니다 (인터넷 연결을 확인해 주세요)</div>'; return; }
   renderPubList();
 }
@@ -17426,13 +17427,17 @@ function pubStockWide(src, w, maxLen) { // 소재 사진: 가로 w px로 줄여�
     img.src = src;
   });
 }
-function pubStockDirtyKey(key) { if (key) _pubStockDirtyKeys.add(key); pubStockSchedule(); }
+function pubStockDirtyKey(key) { if (key) { _pubStockDirtyKeys.add(key); _siteDirty.add(key); catPhotoBump(key); } pubStockSchedule(); }
+function catPhotoBump(key) { // 사진 판 번호: 고객 사이트가 바뀐 사진만 다시 받게 (사진 내용을 다 내려받아 비교하지 않음)
+  try { if (typeof db === 'undefined' || !db || !useFirebase) return; shopCol('data').doc('catphoto_ver').set({ stamp: SCHEMA_STAMP, kind: 'catPhotoVer', [catPhotoDocId(key)]: Date.now() }, { merge: true }).catch(() => {}); } catch (e) { /* 다음 「사이트 업데이트」 때 다시 확인 */ }
+}
 setInterval(() => { try { if (typeof isPremium === 'function' && isPremium() && document.visibilityState === 'visible') pubStockSchedule(); } catch (e) { /* 다음에 */ } }, 30 * 60000); // 앱이 열려 있으면 30분마다 재고 확인 (손님 화면 기준 시각)
 function pubStockSchedule() {
   if (!isPremium()) return; // 고객 페이지는 프리미엄 기능
   if (!useFirebase || typeof db === 'undefined' || !db) return;
   clearTimeout(_pubStockTimer);
   _pubStockTimer = setTimeout(() => { pubStockSync().catch(() => {}); }, 5000); // 연달아 고칠 땐 마지막 수정 5초 뒤 한 번만
+  siteSchedule();
 }
 async function pubStockSync(manual) {
   if (!useFirebase || typeof db === 'undefined' || !db) { if (manual) showToast('서버에 연결된 상태에서만 반영할 수 있습니다'); return false; }
@@ -17557,6 +17562,135 @@ async function pubStockOpenToggle() {
 }
 async function pubHideAdd(name) { if (pubHiddenList().some(n => normalizeNameForMatch(n) === normalizeNameForMatch(name))) return; document.getElementById('pub-hide-q').value = ''; await pubHideSave([...pubHiddenList(), name], `"${name}"을(를) 공개 목록에 넣었습니다`); }
 async function pubHideRemove(name) { await pubHideSave(pubHiddenList().filter(n => n !== name), `"${name}"을(를) 공개 목록에서 뺐습니다`); }
+// ===== 고객 사이트 (원단 라이브러리): 소재 사진이 있는 품번 전부 · 사진은 영상 저장소(Storage)에 올려 빠르고 확대해도 선명 =====
+// 서버: public/site_idx (목록 · 거르기용) + public/site_<id> (품번 상세) + public/site_ph (사진 → 저장소 주소, 바뀐 사진만 다시 올림)
+// 단가 · 야드 수는 안 올림. 컬러 상태(품절 · 샘플가능)는 재고 탭 공개를 켠 가게만
+let _siteBusy = false, _siteAgain = false, _siteTimer = null, _siteInfo = null, _siteProg = ''; const _siteDirty = new Set();
+function siteItemId(it) { return 's_' + pubStockItemId(it).replace(/^st_/, ''); }
+function siteSeason() { const b = settings && settings.pubBestFirst; if (b === 'ss' || b === 'fw') return b; const m = new Date().getMonth() + 1; return (m >= 3 && m <= 8) ? 'ss' : 'fw'; }
+function siteSchedule() { // 자동: 사이트를 한 번 만든 가게만, 바뀐 것만
+  if (!isPremium() || !useFirebase || typeof db === 'undefined' || !db || !(_siteInfo && _siteInfo.n > 0)) return;
+  clearTimeout(_siteTimer); _siteTimer = setTimeout(() => { siteSync().catch(() => {}); }, 8000);
+}
+function siteBlob(u) { const m = /^data:([^;]+);base64,(.*)$/.exec(u || ''); if (!m) return null; const bin = atob(m[2]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: m[1] }); }
+function siteImg(src) { return new Promise(res => { if (!src) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+async function siteJpeg(src, maxSide, square, q) { // 저장소용 JPEG (정사각 카드 · 너무 큰 사진 줄이기)
+  const im = await siteImg(src); if (!im) return '';
+  const nw = im.naturalWidth, nh = im.naturalHeight; let sx = 0, sy = 0, sw = nw, sh = nh;
+  if (square) { const m = Math.min(nw, nh); sx = (nw - m) / 2; sy = (nh - m) / 2; sw = sh = m; }
+  const r = Math.min(1, maxSide / Math.max(sw, sh)), ow = Math.max(1, Math.round(sw * r)), oh = Math.max(1, Math.round(sh * r));
+  return imgDownscaleHQ(im, sx, sy, sw, sh, ow, oh).toDataURL('image/jpeg', q || 0.86);
+}
+async function siteAvg(src) { // 목록 컬러 점: 사진 평균 색
+  const im = await siteImg(src); if (!im) return '';
+  try { const c = document.createElement('canvas'); c.width = c.height = 6; const x = c.getContext('2d'); const m = Math.min(im.naturalWidth, im.naturalHeight); x.drawImage(im, (im.naturalWidth - m) / 2, (im.naturalHeight - m) / 2, m, m, 0, 0, 6, 6);
+    const d = x.getImageData(1, 1, 4, 4).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const n = d.length / 4, h = v => Math.round(v / n).toString(16).padStart(2, '0'); return '#' + h(r) + h(g) + h(b);
+  } catch (e) { return ''; }
+}
+async function sitePut(map, key, dataUrl, st, extra) { // 바뀐 사진만 저장소에 올림 (같은 사진이면 그대로)
+  if (!dataUrl) return null; const h = pubStockHash(dataUrl), old = map[key];
+  if (old && old.h === h && old.u) return old;
+  let src = dataUrl; if (!/^data:image\/jpeg;/.test(src) || src.length > 2400000) src = await siteJpeg(dataUrl, 1800, false, 0.88); // 저장소 규칙: JPEG 2MB 이하
+  const blob = siteBlob(src); if (!blob || blob.size > 1.95 * 1024 * 1024) return old && old.u ? old : null;
+  if (window.__DEMO) { const e0 = { h, u: URL.createObjectURL(blob), p: '', ...(extra || {}) }; map[key] = e0; st.up++; st.prog(); return e0; } // 체험: 이 브라우저 안에서만
+  const path = `shops/${SHOP_ID}/vid/s_${pubStockHash(src)}.jpg`, ref = vidRef(path);
+  await ref.put(blob, { contentType: 'image/jpeg', cacheControl: 'public, max-age=31536000' });
+  const ent = { h, u: await ref.getDownloadURL(), p: path, ...(extra || {}) }; map[key] = ent; st.up++; st.prog();
+  return ent;
+}
+async function siteLoadInfo() { // 「고객 사이트」 칸: 몇 품번이 올라가 있는지
+  if ((!useFirebase && !window.__DEMO) || typeof db === 'undefined' || !db) return;
+  try { const d = await pubCol().doc('site_idx').get(); const o = d.exists ? JSON.parse(d.data().data || '{}') : null; _siteInfo = { n: o && o.items ? o.items.length : 0, at: o && o.at || null }; } catch (e) { /* 다음에 */ }
+  siteRenderBox();
+}
+function siteRenderBox() {
+  const box = document.getElementById('site-box'); if (!box) return;
+  const at = _siteInfo && _siteInfo.at ? new Date(_siteInfo.at) : null, when = at && !isNaN(at) ? `${at.getMonth() + 1}.${at.getDate()} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` : '';
+  box.innerHTML = `<div style="display:flex; align-items:center; gap:8px; padding:10px 12px; background:#f4f1ec; border-radius:8px;"><div style="flex:1; min-width:0; font-size:12.5px; line-height:1.5;"><b style="font-size:13.5px;">고객 사이트 (원단 라이브러리)</b><br><span style="color:var(--muted);">${_siteBusy ? esc(_siteProg || '올리는 중…') : _siteInfo && _siteInfo.n ? `${_siteInfo.n}품번 올라감 · ${when} 업데이트 · 바뀐 사진은 자동으로` : '소재 사진이 있는 품번을 사이트로 올립니다'}</span></div><button type="button" onclick="siteSync(true)" ${_siteBusy ? 'disabled' : ''} style="flex:none; border:none; background:var(--primary); color:#fff; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:700;">${_siteInfo && _siteInfo.n ? '사이트 업데이트' : '사이트 만들기'}</button></div>`;
+}
+async function siteSync(manual) {
+  if (!isPremium()) { if (manual) showToast('고객 사이트는 프리미엄 기능입니다'); return false; }
+  if ((!useFirebase && !window.__DEMO) || typeof db === 'undefined' || !db) { if (manual) showToast('서버에 연결된 상태에서만 올릴 수 있습니다'); return false; }
+  if (!rollsFirstLoadDone || !swatchInfoFirstLoadDone) { if (manual) showToast('아직 재고를 불러오는 중입니다. 잠시 후 다시 눌러 주세요'); return false; }
+  if (_siteBusy) { _siteAgain = true; return false; }
+  _siteBusy = true; _siteProg = '준비 중…'; siteRenderBox();
+  const st = { up: 0, prog: () => { _siteProg = `사진 올리는 중… ${st.up}장`; siteRenderBox(); } };
+  try {
+    await vidTools();
+    const idxD = await pubCol().doc('site_idx').get();
+    if (!manual && !idxD.exists) return false; // 자동은 사이트를 만든 가게만
+    let oldIdx = {}; try { (JSON.parse(idxD.exists ? idxD.data().data || '{}' : '{}').items || []).forEach(x => { oldIdx[x.id] = x; }); } catch (e) { oldIdx = {}; }
+    const phD = await pubCol().doc('site_ph').get(); let map = {}; try { map = phD.exists ? JSON.parse(phD.data().data || '{}') : {}; } catch (e) { map = {}; }
+    const oldPaths = new Set(Object.values(map).map(x => x && x.p).filter(Boolean));
+    const dirty = new Set(_siteDirty); _siteDirty.clear();
+    const U = catalogUniverse().map(it => { const gs = catGroupsOf(it); return { it, f: catPhotoKey(it), s: catPhotoKeySS(it), gs, cks: gs.map(g => [g.main.nk, ...g.variants.map(v => v.c.nk)]) }; });
+    let V = {}; try { const vd = await shopCol('data').doc('catphoto_ver').get(); V = vd.exists ? vd.data() : {}; } catch (e) { V = {}; }
+    const ver = k => Number(V[catPhotoDocId(k)]) || 0;
+    // 서버에서 읽을 사진: 바뀐 것(판 번호) · 이 폰에서 방금 고친 것 · (손으로 누를 때) 아직 한 번도 안 올린 칸. 예전에 올린 그대로인 사진은 안 받음
+    const needLoad = k => (ver(k) && (!map[k] || map[k].ver !== ver(k))) || dirty.has(k) || (manual && !map[k]);
+    const loaded = new Set();
+    if (window.__DEMO) U.forEach(a => [a.f, a.s, ...a.cks.flat()].forEach(k => loaded.add(k))); // 체험: 화면에 있는 사진 그대로
+    else { const keys = [...new Set(U.flatMap(a => [a.f, a.s, ...a.cks.flat()]))].filter(needLoad); keys.forEach(k => { delete _catPhotos[k]; loaded.add(k); });
+      for (let i = 0; i < keys.length; i += 30) { await catPhotoLoad(keys.slice(i, i + 30), true); _siteProg = `사진 확인 중… ${Math.min(keys.length, i + 30)}/${keys.length}`; siteRenderBox(); } }
+    const cur = k => { if (loaded.has(k)) return _catPhotos[k] || ''; return map[k] ? null : ''; }; // 문자열: 지금 사진 · null: 예전에 올린 그대로 · '': 없음
+    const ent = async (k, avg) => {
+      const v = cur(k); if (v === null) return map[k]; if (!v) { delete map[k]; return null; }
+      const h = pubStockHash(v); if (map[k] && map[k].h === h) { map[k].ver = ver(k); return map[k]; }
+      const e = await sitePut(map, k, v, st, avg ? { c: await siteAvg(v) } : null); if (e) e.ver = ver(k); return e;
+    };
+    let pubIdx = null; try { pubIdx = await pubLoadIndex(); } catch (e) { pubIdx = null; }
+    const secOf = new Map(); for (const e of ((pubIdx && pubIdx.entries) || [])) { const k = normalizeNameForMatch(e.item); if (!secOf.has(k)) secOf.set(k, new Set()); secOf.get(k).add(e.sec); }
+    const open = pubStockIsOpen(), stOf = c => c.stock <= 0 ? 2 : (c.stock <= PUBSTOCK_SAMPLE_Y ? 1 : 0), sea = siteSeason();
+    const items = [], usedCard = new Set(); let wrote = 0;
+    for (const a of U) {
+      if (!cur(a.f) && !cur(a.s) && cur(a.f) !== null && cur(a.s) !== null) { for (const k of [a.f, a.s, 'c:' + a.f, 'c:' + a.s, ...a.cks.flat()]) delete map[k]; continue; } // 소재 사진 없는 품번은 안 올림 (그 품번 사진 파일도 정리)
+      const pf = await ent(a.f), ps = await ent(a.s); if (!pf && !ps) continue;
+      const cardSrcKey = sea === 'ss' ? (ps ? a.s : a.f) : (pf ? a.f : a.s), cardKey = 'c:' + cardSrcKey; usedCard.add(cardKey);
+      if (!map[cardKey] || map[cardKey].src !== map[cardSrcKey].h) { // 목록 카드: 정사각 600px
+        let src = _catPhotos[cardSrcKey]; if (!src) { await catPhotoLoad([cardSrcKey], true); src = _catPhotos[cardSrcKey]; }
+        if (src) { const jp = await siteJpeg(src, 600, true, 0.85); delete map[cardKey]; await sitePut(map, cardKey, jp, st, { src: map[cardSrcKey].h }); }
+      }
+      const cols = [];
+      for (let gi = 0; gi < a.gs.length; gi++) {
+        const g = a.gs[gi]; let ph = null;
+        for (const k of a.cks[gi]) { ph = await ent(k, true); if (ph) break; }
+        const col = { d: custColorLabel(g) };
+        if (ph) { col.t = ph.u; if (ph.c) col.k = ph.c; }
+        if (open) { const ms = [g.main, ...g.variants.map(v => v.c)], ss = ms.map(stOf); col.s = Math.min(...ss); if (ms.length > 1) col.v = [{ n: '무지', s: ss[0] }, ...g.variants.map((v, i) => ({ n: v.label, s: ss[i + 1] }))]; }
+        cols.push(col);
+      }
+      const k0 = normalizeNameForMatch(a.it.item), secs = secOf.get(k0) || new Set(), info = fiPublic(a.it.item);
+      const date = a.it.colors.reduce((m, c) => (c.newestIn > m ? c.newestIn : m), '');
+      const doc = { item: a.it.item, mix: a.it.mix || '', ...(Object.keys(info).length ? { info } : {}), ph: { ...(pf ? { fw: pf.u } : {}), ...(ps ? { ss: ps.u } : {}) }, cols, date };
+      const id = siteItemId(a.it), h = pubStockHash(JSON.stringify(doc));
+      if (!oldIdx[id] || oldIdx[id].h !== h) { await pubCol().doc('site_' + id).set({ stamp: SCHEMA_STAMP, kind: 'siteItem', data: JSON.stringify(doc) }); wrote++; }
+      const gN = parseFloat(String(info.g || '').replace(/[^0-9.]/g, '')) || 0;
+      items.push({ id, item: a.it.item, mix: a.it.mix || '', ...(info.use ? { use: info.use } : {}), ...(info.feel ? { feel: info.feel } : {}), ...(gN ? { g: gN } : {}), ...(info.w ? { w: info.w } : {}), ...(info.g ? { gs: info.g } : {}),
+        card: map[cardKey] ? map[cardKey].u : (pf || ps).u, big: (sea === 'ss' ? (ps || pf) : (pf || ps)).u, sea: [...(ps ? ['ss'] : []), ...(pf ? ['fw'] : [])], n: cols.length, dots: cols.filter(c => c.k).slice(0, 7).map(c => c.k),
+        ...(secs.has('new') ? { nw: 1 } : {}), ...(secs.has('best_ss') || secs.has('best_fw') ? { best: [...secs].filter(x => /^best_/.test(x)).map(x => x.slice(5)) } : {}), date, h });
+    }
+    { const live = new Set(U.flatMap(a => [a.f, a.s, ...a.cks.flat()])); for (const k of Object.keys(map)) if (k.startsWith('c:') ? !usedCard.has(k) : !live.has(k)) delete map[k]; } // 지운 품번 · 컬러 · 안 쓰는 카드 사진 기록 정리 // 지운 품번 · 컬러의 사진 기록 정리
+    if (!items.length && Object.keys(oldIdx).length && !(manual && (await uiConfirm('올릴 품번이 하나도 없는 걸로 보입니다.\n고객 사이트를 비우시겠습니까?')))) return false; // 불러오기 문제로 통째로 지워지는 사고 방지
+    items.sort((x, y) => (y.nw || 0) - (x.nw || 0) || String(y.date).localeCompare(String(x.date)) || x.item.localeCompare(y.item, 'ko'));
+    const at = new Date().toISOString();
+    await pubCol().doc('site_ph').set({ stamp: SCHEMA_STAMP, kind: 'sitePh', data: JSON.stringify(map) });
+    await pubCol().doc('site_idx').set({ stamp: SCHEMA_STAMP, kind: 'siteIdx', data: JSON.stringify({ v: 1, at, season: sea, stock: open, items }) });
+    const keep = new Set(items.map(x => x.id)); let removed = 0;
+    for (const id of Object.keys(oldIdx)) if (!keep.has(id)) { removed++; try { await pubCol().doc('site_' + id).delete(); } catch (e) { /* 목록에서 빠지면 안 보임 */ } }
+    const used = new Set(Object.values(map).map(x => x && x.p).filter(Boolean));
+    for (const p of oldPaths) if (!used.has(p)) { try { await vidRef(p).delete(); } catch (e) { /* 이미 없음 */ } }
+    _siteInfo = { n: items.length, at };
+    if (manual) showToast(`고객 사이트에 올렸습니다 · ${items.length}품번${st.up ? ` · 사진 ${st.up}장 새로 올림` : ''}${removed ? ` · ${removed}품번 내림` : ''}`);
+    return true;
+  } catch (err) {
+    console.error('siteSync', err);
+    if (manual) showToast(/storage|bucket|unauthorized/i.test(String(err && (err.code || err.message))) ? '사진 저장소에 올리지 못했습니다 (영상 저장소 설정을 확인해 주세요)' : '고객 사이트에 올리지 못했습니다 (인터넷 연결을 확인해 주세요)');
+    return false;
+  } finally {
+    _siteBusy = false; _siteProg = ''; siteRenderBox();
+    if (_siteAgain) { _siteAgain = false; siteSchedule(); }
+  }
+}
 function pubStockRenderBox() {
   const box = document.getElementById('pub-stock-box'); if (!box) return;
   const bs = 'flex:1; border:none; border-radius:8px; padding:11px 4px; font-size:13px; font-weight:700;';
