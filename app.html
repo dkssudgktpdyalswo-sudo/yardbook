@@ -3146,7 +3146,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-16-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-16-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -27397,13 +27397,13 @@ function qlMixShort(m) { // 라벨용 혼용: 「Poly60 Rayon35 Span5」 → 「
 }
 function qlLabelHtml(d) { // 처음 크기는 대략 · 실제로 칸에 맞추는 건 qlFitHtml (글꼴을 불러온 뒤 재서 줄임)
   const un = t => [...t].reduce((a, ch) => a + (/[ㄱ-힣]/.test(ch) ? 1 : /\s/.test(ch) ? .3 : /[A-Z@#%&MW]/.test(ch) ? .68 : .56), 0) || 1;
-  const fit = (u, max) => Math.max(7, Math.min(max, Math.floor(14.4 / u / .3528 * 2) / 2));
-  const nm = d.nm || d.item, sp = nm.lastIndexOf(' '), one = fit(un(nm), 25), parts = sp > 0 ? [nm.slice(0, sp), nm.slice(sp + 1)] : null;
-  const twoF = parts ? fit(Math.max(un(parts[0]), un(parts[1])), 15.5) : 0, two = parts && twoF > one + .5 ? parts : null; // 「면스판 343」처럼 두 줄이 더 크게 들어가면 두 줄
-  const rows = [['혼용', d.mixL], ['중량', d.g], ['폭', d.w], ['원산지', d.org]].filter(r => r[1]), r4 = rows.length >= 4, wide = rows.some(r => r[0].length > 2);
+  const fit = (u, max) => Math.max(7, Math.min(max, Math.floor(15.8 / u / .3528 * 2) / 2));
+  const nm = d.nm || d.item, sp = nm.lastIndexOf(' '), one = fit(un(nm), 30), parts = sp > 0 ? [nm.slice(0, sp), nm.slice(sp + 1)] : null;
+  const twoF = parts ? fit(Math.max(un(parts[0]), un(parts[1])), 18) : 0, two = parts && twoF > one + .5 ? parts : null; // 「면스판 343」처럼 두 줄이 더 크게 들어가면 두 줄
+  const rows = [['혼용', d.mixL], ['중량', d.g], ['폭', d.w], ['원산지', d.org]].filter(r => r[1]), r4 = rows.length >= 4, wide = false; // 이름표(혼용 · 중량 · 폭)는 빼고 값만 → 그 자리만큼 글씨를 크게
   const price = d.base || d.ex.length;
   return `<div class="ql-l"><div class="c1"><div class="n${two ? ' two' : ''}" style="font-size:${two ? twoF : one}pt">${two ? two.map(esc).join('<br>') : esc(nm)}</div></div>`
-    + (rows.length ? `<i class="vl"></i><div class="g${r4 ? ' r4' : ''}${wide ? ' wl' : ''}">${rows.map(([k, v]) => `<div class="rw"><i>${k}</i><span>${esc(v)}</span></div>`).join('')}</div>` : '<div class="g"></div>')
+    + (rows.length ? `<i class="vl"></i><div class="g${r4 ? ' r4' : ''}${wide ? ' wl' : ''}">${rows.map(([k, v]) => `<div class="rw" data-k="${k}"><span>${esc(v)}</span></div>`).join('')}</div>` : '<div class="g"></div>')
     + (price ? `<div class="pr">${d.base ? `<b>${esc(d.base)}</b>` : ''}${d.ex.slice(0, 2).map(x => `<small>${esc(x)}</small>`).join('')}${d.base ? '<small class="u">원/y</small>' : ''}</div>` : '')
     + `<div class="qq"><div class="q">${qlSvg(d.url)}</div><em>전 컬러 보기</em></div></div>`;
 }
@@ -27413,20 +27413,20 @@ function qlCss(root) {
 ${R} .ql-sheet{width:210mm;height:297mm;box-sizing:border-box;padding:${QL.top + oy}mm 0 0 ${QL.left + ox}mm;display:grid;grid-template-columns:repeat(${QL.cols},${QL.w}mm);grid-auto-rows:${QL.h}mm;column-gap:${QL.gap}mm;background:#fff;overflow:hidden;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 ${R} .ql-sheet:last-child{break-after:auto;page-break-after:auto}
 ${R} .ql-sheet.ln .ql-l,${R} .ql-sheet.ln .ql-e{outline:.2mm dashed #999;outline-offset:-.1mm}
-${R} .ql-l{flex:none;width:${QL.w}mm;height:${QL.h}mm;box-sizing:border-box;display:flex;align-items:center;gap:1.45mm;padding:.9mm 2.05mm .9mm 2.35mm;color:#111;background:#fff;overflow:hidden;font-family:${F};font-feature-settings:'tnum' 1;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+${R} .ql-l{flex:none;width:${QL.w}mm;height:${QL.h}mm;box-sizing:border-box;display:flex;align-items:center;gap:1.1mm;padding:.9mm 2.05mm .9mm 2.35mm;color:#111;background:#fff;overflow:hidden;font-family:${F};font-feature-settings:'tnum' 1;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
 ${R} .ql-l *{box-sizing:border-box}
-${R} .ql-l .c1{flex:none;width:14.8mm;height:13.2mm;display:flex;align-items:center;justify-content:center;overflow:hidden}
+${R} .ql-l .c1{flex:none;width:16.2mm;height:13.2mm;display:flex;align-items:center;justify-content:center;overflow:hidden}
 ${R} .ql-l .n{font-weight:800;letter-spacing:-.035em;line-height:1;text-align:center;white-space:nowrap}${R} .ql-l .n.two{line-height:1.04}
-${R} .ql-l .vl{flex:none;align-self:center;width:0;height:8mm;border-left:.12mm solid #bdbdbd}
-${R} .ql-l .g{flex:1 1 auto;min-width:0;height:13.2mm;display:flex;flex-direction:column;justify-content:center;gap:.48mm;overflow:hidden}${R} .ql-l .g.r4{gap:.12mm}
+${R} .ql-l .vl{flex:none;align-self:center;width:0;height:9.6mm;border-left:.12mm solid #bdbdbd}
+${R} .ql-l .g{flex:1 1 auto;min-width:0;height:13.2mm;display:flex;flex-direction:column;justify-content:center;gap:.75mm;overflow:hidden}${R} .ql-l .g.r4{gap:.25mm}
 ${R} .ql-l .rw{display:flex;align-items:baseline;gap:.9mm;min-width:0}
-${R} .ql-l .rw i{flex:none;width:3.45mm;font-style:normal;font-size:4.35pt;font-weight:500;color:#8a8a8a;letter-spacing:-.02em;line-height:1}${R} .ql-l .g.wl .rw i{width:4.75mm}
-${R} .ql-l .rw span{flex:1 1 auto;min-width:0;font-size:6.75pt;font-weight:600;letter-spacing:-.01em;line-height:1.12;white-space:nowrap;overflow:hidden}
-${R} .ql-l .g.r4 .rw span{font-size:5.9pt}
+${R} .ql-l .rw i{flex:none;width:4.1mm;font-style:normal;font-size:5.1pt;font-weight:500;color:#8a8a8a;letter-spacing:-.02em;line-height:1}${R} .ql-l .g.wl .rw i{width:5.7mm}
+${R} .ql-l .rw span{flex:1 1 auto;min-width:0;font-size:8.2pt;font-weight:600;letter-spacing:-.01em;line-height:1.12;white-space:nowrap;overflow:hidden}
+${R} .ql-l .g.r4 .rw span{font-size:6.9pt}
 ${R} .ql-l .rw span.mx{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.05}
-${R} .ql-l .pr{flex:none;max-width:15.85mm;height:13.2mm;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;white-space:nowrap;overflow:hidden}
-${R} .ql-l .pr b{font-size:9.55pt;font-weight:800;letter-spacing:-.03em;line-height:1.05}
-${R} .ql-l .pr small{font-size:4.75pt;font-weight:500;color:#333;line-height:1.15;margin-top:.15mm}${R} .ql-l .pr small.u{font-size:4.35pt;color:#8a8a8a}
+${R} .ql-l .pr{flex:none;max-width:16mm;height:13.2mm;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;white-space:nowrap;overflow:hidden}
+${R} .ql-l .pr b{font-size:10.8pt;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+${R} .ql-l .pr small{font-size:5.3pt;font-weight:500;color:#333;line-height:1.15;margin-top:.15mm}${R} .ql-l .pr small.u{font-size:4.9pt;color:#8a8a8a}
 ${R} .ql-l .qq{flex:none;width:11mm;height:13.2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-left:.3mm}
 ${R} .ql-l .q{width:10.3mm;height:10.3mm}${R} .ql-l .q svg{width:100%;height:100%;display:block}
 ${R} .ql-l .qq em{font-style:normal;font-size:3.55pt;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:.7mm;white-space:nowrap}`;
@@ -27451,14 +27451,14 @@ function qlFit(root) { // 넘치는 글씨만 조금씩 줄임 (품번 · 정보
     const n = l.querySelector('.n'), c1 = l.querySelector('.c1');
     if (n && c1) { let f = px(n), k = 0; while ((tw(n) > bw(c1) - .4 || bh(n) > bh(c1) - .2) && f > 9 && k++ < 160) set(n, f -= .25); }
     const g = l.querySelector('.g'), pb = l.querySelector('.pr b');
-    if (g && pb) { const spOver = () => [...g.querySelectorAll('.rw span:not(.mx)')].some(sp => tw(sp) > bw(sp) - .3); let f = px(pb), k = 0; while (spOver() && f > 10.2 && k++ < 60) set(pb, f -= .2); } // 혼용 · 중량이 한 줄에 안 들어가면 단가 글씨부터 조금 줄여서 정보 칸을 넓힘
+    if (g && pb) { const spOver = () => [...g.querySelectorAll('.rw span:not(.mx)')].some(sp => tw(sp) > bw(sp) - .3); let f = px(pb), k = 0; while (spOver() && f > 11.4 && k++ < 60) set(pb, f -= .2); } // 혼용 · 중량이 한 줄에 안 들어가면 단가 글씨부터 조금 줄여서 정보 칸을 넓힘
     if (g) {
       for (const sp of g.querySelectorAll('.rw span')) { const mx = sp.classList.contains('mx'); let f = px(sp), k = 0; while ((mx ? bh(sp) > f * 1.05 * 2 + .6 : tw(sp) > bw(sp) - .3) && f > 5.4 && k++ < 80) set(sp, f -= .2); }
       { const sps = [...g.querySelectorAll('.rw span')], m = Math.min(...sps.map(px)); if (sps.length && isFinite(m)) sps.forEach(sp => set(sp, m)); } // 한 칸 안 글씨 크기는 똑같이 (제일 작게 줄인 것에 맞춤)
       let k = 0; while (g.scrollHeight > g.clientHeight + .5 && k++ < 40) { let moved = false; for (const sp of g.querySelectorAll('.rw span')) { const f = px(sp); if (f > 5.4) { set(sp, f - .2); moved = true; } } if (!moved) break; }
     }
     const pr = l.querySelector('.pr');
-    if (pr) { const mw = parseFloat(getComputedStyle(pr).maxWidth) || 9e9; for (const el of pr.querySelectorAll('b, small')) { let f = px(el), k = 0; while (tw(el) > mw - .3 && f > 5.4 && k++ < 80) set(el, f -= .2); } } // 단가 칸 최대 너비(15.85mm)를 넘을 때만
+    if (pr) { const mw = parseFloat(getComputedStyle(pr).maxWidth) || 9e9; for (const el of pr.querySelectorAll('b, small')) { let f = px(el), k = 0; while (tw(el) > mw - .3 && f > 5.4 && k++ < 80) set(el, f -= .2); } } // 단가 칸 최대 너비(16mm)를 넘을 때만
   }
 }
 function qlSheets(list, start, lines) {
