@@ -3167,7 +3167,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-17-h"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-17-i"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -27685,7 +27685,9 @@ async function printSampleStmt(mode) { // mode 없음 = 종이 인쇄, 'share' =
 
 // ---------- 매장 스와치 QR 라벨 (폼텍 LS-3154 · 62.7×15mm · A4 54칸) ----------
 // 로고 + 품번 크게 | 혼용 · 중량 · 폭 · 원산지 표 | @매장 판매가(가공 단가 2개까지) | QR(그 품번 고객 사이트 페이지) + 전 컬러 보기
-const QL = { w: 62.7, h: 15, cols: 3, rows: 18, top: 13.5, left: 7.2, gap: 3.75 };
+const QL = { w: 62.7, h: 15, cols: 3, rows: 18, top: 13.5, left: 8.45, gap: 2.5 }; // 2026-12-17 실제 인쇄본 보고 칸 사이를 3.75 → 2.5mm로 (왼쪽 칸일수록 왼쪽 끝에 붙던 것) · 가운데 맞춤
+function qlGapNow() { const g = Number(settings.qlGap); return g >= 0 && g <= 8 && settings.qlGap !== '' && settings.qlGap != null ? g : QL.gap; } // 칸 사이 (가로) - 라벨 창에서 고침
+function qlLeftNow() { return Math.round((210 - QL.cols * QL.w - (QL.cols - 1) * qlGapNow()) / 2 * 100) / 100; } // 칸 사이를 바꿔도 가운데 맞춤
 let _qlSel = new Map(), _qlQ = '';
 function qlTools() {
   return vidScript('qr.js?v=' + APP_CODE_VERSION, () => typeof window.qrcode === 'function');
@@ -27727,7 +27729,7 @@ function qlLabelHtml(d) { // 백야 예전 라벨 양식 그대로: [품번 크�
 function qlCss(root) {
   const ox = Number(settings.qlOffX) || 0, oy = Number(settings.qlOffY) || 0, R = root, SER = `Cambria,'Cambria Math','Times New Roman',Georgia,serif`, KO = `'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Pretendard Variable',sans-serif`;
   return `${R === '#printArea' ? '@page{size:A4 portrait;margin:0}body:has(#printArea .ql-sheet){margin:0!important;padding:0!important}' : ''}
-${R} .ql-sheet{width:210mm;height:297mm;box-sizing:border-box;padding:${QL.top + oy}mm 0 0 ${QL.left + ox}mm;display:grid;grid-template-columns:repeat(${QL.cols},${QL.w}mm);grid-auto-rows:${QL.h}mm;column-gap:${QL.gap}mm;background:#fff;overflow:hidden;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+${R} .ql-sheet{width:210mm;height:297mm;box-sizing:border-box;padding:${QL.top + oy}mm 0 0 ${Math.round((qlLeftNow() + ox) * 100) / 100}mm;display:grid;grid-template-columns:repeat(${QL.cols},${QL.w}mm);grid-auto-rows:${QL.h}mm;column-gap:${qlGapNow()}mm;background:#fff;overflow:hidden;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 ${R} .ql-sheet:last-child{break-after:auto;page-break-after:auto}
 ${R} .ql-sheet.ln .ql-l,${R} .ql-sheet.ln .ql-e{outline:.2mm dashed #999;outline-offset:-.1mm}
 ${R} .ql-l{flex:none;width:${QL.w}mm;height:${QL.h}mm;box-sizing:border-box;display:flex;align-items:center;gap:1.6mm;padding:1mm 2mm 1mm 2.6mm;color:#111;background:#fff;overflow:hidden;font-family:${SER}}
@@ -27738,7 +27740,7 @@ ${R} .ql-l .n{flex:none;font-family:${KO};font-weight:800;font-size:20pt;line-he
 ${R} .ql-l .r1s{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.25mm;white-space:nowrap;overflow:hidden}
 ${R} .ql-l .tg{font-family:${KO};font-size:6.4pt;line-height:1.15;overflow:hidden}${R} .ql-l .tg i{font-style:normal;font-family:${SER};font-size:7pt}${R} .ql-l .tg.en{font-family:${SER};font-size:7pt}
 ${R} .ql-l .gw{font-size:8pt;line-height:1.15;overflow:hidden}
-${R} .ql-l .mx,${R} .ql-l .og,${R} .ql-l .pr{font-size:7.8pt;line-height:1.18;white-space:nowrap;overflow:hidden}${R} .ql-l .mx{margin-top:.6mm}
+${R} .ql-l .mx,${R} .ql-l .og,${R} .ql-l .pr{font-size:9pt;line-height:1.12;white-space:nowrap;overflow:hidden}${R} .ql-l .mx{margin-top:.4mm} /* 2026-12-17 인쇄본 보고 혼용 · 단가 7.8 → 9pt */
 ${R} .ql-l .vl{flex:none;align-self:center;width:0;height:8.6mm;border-left:.15mm solid #333}
 ${R} .ql-l .kk{flex:none;width:8.6mm;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.6mm}${R} .ql-l .kk svg{width:4.4mm;height:auto;display:block;margin-left:.3mm}${R} .ql-l .kk span{font-family:${KO};font-weight:700;font-size:6.3pt;line-height:1.2;white-space:nowrap}
 ${R} .ql-l .q{flex:none;width:11.6mm;height:11.6mm}${R} .ql-l .q svg{width:100%;height:100%;display:block}`;
@@ -27789,7 +27791,8 @@ async function qlOpen(item) {
     <div class="ql-list" id="ql-list"></div>
     <div class="ql-opt"><label>시작 칸 <input type="number" id="ql-start" min="1" max="54" value="1"> <small>(쓰다 남은 장이면 비어 있는 첫 칸 번호)</small></label>
     <label><input type="checkbox" id="ql-ln"> 칸 테두리도 인쇄 <small>(일반 종이로 위치 맞춰 볼 때)</small></label>
-    <label>위치 맞춤 가로 <input type="number" id="ql-ox" step="0.5" value="${Number(settings.qlOffX) || 0}"> 세로 <input type="number" id="ql-oy" step="0.5" value="${Number(settings.qlOffY) || 0}"> mm <small>(+는 오른쪽 · 아래)</small></label></div>
+    <label>위치 맞춤 가로 <input type="number" id="ql-ox" step="0.5" value="${Number(settings.qlOffX) || 0}"> 세로 <input type="number" id="ql-oy" step="0.5" value="${Number(settings.qlOffY) || 0}"> mm <small>(+는 오른쪽 · 아래)</small></label>
+    <label>칸 사이 (가로) <input type="number" id="ql-gx" step="0.1" min="0" max="8" value="${qlGapNow()}"> mm <small>(왼쪽 칸일수록 왼쪽으로 붙으면 줄이고, 오른쪽으로 붙으면 늘림)</small></label></div>
     <div class="rx-acts"><button type="button" class="ui-btn ui-btn-sub" id="ql-cancel">닫기</button><button type="button" class="ui-btn ui-btn-main" id="ql-print">인쇄</button></div></div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove();
@@ -27822,7 +27825,7 @@ async function qlOpen(item) {
   });
   ov.querySelector('#ql-print').onclick = async () => {
     const ox = Math.max(-10, Math.min(10, Number(ov.querySelector('#ql-ox').value) || 0)), oy = Math.max(-10, Math.min(10, Number(ov.querySelector('#ql-oy').value) || 0));
-    { const before = settings; settings = { ...settings, qlOffX: ox, qlOffY: oy }; if ((await persistSettings()) === false) settings = before; }
+    { const gx = Math.max(0, Math.min(8, Number(ov.querySelector('#ql-gx').value))); const before = settings; settings = { ...settings, qlOffX: ox, qlOffY: oy, qlGap: isNaN(gx) ? QL.gap : Math.round(gx * 10) / 10 }; if ((await persistSettings()) === false) settings = before; }
     const data = []; for (const u of U) { const c = _qlSel.get(u.item); if (c) { const d = qlData(u); for (let i = 0; i < c; i++) data.push(d); } }
     if (!data.length) return;
     const st = Math.min(54, Math.max(1, parseInt(ov.querySelector('#ql-start').value) || 1));
