@@ -577,7 +577,7 @@ function stPass(x) {
   if (!has(stF.mix, stMixes(x.mix)) || !has(stF.use, x.use || []) || !has(stF.feel, x.feel || []) || !has(stF.g, [stGw(x.g)]) || !has(stF.sea, x.sea || []) || !has(stF.pr, [stPrB(x)]) || !has(stF.col, stCols(x)) || !has(stF.sp, [stSp(x)])) return false;
   const q = norm(stF.q); return !q || norm(x.item + ' ' + x.mix).includes(q);
 }
-function stColl(id) { return (SITE.secs || []).find(c => c.id === id) || null; }
+function stColl(id) { if (id === 'vid') return { id: 'vid', n: '영상으로 보는 원단', ids: SITE.items.filter(x => vidMap[x.item]).map(x => x.id) }; return (SITE.secs || []).find(c => c.id === id) || null; } // vid = 영상 올린 원단 모아 보기
 function stBase(P) { // 화면마다 보여 줄 원단 (원단 화면 + 칸이면 그 칸만, 가게가 정한 순서)
   const all = SITE.items, sea = P.s === 'ss' || P.s === 'fw' ? P.s : stSea(), c = P.p === 'all' && P.c ? stColl(P.c) : null;
   if (c) { const m = new Map(all.map(x => [x.id, x])); return c.ids.map(id => m.get(id)).filter(Boolean); }
@@ -590,8 +590,9 @@ function stLib(P) {
   const F = stFacets(base), list = stSortIn(P, base.filter(stPass));
   const grp = (k, title, order, lbl) => { const m = F[k]; const ks = (order || [...m.keys()].sort((a, b) => m.get(b) - m.get(a))).filter(v => m.has(v)); return ks.length ? `<h4>${title}</h4>` + ks.map(v => `<label><input type="checkbox" data-f="${k}" value="${esc(v)}"${stF[k].has(v) ? ' checked' : ''}>${k === 'col' ? `<i class="cdot" style="background:${(COLF.find(c => c[0] === v) || ['', '#ccc'])[1]}"></i>` : ''}${esc(lbl ? lbl(v) : v)}<span class="cnt">${m.get(v)}</span></label>`).join('') : ''; };
   const on = [...['mix', 'sp', 'col', 'pr', 'use', 'feel', 'g', 'sea'].flatMap(k => [...stF[k]].map(v => [k, v]))];
-  const title = P.p === 'new' ? ['NEW ARRIVAL', '신상'] : P.p === 'best' ? ['BEST ITEM', 'Best'] : coll ? ['COLLECTION', esc(coll.n)] : ['FABRIC LIBRARY', '원단 찾기'];
-  const cchips = P.p === 'all' && (SITE.secs || []).length ? `<div class="st-cchips">${[{ id: '', n: '전체' }, ...SITE.secs].map(c => { const g = { p: 'all', ...(c.id ? { c: c.id } : {}) }; return `<a href="${url(g)}" data-go='${JSON.stringify(g)}' class="${(P.c || '') === c.id || (!coll && !c.id) ? 'on' : ''}">${esc(c.n)}</a>`; }).join('')}</div>` : '';
+  const title = P.p === 'new' ? ['NEW ARRIVAL', '신상'] : P.p === 'best' ? ['BEST ITEM', 'Best'] : coll ? [coll.id === 'vid' ? 'FABRIC IN MOTION' : 'COLLECTION', esc(coll.n)] : ['FABRIC LIBRARY', '원단 찾기'];
+  const hasVid = SITE.items.some(x => vidMap[x.item]), chipL = [...(hasVid ? [{ id: 'vid', n: '영상' }] : []), ...(SITE.secs || [])];
+  const cchips = P.p === 'all' && chipL.length ? `<div class="st-cchips">${[{ id: '', n: '전체' }, ...chipL].map(c => { const g = { p: 'all', ...(c.id ? { c: c.id } : {}) }; return `<a href="${url(g)}" data-go='${JSON.stringify(g)}' class="${(coll ? coll.id : '') === c.id ? 'on' : ''}">${esc(c.n)}</a>`; }).join('')}</div>` : '';
   const bestSeas = ['ss', 'fw'].filter(k => all.some(x => x.best && x.best.includes(k)));
   return stHead(P.p) + `<div class="st-wrap"><div class="st-lay"><aside class="st-flt${stFOpen ? ' open' : ''}" id="stflt"><div class="mh"><b>거르기</b><button type="button" data-fclose aria-label="닫기">✕</button></div>${grp('mix', '혼용')}${F.sp.size > 1 ? grp('sp', '스판', ['스판 있음', '스판 없음']) : ''}${grp('col', '컬러 계열', COLF.map(c => c[0]), v => v)}${grp('pr', '가격대 (원/y)', PRB.map(p => p[0]))}${grp('use', '추천 용도')}${grp('feel', '특징')}${grp('g', '중량', ['가벼움', '중간', '도톰'], v => v === '가벼움' ? '가벼움 (150g/y 미만)' : v === '중간' ? '중간 (150-249g/y)' : '도톰 (250g/y 이상)')}${P.p === 'best' ? '' : grp('sea', '시즌', ['ss', 'fw'], v => v === 'ss' ? 'S/S' : 'F/W')}<button type="button" class="st-btn dk done" id="stfdone" data-fclose>${list.length}개 원단 보기</button></aside>
   <div><div class="st-sh"><div><small>${title[0]}</small><h2>${title[1]}</h2></div><div style="display:flex;align-items:center;gap:12px;"><span id="stcnt" style="font-size:13px;color:#888;">${list.length}품번</span>${P.p === 'best' && bestSeas.length > 1 ? `<div class="st-seg">${bestSeas.map(k => `<a href="${url({ p: 'best', s: k })}" data-go='${JSON.stringify({ p: 'best', s: k })}' class="${k === sea ? 'on' : ''}">${k === 'ss' ? 'S/S' : 'F/W'}</a>`).join('')}</div>` : ''}</div></div>
@@ -754,7 +755,7 @@ async function cartSend() {
 }
 function stVidRow() { // 홈: 영상 올린 원단 모아 보기 (표지 사진만 불러오고, 누르면 품번 화면에서 재생)
   const its = SITE.items.filter(x => vidMap[x.item] && vidMap[x.item].p).slice(0, 12); if (!its.length) return '';
-  return `<div class="st-sec"><div class="st-sh"><div><small>FABRIC IN MOTION</small><h2>영상으로 보는 원단</h2></div></div><div class="st-vrow">${its.map(x => { const g = { p: 'all', i: x.id }; return `<a href="${url(g)}" data-go='${JSON.stringify(g)}' data-vgo="1" style="background-image:url('${esc(vidMap[x.item].p)}')"><span>${esc(x.item)}</span></a>`; }).join('')}</div></div>`;
+  return `<div class="st-sec"><div class="st-sh"><div><small>FABRIC IN MOTION</small><h2>영상으로 보는 원단</h2></div><a href="${url({ p: 'all', c: 'vid' })}" data-go='${JSON.stringify({ p: 'all', c: 'vid' })}'>전체 보기</a></div><div class="st-vrow">${its.map(x => { const g = { p: 'all', i: x.id }; return `<a href="${url(g)}" data-go='${JSON.stringify(g)}' data-vgo="1" style="background-image:url('${esc(vidMap[x.item].p)}')"><span>${esc(x.item)}</span></a>`; }).join('')}</div></div>`;
 }
 function rqAgreed() { try { return localStorage.getItem('rqAgree_' + SHOP_ID) === '1'; } catch (e) { return false; } }
 function rqAgreeHtml(id, on) { // 개인정보 수집 · 이용 동의 (필수)
