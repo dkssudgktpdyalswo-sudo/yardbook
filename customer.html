@@ -162,6 +162,8 @@ body.site { max-width:none; background:#fff; }
 .st-top { position:sticky; top:0; z-index:15; background:rgba(255,255,255,.96); backdrop-filter:blur(6px); border-bottom:1px solid #ebe8e3; }
 .st-top .in { max-width:1180px; margin:0 auto; padding:0 20px; display:flex; align-items:center; gap:24px; height:64px; }
 .st-back { display:flex; align-items:center; gap:2px; font-size:30px; line-height:1; color:#222; padding:0 6px 4px 0; margin-right:-10px; } .st-back span { font-size:14px; font-weight:700; margin-left:2px; }
+.st-notice { background:#2c2c2c; color:#fff; font-size:12.5px; text-align:center; padding:8px 14px; letter-spacing:-.01em; line-height:1.4; word-break:keep-all; }
+.st-logo b.lf-bold { font-weight:900; letter-spacing:3px; } .st-logo b.lf-clean { font-weight:500; letter-spacing:5px; } .st-logo b.lf-serif { font-family:Georgia,'Times New Roman','Nanum Myeongjo','Batang',serif; font-weight:700; letter-spacing:2px; }
 .st-logo { display:flex; align-items:center; } .st-logo img { height:24px; display:block; } .st-logo img.sq { height:calc(24px * var(--k)); } .st-logo b { font-size:19px; letter-spacing:3px; font-weight:900; }
 .st-nav { display:flex; gap:26px; margin-left:auto; font-size:14px; letter-spacing:.3px; } .st-nav a { color:#555; padding:6px 0; border-bottom:2px solid transparent; white-space:nowrap; } .st-nav a.on { color:#111; font-weight:700; border-bottom-color:#111; }
 .st-hero { position:relative; height:min(62vh, 520px); background:#efece7 center/cover no-repeat; }
@@ -248,8 +250,21 @@ const THEMES = { // [새 시스템] 거래처가 보는 화면(고객 페이지�
 };
 function applyTheme(id) { const t = THEMES[id] || THEMES.white; const r = document.documentElement.style; for (const k of ['paper', 'strip', 'hair', 'ink', 'muted', 'brand', 'line2', 'line3', 'line4', 'tint', 'tint2', 'faint', 'faint2']) r.setProperty('--' + k, t[k]); const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', t.paper); }
 let LOGO = ''; let LOGO_AR = 0; // 로고 가로세로 비율 (옆으로 긴 로고는 그대로, 정사각형에 가까우면 크게) // [새 시스템] 가게 로고 - 가게의 공개 정보(public/brand)에서 읽음
-let BRAND = { name: '', loc: '', tel: '', kakaoUrl: '', req: true, info: '' };
-function applyBrand(o) { if (!o) return; BRAND = { bg: /^#[0-9a-fA-F]{6}$/.test(o.bg || '') ? o.bg : '', info: String(o.info || '').slice(0, 400), name: String(o.name || ''), loc: String(o.loc || ''), tel: String(o.tel || ''), kakaoUrl: /^https:\/\//.test(o.kakaoUrl || '') ? o.kakaoUrl : '', req: o.req !== false }; LOGO = /^data:image\//.test(o.logo || '') ? o.logo : ''; LOGO_AR = Number(o.logoAR) || 0; const th = THEMES[o.theme] ? o.theme : 'pink'; applyTheme(th); try { localStorage.setItem('theme_' + SHOP_ID, th); } catch (e) { /* 저장 못 해도 괜찮음 */ } }
+const PV = (() => { try { return new URLSearchParams(location.search).get('pv') === '1' && window.parent !== window; } catch (e) { return false; } })(); // 앱 꾸미기 미리보기 창
+let BRAND = { name: '', loc: '', tel: '', kakaoUrl: '', req: true, info: '', d: null }; // d: 사이트 꾸미기 (sdClean)
+const SD_SECS = ['quick', 'vid', 'new', 'best', 'more']; // 홈 칸 (첫 화면은 맨 위 · 매장 안내는 맨 아래 고정)
+function sdClean(o) { // 사이트 꾸미기 (앱 「사이트 → 꾸미기」에서 정함) · 이상한 값은 버림
+  o = o && typeof o === 'object' ? o : {}; const hx = v => /^#[0-9a-fA-F]{6}$/.test(v || '') ? v : '', dt = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '', tx = (v, n) => String(v || '').replace(/[\r\n]+/g, ' ').slice(0, n);
+  const ord = Array.isArray(o.ord) ? o.ord.filter((k, i, a) => SD_SECS.includes(k) && a.indexOf(k) === i) : []; SD_SECS.forEach(k => { if (!ord.includes(k)) ord.push(k); });
+  return { lm: o.lm === 'text' ? 'text' : 'img', lt: tx(o.lt, 24), lf: ['bold', 'clean', 'serif'].includes(o.lf) ? o.lf : 'bold', nt: tx(o.nt, 90), nf: dt(o.nf), nto: dt(o.nto), nc: hx(o.nc), hn: tx(o.hn, 24), hb: tx(o.hb, 24), ord, off: Array.isArray(o.off) ? o.off.filter(k => SD_SECS.includes(k)) : [], pc: hx(o.pc) };
+}
+function sdNoticeOn(d) { if (!d.nt) return false; const t = new Date(), today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; return (!d.nf || d.nf <= today) && (!d.nto || today <= d.nto); }
+function sdTextOn(c) { const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#222' : '#fff'; } // 밝은 색이면 검은 글씨
+function sdApplyCss() { // 포인트색 → 버튼 · 메뉴 밑줄
+  let el = document.getElementById('sd-css'); if (!el) { el = document.createElement('style'); el.id = 'sd-css'; document.head.appendChild(el); }
+  const c = BRAND.d && BRAND.d.pc; el.textContent = c ? `.st-btn.dk{background:${c};border-color:${c};color:${sdTextOn(c)}} .st-btn{border-color:${c};color:${c}} .st-btn.dk{color:${sdTextOn(c)}} .st-nav a.on{color:${c};border-bottom-color:${c}} .st-quick a:hover{border-color:${c}} .st-sh a{color:${c};border-bottom-color:${c}}` : '';
+}
+function applyBrand(o) { if (!o) return; BRAND = { d: sdClean(o.d), bg: /^#[0-9a-fA-F]{6}$/.test(o.bg || '') ? o.bg : '', info: String(o.info || '').slice(0, 400), name: String(o.name || ''), loc: String(o.loc || ''), tel: String(o.tel || ''), kakaoUrl: /^https:\/\//.test(o.kakaoUrl || '') ? o.kakaoUrl : '', req: o.req !== false }; LOGO = /^data:image\//.test(o.logo || '') ? o.logo : ''; LOGO_AR = Number(o.logoAR) || 0; sdApplyCss(); const th = THEMES[o.theme] ? o.theme : 'pink'; applyTheme(th); try { localStorage.setItem('theme_' + SHOP_ID, th); } catch (e) { /* 저장 못 해도 괜찮음 */ } }
 async function loadBrand() { try { const d = await pubDocs().doc('brand').get(); if (d.exists) applyBrand(d.data()); } catch (e) { /* 기본값 */ } } // 실패해도 페이지는 그대로 보이게
 function logoHtml() { const k = LOGO_AR > 0 && LOGO_AR < 4 ? (LOGO_AR < 1.6 ? 1.9 : (LOGO_AR < 2.6 ? 1.6 : 1.3)) : 1; return LOGO ? `<img src="${LOGO}" alt="${esc(BRAND.name)}"${k !== 1 ? ` class="sq" style="--k:${k}"` : ''}>` : `<b style="font-size:20px;letter-spacing:1px;">${esc(BRAND.name)}</b>`; }
 const cfg = { apiKey: "AIzaSyBwa4XEphHw4wVnaTJL3sqnDMi-7s1aFEc", authDomain: "yardbook-aa187.firebaseapp.com", projectId: "yardbook-aa187", appId: "1:764131860752:web:577f15b4082d3aa6868595" }; // [새 시스템] 새 Firebase 프로젝트 설정값
@@ -266,7 +281,7 @@ let TO = '';
 (() => { try { const q = new URLSearchParams(location.search); if (q.get('me') === '1' && SHOP_ID) { localStorage.setItem('cpMe_' + SHOP_ID, '1'); q.delete('me'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); window.__meSet = 1; } } catch (e) { /* 저장 못 하면 그대로 */ } })(); // 가게 사람 폰: 「방문에서 빼기」 링크를 한 번 열면 이 브라우저(카톡 등)는 방문으로 안 셈
 function isOwnerDevice() { try { return localStorage.getItem('cpMe_' + SHOP_ID) === '1'; } catch (e) { return false; } } // 가게 앱으로 로그인한 휴대폰이면 본 기록에 안 남김
 function logView(p, i) { // 화면 열림 기록 (같은 화면은 30분에 한 번만). 실패해도 화면엔 아무 영향 없음
-  if (!db || isOwnerDevice() || !['new', 'best', 'stock', 'home', 'all'].includes(p)) return; // home · all: 고객 사이트 (보안 규칙에 home · all 추가 게시 필요)
+  if (PV || !db || isOwnerDevice() || !['new', 'best', 'stock', 'home', 'all'].includes(p)) return; // home · all: 고객 사이트 (보안 규칙에 home · all 추가 게시 필요)
   const key = p + '|' + (i || '');
   try {
     const m = JSON.parse(localStorage.getItem('vw_' + SHOP_ID) || '{}');
@@ -477,7 +492,8 @@ function stSeaFix(S) { // 시즌 거르기: 신상 = 사이트 시즌, Best = �
 function stSea() { return SITE && (SITE.season === 'ss' || SITE.season === 'fw') ? SITE.season : season(); }
 function stHead(on, back) {
   const L = [['home', '홈'], ['all', '원단'], ['new', '신상']]; if (SITE.items.some(x => x.best)) L.push(['best', 'Best']); if (stockOpen()) L.push(['stock', '재고']);
-  return `<div class="st-top"><div class="in">${back ? `<a class="st-back" href="${url(back)}" data-back='${JSON.stringify(back)}' aria-label="뒤로">‹<span>뒤로</span></a>` : ''}<a class="st-logo" href="${url({ p: 'home' })}" data-go='${JSON.stringify({ p: 'home' })}'>${LOGO ? logoHtml() : `<b>${esc(BRAND.name || '')}</b>`}</a><nav class="st-nav">${L.map(([k, n]) => `<a href="${url({ p: k })}" data-go='${JSON.stringify({ p: k })}' class="${k === on ? 'on' : ''}">${n}</a>`).join('')}</nav><span id="stcartp">${cartPill()}</span></div></div>`;
+  const D = BRAND.d || sdClean(null), nb = sdNoticeOn(D) ? `<div class="st-notice" style="${D.nc ? `background:${D.nc};color:${sdTextOn(D.nc)};` : ''}">${esc(D.nt)}</div>` : '';
+  return nb + `<div class="st-top"><div class="in">${back ? `<a class="st-back" href="${url(back)}" data-back='${JSON.stringify(back)}' aria-label="뒤로">‹<span>뒤로</span></a>` : ''}<a class="st-logo" href="${url({ p: 'home' })}" data-go='${JSON.stringify({ p: 'home' })}'>${D.lm === 'text' && D.lt ? `<b class="lf-${D.lf}">${esc(D.lt)}</b>` : LOGO ? logoHtml() : `<b>${esc(BRAND.name || '')}</b>`}</a><nav class="st-nav">${L.map(([k, n]) => `<a href="${url({ p: k })}" data-go='${JSON.stringify({ p: k })}' class="${k === on ? 'on' : ''}">${n}</a>`).join('')}</nav><span id="stcartp">${cartPill()}</span></div></div>`;
 }
 function stFoot() { // 아래: 가게 · 문의 · 안내 (홈 「매장 안내」를 합침)
   const tel = BRAND.tel, t = tel ? `<a href="tel:${esc(tel.replace(/[^0-9]/g, ''))}">${esc(tel)}</a>` : '', k = BRAND.kakaoUrl ? `<a href="${esc(rqChatUrl())}">카카오톡 채널 상담</a>` : '';
@@ -508,12 +524,14 @@ function stHome() {
   const tile = (x, p) => { const g = { p, i: x.id }; return `<a href="${url(g)}" data-go='${JSON.stringify(g)}' style="background-image:url('${esc(x.card || x.big || '')}')"><span>${esc(x.item)}</span></a>`; };
   const hrow = (k, sm, h1, list, p, cset, more) => `<div class="hrow ${k}"><div class="tx"><small>${sm}</small><h1>${h1}</h1><div class="bts"><a class="st-btn dk" href="${url({ p })}" data-go='${JSON.stringify({ p })}'>${more} →</a>${cset && rqOn() ? `<button type="button" class="st-btn" data-cset="${cset}">스와치 한 번에 담기</button>` : ''}</div></div><div class="trio">${list.slice(0, 3).map(x => tile(x, p)).join('')}</div></div>`;
   const rows = [];
-  if (nw.length) rows.push(hrow('nw', sl + ' NEW ARRIVAL', `새로 들어온 원단<br><b>${esc(nw[0].item)}</b>${nw.length > 1 ? ` 외 ${nw.length - 1}품번` : ''}`, nw, 'new', 'new', '신상 보기'));
-  if (bs2.length) { const bl = bs.length ? sl : ''; rows.push(hrow('bs', `BEST ITEM${bl ? ' · ' + bl : ''}`, `많이 찾는 원단<br><b>${esc(bs2[0].item)}</b>${bs2.length > 1 ? ` 외 ${bs2.length - 1}품번` : ''}`, bs2, 'best', bs.length ? sea : '', 'Best 보기')); }
+  const D = BRAND.d || sdClean(null);
+  if (nw.length) rows.push(hrow('nw', sl + ' NEW ARRIVAL', `${esc(D.hn || '새로 들어온 원단')}<br><b>${esc(nw[0].item)}</b>${nw.length > 1 ? ` 외 ${nw.length - 1}품번` : ''}`, nw, 'new', 'new', '신상 보기'));
+  if (bs2.length) { const bl = bs.length ? sl : ''; rows.push(hrow('bs', `BEST ITEM${bl ? ' · ' + bl : ''}`, `${esc(D.hb || '많이 찾는 원단')}<br><b>${esc(bs2[0].item)}</b>${bs2.length > 1 ? ` 외 ${bs2.length - 1}품번` : ''}`, bs2, 'best', bs.length ? sea : '', 'Best 보기')); }
   if (!rows.length) rows.push(`<div class="hrow"><div class="tx"><small>FABRIC LIBRARY</small><h1><b>${esc(BRAND.name || '')}</b> 원단</h1><div class="bts"><a class="st-btn dk" href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 보기 →</a></div></div><div class="trio">${trio.map(x => tile(x, 'all')).join('')}</div></div>`);
   return stHead('home') + `<div class="st-hero2${rows.length > 1 ? ' dual' : ''}"${BRAND.bg ? ` style="background:${BRAND.bg}"` : ''}><div class="st-wrap">${rows.join('')}</div></div>
-  <div class="st-wrap">${stQuick(its)}${stVidRow()}${sec('NEW ARRIVAL', '신상', nw.length ? { p: 'new' } : null, nw.slice(0, 8), 'new')}${sec('BEST ITEM', 'Best ' + (bs.length ? sl : ''), { p: 'best' }, bs2.slice(0, 8), 'best')}
-  ${rest.length ? `<div class="st-sec"><div class="st-sh"><div><small>FABRIC LIBRARY</small><h2>${nw.length || bs2.length ? '더 많은 원단' : '전체 원단'}</h2></div><a href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 찾기</a></div><div class="st-grid">${rest.map(x => stCard(x, 'all')).join('')}</div></div>` : ''}<div style="text-align:center;margin-top:26px;"><a class="st-btn" href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 ${its.length}품번 모두 보기 →</a></div></div>` + stFoot();
+  <div class="st-wrap">${(() => { const S = { quick: () => stQuick(its), vid: () => stVidRow(), new: () => sec('NEW ARRIVAL', '신상', nw.length ? { p: 'new' } : null, nw.slice(0, 8), 'new'), best: () => sec('BEST ITEM', 'Best ' + (bs.length ? sl : ''), { p: 'best' }, bs2.slice(0, 8), 'best'),
+    more: () => rest.length ? `<div class="st-sec"><div class="st-sh"><div><small>FABRIC LIBRARY</small><h2>${nw.length || bs2.length ? '더 많은 원단' : '전체 원단'}</h2></div><a href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 찾기</a></div><div class="st-grid">${rest.map(x => stCard(x, 'all')).join('')}</div></div>` : '' };
+    return D.ord.filter(k => !D.off.includes(k)).map(k => S[k]()).join(''); })()}<div style="text-align:center;margin-top:26px;"><a class="st-btn" href="${url({ p: 'all' })}" data-go='${JSON.stringify({ p: 'all' })}'>원단 ${its.length}품번 모두 보기 →</a></div></div>` + stFoot();
 }
 const PRB = [['5,000원 미만', 0, 5000], ['5,000-6,900원', 5000, 7000], ['7,000-8,900원', 7000, 9000], ['9,000원 이상', 9000, 1e9]];
 function stPrB(x) { const p = Number(x.pr) || 0; return p > 0 ? (PRB.find(([, a, b]) => p >= a && p < b) || [''])[0] : ''; }
@@ -948,7 +966,13 @@ async function boot() {
   if (cached && (rq || cartSt)) return; // 요청 · 스와치 창을 쓰는 중이면 그대로 (새 내용은 다음 화면부터)
   const y = window.scrollY; render(); if (cached && y) window.scrollTo(0, y); // 저장해 둔 내용으로 보던 자리 그대로
 }
-boot();
+// 앱 「사이트 → 꾸미기」 미리보기: 앱 안의 작은 창(iframe)으로 열려서, 저장 전 꾸미기 값을 받아 바로 다시 그림 (같은 주소에서 온 것만)
+if (PV) window.addEventListener('message', ev => {
+  if (ev.origin !== location.origin || !ev.data || ev.data.t !== 'ybSD') return;
+  BRAND = { ...BRAND, d: sdClean(ev.data.d), bg: /^#[0-9a-fA-F]{6}$/.test(ev.data.bg || '') ? ev.data.bg : '' }; sdApplyCss();
+  const y = window.scrollY; render(); window.scrollTo(0, y);
+});
+boot().then(() => { if (PV) try { window.parent.postMessage({ t: 'ybPvReady' }, location.origin); } catch (e) { /* 미리보기 아님 */ } });
 if (window.__meSet) { const n = document.createElement('div'); n.textContent = '이 휴대폰은 이제 방문 기록에 안 셉니다'; n.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;font-size:14px;font-weight:700;padding:11px 16px;border-radius:10px;z-index:99;white-space:nowrap'; document.body.appendChild(n); setTimeout(() => n.remove(), 3500); }
 </script>
 </body>

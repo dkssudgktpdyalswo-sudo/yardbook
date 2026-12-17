@@ -1408,6 +1408,23 @@
   .cat-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
   .cat-warn { display: flex; align-items: center; gap: 8px; background: #fff4e5; color: #8a5a00; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; margin: 0 0 8px; } .cat-warn span { flex: 1; } .cat-warn small { font-weight: 500; } .cat-warn a { color: #8a5a00; white-space: nowrap; }
   .cat-out { display: flex; background: #e8edf5; border-radius: 9px; padding: 3px; margin-bottom: 10px; } .cat-out button { flex: 1; border: none; background: none; border-radius: 7px; padding: 8px 4px; font-size: 13px; font-weight: 700; color: #3d4f6b; cursor: pointer; } .cat-out button.on { background: #fff; color: #222; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+  .sx-sub { display: flex; gap: 6px; margin: 0 0 10px; } .sx-sub button { border: none; background: #e4ebf2; color: #2c4a63; border-radius: 16px; padding: 7px 15px; font-size: 13px; font-weight: 700; cursor: pointer; } .sx-sub button.on { background: var(--primary); color: #fff; }
+  .sd-wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  @media (max-width: 860px) { .sd-wrap { grid-template-columns: minmax(0, 1fr); padding: 10px; } .sd-right { order: -1; position: static !important; } }
+  .sd-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; } .sd-row:first-of-type { margin-top: 4px; }
+  .sd-rad { display: flex !important; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 700; min-width: 92px; margin: 0 !important; } .sd-rad input { width: auto !important; margin: 0; }
+  .sd-row > input[type=date] { width: auto !important; flex: 1 1 120px; min-width: 0; } .sd-wrap .sx-card h4 small { margin-left: 6px; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .sd-logo { max-height: 30px; max-width: 140px; } .sd-mut { font-size: 12px; color: var(--muted); } .sd-lb { font-size: 12px; color: var(--muted); margin: 0 0 4px; } .sd-lb2 { font-size: 13px; width: 96px; flex: none; } .sd-lb2 small { display: block; font-size: 11px; color: var(--muted); }
+  .sd-chip { border: 1px solid var(--border); background: #fff; border-radius: 16px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; color: #333; } .sd-chip.on { border-color: var(--primary); background: #eef4f8; color: var(--primary-dark); font-weight: 800; }
+  .sd-chip.lf-bold { font-weight: 900; letter-spacing: 1px; } .sd-chip.lf-clean { letter-spacing: 2px; } .sd-chip.lf-serif { font-family: Georgia, 'Nanum Myeongjo', serif; }
+  .sd-sw { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #cfcac0; padding: 0; cursor: pointer; flex: none; position: relative; overflow: hidden; } .sd-sw.on { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .sd-any { background: conic-gradient(#f3c9c9, #f3ecc9, #cdf0d2, #c9e4f3, #dcc9f3, #f3c9c9); } .sd-any input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .sd-tg { position: relative; width: 38px; height: 22px; flex: none; cursor: pointer; } .sd-tg input { position: absolute; opacity: 0; } .sd-tg i { position: absolute; inset: 0; border-radius: 11px; background: #cfd5da; transition: .15s; } .sd-tg i:after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: .15s; } .sd-tg input:checked + i { background: var(--primary); } .sd-tg input:checked + i:after { left: 19px; }
+  .sd-mv { margin-left: 2px; border: none !important; background: #eef0f3 !important; color: #555 !important; border-radius: 6px !important; padding: 6px 9px !important; font-size: 11px !important; width: auto !important; cursor: pointer; } .sd-mv:disabled { opacity: .3; }
+  .sd-right { background: #eef0f3; border-radius: 10px; padding: 10px; position: sticky; top: 8px; align-self: start; }
+  .sd-pvbar { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; }
+  .sd-frame-box { position: relative; overflow: hidden; margin: 0 auto; } .sd-frame-box iframe { position: absolute; left: 10px; top: 10px; border: 0; transform-origin: 0 0; background: #fff; border-radius: 22px; box-shadow: 0 0 0 8px #1f2a33, 0 6px 24px rgba(0,0,0,.18); } .sd-frame-box.pc iframe { left: 0; top: 0; border-radius: 6px; box-shadow: 0 0 0 1px #cfd5da; }
+  .sd-bar { display: flex; gap: 8px; margin-top: 12px; } .sd-note { font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 6px; }
   .st-wrap2 { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
   @media (max-width: 860px) { .st-wrap2 { grid-template-columns: minmax(0, 1fr); padding: 12px; } .cat-src { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .sx-secs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
@@ -3146,7 +3163,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-17-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-17-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3312,7 +3329,7 @@ function logoScale(key) { // 옆으로 긴 글자 로고(가로가 세로의 4�
 }
 async function publishBrand() { // 고객 페이지·장부 링크가 읽는 공개 정보 (누구나 읽을 수 있는 곳이라 사업자번호·계좌는 안 넣음)
   try {
-    await shopCol('public').doc('brand').set({ name: shopDisplayName(), loc: settings.shopLoc || '', tel: settings.bizTel || '', kakaoUrl: settings.kakaoUrl || '', info: String(settings.siteInfoText || '').slice(0, 400), nb: settings.ledgerNewOff ? 0 : 1, logo: BRAND_IMG.logoWeb || '', logoAR: Number(BRAND_IMG.logoWebAR) || 0, theme: curTheme(), req: !(settings && settings.reqOff), bg: siteBgOk(settings.siteBg) ? settings.siteBg : '', updatedAt: new Date().toISOString() });
+    await shopCol('public').doc('brand').set({ name: shopDisplayName(), loc: settings.shopLoc || '', tel: settings.bizTel || '', kakaoUrl: settings.kakaoUrl || '', info: String(settings.siteInfoText || '').slice(0, 400), nb: settings.ledgerNewOff ? 0 : 1, logo: BRAND_IMG.logoWeb || '', logoAR: Number(BRAND_IMG.logoWebAR) || 0, theme: curTheme(), req: !(settings && settings.reqOff), bg: siteBgOk(settings.siteBg) ? settings.siteBg : '', d: sdClean(settings.siteDesign), updatedAt: new Date().toISOString() });
   } catch (e) { showToast('고객 페이지용 가게 정보를 올리지 못했습니다'); }
 }
 function shopCol(name) { if (typeof db === 'undefined' || !db) throw new Error('nodb'); if (!SHOP_ID) throw new Error('noshop'); return db.collection('shops').doc(SHOP_ID).collection(name); }
@@ -17854,7 +17871,65 @@ function siteRenderBox() {
     <div style="text-align:right; margin-top:4px;"><button type="button" class="cat-mini" onclick="siteInfoSave()">안내 저장</button></div></div>${siteMissHtml()}`;
 }
 // ── 홍보 「사이트」 탭: 사이트에 나가는 신상 · Best를 바로 고치기 + 주소 · 점검 · 설정 · 매장에서 ──
-let _siteSec = 'new', _siteQ = '', _siteBusyItem = '', _siteOpen = '', _siteCandMore = false;
+let _siteSec = 'new', _siteQ = '', _siteBusyItem = '', _siteOpen = '', _siteCandMore = false, _siteSub = 'list';
+async function siteSubPick(k) { if (_siteSub === k) return; if (_siteSub === 'design' && sdDirty() && !(await uiConfirm('꾸미기에서 저장하지 않은 것이 있습니다. 저장하지 않고 나가시겠습니까?', { ok: '나가기', cancel: '계속 고치기' }))) return; if (_siteSub === 'design') _sdDraft = null; _siteSub = k; const b = document.getElementById('sx-body'); if (b) b.innerHTML = ''; siteTabRender(); }
+// ── 「사이트 → 꾸미기」: 로고 · 공지 띠 · 첫 화면 문구 · 칸 순서 · 색. 저장하면 가게 이름표(brand)에 같이 올라가 사이트에 바로 반영. 옆 미리보기는 실제 사이트를 작은 창으로 열어 저장 전 값을 보내 줌 ──
+const SD_SECS = [['quick', '빠른 찾기'], ['vid', '영상으로 보는 원단'], ['new', '신상 전체'], ['best', 'Best 전체'], ['more', '더 많은 원단']];
+const SD_PCS = [['', '기본'], ['#2C5D7C', '블루'], ['#8A5A3C', '브라운'], ['#4D6B4F', '그린'], ['#7A3B4A', '와인']], SD_NCS = ['', '#B3261E', '#2C5D7C', '#8A5A3C'];
+let _sdDraft = null, _sdPv = 'phone', _sdPushT = 0;
+function sdClean(o) { // 사이트(customer.html sdClean)와 같은 규칙
+  o = o && typeof o === 'object' ? o : {}; const hx = v => /^#[0-9a-fA-F]{6}$/.test(v || '') ? String(v).toUpperCase() : '', dt = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '', tx = (v, n) => String(v || '').replace(/[\r\n]+/g, ' ').slice(0, n);
+  const keys = SD_SECS.map(x => x[0]), ord = Array.isArray(o.ord) ? o.ord.filter((k, i, a) => keys.includes(k) && a.indexOf(k) === i) : []; keys.forEach(k => { if (!ord.includes(k)) ord.push(k); });
+  return { lm: o.lm === 'text' ? 'text' : 'img', lt: tx(o.lt, 24), lf: ['bold', 'clean', 'serif'].includes(o.lf) ? o.lf : 'bold', nt: tx(o.nt, 90), nf: dt(o.nf), nto: dt(o.nto), nc: hx(o.nc), hn: tx(o.hn, 24), hb: tx(o.hb, 24), ord, off: Array.isArray(o.off) ? o.off.filter(k => keys.includes(k)) : [], pc: hx(o.pc) };
+}
+function sdSaved() { return { ...sdClean(settings.siteDesign), bg: siteBgOk(settings.siteBg) ? String(settings.siteBg).toUpperCase() : '' }; }
+function sdDirty() { return !!_sdDraft && JSON.stringify(_sdDraft) !== JSON.stringify(sdSaved()); }
+function sdSet(k, v, re) { if (!_sdDraft) _sdDraft = sdSaved(); _sdDraft[k] = v; if (k !== 'bg') _sdDraft = { ..._sdDraft, ...sdClean(_sdDraft), bg: _sdDraft.bg }; sdPush(); if (re) sdRender(); else sdBar(); }
+function sdMove(k, dir) { const o = [..._sdDraft.ord], i = o.indexOf(k), j = i + dir; if (i < 0 || j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; sdSet('ord', o, true); }
+function sdToggle(k) { const off = new Set(_sdDraft.off); off.has(k) ? off.delete(k) : off.add(k); sdSet('off', [...off], true); }
+function sdPvUrl() { const u = new URL('customer.html', location.href); u.searchParams.set('shop', SHOP_ID); u.searchParams.set('p', 'home'); u.searchParams.set('pv', '1'); return u.href; }
+function sdPush() { clearTimeout(_sdPushT); _sdPushT = setTimeout(() => { const f = document.getElementById('sd-frame'); if (!f || !f.contentWindow || !_sdDraft) return; const { bg, ...d } = _sdDraft; try { f.contentWindow.postMessage({ t: 'ybSD', d, bg }, location.origin); } catch (e) { /* 미리보기 창이 아직 */ } }, 120); }
+window.addEventListener('message', ev => { if (ev.origin === location.origin && ev.data && ev.data.t === 'ybPvReady') sdPush(); });
+function sdBar() { const b = document.getElementById('sd-bar'); if (!b) return; const dirty = sdDirty(); b.innerHTML = `<button type="button" class="cat-mini gray" style="flex:.45; padding:11px 4px;" ${dirty ? '' : 'disabled'} onclick="sdUndo()">되돌리기</button><button type="button" class="cat-mini" style="flex:1; padding:11px 4px; ${dirty ? 'background:var(--primary); color:#fff;' : ''}" ${dirty ? '' : 'disabled'} onclick="sdSave()">${dirty ? '저장 · 사이트에 반영' : '저장됨'}</button>`; }
+function sdUndo() { _sdDraft = sdSaved(); sdPush(); sdRender(); }
+async function sdSave() {
+  if (!_sdDraft) return; const { bg, ...d } = _sdDraft, before = settings;
+  settings = { ...settings, siteDesign: sdClean(d), siteBg: siteBgOk(bg) ? bg : '' };
+  if ((await persistSettings()) === false) { settings = before; return; }
+  await publishBrand(); _sdDraft = sdSaved(); sdRender(); showToast('사이트 꾸미기를 저장했습니다 · 사이트에 바로 반영');
+}
+function sdRender() {
+  const body = document.getElementById('sx-body'); if (!body) return;
+  if (!_sdDraft) _sdDraft = sdSaved();
+  if (!body.querySelector('.sd-wrap')) {
+    body.innerHTML = `<div class="sd-wrap"><div id="sd-left"></div><div class="sd-right"><div class="sd-pvbar"></div><div class="sd-frame-box">${window.__DEMO || !SHOP_ID ? '<div class="rx-empty" style="padding:40px 10px;">체험 화면에서는 미리보기가 없습니다</div>' : `<iframe id="sd-frame" title="사이트 미리보기" src="${esc(sdPvUrl())}"></iframe>`}</div><div id="sd-bar" class="sd-bar"></div><div class="sd-note">고치는 대로 미리보기가 바로 바뀝니다 · 「저장」을 눌러야 손님 화면에 나갑니다</div></div></div>`;
+    const f = document.getElementById('sd-frame'); if (f) f.addEventListener('load', () => sdPush());
+  }
+  const D = _sdDraft, js = v => esc(JSON.stringify(v)).replace(/"/g, '&quot;'), sw = (c, on, fn, title) => `<button type="button" class="sd-sw${on ? ' on' : ''}" title="${title || c || '기본'}" style="background:${c || '#F6F4F0'};" onclick="${fn}"></button>`;
+  const logoImg = BRAND_IMG.logoWeb || '';
+  htmlKeepInput(document.getElementById('sd-left'), `
+    <div class="sx-card"><h4>로고 <small>사이트 맨 위</small></h4>
+      <div class="sd-row"><label class="sd-rad"><input type="radio" name="sd-lm" ${D.lm !== 'text' ? 'checked' : ''} onchange="sdSet('lm','img',true)"> 로고 그림</label>${logoImg ? `<img src="${logoImg}" class="sd-logo">` : '<span class="sd-mut">아직 없음</span>'}<button type="button" class="cat-mini" onclick="openBizInfoModal()">${logoImg ? '바꾸기' : '올리기'}</button></div>
+      <div class="sd-row"><label class="sd-rad"><input type="radio" name="sd-lm" ${D.lm === 'text' ? 'checked' : ''} onchange="sdSet('lm','text',true)"> 글자로</label><input id="sd-lt" class="rx-in" style="flex:1;" maxlength="24" placeholder="${esc(shopDisplayName())}" value="${esc(D.lt)}" oninput="sdSet('lt', this.value)"></div>
+      ${D.lm === 'text' ? `<div class="sd-row" style="padding-left:2px;">${[['bold', '굵게'], ['clean', '깔끔하게'], ['serif', '세리프']].map(([k, t]) => `<button type="button" class="sd-chip lf-${k}${D.lf === k ? ' on' : ''}" onclick="sdSet('lf','${k}',true)">${t}</button>`).join('')}</div>` : ''}</div>
+    <div class="sx-card"><h4>공지 띠 <small>끝나는 날이 지나면 저절로 사라집니다</small></h4>
+      <input id="sd-nt" class="rx-in" style="width:100%;" maxlength="90" placeholder="예: 12/24(수)-25(목) 휴무입니다 · 샘플은 26일부터 발송" value="${esc(D.nt)}" oninput="sdSet('nt', this.value)">
+      <div class="sd-row" style="margin-top:8px;"><input type="date" class="rx-in" value="${D.nf}" onchange="sdSet('nf', this.value)" aria-label="시작하는 날"><span class="sd-mut">부터</span><input type="date" class="rx-in" value="${D.nto}" onchange="sdSet('nto', this.value)" aria-label="끝나는 날"><span class="sd-mut">까지</span><span style="display:flex; gap:5px; margin-left:auto;">${SD_NCS.map(c => sw(c || '#2C2C2C', D.nc === c, `sdSet('nc', ${js(c)}, true)`, c ? '' : '기본 (진한 회색)')).join('')}</span></div>
+      <div class="sd-mut" style="margin-top:4px;">날짜를 비워 두면 지울 때까지 계속 나옵니다</div></div>
+    <div class="sx-card"><h4>첫 화면 문구</h4>
+      <div class="sd-row"><div style="flex:1;"><div class="sd-lb">신상 줄 제목</div><input id="sd-hn" class="rx-in" style="width:100%;" maxlength="24" placeholder="새로 들어온 원단" value="${esc(D.hn)}" oninput="sdSet('hn', this.value)"></div><div style="flex:1;"><div class="sd-lb">Best 줄 제목</div><input id="sd-hb" class="rx-in" style="width:100%;" maxlength="24" placeholder="많이 찾는 원단" value="${esc(D.hb)}" oninput="sdSet('hb', this.value)"></div></div></div>
+    <div class="sx-card"><h4>칸 순서 · 켜기 <small>▲▼로 순서</small></h4>
+      <div class="sx-set"><div class="t"><b>첫 화면 (신상 · Best)</b><small>맨 위 고정</small></div></div>
+      ${D.ord.map((k, i) => { const on = !D.off.includes(k), nm = (SD_SECS.find(x => x[0] === k) || [k, k])[1]; return `<div class="sx-set"><div class="t" style="${on ? '' : 'color:var(--muted);'}"><b>${nm}</b></div><button type="button" class="mv sd-mv" ${i === 0 ? 'disabled' : ''} onclick="sdMove('${k}', -1)" aria-label="위로">▲</button><button type="button" class="mv sd-mv" ${i === D.ord.length - 1 ? 'disabled' : ''} onclick="sdMove('${k}', 1)" aria-label="아래로">▼</button><label class="sd-tg"><input type="checkbox" ${on ? 'checked' : ''} onchange="sdToggle('${k}')"><i></i></label></div>`; }).join('')}
+      <div class="sx-set"><div class="t"><b>매장 안내</b><small>맨 아래 고정 · 글은 「진열 · 점검」 탭 설정에서</small></div></div></div>
+    <div class="sx-card" style="margin:0;"><h4>색</h4>
+      <div class="sd-row"><span class="sd-lb2">포인트색 <small>버튼 · 메뉴</small></span>${SD_PCS.map(([c, n]) => sw(c || '#222222', D.pc === c, `sdSet('pc', ${js(c)}, true)`, n)).join('')}<label class="sd-sw sd-any${D.pc && !SD_PCS.some(x => x[0] === D.pc) ? ' on' : ''}" title="직접 고르기"><input type="color" value="${D.pc || '#222222'}" onchange="sdSet('pc', this.value.toUpperCase(), true)"></label></div>
+      <div class="sd-row"><span class="sd-lb2">첫 화면 배경</span>${SITE_BGS.map(([c, n]) => sw(c, (D.bg || '') === c, `sdSet('bg', ${js(c)}, true)`, n)).join('')}<label class="sd-sw sd-any${D.bg && !SITE_BGS.some(x => x[0] === D.bg) ? ' on' : ''}" title="직접 고르기"><input type="color" value="${D.bg || '#F6F4F0'}" onchange="sdSet('bg', this.value.toUpperCase(), true)"></label></div></div>`);
+  const pb = body.querySelector('.sd-pvbar'); if (pb) pb.innerHTML = [['phone', '휴대폰'], ['pc', 'PC']].map(([k, t]) => `<button type="button" class="sd-chip${_sdPv === k ? ' on' : ''}" onclick="_sdPv='${k}'; sdRender()">${t}</button>`).join('');
+  const fb = body.querySelector('.sd-frame-box'), f = document.getElementById('sd-frame');
+  if (fb && f) { const W = _sdPv === 'pc' ? 1280 : 390, H = _sdPv === 'pc' ? 860 : 780, avail = Math.max(240, fb.clientWidth - (_sdPv === 'pc' ? 0 : 20)), k = Math.min(window.innerWidth < 860 ? .62 : 1, avail / W); f.style.width = W + 'px'; f.style.height = H + 'px'; f.style.transform = `scale(${k})`; f.style.left = Math.max(_sdPv === 'pc' ? 0 : 10, Math.round((fb.clientWidth - W * k) / 2)) + 'px'; fb.style.height = Math.round(H * k + (_sdPv === 'pc' ? 0 : 20)) + 'px'; /* 휴대폰에선 미리보기를 작게 (고치는 칸이 보이게) */ fb.classList.toggle('pc', _sdPv === 'pc'); }
+  sdBar();
+}
 function siteTabEnter() {
   siteTabRender();
   if (typeof db === 'undefined' || !db) return;
@@ -17879,7 +17954,11 @@ function siteCands(sec) { // 넣을 만한 품번: 신상 = 신상 목록에 있
   return out.slice(0, 12);
 }
 function siteTabRender() {
-  const box = document.getElementById('pm-site'); if (!box || _promoSeg !== 'site') return;
+  const root = document.getElementById('pm-site'); if (!root || _promoSeg !== 'site') return;
+  if (!root.querySelector('.sx-sub')) root.innerHTML = '<div class="sx-sub"></div><div id="sx-body"></div>';
+  root.querySelector('.sx-sub').innerHTML = [['list', '진열 · 점검'], ['design', '꾸미기']].map(([k, t]) => `<button type="button" class="${_siteSub === k ? 'on' : ''}" onclick="siteSubPick('${k}')">${t}</button>`).join('');
+  if (_siteSub === 'design') { sdRender(); return; }
+  const box = document.getElementById('sx-body'); if (box.querySelector('.sd-wrap')) box.innerHTML = '';
   if (!_catUniverse.length) _catUniverse = catalogUniverse();
   const S = { new: ['신상', '홈 맨 위 · 신상 화면'], best_ss: ['Best S/S', 'Best · S/S'], best_fw: ['Best F/W', 'Best · F/W'] };
   const E = siteSecEntries(_siteSec), loading = !_pubIdx;
@@ -17929,7 +18008,6 @@ function siteTabSetHtml() {
   const info = String(settings.siteInfoText || ''), m = new Date().getMonth() + 1, c = pubBestFirst() || ((m >= 3 && m <= 8) ? 'ss' : 'fw');
   return `<div class="sx-card"><h4>설정</h4>
     <div class="sx-set"><div class="t"><b>매장 판매가 보이기</b><small>원단 카드 · 상세에 「X원 / y」</small></div><input type="checkbox" style="width:auto; flex:none; transform:scale(1.25);" ${settings.sitePriceOff ? '' : 'checked'} onchange="sitePriceSet(this.checked)"></div>
-    <div class="sx-set"><div class="t"><b>첫 화면 배경색</b><small>신상 · Best 사진이 있는 맨 위 칸</small></div><span style="display:flex; gap:5px; align-items:center;">${SITE_BGS.map(([c, n]) => `<button type="button" title="${n}" aria-label="${n}" onclick="siteBgSet('${c}')" style="width:22px; height:22px; border-radius:50%; padding:0; cursor:pointer; background:${c || '#F6F4F0'}; border:${(settings.siteBg || '') === c ? '2px solid var(--primary)' : '1px solid #cfcac0'};"></button>`).join('')}<label title="직접 고르기" style="position:relative; width:22px; height:22px; border-radius:50%; overflow:hidden; cursor:pointer; border:${settings.siteBg && !SITE_BGS.some(b => b[0] === settings.siteBg) ? '2px solid var(--primary)' : '1px solid #cfcac0'}; background:conic-gradient(#f3c9c9,#f3ecc9,#cdf0d2,#c9e4f3,#dcc9f3,#f3c9c9);"><input type="color" value="${siteBgOk(settings.siteBg) ? settings.siteBg : '#F6F4F0'}" onchange="siteBgSet(this.value)" style="position:absolute; inset:0; opacity:0; cursor:pointer;"></label></span></div>
     <div class="sx-set"><div class="t"><b>사이트 첫 시즌</b><small>Best를 먼저 보여줄 시즌</small></div><span class="cat-sea">${['ss', 'fw'].map(x => `<button type="button" class="${c === x ? 'on' : ''}" onclick="pubBestFirstSet('${x}')">${x === 'ss' ? 'S/S' : 'F/W'}</button>`).join('')}</span></div>
     <div class="sx-set" style="display:block;"><div class="t" style="display:flex; align-items:center;"><div style="flex:1;"><b>매장 안내 글</b><small>영업시간 · 휴무 · 샘플 · 배송 (사이트 맨 아래)</small></div><span class="v" onclick="_siteOpen=_siteOpen==='info'?'':'info'; siteTabRender()">${_siteOpen === 'info' ? '접기 ▾' : info ? '고치기 ›' : '쓰기 ›'}</span></div>
       ${_siteOpen === 'info' ? `<textarea id="site-info2" maxlength="400" rows="3" placeholder="예: 평일 08:00-17:00 · 토요일 08:00-13:00 · 일요일 휴무&#10;샘플감은 컬러당 1야드부터, 퀵 · 택배 발송 가능" style="width:100%; margin-top:6px; font-size:13px; padding:8px; box-sizing:border-box;">${esc(info)}</textarea><div style="text-align:right; margin-top:4px;"><button type="button" class="cat-mini" onclick="siteInfoSave('site-info2')">안내 저장</button></div>` : info ? `<div style="font-size:12px; color:var(--muted); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(info.split('\n')[0])}</div>` : ''}</div></div>`;
