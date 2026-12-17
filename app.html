@@ -1430,6 +1430,10 @@
   .sx-secs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
   .sx-secs button { border: 1.5px solid var(--border); background: #fff; border-radius: 10px; padding: 8px 10px; text-align: left; cursor: pointer; min-width: 0; } .sx-secs button b { display: block; font-size: 14.5px; } .sx-secs button small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sx-secs button.on { border-color: var(--primary); background: #eef4f8; } .sx-secs button.on b { color: var(--primary-dark); }
+  .sx-secs .sx-addc { border-style: dashed; color: var(--primary); } .sx-cact { font-size: 12px; margin: -2px 0 6px; } .sx-cact a { color: var(--primary); }
+  .so-tog { position: relative; width: 44px; height: 26px; flex: none; cursor: pointer; } .so-tog input { opacity: 0; width: 0; height: 0; position: absolute; } .so-tog i { position: absolute; inset: 0; border-radius: 13px; background: #cfcac2; transition: background .15s; } .so-tog i:after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); } .so-tog input:checked + i { background: var(--primary); } .so-tog input:checked + i:after { left: 21px; }
+  .so-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; } .so-chips button { border: 1px solid var(--border); background: #fff; border-radius: 16px; padding: 6px 11px; font-size: 12.5px; cursor: pointer; } .so-chips button.on { background: #222; color: #fff; border-color: #222; }
+  .so-np { font-size: 10.5px; border-radius: 5px; padding: 1px 5px; background: #fff2df; color: #a0611c; font-weight: 700; margin-left: 4px; vertical-align: 1px; }
   .sx-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 6px 0 4px; } .sx-h b { font-size: 15px; } .sx-h small { color: var(--muted); font-size: 12px; font-weight: 400; }
   .sx-row { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-bottom: 1px solid #f0ede8; } .sx-row .th { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; background: #eee; flex: none; } .sx-row .nm { flex: 1; min-width: 0; } .sx-row .nm b { display: block; font-size: 14px; } .sx-row .nm small { color: var(--muted); font-size: 11.5px; }
   .sx-row .mv { border: none; background: var(--b-sub, #eef0f3); color: #555; border-radius: 6px; padding: 6px 8px; font-size: 11px; cursor: pointer; } .sx-row .mv:disabled { opacity: .3; }
@@ -3163,7 +3167,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-17-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-17-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -17917,14 +17921,72 @@ function siteRenderBox() {
 }
 // ── 홍보 「사이트」 탭: 사이트에 나가는 신상 · Best를 바로 고치기 + 주소 · 점검 · 설정 · 매장에서 ──
 let _siteSec = 'new', _siteQ = '', _siteBusyItem = '', _siteOpen = '', _siteCandMore = false, _siteSub = 'list';
+// ── 사이트에 올릴 원단 (직접 켠 것만) · 내가 만든 칸 (스트라이프 등) ──
+// settings.siteOn = 품번 이름 목록 (없으면 예전처럼 사진 있는 품번 전부) · settings.siteColl = [{ id, n: 칸 이름, items: [품번] }]
+function siteOnSet() { return Array.isArray(settings.siteOn) ? new Set(settings.siteOn.map(normalizeNameForMatch)) : null; }
+function siteOnList() { // 지금 켜진 품번 (정한 적 없으면 지금 사이트에 있는 품번)
+  if (Array.isArray(settings.siteOn)) return settings.siteOn.slice();
+  return _siteInfo && Array.isArray(_siteInfo.names) ? _siteInfo.names.slice() : null;
+}
+function siteIsOn(item) { const L = siteOnList(); return !!L && L.some(n => normalizeNameForMatch(n) === normalizeNameForMatch(item)); }
+async function siteOnSave(list, msg) {
+  const before = settings; settings = { ...settings, siteOn: [...new Map(list.map(n => [normalizeNameForMatch(n), String(n)])).values()] };
+  if ((await persistSettings()) === false) { settings = before; return false; }
+  siteSchedule(); if (msg) showToast(msg); return true;
+}
+async function siteOnEnsure(item) { const L = siteOnList(); if (!L) return true; if (L.some(n => normalizeNameForMatch(n) === normalizeNameForMatch(item))) return true; return siteOnSave([...L, item]); } // 칸에 넣으면 저절로 켜짐
+function siteSwSeas(it) { const s = new Set(); for (const c of it.colors || []) { if (c.sw && c.sw.orderSpring != null) s.add('ss'); if (c.sw && c.sw.order != null) s.add('fw'); } return [...s]; } // 사진 없는 원단: 스왓치 책으로 시즌
+function siteSwText(it) { // 「S/S 1-5번 · F/W 1-8번」
+  const rng = k => { const a = (it.colors || []).map(c => c.sw && c.sw[k]).filter(v => v != null).map(Number).filter(v => !isNaN(v)).sort((x, y) => x - y); return a.length ? (a[0] === a[a.length - 1] ? `${a[0]}번` : `${a[0]}-${a[a.length - 1]}번`) : ''; };
+  const ss = rng('orderSpring'), fw = rng('order'); return [ss ? 'S/S ' + ss : '', fw ? 'F/W ' + fw : ''].filter(Boolean).join(' · ');
+}
+function siteCollList() { return (Array.isArray(settings.siteColl) ? settings.siteColl : []).filter(c => c && typeof c.id === 'string' && /^[a-z0-9]{1,12}$/.test(c.id) && c.n).map(c => ({ id: c.id, n: String(c.n).slice(0, 16), items: Array.isArray(c.items) ? c.items.map(String) : [] })); }
+async function siteCollSave(list, msg) { const before = settings; settings = { ...settings, siteColl: list }; if ((await persistSettings()) === false) { settings = before; return false; } siteSchedule(); if (msg) showToast(msg); return true; }
+async function siteCollNew() {
+  const L = siteCollList(); if (L.length >= 8) { showToast('칸은 8개까지 만들 수 있습니다'); return; }
+  const n = String((await uiPrompt('새 칸 이름\n예: 스트라이프 · 체크 · 기모 · 린넨', '')) || '').replace(/\s+/g, ' ').trim().slice(0, 16); if (!n) return;
+  if (L.some(c => c.n === n)) { showToast('같은 이름의 칸이 있습니다'); return; }
+  const id = 'c' + Date.now().toString(36).slice(-6);
+  if (await siteCollSave([...L, { id, n, items: [] }], `「${n}」 칸을 만들었습니다 · 품번을 넣어 주세요`)) { _siteSec = 'c:' + id; _siteQ = ''; siteTabRender(); }
+}
+async function siteCollRename(id) {
+  const L = siteCollList(), c = L.find(x => x.id === id); if (!c) return;
+  const n = String((await uiPrompt('칸 이름 바꾸기', c.n)) || '').replace(/\s+/g, ' ').trim().slice(0, 16); if (!n || n === c.n) return;
+  await siteCollSave(L.map(x => x.id === id ? { ...x, n } : x), '이름을 바꿨습니다'); siteTabRender();
+}
+async function siteCollDel(id) {
+  const L = siteCollList(), c = L.find(x => x.id === id); if (!c) return;
+  if (!(await uiConfirm(`「${c.n}」 칸을 지울까요?\n칸만 없어지고 원단은 사이트에 그대로 있습니다.`))) return;
+  if (await siteCollSave(L.filter(x => x.id !== id), '칸을 지웠습니다')) { _siteSec = 'new'; siteTabRender(); }
+}
+async function siteCollAdd(id, item) {
+  const L = siteCollList(), c = L.find(x => x.id === id); if (!c) return;
+  if (c.items.some(n => normalizeNameForMatch(n) === normalizeNameForMatch(item))) return;
+  if (c.items.length >= 60) { showToast('한 칸에 60품번까지 넣을 수 있습니다'); return; }
+  _siteQ = ''; if (!(await siteCollSave(L.map(x => x.id === id ? { ...x, items: [...x.items, item] } : x)))) return;
+  await siteOnEnsure(item); siteTabRender();
+}
+async function siteCollMove(id, item, dir) {
+  const L = siteCollList(), c = L.find(x => x.id === id); if (!c) return; const a = c.items.slice(), i = a.indexOf(item), j = i + dir; if (i < 0 || j < 0 || j >= a.length) return;
+  [a[i], a[j]] = [a[j], a[i]]; await siteCollSave(L.map(x => x.id === id ? { ...x, items: a } : x)); siteTabRender();
+}
+async function siteCollRemove(id, item) { const L = siteCollList(); await siteCollSave(L.map(x => x.id === id ? { ...x, items: x.items.filter(n => n !== item) } : x), `「${item}」을 칸에서 뺐습니다`); siteTabRender(); }
+const SITE_COLL_WORDS = { '스트라이프': ['스트라이프', 'st', 'stripe', '줄무늬', '단가라'], '체크': ['체크', 'check', 'ck', '깅엄', '타탄'], '기모': ['기모'], '린넨': ['린넨', 'linen', '마'], '데님': ['데님', 'denim'], '니트': ['니트', 'knit'], '자카드': ['자카드', '쟈가드', 'jacquard'] };
+function siteCollCands(c) { // 이름에 칸 이름(스트라이프 → ST 등)이 들어간 품번
+  const words = new Set([...String(c.n).toLowerCase().split(/\s+/).filter(w => w.length >= 2)]); for (const [k, v] of Object.entries(SITE_COLL_WORDS)) if (String(c.n).includes(k)) v.forEach(w => words.add(w));
+  const inC = new Set(c.items.map(normalizeNameForMatch)), out = [];
+  for (const u of _catUniverse) { if (inC.has(normalizeNameForMatch(u.item))) continue; const t = String(u.item).toLowerCase(); const hit = [...words].some(w => w.length <= 2 ? new RegExp('(^|[^a-z])' + w + '([^a-z]|$)').test(t) : t.includes(w)); if (hit) out.push({ item: u.item, why: siteSwText(u) || `컬러 ${catGroupsOf(u).length}개` }); }
+  return out;
+}
 async function siteSubPick(k) { if (_siteSub === k) return; if (_siteSub === 'design' && sdDirty() && !(await uiConfirm('꾸미기에서 저장하지 않은 것이 있습니다. 저장하지 않고 나가시겠습니까?', { ok: '나가기', cancel: '계속 고치기' }))) return; if (_siteSub === 'design') _sdDraft = null; _siteSub = k; const b = document.getElementById('sx-body'); if (b) b.innerHTML = ''; siteTabRender(); }
 // ── 「사이트 → 꾸미기」: 로고 · 공지 띠 · 첫 화면 문구 · 칸 순서 · 색. 저장하면 가게 이름표(brand)에 같이 올라가 사이트에 바로 반영. 옆 미리보기는 실제 사이트를 작은 창으로 열어 저장 전 값을 보내 줌 ──
 const SD_SECS = [['quick', '빠른 찾기'], ['vid', '영상으로 보는 원단'], ['new', '신상 전체'], ['best', 'Best 전체'], ['more', '더 많은 원단']];
+function sdSecsAll() { return [...SD_SECS, ...siteCollList().map(c => ['c_' + c.id, c.n + ' (내가 만든 칸)'])]; }
 const SD_PCS = [['', '기본'], ['#2C5D7C', '블루'], ['#8A5A3C', '브라운'], ['#4D6B4F', '그린'], ['#7A3B4A', '와인']], SD_NCS = ['', '#B3261E', '#2C5D7C', '#8A5A3C'];
 let _sdDraft = null, _sdPv = 'phone', _sdPushT = 0;
 function sdClean(o) { // 사이트(customer.html sdClean)와 같은 규칙
   o = o && typeof o === 'object' ? o : {}; const hx = v => /^#[0-9a-fA-F]{6}$/.test(v || '') ? String(v).toUpperCase() : '', dt = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '', tx = (v, n) => String(v || '').replace(/[\r\n]+/g, ' ').slice(0, n);
-  const keys = SD_SECS.map(x => x[0]), ord = Array.isArray(o.ord) ? o.ord.filter((k, i, a) => keys.includes(k) && a.indexOf(k) === i) : []; keys.forEach(k => { if (!ord.includes(k)) ord.push(k); });
+  const keys = sdSecsAll().map(x => x[0]), ord = Array.isArray(o.ord) ? o.ord.filter((k, i, a) => keys.includes(k) && a.indexOf(k) === i) : []; keys.forEach(k => { if (ord.includes(k)) return; if (k.startsWith('c_')) { let j = ord.indexOf('best') + 1; while (j > 0 && j < ord.length && ord[j].startsWith('c_')) j++; ord.splice(j > 0 ? j : ord.length, 0, k); } else ord.push(k); }); // 내가 만든 칸은 처음엔 Best 바로 뒤
   return { lm: o.lm === 'text' ? 'text' : 'img', lt: tx(o.lt, 24), lf: ['bold', 'clean', 'serif'].includes(o.lf) ? o.lf : 'bold', nt: tx(o.nt, 90), nf: dt(o.nf), nto: dt(o.nto), nc: hx(o.nc), hn: tx(o.hn, 24), hb: tx(o.hb, 24), ord, off: Array.isArray(o.off) ? o.off.filter(k => keys.includes(k)) : [], pc: hx(o.pc) };
 }
 function sdSaved() { return { ...sdClean(settings.siteDesign), bg: siteBgOk(settings.siteBg) ? String(settings.siteBg).toUpperCase() : '' }; }
@@ -17965,7 +18027,7 @@ function sdRender() {
       <div class="sd-row"><div style="flex:1;"><div class="sd-lb">신상 줄 제목</div><input id="sd-hn" class="rx-in" style="width:100%;" maxlength="24" placeholder="새로 들어온 원단" value="${esc(D.hn)}" oninput="sdSet('hn', this.value)"></div><div style="flex:1;"><div class="sd-lb">Best 줄 제목</div><input id="sd-hb" class="rx-in" style="width:100%;" maxlength="24" placeholder="많이 찾는 원단" value="${esc(D.hb)}" oninput="sdSet('hb', this.value)"></div></div></div>
     <div class="sx-card"><h4>칸 순서 · 켜기 <small>▲▼로 순서</small></h4>
       <div class="sx-set"><div class="t"><b>첫 화면 (신상 · Best)</b><small>맨 위 고정</small></div></div>
-      ${D.ord.map((k, i) => { const on = !D.off.includes(k), nm = (SD_SECS.find(x => x[0] === k) || [k, k])[1]; return `<div class="sx-set"><div class="t" style="${on ? '' : 'color:var(--muted);'}"><b>${nm}</b></div><button type="button" class="mv sd-mv" ${i === 0 ? 'disabled' : ''} onclick="sdMove('${k}', -1)" aria-label="위로">▲</button><button type="button" class="mv sd-mv" ${i === D.ord.length - 1 ? 'disabled' : ''} onclick="sdMove('${k}', 1)" aria-label="아래로">▼</button><label class="sd-tg"><input type="checkbox" ${on ? 'checked' : ''} onchange="sdToggle('${k}')"><i></i></label></div>`; }).join('')}
+      ${D.ord.map((k, i) => { const on = !D.off.includes(k), nm = esc((sdSecsAll().find(x => x[0] === k) || [k, k])[1]); return `<div class="sx-set"><div class="t" style="${on ? '' : 'color:var(--muted);'}"><b>${nm}</b></div><button type="button" class="mv sd-mv" ${i === 0 ? 'disabled' : ''} onclick="sdMove('${k}', -1)" aria-label="위로">▲</button><button type="button" class="mv sd-mv" ${i === D.ord.length - 1 ? 'disabled' : ''} onclick="sdMove('${k}', 1)" aria-label="아래로">▼</button><label class="sd-tg"><input type="checkbox" ${on ? 'checked' : ''} onchange="sdToggle('${k}')"><i></i></label></div>`; }).join('')}
       <div class="sx-set"><div class="t"><b>매장 안내</b><small>맨 아래 고정 · 글은 「진열 · 점검」 탭 설정에서</small></div></div></div>
     <div class="sx-card" style="margin:0;"><h4>색</h4>
       <div class="sd-row"><span class="sd-lb2">포인트색 <small>버튼 · 메뉴</small></span>${SD_PCS.map(([c, n]) => sw(c || '#222222', D.pc === c, `sdSet('pc', ${js(c)}, true)`, n)).join('')}<label class="sd-sw sd-any${D.pc && !SD_PCS.some(x => x[0] === D.pc) ? ' on' : ''}" title="직접 고르기"><input type="color" value="${D.pc || '#222222'}" onchange="sdSet('pc', this.value.toUpperCase(), true)"></label></div>
@@ -17981,10 +18043,11 @@ function siteTabEnter() {
   Promise.allSettled([pubLoadIndex().then(ix => { _pubIdx = ix; _pubNowAt = Date.now(); }), siteLoadInfo()]).then(() => { if (_promoSeg === 'site') siteTabRender(); });
   try { if (!_sh.loadedAt && !_sh.loading) shLoad(); } catch (e) { /* 방문 기록은 후보에만 씀 */ }
 }
-function siteSecEntries(sec) { return _pubIdx ? _pubIdx.entries.filter(e => e.sec === sec) : []; }
+function siteSecEntries(sec) { if (String(sec).startsWith('c:')) { const c = siteCollList().find(x => 'c:' + x.id === sec); return c ? c.items.map(n => ({ id: n, item: n })) : []; } return _pubIdx ? _pubIdx.entries.filter(e => e.sec === sec) : []; }
 function siteHas(sec, item) { const nk = normalizeNameForMatch(item); return siteSecEntries(sec).some(e => normalizeNameForMatch(e.item) === nk); }
-function siteCands(sec) { // 넣을 만한 품번: 신상 = 신상 목록에 있거나 최근 30일 입고 · 발주중 / Best = 요청 · 많이 본 원단
+function siteCands(sec) { // 넣을 만한 품번: 신상 = 신상 목록에 있거나 최근 30일 입고 · 발주중 / Best = 요청 · 많이 본 원단 / 내가 만든 칸 = 이름이 맞는 품번
   if (!_catUniverse.length) _catUniverse = catalogUniverse();
+  if (String(sec).startsWith('c:')) { const c = siteCollList().find(x => 'c:' + x.id === sec); return c ? siteCollCands(c).slice(0, 30) : []; }
   const has = it => siteHas(sec, it), out = [];
   if (sec === 'new') {
     const na = new Set(naList().map(x => normalizeNameForMatch(x.k.split('|')[0]))), cut = catCandCut();
@@ -18001,31 +18064,81 @@ function siteCands(sec) { // 넣을 만한 품번: 신상 = 신상 목록에 있
 function siteTabRender() {
   const root = document.getElementById('pm-site'); if (!root || _promoSeg !== 'site') return;
   if (!root.querySelector('.sx-sub')) root.innerHTML = '<div class="sx-sub"></div><div id="sx-body"></div>';
-  root.querySelector('.sx-sub').innerHTML = [['list', '진열 · 점검'], ['design', '꾸미기']].map(([k, t]) => `<button type="button" class="${_siteSub === k ? 'on' : ''}" onclick="siteSubPick('${k}')">${t}</button>`).join('');
+  { const onN = (siteOnList() || []).length; root.querySelector('.sx-sub').innerHTML = [['list', '진열 · 점검'], ['on', `올릴 원단${siteOnList() ? ' ' + onN : ''}`], ['design', '꾸미기']].map(([k, t]) => `<button type="button" class="${_siteSub === k ? 'on' : ''}" onclick="siteSubPick('${k}')">${t}</button>`).join(''); }
   if (_siteSub === 'design') { sdRender(); return; }
+  if (_siteSub === 'on') { siteOnRender(); return; }
   const box = document.getElementById('sx-body'); if (box.querySelector('.sd-wrap')) box.innerHTML = '';
   if (!_catUniverse.length) _catUniverse = catalogUniverse();
   const S = { new: ['신상', '홈 맨 위 · 신상 화면'], best_ss: ['Best S/S', 'Best · S/S'], best_fw: ['Best F/W', 'Best · F/W'] };
-  const E = siteSecEntries(_siteSec), loading = !_pubIdx;
+  for (const c of siteCollList()) S['c:' + c.id] = [c.n, '내가 만든 칸'];
+  if (!S[_siteSec]) _siteSec = 'new';
+  const isC = String(_siteSec).startsWith('c:'), cid = isC ? _siteSec.slice(2) : '', jsA = v => esc(JSON.stringify(v)).replace(/"/g, '&quot;');
+  const E = siteSecEntries(_siteSec), loading = !_pubIdx && !isC;
+  if (isC) { const ks = E.map(e => _catUniverse.find(x => normalizeNameForMatch(x.item) === normalizeNameForMatch(e.item))).filter(Boolean).flatMap(u => [catPhotoKey(u), catPhotoKeySS(u)]).filter(k => !(k in _catPhotos)); if (ks.length && !siteTabRender._ld) { siteTabRender._ld = 1; catPhotoLoad(ks).then(() => { siteTabRender._ld = 0; if (_promoSeg === 'site' && _siteSub === 'list') siteTabRender(); }); } } // 내가 만든 칸: 작은 사진
   const rows = loading ? '<div class="rx-empty" style="padding:14px 0;">불러오는 중…</div>' : E.length ? E.map((e, k) => {
     const u = _catUniverse.find(x => normalizeNameForMatch(x.item) === normalizeNameForMatch(e.item)), onSite = !_siteInfo || !_siteInfo.names || !_siteInfo.names.length || _siteInfo.names.some(n => normalizeNameForMatch(n) === normalizeNameForMatch(e.item));
-    return `<div class="sx-row">${e.thumb ? `<img class="th" src="${e.thumb}" alt="">` : '<div class="th"></div>'}<div class="nm"><b>${esc(e.item)}</b><small>${[u ? `컬러 ${catGroupsOf(u).length}개` : '재고 목록에 없음', onSite ? '' : '<span style="color:#b3261e;">사진 없어 사이트에 안 보임</span>'].filter(Boolean).join(' · ')}</small></div>
-      <button type="button" class="mv" ${k === 0 ? 'disabled' : ''} onclick="siteTabMove('${escAttr(e.id)}', -1)" aria-label="위로">▲</button><button type="button" class="mv" ${k === E.length - 1 ? 'disabled' : ''} onclick="siteTabMove('${escAttr(e.id)}', 1)" aria-label="아래로">▼</button><button type="button" class="cat-mini gray" onclick="siteTabRemove('${escAttr(e.id)}')">빼기</button></div>`;
+    const th = e.thumb || (u && (_catPhotos[catPhotoKey(u)] || _catPhotos[catPhotoKeySS(u)])) || '';
+    return `<div class="sx-row">${th ? `<img class="th" src="${th}" alt="">` : '<div class="th"></div>'}<div class="nm"><b>${esc(e.item)}</b><small>${[u ? `컬러 ${catGroupsOf(u).length}개` : '재고 목록에 없음', onSite ? '' : '<span style="color:#b3261e;">사이트에 안 보임 · 「올릴 원단」에서 켜 주세요</span>'].filter(Boolean).join(' · ')}</small></div>
+      <button type="button" class="mv" ${k === 0 ? 'disabled' : ''} onclick="${isC ? `siteCollMove('${cid}', ${jsA(e.item)}, -1)` : `siteTabMove('${escAttr(e.id)}', -1)`}" aria-label="위로">▲</button><button type="button" class="mv" ${k === E.length - 1 ? 'disabled' : ''} onclick="${isC ? `siteCollMove('${cid}', ${jsA(e.item)}, 1)` : `siteTabMove('${escAttr(e.id)}', 1)`}" aria-label="아래로">▼</button><button type="button" class="cat-mini gray" onclick="${isC ? `siteCollRemove('${cid}', ${jsA(e.item)})` : `siteTabRemove('${escAttr(e.id)}')`}">빼기</button></div>`;
   }).join('') : `<div class="rx-empty" style="padding:14px 0;">${S[_siteSec][0]}에 올린 품번이 없습니다 · 아래에서 넣어 주세요</div>`;
   const q = _siteQ.trim(), found = q ? _catUniverse.filter(u => matchesSearchWords(q, u.item, u.cat) && !siteHas(_siteSec, u.item)).slice(0, 12) : [];
   const addRow = (item, why) => `<div class="sx-row"><div class="nm"><b>${esc(item)}</b>${why ? `<small>${esc(why)}</small>` : ''}</div>${_siteBusyItem === item ? '<small style="color:var(--muted);">올리는 중…</small>' : `<button type="button" class="cat-mini" ${_siteBusyItem ? 'disabled' : ''} onclick="siteTabAdd(${esc(JSON.stringify(item)).replace(/"/g, '&quot;')})">넣기</button>`}</div>`;
   const cands0 = loading ? [] : siteCands(_siteSec), cands = _siteCandMore ? cands0 : cands0.slice(0, 5);
-  const left = `<div class="sx-secs">${Object.keys(S).map(k => `<button type="button" class="${_siteSec === k ? 'on' : ''}" onclick="_siteSec='${k}'; _siteQ=''; _siteCandMore=false; siteTabRender()"><b>${S[k][0]} ${loading ? '' : siteSecEntries(k).length}</b><small>${S[k][1]}</small></button>`).join('')}</div>
-    <div class="sx-h"><b>${S[_siteSec][0]} <small>${E.length}품번 · ▲▼ 순서 = 사이트 순서 · 바꾸면 바로 반영</small></b></div>${rows}
-    <input id="site-q" class="rx-in" style="width:100%; margin-top:12px;" placeholder="품번 검색해서 ${S[_siteSec][0]}에 넣기" value="${esc(_siteQ)}" oninput="_siteQ=this.value; siteTabRender()">
+  const left = `<div class="sx-secs">${Object.keys(S).map(k => `<button type="button" class="${_siteSec === k ? 'on' : ''}" onclick="_siteSec='${k}'; _siteQ=''; _siteCandMore=false; siteTabRender()"><b>${esc(S[k][0])} ${loading && !k.startsWith('c:') ? '' : siteSecEntries(k).length}</b><small>${S[k][1]}</small></button>`).join('')}<button type="button" class="sx-addc" onclick="siteCollNew()"><b>+ 칸</b><small>스트라이프 · 체크 등</small></button></div>
+    <div class="sx-h"><b>${esc(S[_siteSec][0])} <small>${E.length}품번 · ▲▼ 순서 = 사이트 순서 · 바꾸면 바로 반영</small></b></div>${isC ? `<div class="sx-cact"><a href="#" onclick="event.preventDefault(); siteCollRename('${cid}')">이름 바꾸기</a> · <a href="#" onclick="event.preventDefault(); siteCollDel('${cid}')">칸 지우기</a> · <span style="color:var(--muted);">사이트 홈 · 원단 화면에 「${esc(S[_siteSec][0])}」로 나와요</span></div>` : ''}${rows}
+    <input id="site-q" class="rx-in" style="width:100%; margin-top:12px;" placeholder="품번 검색해서 ${esc(S[_siteSec][0])}에 넣기" value="${esc(_siteQ)}" oninput="_siteQ=this.value; siteTabRender()">
     ${found.map(u => addRow(u.item, '')).join('')}${q && !found.length ? '<div class="rx-empty" style="padding:8px 0;">검색 결과가 없습니다 (이미 들어 있는 품번은 안 보여요)</div>' : ''}
-    ${!q && cands.length ? `<div class="sx-h" style="margin-top:12px;"><b>${_siteSec === 'new' ? '신상 후보' : 'Best 후보'} <small>${_siteSec === 'new' ? '신상 목록 · 최근 30일 입고 · 발주중' : '최근 30일 요청 · 많이 본 원단'}</small></b></div>${cands.map(c => addRow(c.item, c.why)).join('')}${cands0.length > 5 ? `<button type="button" class="cat-more-btn" onclick="_siteCandMore=!_siteCandMore; siteTabRender()">${_siteCandMore ? '후보 접기' : `후보 더 보기 (${cands0.length - 5})`}</button>` : ''}` : ''}`;
+    ${!q && cands.length ? `<div class="sx-h" style="margin-top:12px;"><b>${isC ? `이름에 「${esc(S[_siteSec][0])}」 들어간 품번` : _siteSec === 'new' ? '신상 후보' : 'Best 후보'} <small>${isC ? '누르면 바로 넣기' : _siteSec === 'new' ? '신상 목록 · 최근 30일 입고 · 발주중' : '최근 30일 요청 · 많이 본 원단'}</small></b></div>${cands.map(c => addRow(c.item, c.why)).join('')}${cands0.length > 5 ? `<button type="button" class="cat-more-btn" onclick="_siteCandMore=!_siteCandMore; siteTabRender()">${_siteCandMore ? '후보 접기' : `후보 더 보기 (${cands0.length - 5})`}</button>` : ''}` : ''}`;
   const right = `<div class="sx-right">${siteTabAddrHtml()}${siteTabCheckHtml()}${siteTabSetHtml()}
     <div class="sx-card" style="margin:0;"><h4>매장에서</h4>
       <div class="sx-set"><div class="t"><b>QR 라벨 인쇄</b><small>폼텍 3154 · 스와치 카드용</small></div><span class="v" onclick="qlOpen()">열기 ›</span></div>
       <div class="sx-set"><div class="t"><b>사이트 QR 이미지</b><small>매장 패널 · 명함에 크게 인쇄</small></div><span class="v" onclick="siteQrSave()">받기 ›</span></div>
       <div class="sx-set"><div class="t"><b>자세한 설정</b><small>사이트 만들기 · 재고 페이지 · 숨길 품번</small></div><span class="v" onclick="openPubModal()">열기 ›</span></div></div></div>`;
   htmlKeepInput(box, `<div class="st-wrap2"><div>${left}</div>${right}</div>`);
+}
+// 「올릴 원단」: 품번마다 스위치 (직접 켠 것만 사이트에 올라감)
+let _soQ = '', _soF = 'all', _soMore = false;
+function siteOnRender() {
+  const box = document.getElementById('sx-body'); if (!box) return; if (box.querySelector('.sd-wrap')) box.innerHTML = '';
+  if (!_catUniverse.length) _catUniverse = catalogUniverse();
+  const L = siteOnList();
+  if (!L) { box.innerHTML = '<div class="sx-card"><div class="rx-empty" style="padding:14px 0;">불러오는 중…</div></div>'; return; }
+  const on = new Set(L.map(normalizeNameForMatch)), U = _catUniverse.slice().sort((a, b) => String(a.item).localeCompare(String(b.item), 'ko', { numeric: true }));
+  const has = u => on.has(normalizeNameForMatch(u.item)), phK = u => [catPhotoKey(u), catPhotoKeySS(u)];
+  const phKnown = u => phK(u).every(k => k in _catPhotos), noPh = u => phKnown(u) && !phK(u).some(k => _catPhotos[k]);
+  const q = _soQ.trim(), base = q ? U.filter(u => matchesSearchWords(q, u.item, u.cat) || normalizeNameForMatch(u.mix || '').includes(normalizeNameForMatch(q))) : U;
+  if (_soF === 'np') { const miss = U.flatMap(phK).filter(k => !(k in _catPhotos)); if (miss.length && !siteOnRender._ld) { siteOnRender._ld = 1; catPhotoLoad(miss).then(() => { siteOnRender._ld = 0; if (_siteSub === 'on') siteOnRender(); }); } }
+  const F = { all: ['전체', () => true], on: ['올림', has], off: ['안 올림', u => !has(u)], sw: ['스왓치 번호 있음', u => !!siteSwText(u)], np: ['사진 없음', noPh] };
+  const list = base.filter(F[_soF] ? F[_soF][1] : () => true), shown = _soMore ? list : list.slice(0, 60);
+  { const miss = shown.flatMap(phK).filter(k => !(k in _catPhotos)); if (miss.length && !siteOnRender._ld2) { siteOnRender._ld2 = 1; catPhotoLoad(miss).then(() => { siteOnRender._ld2 = 0; if (_siteSub === 'on') siteOnRender(); }); } }
+  const js = v => esc(JSON.stringify(v)).replace(/"/g, '&quot;');
+  const row = u => { const ph = phK(u).map(k => _catPhotos[k]).find(Boolean), sw = siteSwText(u);
+    return `<div class="sx-row"><label style="display:contents; cursor:pointer;">${ph ? `<img class="th" src="${ph}" alt="">` : `<div class="th" style="display:flex;align-items:center;justify-content:center;font-size:9px;color:#aaa;text-align:center;line-height:1.15;background:#f3f0ea;">${phKnown(u) ? '사진<br>준비 중' : ''}</div>`}<div class="nm"><b>${esc(u.item)}</b>${noPh(u) ? '<span class="so-np">사진 없음</span>' : ''}<small>${[sw ? '스왓치 ' + sw : '스왓치 번호 없음', `컬러 ${catGroupsOf(u).length}`].join(' · ')}</small></div>
+      <span class="so-tog"><input type="checkbox" ${has(u) ? 'checked' : ''} onchange="siteOnToggle(${js(u.item)}, this.checked)" aria-label="${esc(u.item)} 사이트에 올리기"><i></i></span></label></div>`; };
+  htmlKeepInput(box, `<div class="sx-card" style="max-width:720px;"><div class="sx-h"><b>사이트에 올릴 원단 <small>${U.filter(has).length} / ${U.length}품번 올림</small></b></div>
+    <div style="font-size:12.5px; color:var(--muted); margin:-2px 0 8px; line-height:1.5;">켠 품번만 사이트에 올라갑니다. 소재 사진이 없으면 「사진 준비 중」으로 나오고 컬러 이름 · 스왓치 번호는 그대로 보여요 (QR 라벨도 그 품번 화면으로).</div>
+    <input id="so-q" class="rx-in" style="width:100%;" placeholder="품번 · 혼용 검색" value="${esc(_soQ)}" oninput="_soQ=this.value; _soMore=false; siteOnRender()">
+    <div class="so-chips">${Object.entries(F).map(([k, [t, f]]) => `<button type="button" class="${_soF === k ? 'on' : ''}" onclick="_soF='${k}'; _soMore=false; siteOnRender()">${t}${k === 'np' && siteOnRender._ld ? '' : ' ' + base.filter(f).length}</button>`).join('')}</div>
+    ${shown.length ? shown.map(row).join('') : `<div class="rx-empty" style="padding:14px 0;">${_soF === 'np' && siteOnRender._ld ? '사진 확인 중…' : '해당하는 품번이 없습니다'}</div>`}
+    ${list.length > shown.length ? `<button type="button" class="cat-more-btn" onclick="_soMore=true; siteOnRender()">${list.length - shown.length}품번 더 보기</button>` : ''}
+    ${list.length ? `<div style="display:flex; gap:6px; margin-top:10px;"><button type="button" class="cat-mini" style="flex:1; padding:9px 4px;" onclick="siteOnBulk(true)">보이는 ${list.length}품번 모두 올림</button><button type="button" class="cat-mini gray" style="flex:1; padding:9px 4px;" onclick="siteOnBulk(false)">모두 내림</button></div>` : ''}</div>`);
+}
+async function siteOnToggle(item, v) {
+  const L = siteOnList(); if (!L) return; const nk = normalizeNameForMatch(item);
+  const next = v ? [...L.filter(n => normalizeNameForMatch(n) !== nk), item] : L.filter(n => normalizeNameForMatch(n) !== nk);
+  if (!(await siteOnSave(next, v ? `「${item}」 사이트에 올림` : `「${item}」 사이트에서 내림`))) { siteOnRender(); return; }
+  siteTabRender();
+}
+async function siteOnBulk(v) {
+  const L = siteOnList(); if (!L) return;
+  const U = _catUniverse.slice(), on = new Set(L.map(normalizeNameForMatch)), q = _soQ.trim();
+  const phK = u => [catPhotoKey(u), catPhotoKeySS(u)], noPh = u => phK(u).every(k => k in _catPhotos) && !phK(u).some(k => _catPhotos[k]);
+  const F = { all: () => true, on: u => on.has(normalizeNameForMatch(u.item)), off: u => !on.has(normalizeNameForMatch(u.item)), sw: u => !!siteSwText(u), np: noPh };
+  const list = (q ? U.filter(u => matchesSearchWords(q, u.item, u.cat) || normalizeNameForMatch(u.mix || '').includes(normalizeNameForMatch(q))) : U).filter(F[_soF] || F.all);
+  const ks = new Set(list.map(u => normalizeNameForMatch(u.item)));
+  if (!(await uiConfirm(`${list.length}품번을 사이트에서 ${v ? '모두 올릴까요' : '모두 내릴까요'}?`, { ok: v ? '모두 올림' : '모두 내림' }))) return;
+  const next = v ? [...L, ...list.map(u => u.item).filter(n => !on.has(normalizeNameForMatch(n)))] : L.filter(n => !ks.has(normalizeNameForMatch(n)));
+  if (await siteOnSave(next, `${list.length}품번 ${v ? '올림' : '내림'}`)) siteTabRender();
 }
 function siteTabAddrHtml() {
   const has = _siteInfo && _siteInfo.n > 0, at = has && _siteInfo.at ? new Date(_siteInfo.at) : null;
@@ -18047,7 +18160,7 @@ function siteTabCheckHtml() {
   return `<div class="sx-card"><h4>점검</h4>
     ${row('miss', '정보 빠진 원단', '폭 · 중량 · 판매가가 사이트에 안 나와요', miss.length, true)}${_siteOpen === 'miss' && miss.length ? list(miss.map(({ it, m }) => `<div class="sx-row" style="padding:6px 8px;"><div class="nm"><b>${esc(it)}</b><small style="color:#b3261e;">${m.join(' · ')} 없음</small></div>${m.some(k => k !== '판매가') ? btn('정보', `openFabricInfo(${js(it)})`) : ''}${m.includes('판매가') ? btn('판매가', `editStorePrice(${js(it)})`) : ''}</div>`).join('')) : ''}
     ${row('flag', '품절 · 진행 불가 컬러', '재고 품번 ⋯ 메뉴에서 표시해요', flN, false)}${_siteOpen === 'flag' && flN ? list(Object.entries(fl).map(([nk, n]) => `<div class="sx-row" style="padding:6px 8px;"><div class="nm"><b>${esc(nameOf(nk))}</b><small>${n}컬러 표시</small></div>${btn('고치기', `scfOpen(${js(nameOf(nk))})`)}</div>`).join('')) : ''}
-    ${row('hide', '사이트에 안 보이는 신상 · Best', '사진이 없으면 사이트에 안 올라가요', hidden.length, true)}${_siteOpen === 'hide' && hidden.length ? list(hidden.map(it => `<div class="sx-row" style="padding:6px 8px;"><div class="nm"><b>${esc(it)}</b><small>소재 사진 없음</small></div>${btn('사진 넣기', `_pmPhotoQ=${js(it)}; promoSeg('photo')`)}</div>`).join('')) : ''}</div>`;
+    ${row('hide', '사이트에 안 보이는 신상 · Best', Array.isArray(settings.siteOn) ? '「올릴 원단」에서 꺼져 있어요' : '사진이 없으면 사이트에 안 올라가요', hidden.length, true)}${_siteOpen === 'hide' && hidden.length ? list(hidden.map(it => `<div class="sx-row" style="padding:6px 8px;"><div class="nm"><b>${esc(it)}</b><small>${siteIsOn(it) ? '곧 반영' : Array.isArray(settings.siteOn) ? '올릴 원단에서 꺼짐' : '소재 사진 없음'}</small></div>${Array.isArray(settings.siteOn) ? (siteIsOn(it) ? '' : btn('켜기', `siteOnToggle(${js(it)}, true)`)) : btn('사진 넣기', `_pmPhotoQ=${js(it)}; promoSeg('photo')`) + btn('켜기', `siteOnToggle(${js(it)}, true)`)}</div>`).join('')) : ''}</div>`;
 }
 function siteTabSetHtml() {
   const info = String(settings.siteInfoText || ''), m = new Date().getMonth() + 1, c = pubBestFirst() || ((m >= 3 && m <= 8) ? 'ss' : 'fw');
@@ -18061,13 +18174,14 @@ async function siteTabMove(id, dir) { await pubMove(id, dir); catBsReset(); site
 async function siteTabRemove(id) { await pubRemove(id); catBsReset(); siteTabRender(); }
 function catBsReset() { for (const k of Object.keys(_catBestSels)) delete _catBestSels[k]; }
 async function siteTabAdd(item) { // 고른 칸에 품번 하나 올리기 (예전 고객 페이지 이미지도 같이 만들어 둠). 컬러: 신상 = 신상 목록 컬러, 없으면 전 컬러
+  if (String(_siteSec).startsWith('c:')) { await siteCollAdd(_siteSec.slice(2), item); return; }
   if (_siteBusyItem || _pubBusy) { showToast('올리는 중입니다. 잠시만요'); return; }
   if (!_catUniverse.length) _catUniverse = catalogUniverse();
   const nk = normalizeNameForMatch(item), u = _catUniverse.find(x => normalizeNameForMatch(x.item) === nk); if (!u) { showToast('품번을 찾지 못했습니다'); return; }
   let keys = _siteSec === 'new' ? naList().map(x => x.k).filter(k => normalizeNameForMatch(k.split('|')[0]) === nk) : [];
   if (!keys.length) keys = u.colors.map(c => c.item + '|' + c.color);
   const sec = _siteSec; _siteBusyItem = item; _siteQ = ''; siteTabRender();
-  try { _catSeasonOv = sec === 'best_ss' ? 'ss' : sec === 'best_fw' ? 'fw' : null; await publishCatalogRun({ sec, keys, noPages: !!(_siteInfo && _siteInfo.n > 0) }); }
+  try { _catSeasonOv = sec === 'best_ss' ? 'ss' : sec === 'best_fw' ? 'fw' : null; await publishCatalogRun({ sec, keys, noPages: !!(_siteInfo && _siteInfo.n > 0) }); if (siteHas(sec, item)) await siteOnEnsure(item); }
   finally { _catSeasonOv = null; _siteBusyItem = ''; catBsReset(); siteTabRender(); }
 }
 async function siteQrSave() { // 사이트 주소 QR (크게 · 흰 여백) PNG 저장
@@ -18134,11 +18248,13 @@ async function siteSync(manual) {
     const ordOf = { new: new Map(), best: new Map() }; { const cn = { new: 0, best_ss: 0, best_fw: 0 }; for (const e of ((pubIdx && pubIdx.entries) || [])) { if (!(e.sec in cn)) continue; const k = normalizeNameForMatch(e.item), m = e.sec === 'new' ? ordOf.new : ordOf.best, i = cn[e.sec]++; if (!m.has(k) || m.get(k) > i) m.set(k, i); } } // 「사이트」 탭에서 정한 순서
     const open = pubStockIsOpen(), stOf = c => c.stock <= 0 ? 2 : (c.stock <= PUBSTOCK_SAMPLE_Y ? 1 : 0), sea = siteSeason();
     const items = [], usedCard = new Set(); let wrote = 0;
+    const onSet = siteOnSet(); // 「올릴 원단」에서 켠 품번만 (예전 가게: 정한 적 없으면 사진 있는 품번 전부)
     for (const a of U) {
-      if (!cur(a.f) && !cur(a.s) && cur(a.f) !== null && cur(a.s) !== null) { for (const k of [a.f, a.s, 'c:' + a.f, 'c:' + a.s, ...a.cks.flat()]) delete map[k]; continue; } // 소재 사진 없는 품번은 안 올림 (그 품번 사진 파일도 정리)
-      const pf = await ent(a.f), ps = await ent(a.s); if (!pf && !ps) continue;
-      const cardSrcKey = sea === 'ss' ? (ps ? a.s : a.f) : (pf ? a.f : a.s), cardKey = 'c:' + cardSrcKey; usedCard.add(cardKey);
-      if (!map[cardKey] || map[cardKey].src !== map[cardSrcKey].h) { // 목록 카드: 정사각 600px
+      const want = onSet ? onSet.has(normalizeNameForMatch(a.it.item)) : true, noPh = !cur(a.f) && !cur(a.s) && cur(a.f) !== null && cur(a.s) !== null;
+      if (!want || (noPh && !onSet)) { for (const k of [a.f, a.s, 'c:' + a.f, 'c:' + a.s, ...a.cks.flat()]) delete map[k]; continue; } // 안 올리는 품번 (그 품번 사진 파일도 정리)
+      const pf = noPh ? null : await ent(a.f), ps = noPh ? null : await ent(a.s); if (!pf && !ps && !onSet) continue;
+      const cardSrcKey = sea === 'ss' ? (ps ? a.s : a.f) : (pf ? a.f : a.s), cardKey = 'c:' + cardSrcKey; if (pf || ps) usedCard.add(cardKey);
+      if ((pf || ps) && (!map[cardKey] || map[cardKey].src !== map[cardSrcKey].h)) { // 목록 카드: 정사각 600px
         let src = _catPhotos[cardSrcKey]; if (!src) { await catPhotoLoad([cardSrcKey], true); src = _catPhotos[cardSrcKey]; }
         if (src) { const jp = await siteJpeg(src, 600, true, 0.85); delete map[cardKey]; await sitePut(map, cardKey, jp, st, { src: map[cardSrcKey].h }); }
       }
@@ -18159,16 +18275,18 @@ async function siteSync(manual) {
       const gN = parseFloat(String(info.g || '').replace(/[^0-9.]/g, '')) || 0;
       const pe = settings.sitePriceOff ? { base: 0, extra: {} } : storePriceEntry(a.it.item), pr = Number(pe.base) || 0, px = pr > 0 && Object.keys(pe.extra).length ? pe.extra : null;
       items.push({ id, item: a.it.item, mix: a.it.mix || '', ...(pr > 0 ? { pr } : {}), ...(px ? { px } : {}), ...(info.use ? { use: info.use } : {}), ...(info.feel ? { feel: info.feel } : {}), ...(gN ? { g: gN } : {}), ...(info.w ? { w: info.w } : {}), ...(info.g ? { gs: info.g } : {}),
-        card: map[cardKey] ? map[cardKey].u : (pf || ps).u, big: (sea === 'ss' ? (ps || pf) : (pf || ps)).u, sea: [...(ps ? ['ss'] : []), ...(pf ? ['fw'] : [])], n: cols.length, dots: cols.filter(c => c.k).slice(0, 7).map(c => c.k),
+        ...(pf || ps ? { card: map[cardKey] ? map[cardKey].u : (pf || ps).u, big: (sea === 'ss' ? (ps || pf) : (pf || ps)).u } : { np: 1 }), sea: pf || ps ? [...(ps ? ['ss'] : []), ...(pf ? ['fw'] : [])] : siteSwSeas(a.it), n: cols.length, dots: cols.filter(c => c.k).slice(0, 7).map(c => c.k),
         ...(secs.has('new') ? { nw: 1, nwo: ordOf.new.get(k0) || 0 } : {}), ...(secs.has('best_ss') || secs.has('best_fw') ? { best: [...secs].filter(x => /^best_/.test(x)).map(x => x.slice(5)), bo: ordOf.best.get(k0) || 0 } : {}), date, h });
     }
     { const live = new Set(U.flatMap(a => [a.f, a.s, ...a.cks.flat()])); for (const k of Object.keys(map)) if (k.startsWith('c:') ? !usedCard.has(k) : !live.has(k)) delete map[k]; } // 지운 품번 · 컬러 · 안 쓰는 카드 사진 기록 정리 // 지운 품번 · 컬러의 사진 기록 정리
     if (!items.length && Object.keys(oldIdx).length && !(manual && (await uiConfirm('올릴 품번이 하나도 없는 걸로 보입니다.\n고객 사이트를 비우시겠습니까?')))) return false; // 불러오기 문제로 통째로 지워지는 사고 방지
     const oo = x => x.nw ? x.nwo || 0 : x.best ? x.bo || 0 : 1e6;
-    items.sort((x, y) => (y.nw || 0) - (x.nw || 0) || (y.best ? 1 : 0) - (x.best ? 1 : 0) || oo(x) - oo(y) || String(y.date).localeCompare(String(x.date)) || x.item.localeCompare(y.item, 'ko')); // 신상(정한 순서) → Best(정한 순서) → 날짜
+    items.sort((x, y) => (y.nw || 0) - (x.nw || 0) || (y.best ? 1 : 0) - (x.best ? 1 : 0) || oo(x) - oo(y) || (x.np ? 1 : 0) - (y.np ? 1 : 0) || String(y.date).localeCompare(String(x.date)) || x.item.localeCompare(y.item, 'ko')); // 신상(정한 순서) → Best(정한 순서) → 사진 있는 것 → 날짜
+    const idByNk = new Map(items.map(x => [normalizeNameForMatch(x.item), x.id]));
+    const secs = siteCollList().map(c => ({ id: c.id, n: c.n, ids: c.items.map(n => idByNk.get(normalizeNameForMatch(n))).filter(Boolean) })).filter(c => c.ids.length); // 내가 만든 칸 (스트라이프 등)
     const at = new Date().toISOString();
     await pubCol().doc('site_ph').set({ stamp: SCHEMA_STAMP, kind: 'sitePh', data: JSON.stringify(map) });
-    await pubCol().doc('site_idx').set({ stamp: SCHEMA_STAMP, kind: 'siteIdx', data: JSON.stringify({ v: 1, at, season: sea, stock: open, items }) });
+    await pubCol().doc('site_idx').set({ stamp: SCHEMA_STAMP, kind: 'siteIdx', data: JSON.stringify({ v: 1, at, season: sea, stock: open, items, ...(secs.length ? { secs } : {}) }) });
     const keep = new Set(items.map(x => x.id)); let removed = 0;
     for (const id of Object.keys(oldIdx)) if (!keep.has(id)) { removed++; try { await pubCol().doc('site_' + id).delete(); } catch (e) { /* 목록에서 빠지면 안 보임 */ } }
     const used = new Set(Object.values(map).map(x => x && x.p).filter(Boolean));
