@@ -3167,7 +3167,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-17-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-17-h"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -18145,9 +18145,10 @@ function siteTabAddrHtml() {
   const when = at && !isNaN(at) ? `${at.getMonth() + 1}.${at.getDate()} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` : '';
   const url = pubLinkUrl(''), shown = url.replace(/^https?:\/\//, '');
   return `<div class="sx-card"><div style="font-size:12px; color:var(--muted);">내 사이트</div><div style="font-size:16px; font-weight:800; word-break:break-all;">${esc(shown)}</div>
-    <div style="font-size:12px; margin-top:2px; color:${has ? '#2e6b3f' : 'var(--muted)'};">${_siteProg ? esc(_siteProg) : has ? `● ${_siteInfo.n}품번${when ? ` · ${when} 반영` : ''}` : _siteInfo ? '아직 사이트를 안 만들었어요' : '불러오는 중…'}</div>
+    <div style="font-size:12px; margin-top:2px; color:${has ? '#2e6b3f' : 'var(--muted)'}; display:flex; align-items:center; gap:8px;"><span style="flex:1; min-width:0;">${_siteProg ? esc(_siteProg) : has ? `● ${_siteInfo.n}품번${when ? ` · ${when} 반영` : ''}` : _siteInfo ? '아직 사이트를 안 만들었어요' : '불러오는 중…'}</span>${has ? `<button type="button" class="cat-mini" style="flex:none; padding:5px 10px;" ${_siteBusy ? 'disabled' : ''} onclick="siteSyncNow()">${_siteBusy ? '반영 중…' : '지금 반영'}</button>` : ''}</div>
     <div style="display:flex; gap:6px; margin-top:10px;">${has || !_siteInfo ? `<button type="button" class="cat-mini" style="flex:1; padding:9px 4px; background:var(--primary); color:#fff;" onclick="pubCopyLink('')">링크 복사</button><button type="button" class="cat-mini" style="flex:1; padding:9px 4px;" onclick="pubOpenLink('')">열어보기</button><button type="button" class="cat-mini" style="flex:1; padding:9px 4px;" onclick="siteQrSave()">QR 이미지</button>` : `<button type="button" class="cat-mini" style="flex:1; padding:10px 4px; background:var(--primary); color:#fff;" onclick="openPubModal()">사이트 만들기</button>`}</div></div>`;
 }
+async function siteSyncNow() { clearTimeout(_siteTimer); await siteSync(true); siteTabRender(); } // 자동(몇 초 뒤)을 기다리지 않고 바로 사이트에 반영
 function siteTabCheckHtml() {
   if (!_siteInfo || !(_siteInfo.n > 0)) return '';
   const miss = siteMiss(), F = scfAll(), fl = {}; for (const [k, v] of Object.entries(F)) { if (v !== 'out' && v !== 'stop') continue; const nk = k.split('|')[0]; fl[nk] = (fl[nk] || 0) + 1; }
