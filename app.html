@@ -1336,10 +1336,10 @@
   .ql-edb { flex: none; border: none; background: none; font-size: 15px; padding: 2px 4px; cursor: pointer; opacity: .75; } .ql-edb:hover { opacity: 1; }
   .ql-ed-tag { font-style: normal; color: #b45309; font-weight: 700; }
   .ql-edp { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 8px; background: #fafafa; } .ql-edp .t { font-size: 13px; margin-bottom: 8px; } .ql-edp .t small { color: var(--muted); margin-left: 4px; }
-  .ql-edp .f { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; } .ql-edp label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; } .ql-edp label span { flex: none; width: 52px; color: var(--muted); } .ql-edp label input { flex: 1; min-width: 0; padding: 6px 8px; font-size: 13px; }
+  .ql-edp .f { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; } .ql-edp label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; } .ql-edp label span { flex: none; width: 52px; color: var(--muted); } .ql-edp label input { flex: 1; min-width: 0; padding: 6px 8px; font-size: 13px; }
   .ql-edp label:has(input[data-k="ex"]) { grid-column: 1 / -1; } .ql-edp .ql-sea { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; } .ql-edp .ql-sea .cat-mini { padding: 4px 8px; font-size: 12px; }
   .ql-edp .b { display: flex; gap: 6px; margin-top: 10px; } .ql-edp .b button:disabled { opacity: .4; }
-  @media (max-width: 520px) { .ql-edp .f { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .ql-edp .f { grid-template-columns: minmax(0, 1fr); } } .ql-edp label input { width: auto; } /* 폰: 칸이 상자 밖으로 안 나가게 */
   .ql-row > input { width: 56px; flex: none; padding: 4px 6px; text-align: right; }
   .ql-opt { display: flex; flex-direction: column; gap: 7px; margin: 10px 0 4px; font-size: 12.5px; } .ql-opt label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .ql-opt input[type=number] { width: 60px; padding: 4px 6px; } .ql-opt input[type=checkbox] { width: auto; margin: 0; } .ql-opt small { color: var(--muted); }
   .publinks { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; } .publinks b { font-size: 13px; font-weight: 800; margin-right: 4px; } .publinks button { border: 1px solid var(--border); background: #fff; color: var(--primary-dark); border-radius: 8px; padding: 7px 11px; font-size: 12.5px; font-weight: 700; }
@@ -3163,7 +3163,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-17-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-17-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7144,6 +7144,7 @@ function promoEnter() {
   promoSeg(_promoSeg, true);
 }
 function promoSeg(seg, quiet) {
+  if (!['site', 'img', 'photo', 'req', 'share', 'stat', 'new', 'stock'].includes(seg)) seg = 'site'; // 모르는 이름이면 빈 화면 대신 사이트
   if (seg === 'new' || seg === 'stock') { if (seg !== 'stock' || _catSrc !== 'stock') _catSrc = seg === 'stock' ? 'stock' : (catSrcIsBest() ? _catSrc : 'new'); try { localStorage.setItem('catSrc', _catSrc); } catch (e) {} seg = 'img'; quiet = true; } // 예전 이름으로 불러도 「이미지 · 문구」
   _promoSeg = seg; try { localStorage.setItem('promoSeg', seg); } catch (e) {}
   for (const k of ['site', 'img', 'photo', 'req', 'share', 'stat']) document.getElementById('pm-seg-' + k).classList.toggle('on', k === seg);
@@ -20354,6 +20355,7 @@ function expRowsAll() { // 방법 필터 + 검색(검색 중이면 모든 달) /
   return expenseSelectedDate ? r.filter(e => e.date === expenseSelectedDate) : r;
 }
 function renderExpenseView() {
+  if (expenseViewYear == null || expenseViewMonth == null) { const n0 = new Date(); expenseViewYear = n0.getFullYear(); expenseViewMonth = n0.getMonth() + 1; } // 다른 길로 들어와도 이번 달부터
   const list = document.getElementById('list'); list.innerHTML = '';
   const q = expSearch.trim();
   const mk = expMonthKey();
@@ -27593,7 +27595,7 @@ async function qlOpen(item) {
   if (!ov.isConnected) return;
   let siteIds = null; try { const d = await pubCol().doc('site_idx').get(); const o = d.exists ? JSON.parse(d.data().data || '{}') : null; siteIds = new Set(((o && o.items) || []).map(x => x.id)); } catch (e) { siteIds = null; }
   if (!ov.isConnected) return;
-  if (!(_siteInfo && _siteInfo.n > 0)) ov.querySelector('#ql-warn').innerHTML = `<div style="background:#fff4e5; border-radius:8px; padding:9px 11px; font-size:12.5px; line-height:1.5; margin-bottom:8px;">고객 사이트를 아직 안 만들어서 QR이 고객 페이지 첫 화면으로 열립니다. 「고객 페이지 ▾ → 고객 사이트 만들기 · 관리」에서 먼저 만들면 품번 페이지로 바로 열립니다.</div>`;
+  if (!(_siteInfo && _siteInfo.n > 0)) ov.querySelector('#ql-warn').innerHTML = `<div style="background:#fff4e5; border-radius:8px; padding:9px 11px; font-size:12.5px; line-height:1.5; margin-bottom:8px;">고객 사이트를 아직 안 만들어서 QR이 고객 페이지 첫 화면으로 열립니다. 「홍보 → 사이트」에서 먼저 만들면 품번 페이지로 바로 열립니다.</div>`;
   const U = catalogUniverse().slice().sort((a, b) => String(a.item).localeCompare(String(b.item), 'ko', { numeric: true }));
   const onSite = it => !siteIds || siteIds.has(siteItemId(it));
   let edIt = null, edTmp = null, focusIt = item ? U.find(u => u.item === item) || null : null; // 고치는 중인 품번 · 입력 중인 값 · 미리보기로 볼 품번(마지막에 고른 것)
