@@ -3163,7 +3163,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-17-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-17-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3398,6 +3398,34 @@ function getChinaOrderArrivalDate(orderDateStr) {
   return `${yy}.${mm}.${dd}`;
 }
 
+// ===== 실시간 동기화 안전장치 (2026-12-17) =====
+// 다른 기기(또는 내가 방금 저장한 것의 메아리) 소식이 왔을 때, 이 화면에 아직 저장 안 된 바뀜이 있으면 덮지 않고 기다림.
+// 예전엔 출고 처리 중(재고를 화면에서 뺀 뒤 서버에 저장하기 전)에 다른 직원이 아무 재고나 저장하면 그 소식이 뺀 절을 되살려서,
+// 출고 기록은 남는데 재고는 그대로인 일이 생겼음. 이제 기다렸다가, 서버가 그 사이 바뀌었으면 저장할 때 「다른 사람이 먼저 저장」으로 막힘.
+const _syncPlain = {}, _syncHeld = {}; let _syncTimer = null, _saveHalt = false;
+function syncStr(arr) { return JSON.stringify(arr, (k, v) => (k && k.charCodeAt(0) === 95 ? undefined : v)); } // 「_」로 시작하는 칸(화면 계산용 _cost 등)은 빼고 비교
+function syncMark(key, arr) { try { _syncPlain[key] = syncStr(arr); } catch (e) { _syncPlain[key] = null; } }
+function snapGate(key, doc, getLocal, again) { // true = 지금은 적용하지 않음
+  const incoming = doc.data().data;
+  if (incoming === lastSnapshotJSON[key]) { delete _syncHeld[key]; return true; } // 내 저장이 되돌아온 것 - 화면이 이미 이 값
+  const plain = _syncPlain[key];
+  let dirty = false; if (plain != null) { try { dirty = syncStr(getLocal()) !== plain; } catch (e) { dirty = false; } }
+  if (dirty) {
+    const prev = _syncHeld[key]; _syncHeld[key] = { since: prev ? prev.since : Date.now(), again: () => again(doc) };
+    if (!_syncTimer) _syncTimer = setInterval(syncRetry, 1000);
+    return true;
+  }
+  delete _syncHeld[key]; return false;
+}
+function syncRetry() {
+  const keys = Object.keys(_syncHeld); if (!keys.length) { clearInterval(_syncTimer); _syncTimer = null; return; }
+  const busy = pendingWriteCount > 0 || !!document.querySelector('.modal-overlay.open, .ui-dlg-ov, .sm-ov');
+  for (const k of keys) {
+    const h = _syncHeld[k]; if (!h) continue;
+    if (!busy && Date.now() - h.since > 20000) _syncPlain[k] = null; // 창도 저장도 없이 오래 남은 바뀜이면 예전처럼 서버 값으로
+    h.again();
+  }
+}
 function mergeArrayInPlace(localArr, remoteArr) {
   // 배열 자체를 통째로 새 걸로 바꾸지 않고, id 기준으로 내용만 갱신해서
   // 이 배열의 특정 항목을 참조하고 있던 진행 중인 작업(예: 출고 처리)이 붕 뜨지 않게 함
@@ -3839,7 +3867,7 @@ function settingsSections() {
     own && ['록', '변경 기록', '누가 언제 무엇을 바꿨는지', '', 'openChangeLog()'],
   ]);
   sec('점검 도구', [
-    mgr && can('sales') && ['점', '중복 점검', '같은 출고가 두 번 들어갔는지', '', go('sales', 'showDuplicateCheck()')],
+    mgr && can('sales') && ['점', '중복 점검', '같은 출고가 두 번 · 출고됐는데 재고에 남은 절', (() => { try { const n = ghostRollsFind().length; return n ? `${n}절` : ''; } catch (e) { return ''; } })(), go('sales', 'showDuplicateCheck()')],
     own && ['원', '원가 단위 점검', '원 칸에 위안 단가를 적은 절 · 출고', (() => { try { const c = cnyFixLists(); return c.rl.length + c.el.length ? `${c.rl.length + c.el.length}건` : ''; } catch (e) { return ''; } })(), 'openCnyFixModal()'],
     mgr && can('sales') && ['단', '단가 복구', '거래처 단가표를 예전 기록에서 되살리기', '', 'restorePriceBookFromHistory()'],
     mgr && can('cost') && ['원', '원가 고정 저장', '지난 매출의 원가를 지금 값으로 고정', '', 'freezeCostsNow()'],
@@ -5581,13 +5609,14 @@ async function loadAll() {
       let loaded = { rolls: false, costs: false, settings: false, orders: false, swatch: false, log: false, price: false, advance: false, custList: false, expenses: false, custNotes: false, chinaOrders: false, chinaMap: false };
       const checkDone = () => { if (loaded.rolls && loaded.costs && loaded.settings && loaded.orders && loaded.swatch && loaded.log && loaded.price && loaded.advance && loaded.custList && loaded.expenses && loaded.custNotes && loaded.chinaOrders && loaded.chinaMap) resolve(); };
 
-      shopCol('data').doc('rolls').onSnapshot((doc) => {
+      shopCol('data').doc('rolls').onSnapshot(function snap_rolls(doc) {
         if (doc.exists && doc.data().data) {
+          if (loaded.rolls && snapGate('rolls', doc, () => rolls, snap_rolls)) return; // 저장 전 바뀜이 있으면 덮지 않음
           const remoteRolls = parseDocData(doc.data().data);
           if (loaded.rolls) mergeArrayInPlace(rolls, remoteRolls);
           else rolls = remoteRolls;
           nextId = rolls.reduce((m, r) => Math.max(m, r.id), 0) + 1;
-          lastSnapshotJSON.rolls = doc.data().data;
+          lastSnapshotJSON.rolls = doc.data().data; syncMark('rolls', rolls);
           rollsFirstLoadDone = true;
         } else if (!loaded.rolls) {
           // 문서가 안 보여도, 진짜 최초 설치인지 일시적으로 못 불러온 건지 구분이 안 되니
@@ -5600,8 +5629,9 @@ async function loadAll() {
         loaded.rolls = true; scheduleRender(); checkDone();
       }, (err) => { console.error(err); if (loaded.rolls) { liveLost(err); return; } useFirebase = false; fallbackLoadAll().then(resolve); }); // 이미 불러온 뒤 끊긴 거면 빈 재고를 보여 주지 않음
 
-      shopCol('data').doc('costs').onSnapshot((doc) => {
+      shopCol('data').doc('costs').onSnapshot(function snap_costs(doc) {
         if (doc.exists && doc.data().data) {
+          if (loaded.costs && snapGate('costs', doc, () => costs, snap_costs)) return; // 저장 전 바뀜이 있으면 덮지 않음
           const incomingJSON = doc.data().data;
           if (incomingJSON === lastSnapshotJSON.costs) {
             // 이건 내가 방금 저장한 게 그대로 되돌아온 echo라서, 이미 로컬 화면에 반영돼있음 - 다시 안 그림
@@ -5611,7 +5641,7 @@ async function loadAll() {
           }
           costs = parseDocData(incomingJSON);
           nextCostId = costs.reduce((m, r) => Math.max(m, r.id), 0) + 1;
-          lastSnapshotJSON.costs = incomingJSON;
+          lastSnapshotJSON.costs = incomingJSON; syncMark('costs', costs);
           costsFirstLoadDone = true;
         } else if (!loaded.costs) {
           costs = DEFAULT_COSTS.map(([cat, item, type, price]) => ({ id: nextCostId++, cat, item, type, price }));
@@ -5642,13 +5672,14 @@ async function loadAll() {
         loaded.settings = true; updateRateBar(); scheduleRender(); checkDone();
       });
 
-      shopCol('data').doc('orders').onSnapshot((doc) => {
+      shopCol('data').doc('orders').onSnapshot(function snap_orders(doc) {
         if (doc.exists && doc.data().data) {
+          if (loaded.orders && snapGate('orders', doc, () => orders, snap_orders)) return; // 저장 전 바뀜이 있으면 덮지 않음
           const remoteOrders = parseDocData(doc.data().data);
           if (loaded.orders) mergeArrayInPlace(orders, remoteOrders);
           else orders = remoteOrders;
           nextOrderId = orders.reduce((m, r) => Math.max(m, r.id), 0) + 1;
-          lastSnapshotJSON.orders = doc.data().data;
+          lastSnapshotJSON.orders = doc.data().data; syncMark('orders', orders);
           ordersFirstLoadDone = true;
         } else if (!loaded.orders) {
           orders = DEFAULT_ORDERS.map(([date, customer, factory, item, color, orderQty, unit, received, note]) =>
@@ -5659,13 +5690,14 @@ async function loadAll() {
         loaded.orders = true; scheduleRender(); checkDone();
       });
 
-      shopCol('data').doc('chinaOrders').onSnapshot((doc) => {
+      shopCol('data').doc('chinaOrders').onSnapshot(function snap_chinaOrders(doc) {
         if (doc.exists && doc.data().data) {
+          if (loaded.chinaOrders && snapGate('chinaOrders', doc, () => chinaOrders, snap_chinaOrders)) return; // 저장 전 바뀜이 있으면 덮지 않음
           const remote = parseDocData(doc.data().data);
           if (loaded.chinaOrders) mergeArrayInPlace(chinaOrders, remote);
           else chinaOrders = remote;
           nextChinaOrderId = chinaOrders.reduce((m, r) => Math.max(m, r.id), 0) + 1;
-          lastSnapshotJSON.chinaOrders = doc.data().data;
+          lastSnapshotJSON.chinaOrders = doc.data().data; syncMark('chinaOrders', chinaOrders);
           chinaOrdersFirstLoadDone = true;
         } else if (!loaded.chinaOrders) {
           chinaOrders = [];
@@ -5677,13 +5709,14 @@ async function loadAll() {
         loaded.chinaOrders = true; scheduleRender(); checkDone();
       });
 
-      shopCol('data').doc('chinaProductMap').onSnapshot((doc) => {
+      shopCol('data').doc('chinaProductMap').onSnapshot(function snap_chinaProductMap(doc) {
         if (doc.exists && doc.data().data) {
+          if (loaded.chinaMap && snapGate('chinaProductMap', doc, () => chinaProductMap, snap_chinaProductMap)) return; // 저장 전 바뀜이 있으면 덮지 않음
           const remote = parseDocData(doc.data().data);
           if (loaded.chinaMap) mergeArrayInPlace(chinaProductMap, remote);
           else chinaProductMap = remote;
           nextChinaProductMapId = chinaProductMap.reduce((m, r) => Math.max(m, r.id), 0) + 1;
-          lastSnapshotJSON.chinaProductMap = doc.data().data;
+          lastSnapshotJSON.chinaProductMap = doc.data().data; syncMark('chinaProductMap', chinaProductMap);
           chinaProductMapFirstLoadDone = true;
         } else if (!loaded.chinaMap) {
           chinaProductMap = [];
@@ -5693,11 +5726,12 @@ async function loadAll() {
         loaded.chinaMap = true; scheduleRender(); checkDone();
       });
 
-      shopCol('data').doc('swatchInfo').onSnapshot((doc) => {
+      shopCol('data').doc('swatchInfo').onSnapshot(function snap_swatchInfo(doc) {
         if (doc.exists && doc.data().data) {
+          if (loaded.swatch && snapGate('swatchInfo', doc, () => swatchInfo, snap_swatchInfo)) return; // 저장 전 바뀜이 있으면 덮지 않음
           swatchInfo = parseDocData(doc.data().data);
           nextSwatchId = swatchInfo.reduce((m, r) => Math.max(m, r.id), 0) + 1;
-          lastSnapshotJSON.swatchInfo = doc.data().data;
+          lastSnapshotJSON.swatchInfo = doc.data().data; syncMark('swatchInfo', swatchInfo);
           swatchInfoFirstLoadDone = true;
         } else if (!loaded.swatch && !doc.metadata.fromCache) {
           swatchInfoFirstLoadDone = true;
@@ -5706,13 +5740,14 @@ async function loadAll() {
         loaded.swatch = true; scheduleRender(); checkDone();
       });
 
-      shopCol('data').doc('shipmentLog').onSnapshot((doc) => {
+      shopCol('data').doc('shipmentLog').onSnapshot(function snap_shipmentLog(doc) {
         if (doc.exists && doc.data().data) {
+          if (loaded.log && snapGate('shipmentLog', doc, () => shipmentLog, snap_shipmentLog)) return; // 저장 전 바뀜이 있으면 덮지 않음
           const remoteLog = parseDocData(doc.data().data);
           if (loaded.log) mergeArrayInPlace(shipmentLog, remoteLog);
           else shipmentLog = remoteLog;
           nextLogId = shipmentLog.reduce((m, r) => Math.max(m, r.id), 0) + 1;
-          lastSnapshotJSON.shipmentLog = doc.data().data;
+          lastSnapshotJSON.shipmentLog = doc.data().data; syncMark('shipmentLog', shipmentLog);
           shipmentLogFirstLoadDone = true;
         } else if (!loaded.log && !doc.metadata.fromCache) {
           shipmentLogFirstLoadDone = true;
@@ -5721,11 +5756,12 @@ async function loadAll() {
         loaded.log = true; scheduleRender(); checkDone();
       });
 
-      shopCol('data').doc('priceBook').onSnapshot((doc) => {
+      shopCol('data').doc('priceBook').onSnapshot(function snap_priceBook(doc) {
         if (doc.exists && doc.data().data) {
+          if (loaded.price && snapGate('priceBook', doc, () => priceBook, snap_priceBook)) return; // 저장 전 바뀜이 있으면 덮지 않음
           priceBook = parseDocData(doc.data().data);
           nextPriceId = priceBook.reduce((m, r) => Math.max(m, r.id), 0) + 1;
-          lastSnapshotJSON.priceBook = doc.data().data;
+          lastSnapshotJSON.priceBook = doc.data().data; syncMark('priceBook', priceBook);
           priceBookFirstLoadDone = true;
         } else if (!loaded.price && !doc.metadata.fromCache) {
           priceBookFirstLoadDone = true;
@@ -5734,11 +5770,12 @@ async function loadAll() {
         loaded.price = true; scheduleRender(); checkDone();
       });
 
-      shopCol('data').doc('depositMemos').onSnapshot((doc) => {
+      shopCol('data').doc('depositMemos').onSnapshot(function snap_depositMemos(doc) {
         if (doc.exists && doc.data().data) {
+          if (loaded.advance && snapGate('depositMemos', doc, () => depositMemos, snap_depositMemos)) return; // 저장 전 바뀜이 있으면 덮지 않음
           depositMemos = parseDocData(doc.data().data);
           nextMemoId = depositMemos.reduce((m, r) => Math.max(m, r.id), 0) + 1;
-          lastSnapshotJSON.depositMemos = doc.data().data;
+          lastSnapshotJSON.depositMemos = doc.data().data; syncMark('depositMemos', depositMemos);
           depositMemosFirstLoadDone = true;
         } else if (!loaded.advance && !doc.metadata.fromCache) {
           depositMemosFirstLoadDone = true;
@@ -5747,10 +5784,11 @@ async function loadAll() {
         loaded.advance = true; scheduleRender(); checkDone();
       });
 
-      shopCol('data').doc('customerNotes').onSnapshot((doc) => {
+      shopCol('data').doc('customerNotes').onSnapshot(function snap_customerNotes(doc) {
         if (doc.exists && doc.data().data) {
+          if (loaded.custNotes && snapGate('customerNotes', doc, () => customerNotes, snap_customerNotes)) return; // 저장 전 바뀜이 있으면 덮지 않음
           customerNotes = parseDocData(doc.data().data);
-          lastSnapshotJSON.customerNotes = doc.data().data;
+          lastSnapshotJSON.customerNotes = doc.data().data; syncMark('customerNotes', customerNotes);
           customerNotesFirstLoadDone = true;
         } else if (!loaded.custNotes && !doc.metadata.fromCache) {
           customerNotesFirstLoadDone = true;
@@ -5759,10 +5797,11 @@ async function loadAll() {
         loaded.custNotes = true; scheduleRender(); checkDone();
       });
 
-      shopCol('data').doc('customerList').onSnapshot((doc) => {
+      shopCol('data').doc('customerList').onSnapshot(function snap_customerList(doc) {
         if (doc.exists && doc.data().data) {
+          if (loaded.custList && snapGate('customerList', doc, () => customerList, snap_customerList)) return; // 저장 전 바뀜이 있으면 덮지 않음
           customerList = parseDocData(doc.data().data);
-          lastSnapshotJSON.customerList = doc.data().data;
+          lastSnapshotJSON.customerList = doc.data().data; syncMark('customerList', customerList);
           customerListFirstLoadDone = true;
         } else if (!loaded.custList && !doc.metadata.fromCache) {
           customerListFirstLoadDone = true;
@@ -5771,11 +5810,12 @@ async function loadAll() {
         loaded.custList = true; scheduleRender(); checkDone();
       });
 
-      shopCol('data').doc('expenses').onSnapshot((doc) => {
+      shopCol('data').doc('expenses').onSnapshot(function snap_expenses(doc) {
         if (doc.exists && doc.data().data) {
+          if (loaded.expenses && snapGate('expenses', doc, () => expenses, snap_expenses)) return; // 저장 전 바뀜이 있으면 덮지 않음
           expenses = parseDocData(doc.data().data);
           nextExpenseId = expenses.reduce((m, r) => Math.max(m, r.id), 0) + 1;
-          lastSnapshotJSON.expenses = doc.data().data;
+          lastSnapshotJSON.expenses = doc.data().data; syncMark('expenses', expenses);
           expensesFirstLoadDone = true;
         } else if (!loaded.expenses && !doc.metadata.fromCache) {
           expensesFirstLoadDone = true;
@@ -6008,6 +6048,7 @@ function waitForFlag(getFlagFn, timeoutMs) {
   });
 }
 async function persistGuarded(docId, key, dataArray) {
+  if (_saveHalt) return false; // 앞 저장이 실패해 새로고침을 기다리는 중
   if (useFirebase && billLockedNotice()) return false; // 이용 기간 끝 + 유예 지남: 보기 전용 (서버도 막음)
   // 여러 명이 동시에 쓸 때, 내가 마지막으로 본 이후 다른 사람이 먼저 저장한 게 있으면
   // 조용히 덮어쓰지 않고 막아서 물어봄 (전체 내용을 통째로 저장하는 방식이라 이 안전장치가 꼭 필요함)
@@ -6015,7 +6056,7 @@ async function persistGuarded(docId, key, dataArray) {
     await safeStorage.set(docId, JSON.stringify(dataArray), true);
     return true;
   }
-  const plainJSON = JSON.stringify(dataArray);
+  const plainJSON = JSON.stringify(dataArray), syncPlain = syncStr(dataArray);
   const newJSON = packDoc(plainJSON); // 큰 문서는 압축해서 저장 (압축했다 풀어서 원본과 같은지 확인까지 마친 값)
   // Firestore 문서 하나는 최대 1MB(1,048,576바이트)까지만 저장 가능 - 여기 다가가면 저장이 갑자기 실패할 수 있어서 미리 경고 (한글은 글자당 3바이트라 글자 수가 아니라 바이트로 셈)
   const FIRESTORE_DOC_LIMIT = 1048576;
@@ -6046,17 +6087,18 @@ async function persistGuarded(docId, key, dataArray) {
       await backupIfNeededInTx(tx, key, currentJSON);
       tx.set(ref, { data: newJSON, rev: currentRev + 1, stamp: SCHEMA_STAMP });
     });
-    lastSnapshotJSON[key] = newJSON;
+    lastSnapshotJSON[key] = newJSON; _syncPlain[key] = syncPlain; // 서버와 같아진 값
     clQueue(docId, clPrev, newJSON, dataArray);
     return true;
   } catch (e) {
-    markSaveFailed();
+    markSaveFailed(); _saveHalt = true; // 한 번 실패하면 같은 작업의 다음 저장(출고 기록 등)도 막음 → 재고만 빠지거나 기록만 남는 일 방지
     if (e && e.message === 'STALE_WRITE') {
       (await uiAlert('⚠️ 다른 사람이 방금 같은 자료를 먼저 저장했습니다.\n지금 하신 작업은 저장되지 않았습니다 - 화면을 새로고침한 뒤 다시 시도해 주세요.'));
       location.reload();
     } else {
       errReport(`저장 실패 · ${typeof docId !== 'undefined' ? docId : 'settings'} · ${(e && (e.code || e.message)) || e}`, 'persist');
-      (await uiAlert('⚠️ 저장에 실패했습니다.\n방금 하신 작업이 서버에 저장되지 않았을 수 있습니다.\n인터넷 연결을 확인한 뒤, 화면을 새로고침하고 다시 시도해 주세요.'));
+      (await uiAlert('⚠️ 저장에 실패했습니다.\n방금 하신 작업은 저장되지 않았습니다.\n확인을 누르면 화면을 새로 불러옵니다. 인터넷 연결을 확인한 뒤 다시 해 주세요.'));
+      location.reload();
     }
     return false;
   } finally {
@@ -6080,6 +6122,7 @@ async function persistCosts() {
   return await persistGuarded('costs', 'costs', costs);
 }
 async function persistSettings() {
+  if (_saveHalt) return false;
   if (!useFirebase) { await safeStorage.set('settings', JSON.stringify(settings), true); return true; }
   if (billLockedNotice()) return false;
   if (!settingsFirstLoadDone) {
@@ -6120,13 +6163,14 @@ async function persistSettings() {
     clQueue('settings', clPrev, newJSON);
     return true;
   } catch (e) {
-    markSaveFailed();
+    markSaveFailed(); _saveHalt = true; // 한 번 실패하면 같은 작업의 다음 저장(출고 기록 등)도 막음 → 재고만 빠지거나 기록만 남는 일 방지
     if (e && e.message === 'STALE_WRITE') {
       (await uiAlert('⚠️ 다른 사람이 방금 같은 설정을 먼저 저장했습니다.\n지금 하신 작업은 저장되지 않았습니다 - 화면을 새로고침한 뒤 다시 시도해 주세요.'));
       location.reload();
     } else {
       errReport(`저장 실패 · ${typeof docId !== 'undefined' ? docId : 'settings'} · ${(e && (e.code || e.message)) || e}`, 'persist');
-      (await uiAlert('⚠️ 저장에 실패했습니다.\n방금 하신 작업이 서버에 저장되지 않았을 수 있습니다.\n인터넷 연결을 확인한 뒤, 화면을 새로고침하고 다시 시도해 주세요.'));
+      (await uiAlert('⚠️ 저장에 실패했습니다.\n방금 하신 작업은 저장되지 않았습니다.\n확인을 누르면 화면을 새로 불러옵니다. 인터넷 연결을 확인한 뒤 다시 해 주세요.'));
+      location.reload();
     }
     return false;
   } finally {
@@ -19775,6 +19819,45 @@ function exitDuplicateCheck() {
   openGroups = new Set(); // 다른 화면으로 넘어갈 때 열려있던 카드들 접힌 상태로 초기화
   render();
 }
+// 출고 기록엔 빠진 절인데 재고에 그대로 남은 것 (2026-12-17 이전: 출고 처리 중 다른 직원 저장이 끼면 뺀 절이 되살아나던 문제로 생김)
+// 기준: 출고 기록의 절(rollId)이 지금 재고에 있고, 그 출고에서 뺀 마수와 지금 마수가 같고, 입고일도 같음 (통째로 나간 절이 그대로 남은 것)
+function ghostRollsFind() {
+  const byId = new Map(rolls.map(r => [r.id, r])), last = new Map(), out = [];
+  shipmentLog.forEach((e, i) => { // 절마다 그 절을 쓴 마지막 출고 (뒤에 또 잘린 절은 남아 있는 게 맞음)
+    if (!e || e.isReturn || e.isDefect || !Array.isArray(e.deductBreakdown)) return;
+    for (const b of e.deductBreakdown) { if (!b || b.rollId == null || !byId.has(b.rollId)) continue; const p = last.get(b.rollId); if (!p || String(e.date) > String(p.e.date) || (String(e.date) === String(p.e.date) && i > p.i)) last.set(b.rollId, { e, b, i }); }
+  });
+  for (const [rid, { e, b }] of last) {
+    {
+      const r = byId.get(rid); if (!r || r.found || r.defective) continue;
+      if (normalizeNameForMatch(r.item) !== normalizeNameForMatch(resolveInventoryItem(e.item))) continue;
+      if (!(Number(r.qty) > 0) || Math.abs(Number(r.qty) - Number(b.qty)) > 0.01) continue;
+      if (b.inDate && r.inDate && b.inDate !== r.inDate) continue;
+      if (r.inDate && e.date && String(r.inDate) > String(e.date)) continue;
+      out.push({ e, b, r });
+    }
+  }
+  return out;
+}
+function ghostRollsHtml() {
+  const L = ghostRollsFind(); if (!L.length) return '';
+  const by = new Map(); for (const x of L) { const k = x.e.id; if (!by.has(k)) by.set(k, { e: x.e, rs: [] }); by.get(k).rs.push(x.r); }
+  return `<div style="background:#fdecea; border:1px solid #f3b3ab; border-radius:10px; padding:12px; margin-bottom:12px;">
+    <div style="font-weight:700; font-size:14px; color:var(--danger); margin-bottom:4px;">출고됐는데 재고에 남은 절 ${L.length}개</div>
+    <div style="font-size:12px; color:var(--muted); margin-bottom:8px; line-height:1.5;">출고 기록에서 통째로 나간 절이 재고에 같은 마수로 그대로 있습니다. 실제로 나간 절이면 「재고에서 빼기」를 눌러 주세요 (매출 · 이월은 그대로). 일부만 자르고 남은 절이면 그대로 두세요.</div>
+    ${[...by.values()].map(({ e, rs }) => `<div style="background:#fff; border-radius:8px; padding:9px 10px; margin-top:6px; display:flex; gap:8px; align-items:center;"><div style="flex:1; min-width:0; font-size:13px; line-height:1.45;"><b>${esc(e.customer || '')}</b> · ${esc(e.date || '')} 출고<br>${esc(e.item)} ${esc(e.color || '')} · ${rs.map(r => r.qty + 'y').join(' ')} <span style="color:var(--muted);">(${rs.length}절${rs[0].inDate ? ` · ${esc(rs[0].inDate)} 입고` : ''})</span></div><button type="button" class="cat-mini" style="flex:none; background:var(--danger); color:#fff;" onclick="ghostRollsRemove(${JSON.stringify(String(e.id)).replace(/"/g, '&quot;')})">재고에서 빼기</button></div>`).join('')}</div>`;
+}
+async function ghostRollsRemove(eid) {
+  const L = ghostRollsFind().filter(x => String(x.e.id) === String(eid)); if (!L.length) return;
+  const e = L[0].e;
+  if (!(await uiConfirm(`${e.customer} · ${e.date} 출고 ${e.item} ${e.color || ''}\n재고에 남아 있는 ${L.length}절(${L.map(x => x.r.qty + 'y').join(' ')})을 재고에서 뺄까요?\n매출 · 이월장부는 바뀌지 않습니다.`, { ok: '재고에서 빼기' }))) return;
+  const before = rolls.map(r => ({ ...r })), ids = L.map(x => x.r.id);
+  for (const x of L) x.r.qty = 0;
+  await cleanupDepletedRolls(L[0].r.item, L[0].r.color, ids);
+  const items = new Set(L.map(x => x.r.item + '|' + x.r.color)); for (const k of items) { const [i, c] = k.split('|'); compactTangsForItemColor(i, c); }
+  if ((await persistRolls()) === false) { rolls = before; showToast('저장하지 못했습니다. 다시 눌러 주세요'); return; }
+  showToast(`재고에서 ${L.length}절을 뺐습니다`); render();
+}
 function renderDuplicateCheckView() {
   const list = document.getElementById('list');
   list.innerHTML = '';
@@ -19784,6 +19867,7 @@ function renderDuplicateCheckView() {
   backBtn.style.cssText = 'border:none;background:#eee;color:#555;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;margin-bottom:10px;';
   backBtn.onclick = exitDuplicateCheck;
   list.appendChild(backBtn);
+  { const box = document.createElement('div'); box.innerHTML = ghostRollsHtml(); if (box.innerHTML) list.appendChild(box); }
 
   // 0) "이월 미수금" 항목이 거래처당 여러 개 중복으로 있는지 (설정 초기화 등으로 재반영된 경우)
   const carryoverGroups = new Map();
