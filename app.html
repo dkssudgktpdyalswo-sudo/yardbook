@@ -770,7 +770,7 @@
   .color-card .group-head > .ivt-c { width: 40px; height: 40px; border-radius: 8px; }
   .ivt-s { width: 26px; height: 26px; border-radius: 6px; margin-right: 7px; vertical-align: middle; } .ivt-s0 { display: inline-block; width: 26px; height: 1px; margin-right: 7px; vertical-align: middle; }
   .ivt-ov { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
-  .ivt-box { max-width: min(92vw, 640px); text-align: center; color: #fff; } .ivt-box img { width: 100%; max-height: 78vh; object-fit: contain; border-radius: 10px; background: #222; } .ivt-box b { display: block; margin-top: 10px; font-size: 15px; }
+  .ivt-box { width: min(92vw, 640px); text-align: center; color: #fff; } .ivt-box img { display: block; width: 100%; aspect-ratio: 1 / 1; max-height: 78vh; object-fit: contain; border-radius: 10px; background: #222; } /* 상자 너비를 정해 줘야 작은 사진(60px)일 때도 화면 크기로 보임 */ .ivt-box b { display: block; margin-top: 10px; font-size: 15px; }
   .swatch-num {
     flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--primary);
     color: white; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center;
@@ -1733,6 +1733,7 @@
   .rq-a { display: flex; gap: 6px; margin-top: 8px; }
   .pm-ph-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f0ede6; }
   .pm-ph-row img, .pm-ph-none { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex: none; }
+  .pm-seas .pm-sea { position: relative; } .pm-seas .pm-del { position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; background: #555; color: #fff; font-size: 11px; line-height: 1; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
   .pm-seas { display: flex; gap: 5px; flex: none; } .pm-seas .pm-sea { display: flex; flex-direction: column; align-items: center; } .pm-seas .pm-sea small { display: block; font-size: 10px; font-weight: 800; margin: 4px 0 0; line-height: 1; padding: 0; } .pm-sea.ss small { color: #2b6b57; } .pm-sea.fw small { color: #8a5a2b; }
   .pm-ph-row { flex-wrap: wrap; } .pm-ph-row .pm-ph-txt { flex: 1 1 150px; min-width: 0; }
   .cat-mini.vid-on { background: #1e4258; color: #fff; }
@@ -3145,7 +3146,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-16-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-17-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7177,9 +7178,9 @@ function promoRenderPhotos() { // 품번별 소재 사진·컬러 사진 상태:
     <div class="pm-sea-top">이미지 · 고객 페이지에 쓸 시즌 ${catSeasonSeg()}</div>
     ${catLetterRow('photo')}
     ${!list.length ? `<div class="rx-empty">${q ? '검색 결과가 없습니다' : '신상 목록이 비어 있습니다. 품번을 검색하거나 위 ㄱㄴㄷ를 눌러 주세요'}</div>` : ''}
-    ${rows.map(r => { const slot = (v, lbl, cls) => `<div class="pm-sea ${cls}">${v ? `<img src="${v}">` : `<div class="pm-ph-none">${v === undefined ? '…' : '없음'}</div>`}<small>${lbl}</small></div>`;
+    ${rows.map(r => { const jq = x => JSON.stringify(x).replace(/"/g, '&quot;'), slot = (v, lbl, cls, key) => `<div class="pm-sea ${cls}">${v ? `<img src="${v}"><button type="button" class="pm-del" title="${lbl} 소재 사진 지우기" aria-label="${lbl} 소재 사진 지우기" onclick="promoPhotoDel(${jq(key)}, ${jq(r.u.item)}, '${lbl}')">✕</button>` : `<div class="pm-ph-none">${v === undefined ? '…' : '없음'}</div>`}<small>${lbl}</small></div>`;
       const st = r.v && r.v2 ? '<span class="ok">S/S · F/W</span>' : r.v ? '<span class="ok">F/W</span> · <span class="no">S/S 없음</span>' : r.v2 ? '<span class="ok">S/S</span> · <span class="no">F/W 없음</span>' : (r.v === undefined ? '확인 중' : '<span class="no">없음</span>');
-      return `<div class="pm-ph-row"><div class="pm-seas">${slot(r.v2, 'S/S', 'ss')}${slot(r.v, 'F/W', 'fw')}</div>
+      return `<div class="pm-ph-row"><div class="pm-seas">${slot(r.v2, 'S/S', 'ss', r.k2)}${slot(r.v, 'F/W', 'fw', r.k)}</div>
       <div class="pm-ph-txt"><b>${esc(r.u.item)}</b><small>소재 ${st} · 컬러 ${r.cHave}/${r.cTot}${isPremium() && vidOf(r.u.item) ? ` · <span class="ok">영상 ${vidOf(r.u.item).sec || ''}초</span>` : ''}</small><small>원단 정보 ${r.fi ? `<span class="fi-ok">${r.fi}/9</span>` : '<span class="fi-no">없음</span>'}</small></div>
       <button type="button" class="cat-mini" onclick="promoPhotoPick(${JSON.stringify(r.k2).replace(/"/g, '&quot;')}, ${JSON.stringify(r.u.item).replace(/"/g, '&quot;')})">S/S 소재</button><button type="button" class="cat-mini" onclick="promoPhotoPick(${JSON.stringify(r.k).replace(/"/g, '&quot;')}, ${JSON.stringify(r.u.item).replace(/"/g, '&quot;')})">F/W 소재</button>
       <button type="button" class="cat-mini gray" onclick="openColorPhotoModal(); cpPickItem(${idxOf(r.u)})">컬러</button><button type="button" class="cat-mini" onclick="openFabricInfo(${JSON.stringify(r.u.item).replace(/"/g, '&quot;')})">정보</button>${isPremium() ? `<button type="button" class="cat-mini${vidOf(r.u.item) ? ' vid-on' : ''}" onclick="vidOpen(${JSON.stringify(r.u.item).replace(/"/g, '&quot;')})">${vidOf(r.u.item) ? '▶ 영상' : '영상'}</button>` : ''}</div>`; }).join('')}
@@ -7673,6 +7674,7 @@ async function fiPatchPubIndex(item) { // 이미 올려둔 신상·Best 목록�
     return ch;
   } catch (e) { console.warn('fiPatchPubIndex', e); return false; }
 }
+function promoPhotoDel(key, item, lbl) { _catPhotoRows = [{ key, item, lbl }]; catPhotoRemove(0); } // 사진·정보: 소재 사진 지우기 (고객 사이트 · 이미지에서도 빠짐)
 function promoPhotoPick(key, item) { _catPhotoRows = [{ key, item }]; _catPhotoPickIdx = 0; const f = document.getElementById('cat-photo-input'); f.value = ''; f.click(); }
 
 // ===== 변경 기록 (누가 언제 무엇을) =====
@@ -14587,7 +14589,7 @@ async function invPhotoView(item, color) { // 누르면 크게
   const k = color != null ? invThColorKey(item, color) : normalizeNameForMatch(item);
   const ov = document.createElement('div'); ov.className = 'ivt-ov'; ov.onclick = () => ov.remove();
   ov.innerHTML = `<div class="ivt-box"><img src="${(color != null ? (_invTh.cm[normalizeNameForMatch(item)] || {})[k] : _invTh.m[k]) || ''}"><b>${esc(item)}${color != null ? ' · ' + esc(color) : ''}</b></div>`; document.body.appendChild(ov);
-  try { await catPhotoLoad([k]); const v = _catPhotos[k]; if (v && ov.isConnected) ov.querySelector('img').src = v; } catch (e) {}
+  try { const ks = color != null ? [k] : [k, k + '@ss']; await catPhotoLoad(ks); const v = ks.map(x => _catPhotos[x]).find(Boolean); if (v && ov.isConnected) ov.querySelector('img').src = v; } catch (e) {} // 큰 사진으로 바꿈 (F/W가 없으면 S/S)
 }
 let _invThQ = Promise.resolve();
 function invThPut(key, item, color, dataUrl) { // 사진을 새로 올리거나 지울 때 작은 사진도 같이 (dataUrl 없으면 지움)
@@ -14797,7 +14799,7 @@ async function catPhotoChosen(inp) {
 function promoRefreshPhotos() { if (currentTab === 'promo') { if (_promoSeg === 'photo') promoRenderPhotos(); renderPromoSummary(); } }
 async function catPhotoRemove(i) {
   const row = _catPhotoRows[i]; if (!row) return;
-  if (!(await uiConfirm(`${row.item} 사진을 지우시겠습니까?`))) return;
+  if (!(await uiConfirm(`${row.item}${row.lbl ? ' ' + row.lbl : ''} 소재 사진을 지우시겠습니까? 고객 사이트 · 이미지에서도 빠집니다.`, { ok: '삭제', cancel: '취소', danger: true }))) return;
   try { await shopCol('data').doc(catPhotoDocId(row.key)).delete(); _catPhotos[row.key] = ''; pubStockDirtyKey(row.key); { const fwK = String(row.key).replace(/@ss$/, ''), other = /@ss$/.test(row.key) ? '' : (_catPhotos[fwK + '@ss'] || ''); if (!/@ss$/.test(row.key)) invThPut(fwK, row.item, null, other); else if (!_catPhotos[fwK]) invThPut(fwK, row.item, null, ''); } showToast('사진 삭제 완료'); }
   catch (e) { showToast('사진을 지우지 못했습니다 (인터넷 연결을 확인해 주세요)'); }
   catUpdateCount(); promoRefreshPhotos();
