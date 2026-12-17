@@ -825,7 +825,7 @@
   .ex-topk { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 6px 0 2px; } .ex-topk span { flex: none; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 4px 10px; font-size: 12px; color: #555; white-space: nowrap; } .ex-topk b { color: var(--danger); }
   @media (max-width: 899px) { .ex-side { display: none; } }
   .ex-form label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; } .ex-form input { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 9px; padding: 10px; font-size: 14px; }
-  .ex-form .ex-big { font-size: 22px; font-weight: 800; text-align: right; }
+  .ex-form .ex-big { font-size: 22px; font-weight: 800; text-align: right; } .ex-form .ex-done:empty { display: none; } .ex-form .ex-done { margin-top: 8px; padding: 7px 10px; background: #eef6ef; color: #2e6b3f; border-radius: 8px; font-size: 12.5px; }
   .ex-qc { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; } .ex-qc button { border: 1px solid var(--border); background: #fff; border-radius: 14px; padding: 4px 10px; font-size: 12px; color: #555; cursor: pointer; }
   @media (min-width: 900px) {
     .ex-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
@@ -3167,7 +3167,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-17-j"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-17-k"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -6749,6 +6749,10 @@ function frCalc() {
   const canApply = _fr.mode === 'before' ? (perY != null && !!_fr.expect) : (perY != null && (rollsIn.length > 0 || procIn.length > 0 || goneY > 0));
   return { gross, vat, billLen: ov > 0, sp, groups, rollsIn, procIn, skipManual, already, autoLen, lengthY, total, perY, est: supplierEstShip(sp), goneY, canApply };
 }
+function frDateListHtml(g) { // 그 입고일 절을 품번 · 컬러별로 (몇 절이 왜 잡혔는지 확인용)
+  const m = new Map(); for (const r of g.rolls) { const k = `${r.item} · ${r.color}`, x = m.get(k) || { n: 0, y: 0, tags: new Set() }; x.n++; x.y += r.inQty != null ? Number(r.inQty) : Number(r.qty) || 0; if (frIsProc(r)) x.tags.add('가공'); if (r.costPerY != null) x.tags.add('원가 직접'); m.set(k, x); }
+  return `<div style="margin:-2px 0 6px 34px; padding:6px 10px; background:#f7f5f1; border-radius:8px; font-size:12.5px; line-height:1.7;">${[...m].sort((a, b) => b[1].n - a[1].n).map(([k, x]) => `<div style="display:flex; gap:8px;"><span style="flex:1; min-width:0;">${esc(k)}${x.tags.size ? ` <small style="color:var(--muted);">${[...x.tags].join(' · ')}</small>` : ''}</span><b>${x.n}절</b><span style="color:var(--muted); width:62px; text-align:right;">${Math.round(x.y).toLocaleString()}y</span></div>`).join('')}</div>`;
+}
 function frRender() {
   const ov = document.getElementById('freightModal'); if (!ov || !_fr) return;
   const sps = getSuppliers().filter(s => s.kind === 'overseas' || (s.currency && s.currency !== 'KRW'));
@@ -6759,7 +6763,7 @@ function frRender() {
     const fully = frGroupLocked(g, editB);
     const on = _fr.dates.has(g.date);
     const tag = fully ? `<span style="color:#1e6b3d;font-weight:700;">정산됨 ${Math.round(g.batch ? g.batch.perY : 0).toLocaleString()}원/y</span>` : (g.settled.length ? `<span style="color:#9a5b00;">일부 정산됨</span>` : '<span style="color:#9a5b00;">정산 전</span>');
-    return `<div class="rx-row ${on ? 'on' : ''}" ${fully ? 'style="opacity:.55;cursor:default;"' : `onclick="frToggle('${g.date}')"`}><span class="rx-box-ck">${on ? '✓' : ''}</span><div class="rx-txt"><b>${esc(String(g.date).slice(3))} 입고</b><small>${g.tangs ? `${g.tangs}절` : '다 팔림'} · ${g.lengthY.toLocaleString()}y · ${tag}${g.manual.length ? ` · 탕 원가 직접 넣은 ${g.manual.length}절` : ''}${(g.procIn || []).length ? ` · 가공 ${g.procIn.length}절` : ''}</small></div></div>`;
+    return `<div class="rx-row ${on ? 'on' : ''}" ${fully ? 'style="opacity:.55;cursor:default;"' : `onclick="frToggle('${g.date}')"`}><span class="rx-box-ck">${on ? '✓' : ''}</span><div class="rx-txt"><b>${esc(String(g.date).slice(3))} 입고</b><small>${g.tangs ? `${g.tangs}절` : '다 팔림'} · ${g.lengthY.toLocaleString()}y · ${tag}${g.manual.length ? ` · 탕 원가 직접 넣은 ${g.manual.length}절` : ''}${(g.procIn || []).length ? ` · 가공 ${g.procIn.length}절` : ''}</small></div>${g.tangs ? `<button type="button" class="cat-mini gray" style="flex:none; margin-left:auto; padding:4px 8px; font-size:11.5px;" onclick="event.stopPropagation(); _fr.open = _fr.open === '${g.date}' ? '' : '${g.date}'; frRender()">${_fr.open === g.date ? '접기' : '품번 보기'}</button>` : ''}</div>${_fr.open === g.date ? frDateListHtml(g) : ''}`;
   }).join('');
   const r = frCalc();
   const sum = frSumHtml(r);
@@ -7937,7 +7941,7 @@ async function clFlush() {
   }
   const n = lines.length;
   try {
-    await shopCol('logs').add({ at: firebase.firestore.FieldValue.serverTimestamp(), by: firebase.auth().currentUser ? firebase.auth().currentUser.uid : '', name: String((ME && ME.name) || '').slice(0, 30), role: ROLE || '', lines: lines.slice(0, 40), n, v: 1, ...(act && !auto ? { act } : {}), ...(auto ? { auto } : {}) });
+    await shopCol('logs').add({ at: firebase.firestore.FieldValue.serverTimestamp(), by: firebase.auth().currentUser ? firebase.auth().currentUser.uid : '', name: String((ME && ME.name) || '').slice(0, 30), role: ROLE || '', lines: lines.slice(0, 40).map((l, i) => i === 0 ? { ...l, ...(act && !auto ? { act } : {}), ...(auto ? { auto } : {}) } : l), n, v: 1 }); // 「어디서 한 작업」은 첫 줄 안에 (서버 규칙이 기록 문서에 정해진 칸만 받음 - 밖에 두면 기록이 통째로 거절됐음)
   } catch (e) { /* 규칙이 아직 없거나 연결 문제면 조용히 넘어감 */ }
 }
 window.addEventListener('pagehide', () => { if (_clQueue.length) clFlush(); });
@@ -7978,7 +7982,7 @@ async function clLoadMore() {
     ref = ref.orderBy('at', 'desc').limit(60);
     if (_clView.last) ref = ref.startAfter(_clView.last);
     const snap = await ref.get();
-    snap.docs.forEach(d => _clView.items.push({ id: d.id, ...d.data() }));
+    snap.docs.forEach(d => { const x = { id: d.id, ...d.data() }, f = (x.lines || [])[0] || {}; if (!x.act && f.act) x.act = f.act; if (!x.auto && f.auto) x.auto = f.auto; _clView.items.push(x); });
     _clView.last = snap.docs.length ? snap.docs[snap.docs.length - 1] : _clView.last;
     if (snap.docs.length < 60) _clView.done = true;
   } catch (e) { _clView.err = '변경 기록을 불러오지 못했습니다. ' + errHint(e); _clView.done = true; }
@@ -20652,7 +20656,8 @@ function expFormOpen(id) {
     <div class="ex-qc" id="exf-qc">${expQuickChipsHtml(_expForm.type)}</div>
     <label>날짜</label><input id="exf-date" type="date" value="${toDateInputValue(e ? e.date : (expenseSelectedDate || todayStr()))}">
     <label>메모 (선택)</label><input id="exf-note" value="${e ? escAttr(e.note || '') : ''}" placeholder="예: 점심">
-    <div class="rx-acts"><button type="button" class="ui-btn" onclick="document.getElementById('expFormModal').remove()">취소</button><button type="button" class="ui-btn ui-btn-main" onclick="expFormSave()">저장</button></div>
+    <div class="rx-acts"><button type="button" class="ui-btn" onclick="document.getElementById('expFormModal').remove()">취소</button>${e ? '' : '<button type="button" class="ui-btn" onclick="expFormSave(true)">저장하고 계속</button>'}<button type="button" class="ui-btn ui-btn-main" onclick="expFormSave()">저장</button></div>
+    <div id="exf-done" class="ex-done"></div>
     <div class="dp-note">거래처에게 받은 돈은 매출·수금 › 입금 처리에서 넣어 주세요. 「기타 입금」은 시재 채움 같은 가게 돈입니다.</div></div>`;
   setTimeout(() => { const a = document.getElementById('exf-amount'); if (a && !e) a.focus(); }, 50);
 }
@@ -20667,7 +20672,7 @@ function expQuickChipsHtml(type) { // 항목 빠른 선택: 지출/기타 입금
   return list.slice(0, 8).map(t => `<button type="button" onclick="document.getElementById('exf-title').value=this.textContent">${esc(t)}</button>`).join('');
 }
 function expFormSeg(k, v) { _expForm[k] = v; document.querySelectorAll(`#expFormModal .ex-seg button[data-k="${k}"]`).forEach(b => b.classList.toggle('on', b.dataset.v === v)); if (k === 'type') { const q = document.getElementById('exf-qc'); if (q) q.innerHTML = expQuickChipsHtml(v); } }
-async function expFormSave() {
+async function expFormSave(cont) { // cont: 저장하고 창은 그대로 (날짜 · 지출/입금 · 현금/온라인은 그대로, 금액 · 항목 · 메모만 비움)
   if (!_expForm) return;
   const amount = Number(String(document.getElementById('exf-amount').value).replace(/[^0-9]/g, ''));
   const title = document.getElementById('exf-title').value.trim();
@@ -20679,6 +20684,14 @@ async function expFormSave() {
     expenses.push({ id: nextExpenseId++, date, title, amount, note, type: _expForm.type, method: _expForm.method });
     const ok = await persistExpenses(); if (ok === false) { expenses.pop(); return; }
     showToast(_expForm.type === 'income' ? '기타 입금 등록 완료' : '지출 등록 완료');
+    if (cont) {
+      _expForm.done = (_expForm.done || 0) + 1;
+      for (const id of ['exf-amount', 'exf-title', 'exf-note']) { const el = document.getElementById(id); if (el) el.value = ''; }
+      const d = document.getElementById('exf-done'); if (d) d.innerHTML = `방금 넣은 것 <b>${_expForm.done}건</b> · 마지막: ${esc(title)} ${expWon(amount)}원`;
+      const a = document.getElementById('exf-amount'); if (a) a.focus();
+      const [yy, mm] = String(date).split('.'); if (!expSearch.trim() && yy && mm) { expenseViewYear = 2000 + +yy; expenseViewMonth = +mm; }
+      render(); return;
+    }
   } else {
     const e = expenses.find(x => x.id === _expForm.id); if (!e) return;
     const before = { ...e };
