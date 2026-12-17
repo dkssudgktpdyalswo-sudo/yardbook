@@ -3145,7 +3145,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-16-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-16-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -14501,11 +14501,26 @@ function imgDownscaleHQ(src, sx, sy, sw, sh, ow, oh) { // 큰 사진 → 작은 
   while (cw / 2 >= ow * 1.01 && ch / 2 >= oh * 1.01) {
     const w = Math.round(cw / 2), h = Math.round(ch / 2), c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(cur, cx, cy, cw, ch, 0, 0, w, h);
+    if (cur !== src && cur.width) { cur.width = 0; cur.height = 0; } // 다 쓴 중간 캔버스는 바로 비움 (아이폰은 캔버스 메모리가 작아 큰 사진에서 실패하던 것)
     cur = c; cx = 0; cy = 0; cw = w; ch = h;
   }
   const out = document.createElement('canvas'); out.width = ow; out.height = oh; const x = out.getContext('2d');
   x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, ow, oh); x.drawImage(cur, cx, cy, cw, ch, 0, 0, ow, oh);
+  if (cur !== src && cur.width) { cur.width = 0; cur.height = 0; }
   return out;
+}
+async function catPhotoPut(id, doc) { // 휴대폰 데이터가 잠깐 끊겨도 한 번 더 (사진은 커서 올리다 끊기기 쉬움)
+  try { await shopCol('data').doc(id).set(doc); }
+  catch (e) { if (!/unavailable|deadline|network|internal|aborted/i.test(String(e && (e.code || e.message)))) throw e; await new Promise(r => setTimeout(r, 1500)); await shopCol('data').doc(id).set(doc); }
+}
+function catPhotoErrMsg(e) { // 사진 저장 실패 이유를 알 수 있게
+  const c = String((e && (e.code || e.message)) || '');
+  if (/^img$/.test(c)) return '사진을 열지 못했습니다 (다른 사진으로 해 보거나, 카메라에서 다시 찍어 주세요)';
+  if (/^canvas$/.test(c)) return '사진을 줄이지 못했습니다 (휴대폰 메모리 부족 · 앱을 완전히 껐다 켠 뒤 다시 해 주세요)';
+  if (/size|invalid-argument|too large|exceeds/i.test(c)) return '사진이 너무 커서 저장하지 못했습니다 (조금 더 멀리서 찍어 주세요)';
+  if (/permission/i.test(c)) return '사진을 저장할 권한이 없습니다 (대표에게 권한을 확인해 주세요)';
+  if (/unavailable|network|deadline/i.test(c)) return '인터넷 연결이 불안정해 사진을 저장하지 못했습니다. 잠시 뒤 다시 해 주세요';
+  return '사진을 저장하지 못했습니다 (' + c.slice(0, 40) + ')';
 }
 function catPhotoCompress(file, square) { // 폰 사진은 크니까 줄여서 저장. square(px)를 주면 가운데를 정사각으로 잘라 그 크기로 (컬러 사진), 안 주면 긴 변 1600px (소재 사진 - 세로로 긴 건 정사각으로 잘라 넣음)
   return new Promise((resolve, reject) => {
@@ -14514,11 +14529,21 @@ function catPhotoCompress(file, square) { // 폰 사진은 크니까 줄여서 �
       try {
         const nw = img.naturalWidth, nh = img.naturalHeight;
         let sx = 0, sy = 0, sw = nw, sh = nh, ow, oh;
-        if (square) { const m = Math.min(nw, nh); sx = (nw - m) / 2; sy = (nh - m) / 2; sw = sh = m; ow = oh = Math.min(square, m); }
-        else { if (nh > nw) { sy = (nh - nw) / 2; sh = nw; } const r = Math.min(1, 1600 / Math.max(sw, sh)); ow = Math.max(1, Math.round(sw * r)); oh = Math.max(1, Math.round(sh * r)); }
-        const cv = imgDownscaleHQ(img, sx, sy, sw, sh, ow, oh); // 반씩 여러 번 줄임: 한 번에 확 줄이면 원단 결이 물결무늬(모아레)로 깨짐
-        let q = square ? 0.9 : 0.88, out = cv.toDataURL('image/jpeg', q);
-        while (out.length > (square ? 300000 : 850000) && q > 0.45) { q -= 0.1; out = cv.toDataURL('image/jpeg', q); }
+        if (square) { const m = Math.min(nw, nh); sx = (nw - m) / 2; sy = (nh - m) / 2; sw = sh = m; }
+        else if (nh > nw) { sy = (nh - nw) / 2; sh = nw; }
+        // 결이 촘촘한 원단(리브 · 니트 등)은 파일이 커서 서버 한도(1MB) 가까이 가면 휴대폰에서 올리다 실패 → 650KB 안으로: 화질 → 크기 순으로 줄임
+        const LIM = square ? 300000 : 650000, sizes = square ? [square, Math.round(square * .85), Math.round(square * .7)] : [1600, 1400, 1200, 1000, 800];
+        let out = '';
+        for (const S of sizes) {
+          const r = Math.min(1, S / Math.max(sw, sh)); ow = Math.max(1, Math.round(sw * r)); oh = Math.max(1, Math.round(sh * r));
+          const cv = imgDownscaleHQ(img, sx, sy, sw, sh, ow, oh); // 반씩 여러 번 줄임: 한 번에 확 줄이면 원단 결이 물결무늬(모아레)로 깨짐
+          let q = square ? 0.9 : 0.88; out = cv.toDataURL('image/jpeg', q);
+          while (out.length > LIM && q > 0.55) { q -= 0.08; out = cv.toDataURL('image/jpeg', q); }
+          cv.width = 0; cv.height = 0;
+          if (out.length > 32 && out.length <= LIM) break;
+        }
+        if (!out || out.length < 32) throw new Error('canvas'); // 아이폰에서 메모리가 모자라면 빈 그림이 나옴
+        if (out.length > 1000000) throw new Error('size');
         URL.revokeObjectURL(url); resolve(out);
       } catch (e) { URL.revokeObjectURL(url); reject(e); }
     };
@@ -14760,11 +14785,13 @@ async function catPhotoChosen(inp) {
   try {
     const data = await catPhotoCompress(file);
     if (typeof db === 'undefined' || !db) throw new Error('nodb');
-    await shopCol('data').doc(catPhotoDocId(row.key)).set({ kind: 'catPhoto', key: row.key, item: row.item, dataUrl: data, updatedAt: new Date().toISOString(), stamp: SCHEMA_STAMP });
-    _catPhotos[row.key] = data; pubStockDirtyKey(row.key); if (!/@ss$/.test(row.key) || !_catPhotos[String(row.key).replace(/@ss$/, '')]) invThPut(row.key, row.item, null, data); // 재고 작은 사진은 F/W(없으면 S/S)
+    await catPhotoPut(catPhotoDocId(row.key), { kind: 'catPhoto', key: row.key, item: row.item, dataUrl: data, updatedAt: new Date().toISOString(), stamp: SCHEMA_STAMP });
+    _catPhotos[row.key] = data;
+    try { pubStockDirtyKey(row.key); if (!/@ss$/.test(row.key) || !_catPhotos[String(row.key).replace(/@ss$/, '')]) invThPut(row.key, row.item, null, data); } catch (e2) { console.warn('사진 저장 뒤 정리', e2); } // 재고 작은 사진은 F/W(없으면 S/S) · 여기서 나는 오류로 「저장 못 함」이 뜨지 않게
     showToast(`${row.item} 사진을 저장했습니다`);
+    try { if (currentTab === 'promo' && _promoSeg === 'photo') promoRenderPhotos(); } catch (e2) { /* 화면만 */ }
     pubLoadIndex().then(ix => { if (ix && Array.isArray(ix.entries) && ix.entries.some(e => normalizeNameForMatch(e.item) === row.key)) showToast(`${row.item} 사진을 저장했습니다 - 고객 페이지(신상/Best)에 이미 올린 품목은 다시 올려야 사진이 보입니다`); }).catch(() => {}); // 신상/Best는 올릴 때 이미지로 굳어서, 나중에 등록한 사진은 다시 올려야 들어감
-  } catch (e) { showToast('사진을 저장하지 못했습니다 (사진 파일이나 인터넷 연결을 확인해 주세요)'); }
+  } catch (e) { showToast(catPhotoErrMsg(e)); }
   catUpdateCount(); promoRefreshPhotos();
 }
 function promoRefreshPhotos() { if (currentTab === 'promo') { if (_promoSeg === 'photo') promoRenderPhotos(); renderPromoSummary(); } }
@@ -14851,10 +14878,11 @@ async function cpChosen(inp) {
   try {
     const data = await catPhotoCompress(file, 720); // 컬러 사진: 인스타/고객 페이지에서 한 칸이 크게 나와서 400 -> 640px로 (예전에 등록한 건 400px 그대로라 다시 등록해야 선명해짐)
     if (typeof db === 'undefined' || !db) throw new Error('nodb');
-    await shopCol('data').doc(catPhotoDocId(row.key)).set({ kind: 'catPhoto', key: row.key, item: _cpItem.item, color: row.color, dataUrl: data, updatedAt: new Date().toISOString(), stamp: SCHEMA_STAMP });
-    _catPhotos[row.key] = data; pubStockDirtyKey(row.key); invThPut(row.key, _cpItem.item, row.color, data);
+    await catPhotoPut(catPhotoDocId(row.key), { kind: 'catPhoto', key: row.key, item: _cpItem.item, color: row.color, dataUrl: data, updatedAt: new Date().toISOString(), stamp: SCHEMA_STAMP });
+    _catPhotos[row.key] = data;
+    try { pubStockDirtyKey(row.key); invThPut(row.key, _cpItem.item, row.color, data); } catch (e2) { console.warn('사진 저장 뒤 정리', e2); }
     showToast(`${row.color} 사진을 저장했습니다`);
-  } catch (e) { showToast('사진을 저장하지 못했습니다 (사진 파일이나 인터넷 연결을 확인해 주세요)'); }
+  } catch (e) { showToast(catPhotoErrMsg(e)); }
   cpRender();
 }
 async function cpRemove(i) {
