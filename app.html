@@ -553,7 +553,7 @@
   .sv-row .n { flex: 1; min-width: 0; cursor: pointer; }
   .sv-row .n b { font-size: 15px; font-weight: 600; }
   #ledger-table-wrap .lg-day td { padding: 8px 6px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; }
-  #ledger-table-wrap .lg-day td.lg-c { padding: 9px 4px; } #ledger-table-wrap .lg-dt { white-space: nowrap; }
+  #ledger-table-wrap .lg-day td.lg-c { padding: 9px 4px; } #ledger-table-wrap .lg-dt { white-space: nowrap; } #ledger-table-wrap .lg-vat { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--primary); background: #e3ebf1; border-radius: 6px; padding: 2px 6px; cursor: pointer; vertical-align: 1px; } #ledger-table-wrap .lg-vat.on { color: #8a5a1c; background: #f6ecde; }
   #ledger-table-wrap .lg-n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; vertical-align: bottom !important; } /* 그날 합계·잔액은 그날 마지막 건 높이에 */ #ledger-table-wrap .lg-b { font-weight: 600; }
   .lg-ln { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; line-height: 1.45; } .lg-ln + .lg-ln { border-top: 1px dashed #ece7de; padding-top: 3px; margin-top: 2px; }
   .lg-ln.ck { cursor: pointer; } .lg-ln.ck:hover .lg-d { text-decoration: underline; text-decoration-color: #c9c2b5; }
@@ -3167,7 +3167,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-17-k"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-17-m"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -6649,6 +6649,7 @@ function freightDateGroups(sp) {
   const add = (d, y) => { extraY.set(d, (extraY.get(d) || 0) + y); if (!by.has(d)) by.set(d, []); };
   for (const r of rolls) {
     if (!r.inDate || String(r.inDate) < cut || r.defective || r.found || returnRollIds.has(r.id)) continue;
+    if ((r.inQty != null ? Number(r.inQty) : Number(r.qty) || 0) + (soldOf.get(r.id) || 0) <= 1) continue; // 0y · 1y 절(컬러만 먼저 등록해 둔 것 등)은 배로 들어온 절이 아님
     if (!itemBelongsToSupplier(r.item, sp)) continue;
     if (!by.has(r.inDate)) by.set(r.inDate, []);
     by.get(r.inDate).push(r);
@@ -19600,6 +19601,20 @@ async function printLedgerPeriod(mode) {
   const pagesHtml = await buildLedgerImagePages({ customer, startDate, endDate, openingBalance, rows: rowsInRange, salesSum, paySum, deductSum, finalBalance: running, bizBlock }, { forPrint: !mode });
   await deliverStatementHtml(pagesHtml, mode, customer);
 }
+// 원장 날짜 줄 「+ 부가세 / 부가세 빼기」: 그날 이 거래처 출고(매출) 건 전부 부가세 10%를 한 번에 붙이거나 뺌
+function ledgerVatEntries(c, date) { return shipmentLog.filter(e => String(e.customer || '').trim() === c && e.date === date && e.saleAmount != null && !e.isReturn && !e.isDefect && !e.isSample && !e.isPrepay && !e.isFee && e.item !== '이월 미수금' && Number(e.supplyAmount) > 0); }
+async function ledgerDayVat(c, date, on) {
+  const L = ledgerVatEntries(c, date).filter(e => on ? !(Number(e.taxAmount) > 0) : Number(e.taxAmount) > 0); if (!L.length) return;
+  const next = e => { const tax = on ? Math.round(Number(e.supplyAmount) * 0.1) : 0; return { tax, sale: Number(e.supplyAmount) + tax + (Number(e.extraAmount) || 0) }; };
+  const ok = L.filter(e => on || getPaidAmount(e) <= next(e).sale + 0.001), skip = L.length - ok.length; // 이미 받은 돈보다 매출이 작아지는 건은 그대로 (남는 돈이 생기지 않게)
+  if (!ok.length) { showToast('이미 입금된 건이라 부가세를 뺄 수 없습니다 · 그 건에서 직접 고쳐 주세요'); return; }
+  const diff = ok.reduce((t, e) => t + next(e).tax - (Number(e.taxAmount) || 0), 0);
+  if (!(await uiConfirm(`${date} ${c} 출고 ${ok.length}건에 부가세 10%를 ${on ? '붙일까요' : '뺄까요'}?\n세액 ${on ? '+' : '−'}${Math.abs(diff).toLocaleString()}원 · 미수금도 그만큼 ${on ? '늘어납니다' : '줄어듭니다'}${skip ? `\n(이미 입금된 ${skip}건은 그대로)` : ''}`, { ok: on ? '부가세 붙이기' : '부가세 빼기', danger: false }))) return;
+  const before = ok.map(e => ({ e, t: e.taxAmount, s: e.saleAmount, i: e.taxIncluded }));
+  for (const e of ok) { const n = next(e); e.taxAmount = n.tax; e.taxIncluded = on; e.saleAmount = n.sale; }
+  if ((await persistShipmentLog()) === false) { for (const b of before) { b.e.taxAmount = b.t; b.e.saleAmount = b.s; b.e.taxIncluded = b.i; } return; }
+  showToast(`${ok.length}건 부가세 ${on ? '붙임' : '뺌'} · 세액 ${on ? '+' : '−'}${Math.abs(diff).toLocaleString()}원`); render();
+}
 function buildCustomerLedgerEvents(t_c) {
   // 이 거래처의 모든 사건(매출/반품·불량/입금)을 날짜순으로 하나의 흐름으로 만듦 (화면표시/인쇄 둘 다 이 함수 하나만 씀)
   const events = [];
@@ -19889,7 +19904,7 @@ async function renderCustomerLedgerTable() {
     const checks = g.evs.filter(ev => ev.id == null || (!seenId.has(ev.id) && seenId.add(ev.id))).map(ev => ev.id != null ? `<input type="checkbox" class="ledger-print-check" data-entry-id="${ev.id}" checked hidden>` : (ev.type === '입금' && ev.refs && ev.refs.length ? `<input type="checkbox" class="ledger-print-check" data-refs="${escJsonAttr(ev.refs)}" checked hidden>` : '')).join('');
     return `<tr class="lg-day">
       <td class="lg-c" onclick="event.stopPropagation();">${checks ? `<input type="checkbox" class="ledger-day-check" checked onchange="this.parentNode.querySelectorAll('.ledger-print-check').forEach(cb => cb.checked = this.checked)" style="width:auto;">${checks}` : ''}</td>
-      <td class="lg-dt">${esc(g.date)}</td>
+      <td class="lg-dt">${esc(g.date)}${(() => { const L = ledgerVatEntries(t_c, g.date); if (!L.length) return ''; const on = L.every(e => Number(e.taxAmount) > 0); return `<span class="lg-vat${on ? ' on' : ''}" onclick="event.stopPropagation(); ledgerDayVat(${escJsonAttr(t_c)}, '${escAttr(g.date)}', ${on ? 'false' : 'true'})">${on ? '부가세 빼기' : '+ 부가세'}</span>`; })()}</td>
       <td class="lg-tx">${g.evs.map(ev => lineHtml(ev, many)).join('')}</td>
       <td class="lg-n lg-s" style="color:${saleSum < 0 ? '#a15c1e' : '#c0392b'};">${sale.length ? `${saleSum < 0 ? '-' : ''}${Math.abs(saleSum).toLocaleString()}` : ''}</td>
       <td class="lg-n lg-p" style="color:#1a56db;">${pay.length ? paySum.toLocaleString() : ''}</td>
