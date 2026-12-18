@@ -972,7 +972,7 @@
   .rn-tbl .ih { display: flex; align-items: center; gap: 8px; padding: 9px 12px 8px; }
   .rn-tbl .ih .n { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 800; cursor: pointer; color: var(--text); }
   .rn-tbl.flat .ih { padding: 9px 2px 7px; }
-  .rn-tr { display: grid; grid-template-columns: minmax(0, 1fr) 80px 66px; align-items: center; padding: 9px 12px; border-top: 1px solid #f0ece5; font-size: 15px; cursor: pointer; }
+  .rn-tr { display: grid; grid-template-columns: minmax(0, 1fr) 116px 66px; align-items: center; padding: 9px 12px; border-top: 1px solid #f0ece5; font-size: 15px; cursor: pointer; }
   .rn-tbl.flat .rn-tr { padding: 8px 2px; }
   .rn-tr .c { font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rn-tr .c span { color: #9a9286; font-weight: 700; font-size: 12.5px; margin-right: 5px; }
@@ -980,7 +980,8 @@
   .rn-tr .o small { font-size: 11.5px; color: #888; font-weight: 600; }
   .rn-pill { display: inline-block; font-size: 13px; font-weight: 800; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
   .rn-pill.r { background: #fdecea; color: var(--danger); } .rn-pill.o { background: #fbeee6; color: #b8641f; } .rn-pill.g { background: #eeece8; color: #777; }
-  .rn-th { display: grid; grid-template-columns: minmax(0, 1fr) 80px 66px; padding: 0 13px 5px; font-size: 12px; color: #8a8a8a; font-weight: 700; }
+  .rn-tr .l .rn-y { font-size: 11.5px; color: #8a8378; font-weight: 600; margin-left: 5px; white-space: nowrap; } /* 남은 재고 야드 */
+  .rn-th { display: grid; grid-template-columns: minmax(0, 1fr) 116px 66px; padding: 0 13px 5px; font-size: 12px; color: #8a8a8a; font-weight: 700; }
   .rn-th.flat { padding: 6px 2px 2px; }
   .rn-th span:nth-child(2) { text-align: center; } .rn-th span:nth-child(3) { text-align: right; }
   .rn-tbl .ith { display: none; }
@@ -1021,7 +1022,8 @@
   .ro-g .ro-row .ro-nm { font-size: 14px; } .ro-gmore { padding: 2px 10px 6px; }
   .ro-more { display: block; width: 100%; border: none; background: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--primary-dark); padding: 10px 0 2px; cursor: pointer; }
   .ro-big { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 10px; } .ro-big > div { background: #f7f5f1; border-radius: 9px; padding: 8px 10px; } .ro-big small { display: block; font-size: 11.5px; color: var(--muted); } .ro-big b { font-size: 18px; font-weight: 800; }
-  .ro-wk { display: flex; gap: 4px; align-items: flex-end; height: 58px; margin: 4px 0 4px; } .ro-wk > div { flex: 1; display: flex; flex-direction: column-reverse; align-items: stretch; position: relative; height: 58px; justify-content: flex-start; padding-bottom: 14px; } .ro-wk i { display: block; background: var(--primary); border-radius: 3px 3px 0 0; min-height: 1px; } .ro-wk i.big { background: #d9a25a; } .ro-wk span { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 10px; color: var(--muted); }
+  .ro-wk { display: flex; gap: 4px; align-items: flex-end; height: 72px; margin: 4px 0 4px; } .ro-wk > div { flex: 1; display: flex; flex-direction: column-reverse; align-items: stretch; position: relative; height: 72px; justify-content: flex-start; padding-bottom: 14px; }
+  .ro-wk em { font-style: normal; font-size: 10px; font-weight: 700; color: #6b7480; text-align: center; line-height: 12px; margin-bottom: 2px; white-space: nowrap; } /* 주별 야드 */ .ro-wk i { display: block; background: var(--primary); border-radius: 3px 3px 0 0; min-height: 1px; } .ro-wk i.big { background: #d9a25a; } .ro-wk span { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 10px; color: var(--muted); }
   .ro-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .ro-nm { font-size: 14.5px; font-weight: 800; color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ro-chip { flex: none; border-radius: 7px; padding: 2px 8px; font-size: 12px; font-weight: 800; white-space: nowrap; } .ro-chip.r { background: #fbeaea; color: var(--danger); } .ro-chip.o { background: #fbeee6; color: #a1441e; } .ro-chip.g { background: #eef1f4; color: #555; }
   .ro-m { color: var(--muted); font-size: 12px; } .ro-pend { color: #a1441e; font-weight: 700; } .ro-tag { display: inline-block; background: #e8f1f7; color: var(--primary-dark); border-radius: 5px; padding: 0 5px; font-size: 11px; font-weight: 700; margin-left: 4px; }
@@ -3235,7 +3237,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-18-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-18-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -9532,11 +9534,12 @@ function roChip(a) { return a.st === 'proc' ? '<span class="ro-chip o">가공 �
 const RO_DOW = ['일', '월', '화', '수', '목', '금', '토'];
 function roMdW(k) { const d = parseKDate(k); return d ? `${d.getMonth() + 1}/${d.getDate()}(${RO_DOW[d.getDay()]})` : ''; }
 function roPdTxt(a) { return a.perDay >= 10 ? Math.round(a.perDay) : a.perDay; }
+function rnYTxt(a) { const y = Math.max(0, Math.round(a.sellable != null ? a.sellable : a.qty || 0)); return `${y.toLocaleString()}y`; } // 남은 재고 야드 (작게)
 function rnLeftTxt(a) { return a.zero || a.daysLeft <= 0 ? '없음' : `${a.daysLeft}일치`; } // 남은 재고 = 며칠치
 function rnRowHtml(a) { // 재고 부족분 한 줄: 컬러 | 남은 재고(며칠치) | 시킬 양
   const cls = a.st === 'proc' || a.level === 'week' ? 'o' : a.level === 'gap' ? 'g' : 'r', sw = a.swText ? String(a.swText).replace(/번$/, '') : '';
   const q = a.st === 'proc' ? `<small>가공</small> ${a.recQty.toLocaleString()}y` : a.level === 'gap' ? `<small>${roMd(a.arrival)} 도착</small>` : a.recTxt ? esc(a.recTxt) : '-';
-  return `<div class="rn-tr" onclick="roDetail('${escAttr(a.key)}')"><div class="c">${sw ? `<span>${esc(sw)}</span>` : ''}${esc(a.color)}</div><div class="l"><span class="rn-pill ${cls}">${rnLeftTxt(a)}</span></div><div class="o">${q}</div></div>`;
+  return `<div class="rn-tr" onclick="roDetail('${escAttr(a.key)}')"><div class="c">${sw ? `<span>${esc(sw)}</span>` : ''}${esc(a.color)}</div><div class="l"><span class="rn-pill ${cls}">${rnLeftTxt(a)}</span><small class="rn-y">${rnYTxt(a)}</small></div><div class="o">${q}</div></div>`;
 }
 function roSwNum(a) { return a.swNum == null || isNaN(a.swNum) ? 9999 : a.swNum; }
 function roGroups(al) { // 품번별로 묶음: 급한 컬러가 있는 품번 먼저 (목록이 이미 급한 순), 품번 안에서는 스왓치 번호 순
@@ -9545,7 +9548,7 @@ function roGroups(al) { // 품번별로 묶음: 급한 컬러가 있는 품번 �
 }
 function rnCardHtml(g, maxN, flat) {
   const rows = maxN ? g.list.slice(0, maxN) : g.list, canAdd = can('order') && g.list.some(a => a.st === 'need' && a.recN > 0);
-  return `<div class="rn-tbl${flat ? ' flat' : ''}"><div class="ih"><span class="n" onclick="roGoItem('${escAttr(g.item)}')" title="이 품번 재고 보기">${esc(g.item)}</span>${canAdd ? `<button type="button" class="rn-b" onclick="roOrderItem('${escAttr(g.item)}')">발주 담기</button>` : ''}</div>${flat ? '' : RN_TH.replace('rn-th', 'rn-th ith')}
+  return `<div class="rn-tbl${flat ? ' flat' : ''}"><div class="ih"><span class="n" onclick="roGoItem('${escAttr(g.item)}')" title="이 품번 재고 보기">${esc(g.item)}</span>${canAdd ? `<button type="button" class="rn-b" onclick="roOrderItem('${escAttr(g.item)}')">발주</button>` : ''}</div>${flat ? '' : RN_TH.replace('rn-th', 'rn-th ith')}
     ${rows.map(a => rnRowHtml(a)).join('')}${maxN && g.list.length > maxN ? `<div class="rn-more">외 ${g.list.length - maxN}컬러</div>` : ''}</div>`;
 }
 const RN_TH = '<div class="rn-th"><span>컬러</span><span>남은 재고</span><span>시킬 양</span></div>';
@@ -9615,7 +9618,7 @@ function roDetail(key) {
     ${roWeeksHtml(a)}<div class="rn-mt">${nB ? '주황 막대 = 큰 주문 (하루 평균에서 뺌)' : `최근 8주 · ${esc(a.pat)}`}</div>
     <div class="rn-kv">${a.fam ? `무지 · 가공 함께 봄 <b>무지 ${a.fam.ownQty.toLocaleString()}y${a.fam.vars.map(v => ` · ${esc(v.color)} ${v.qty.toLocaleString()}y`).join('')}${a.fam.proc ? ` · 가공 중 ${a.fam.proc.toLocaleString()}y` : ''}</b><br>` : ''}${a.carryY > 0 ? `이월 잡힌 곳 <b>${cl || '-'}</b> ${a.carryY.toLocaleString()}y<br>` : ''}${lo ? `지난 발주 <b>${lo}</b>` : '지난 발주 기록 없음'}</div>
     <div class="rx-acts" style="flex-direction:column;gap:8px;margin-top:14px;">
-      ${can('order') && a.st === 'need' && a.recN ? `<button type="button" class="ui-btn ui-btn-main" onclick="roOrder('${escAttr(a.key)}')">발주 담기 · ${esc(a.recTxt)}</button>` : ''}
+      ${can('order') && a.st === 'need' && a.recN ? `<button type="button" class="ui-btn ui-btn-main" onclick="roOrder('${escAttr(a.key)}')">발주 · ${esc(a.recTxt)}</button>` : ''}
       <div style="display:flex;gap:8px;"><button type="button" class="ui-btn ui-btn-sub" style="flex:1;" onclick="roSnooze('${escAttr(a.key)}')">2주 뒤 다시</button><button type="button" class="ui-btn ui-btn-sub" style="flex:1;" onclick="roDismiss('${escAttr(a.key)}')">알림에서 빼기</button></div>
       <button type="button" class="ro-link" onclick="this.nextElementSibling.classList.toggle('on')">계산 자세히 ▾</button>
       <div class="ro-calc rn-calc">
@@ -9629,7 +9632,7 @@ function roDetail(key) {
 function roAgoK(a) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - a); return `${String(d.getFullYear()).slice(2)}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; }
 function roWeeksHtml(a) { // 최근 8주 주별 판매 (왼쪽이 오래된 주) · 큰 주문은 따로 색
   const W = a.wk || [], mx = Math.max(1, ...W.map(w => w.y + w.big));
-  return `<div class="ro-wk">${W.map((w, i) => `<div title="${8 - i}주 전 ${Math.round(w.y + w.big)}y"><i style="height:${Math.round(w.y / mx * 40)}px"></i>${w.big ? `<i class="big" style="height:${Math.round(w.big / mx * 40)}px"></i>` : ''}<span>${i === 7 ? '이번 주' : ''}</span></div>`).join('')}</div>`;
+  return `<div class="ro-wk">${W.map((w, i) => `<div title="${8 - i}주 전 ${Math.round(w.y + w.big)}y"><i style="height:${Math.round(w.y / mx * 40)}px"></i>${w.big ? `<i class="big" style="height:${Math.round(w.big / mx * 40)}px"></i>` : ''}${Math.round(w.y + w.big) > 0 ? `<em>${Math.round(w.y + w.big).toLocaleString()}</em>` : ''}<span>${i === 7 ? '이번 주' : ''}</span></div>`).join('')}</div>`;
 }
 function roProcDetail(a, box) { // 가공 컬러만 모자람 → 무지를 가공 보내기
   box.querySelector('.sm-box').innerHTML = `<div class="rx-top"><h3>${esc(a.item)} ${a.swText ? `<span class="ro-sw">${esc(a.swText)}</span>` : ''}${esc(a.color)}</h3><button type="button" class="rx-close" onclick="document.getElementById('roModal').remove()">✕</button></div>
