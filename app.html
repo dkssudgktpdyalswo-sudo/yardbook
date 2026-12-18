@@ -1824,6 +1824,34 @@
   .sh-fold { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); }
   .sx-onoff { display: flex; align-items: center; gap: 8px; font-size: 13px; flex: none; }
   .cat-sea-lb { font-size: 11.5px; color: var(--muted); }
+  /* 보내기 「한 품번씩」 (2026-12-18-f) */
+  .one-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 14px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 10px; }
+  @media (max-width: 860px) { .one-wrap { grid-template-columns: minmax(0, 1fr); padding: 12px; } .one-list { max-height: 300px; } }
+  .one-h { font-weight: 800; font-size: 15px; margin: 0 0 8px; } .one-h small { font-weight: 500; color: var(--muted); font-size: 12px; margin-left: 4px; }
+  .one-list { max-height: 520px; overflow-y: auto; }
+  .one-it { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; }
+  .one-it:hover { background: #f6f4f0; } .one-it.on { background: #eef4f9; border-color: var(--primary); }
+  .one-it .th { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; flex: none; background: #eee; }
+  .one-it .nm { min-width: 0; } .one-it b { font-size: 14.5px; } .one-it small { display: block; font-size: 11.5px; color: var(--muted); } .one-it small .no { color: #b0601a; font-weight: 700; }
+  .one-r { background: #f6f7f9; border-radius: 12px; padding: 12px; min-width: 0; }
+  .one-top { display: flex; gap: 12px; align-items: flex-start; }
+  .one-big { width: 132px; height: 165px; flex: none; border-radius: 10px; overflow: hidden; background: #fff; border: 6px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .one-big img { width: 100%; height: 100%; object-fit: cover; display: block; } .one-big .no { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 11.5px; color: var(--muted); background: #f3f0ea; line-height: 1.6; }
+  @media (max-width: 480px) { .one-top { flex-direction: column; } .one-big { width: 100%; height: 180px; } }
+  .one-opts { flex: 1; min-width: 0; }
+  .one-lb { font-size: 12px; color: var(--muted); font-weight: 700; margin: 10px 0 5px; display: flex; align-items: center; gap: 6px; } .one-lb:first-child { margin-top: 0; } .one-lb small { font-weight: 500; } .one-lb .r { margin-left: auto; display: flex; gap: 4px; }
+  .one-cs { display: flex; flex-wrap: wrap; gap: 5px; } .one-cs button { border: 1px solid var(--border); background: #fff; border-radius: 14px; padding: 4px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; color: #555; } .one-cs button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .one-design { margin-top: 10px; }
+  .one-count { font-size: 12.5px; color: var(--primary-dark); margin: 10px 0 6px; }
+  .one-acts { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 6px; } .one-acts .ui-btn { padding: 11px 4px; font-size: 13.5px; }
+  @media (max-width: 480px) { .one-acts { grid-template-columns: 1fr 1fr; } .one-acts #one-go { grid-column: 1 / -1; order: -1; } }
+  .one-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .pm-send2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 12px; }
+  @media (max-width: 860px) { .pm-send2 { grid-template-columns: minmax(0, 1fr); } }
+  .pm-send2.hidden, .pm-multi.hidden, #pm-one.hidden { display: none !important; }
+  .pm-kc-t { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  #promoPane .pm-send2 #pm-share { margin-top: 0; } #promoPane .pm-send2 #pm-share > .sh-card { max-width: none; }
+  .pm-multi { margin-top: 12px; background: #fff; border: 1px dashed #d6d0c6; border-radius: 12px; padding: 11px 14px; } .pm-multi > summary { cursor: pointer; font-size: 14px; } .pm-multi > summary small { color: var(--muted); font-size: 12px; margin-left: 4px; } .pm-multi[open] > summary { margin-bottom: 8px; }
   #promoPane #pm-share { display: block; margin-top: 12px; } #promoPane #pm-share > .sh-card { max-width: 760px; }
   #promoPane .st-two { align-items: start; } .sh-card h4 .r + .sh-fold { margin-left: 8px; }
   #promoPane #pm-req { background: none; border: 0; border-radius: 0; padding: 0; margin: 0; }
@@ -2050,9 +2078,10 @@
   <div id="pm-grace"></div>
   <div class="pm-seg"><button type="button" id="pm-seg-site" onclick="promoSeg('site')">진열</button><button type="button" id="pm-seg-photo" onclick="promoSeg('photo')">원단</button><button type="button" id="pm-seg-img" onclick="promoSeg('img')">보내기</button><button type="button" id="pm-seg-cust" onclick="promoSeg('cust')">손님<span class="pm-badge hidden" id="pm-req-n"></span></button><button type="button" id="pm-seg-design" onclick="promoSeg('design')">꾸미기·설정</button></div><!-- 예전 6탭(사이트 · 이미지·문구 · 요청 · 방문 · 거래처 · 사진·정보) + 사이트 안 3탭 → 5탭 -->
   <div id="pm-site" class="hidden"></div>
-  <div id="pm-host"></div>
+  <div id="pm-one" class="hidden"></div><!-- 보내기: 한 품번씩 (인스타 · 카톡 채널 · 거래처 한 품번) -->
   <div id="pm-photo" class="hidden"></div>
-  <div id="pm-share" class="hidden"></div><!-- 보내기: 거래처 링크 (이미지 아래) -->
+  <div id="pm-send2" class="pm-send2 hidden"><div class="sh-card pm-kc"><h4>카톡 채널 신상 문구 <small>진열 신상 · 혼용 · 컬러 수 + 사이트 링크</small></h4><div class="pm-kc-t">신상 품번으로 채널 「메시지 · 소식」에 붙여넣을 글을 만듭니다. 고쳐서 복사하세요.</div><button type="button" class="ui-btn ui-btn-main" style="width:100%; margin-top:10px;" onclick="kcOpen()">채널 신상 문구 만들기</button></div><div id="pm-share"></div></div><!-- 보내기: 채널 문구 · 거래처 링크 -->
+  <details id="pm-multi" class="pm-multi hidden" ontoggle="try { localStorage.setItem('pmMulti', this.open ? '1' : '') } catch (e) {}"><summary><b>여러 품번 한 장에</b> <small>재고표 · 신상 모아 보기 — 가끔 쓸 때만</small></summary><div id="pm-host"></div></details>
   <div id="pm-cust" class="hidden"><div id="pm-kp"></div><div class="pm-cust2"><div class="sh-card pm-reqcard"><h4>새 요청 <small id="pm-req-sum"></small></h4><div id="pm-req"></div></div><div id="pm-seen"></div></div><div id="pm-stat"></div></div><!-- 손님: 요청 + 방문 + 본 기록 -->
   </div>
 </div>
@@ -3237,7 +3266,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-18-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-18-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7278,6 +7307,7 @@ function promoSeg(seg, quiet) {
   for (const k of ['site', 'photo', 'img', 'cust', 'design']) { const b = document.getElementById('pm-seg-' + k); if (b) b.classList.toggle('on', k === seg); }
   document.getElementById('pm-host').classList.toggle('hidden', seg !== 'img');
   document.getElementById('pm-share').classList.toggle('hidden', seg !== 'img');
+  for (const id of ['pm-one', 'pm-send2', 'pm-multi']) document.getElementById(id).classList.toggle('hidden', seg !== 'img');
   document.getElementById('pm-site').classList.toggle('hidden', seg !== 'site' && seg !== 'design');
   document.getElementById('pm-photo').classList.toggle('hidden', seg !== 'photo');
   document.getElementById('pm-cust').classList.toggle('hidden', seg !== 'cust');
@@ -7285,7 +7315,7 @@ function promoSeg(seg, quiet) {
   if (seg === 'photo') { promoRenderPhotos(); if (!_siteInfo) siteLoadInfo().then(() => { if (_promoSeg === 'photo') promoRenderPhotos(); }).catch(() => {}); }
   else if (seg === 'cust') custEnter();
   else if (seg === 'site' || seg === 'design') { _siteSub = seg === 'design' ? 'design' : 'list'; siteTabEnter(); }
-  else { const m = _catSrc === 'stock' ? 'stock' : 'new'; if (_catMode !== m || quiet) catSetMode(m, quiet ? true : undefined); else catSrcApply(); shEnter(); }
+  else { const m = _catSrc === 'stock' ? 'stock' : 'new'; if (_catMode !== m || quiet) catSetMode(m, quiet ? true : undefined); else catSrcApply(); shEnter(); oneRender(); { const md = document.getElementById('pm-multi'); if (md && quiet) { try { md.open = localStorage.getItem('pmMulti') === '1'; } catch (e) {} } } }
   renderPromoSummary();
 }
 function custEnter() { rqRender(); stEnter(); shRender(); } // 손님: 요청 · 방문 숫자 · 본 기록 · 인기 원단
@@ -15136,6 +15166,7 @@ function catDesignSet(patch, rerender) {
   clearTimeout(_cdT); _cdT = setTimeout(() => { persistSettings(); }, 700);
   if (rerender) catDesignRender();
   if (typeof catUpdateCount === 'function') catUpdateCount();
+  if (typeof oneCountRender === 'function') oneCountRender();
 }
 function catTagLine(item, fs, ink, line, mt) { // 혼용률 · 한 줄 소개 밑: 추천 용도 · 특징 (원단 정보) - 한 줄만, 넘치면 잘림
   if (!catDesign().tags) return '';
@@ -15146,8 +15177,8 @@ function catTagLine(item, fs, ink, line, mt) { // 혼용률 · 한 줄 소개 �
 function catSpecTxt(item) { if (!catDesign().tags) return ''; const o = fiGet(item); return [o.w ? `폭 ${o.w}` : '', o.g ? `중량 ${o.g}` : '', o.weave || '', o.fin || '', o.org || ''].filter(Boolean).join(' · '); } // 원단 정보: 폭 · 중량 · 조직 · 가공 · 원산지
 function catMixLine(it) { return [it.mix ? `혼용률 ${it.mix}` : '', catSpecTxt(it.item)].filter(Boolean).join(' · '); }
 function catOneLine(item) { return String((fiGet(item) || {}).desc || '').replace(/\s+/g, ' ').trim(); } // 홍보 이미지 혼용률 밑 한 줄 소개 (원단 정보 「한 줄 소개」)
-function catDesignRender() {
-  const box = document.getElementById('cat-design'); if (!box) return;
+function catDesignRender() { for (const id of ['one-design', 'cat-design']) { const b = document.getElementById(id); if (b) catDesignRenderTo(b); } } // 한 품번 칸 · 여러 품번 칸이 같은 디자인 설정
+function catDesignRenderTo(box) {
   const D = catDesign(), sig = D.kind === 'sig';
   const kindBtn = (k, lb, sub) => `<button type="button" class="${D.kind === k ? 'on' : ''}${k === 'sig' && !SHOP_SIG ? ' lock' : ''}" ${k === 'sig' && !SHOP_SIG ? 'disabled' : `onclick="catDesignSet({ kind: '${k}' }, true)"`}>${lb}<small>${sub}</small></button>`;
   const sw = (list, key, cur) => list.map(c => `<button type="button" class="cd-sw${cur === c ? ' on' : ''}" style="background:${c}" title="${c}" onclick="catDesignSet({ ${key}: '${c}' }, true)"></button>`).join('')
@@ -15548,6 +15579,79 @@ function catBsAll(all) {
   const S = catBsSel(); for (const it of catBsItems()) { const nk = normalizeNameForMatch(it), u = _catUniverse.find(x => normalizeNameForMatch(x.item) === nk); if (u) u.colors.forEach(c => S.add(c.item + '|' + c.color)); }
   catBsRender(); catUpdateCount();
 }
+// ── 보내기 「한 품번씩」: 카톡 채널 · 인스타에 올릴 이미지는 품번 하나씩 (여러 품번 한 장은 아래 접은 칸) ──
+const ONE_FMTS = [['ig45', '인스타 4:5'], ['promo', '카톡 채널 4:3'], ['ig34', '인스타 3:4'], ['chat', '카톡 대화']];
+let _one = { on: false, tab: 'new', q: '', item: '', sel: null, fmt: (() => { try { const v = localStorage.getItem('oneFmt'); return CAT_FMT[v] ? v : 'ig45'; } catch (e) { return 'ig45'; } })(), title: '', more: false };
+function oneIsBest() { return _one.tab === 'best_ss' || _one.tab === 'best_fw'; }
+function oneDefTitle() { return oneIsBest() ? 'Best Item' : CAT_DEFAULT_TITLE.new; }
+function oneSeason() { return _one.tab === 'best_ss' ? 'ss' : _one.tab === 'best_fw' ? 'fw' : null; } // Best S/S · F/W는 그 시즌 사진으로
+function oneU(item) { const nk = normalizeNameForMatch(item); return _catUniverse.find(u => normalizeNameForMatch(u.item) === nk) || null; }
+function oneEntry(item) { if (!_pubIdx || _one.tab === 'all') return null; const nk = normalizeNameForMatch(item); return _pubIdx.entries.find(e => e.sec === _one.tab && normalizeNameForMatch(e.item) === nk) || null; } // 진열에 올릴 때 고른 컬러
+function oneList() {
+  if (!_catUniverse.length) _catUniverse = catalogUniverse();
+  const q = _one.q.trim();
+  if (q) return _catUniverse.filter(u => matchesSearchWords(q, u.item, u.cat)).slice(0, 40);
+  if (_one.tab === 'all') return _catUniverse.slice().sort((a, b) => String(a.item).localeCompare(String(b.item), 'ko', { numeric: true }));
+  const E = _pubIdx ? _pubIdx.entries.filter(e => e.sec === _one.tab) : [];
+  return E.map(e => oneU(e.item)).filter(Boolean);
+}
+function oneDefSel(u) { // 처음 컬러: 진열에 올린 컬러 (없으면 전 컬러)
+  const S = new Set(), e = oneEntry(u.item), cl = new Set((e && e.cl) || []); let gs = catGroupsOf(u).filter(g => cl.has(custColorLabel(g))); if (!gs.length) gs = catGroupsOf(u);
+  gs.forEach(g => catGroupMembers(g).forEach(m => S.add(m.item + '|' + m.color))); return S;
+}
+function onePick(item) { const u = oneU(item); if (!u) return; _one.item = u.item; _one.sel = oneDefSel(u); _one.title = ''; catPhotoLoad([catPhotoKey(u)]).then(ch => { if (ch && _promoSeg === 'img') oneRender(); }); oneRender(); if (window.innerWidth < 860) { const r = document.querySelector('#pm-one .one-r'); if (r) r.scrollIntoView({ block: 'start', behavior: 'smooth' }); } } // 폰: 고르면 아래 칸으로
+function oneTab(t) { _one.tab = t; _one.q = ''; _one.more = false; _one.item = ''; oneRender(); }
+function oneSync(fn) { _one.on = true; const ov = _catSeasonOv; _catSeasonOv = oneSeason() || ov; try { return fn(); } finally { _one.on = false; _catSeasonOv = ov; } }
+async function oneRun(fn) { _one.on = true; const ov = _catSeasonOv; _catSeasonOv = oneSeason() || ov; try { return await fn(); } finally { _one.on = false; _catSeasonOv = ov; } }
+function oneGen(mode) { if (!_one.item) { showToast('품번을 먼저 골라 주세요'); return; } return oneRun(() => generateCatalog(mode)); }
+function oneColToggle(gi) { const u = oneU(_one.item); if (!u) return; const g = catGroupsOf(u)[gi]; if (!g) return; const ks = catGroupMembers(g).map(m => m.item + '|' + m.color); if (ks.some(k => _one.sel.has(k))) ks.forEach(k => _one.sel.delete(k)); else ks.forEach(k => _one.sel.add(k)); oneRender(); }
+function oneColAll(all) { const u = oneU(_one.item); if (!u) return; _one.sel = all ? new Set(u.colors.map(c => c.item + '|' + c.color)) : oneDefSel(u); oneRender(); }
+function oneFmt(f) { if (!CAT_FMT[f]) return; _one.fmt = f; try { localStorage.setItem('oneFmt', f); } catch (e) {} oneRender(); }
+async function oneLink() { const u = oneU(_one.item); if (!u) return; const url = pubItemUrl(u.item); try { await navigator.clipboard.writeText(url); showToast(`「${u.item}」 사이트 링크를 복사했습니다`); } catch (e) { await uiCopyBox(url, '복사해서 카톡에 붙여넣어 주세요'); } }
+function oneCountRender() { // 「이미지 N장」만 다시 (디자인 · 컬러 바꿀 때)
+  const el = document.getElementById('one-count'); if (!el || !_one.item) return;
+  const r = oneSync(() => { const cfg = readCatalogCfg(), items = catPicked(cfg), FM = CAT_FMT[cfg.format] || null; return { n: items.length ? catImgCount(items, FM) : 0, ph: !!(items[0] && catItemPhoto(items[0])), FM }; });
+  el.innerHTML = r.n ? `이미지 <b>${r.n}장</b>${r.FM && r.ph ? ' · 첫 장은 소재 사진' : ''}${r.FM && r.FM.maxImg && r.n > r.FM.maxImg ? ` <span style="color:var(--danger)">· 인스타는 ${r.FM.maxImg}장까지</span>` : ''}` : '<span style="color:var(--danger)">넣을 컬러를 골라 주세요</span>';
+  const b = document.getElementById('one-go'); if (b) b.textContent = r.n ? `이미지 만들기 · ${r.n}장` : '이미지 만들기';
+}
+function oneRender() {
+  const box = document.getElementById('pm-one'); if (!box) return;
+  if (!_catUniverse.length) _catUniverse = catalogUniverse();
+  const L = oneList(), jq = x => JSON.stringify(x).replace(/"/g, '&quot;'), nk = normalizeNameForMatch;
+  if (!_one.q.trim() && (!_one.item || !L.some(u => u.item === _one.item)) && L.length && _one.tab !== 'all') { _one.item = L[0].item; _one.sel = oneDefSel(L[0]); _one.title = ''; }
+  const cnt = sec => _pubIdx ? _pubIdx.entries.filter(e => e.sec === sec).length : '…';
+  const tabs = [['new', `신상 ${cnt('new')}`], ['best_ss', `Best S/S ${cnt('best_ss')}`], ['best_fw', `Best F/W ${cnt('best_fw')}`], ['all', '전체']];
+  const sea = oneSeason() || catSeason(), phOf = u => { const f = _catPhotos[catPhotoKey(u)], s2 = _catPhotos[catPhotoKeySS(u)]; return sea === 'ss' ? (s2 || f) : (f || s2); };
+  const thOf = u => _invTh.m[nk(u.item)] || phOf(u) || '';
+  const shown = _one.tab === 'all' && !_one.more && !_one.q.trim() ? L.slice(0, 60) : L;
+  const row = u => { const t = thOf(u), on = u.item === _one.item;
+    return `<div class="one-it${on ? ' on' : ''}" onclick="onePick(${jq(u.item)})">${t ? `<img class="th" src="${t}" alt="">` : '<div class="th"></div>'}<div class="nm"><b>${esc(u.item)}</b><small>${catGroupsOf(u).length}컬러${t || !(catPhotoKey(u) in _catPhotos && catPhotoKeySS(u) in _catPhotos) ? '' : ' · <span class="no">소재 사진 없음</span>'}</small></div></div>`; };
+  const left = `<div class="one-h">① 품번 고르기 <small>하나씩</small></div>
+    <div class="so-chips">${tabs.map(([k, t]) => `<button type="button" class="${_one.tab === k && !_one.q.trim() ? 'on' : ''}" onclick="oneTab('${k}')">${t}</button>`).join('')}</div>
+    <input id="one-q" class="rx-in" style="width:100%; margin-bottom:6px;" placeholder="품번 검색" value="${esc(_one.q)}" oninput="_one.q=this.value; oneRender()">
+    <div class="one-list">${shown.length ? shown.map(row).join('') : `<div class="rx-empty" style="padding:14px 0;">${_one.q.trim() ? '검색 결과가 없습니다' : !_pubIdx && _one.tab !== 'all' ? '불러오는 중…' : `진열 ${PUB_SHORT[_one.tab] || ''}에 올린 원단이 없습니다 · <a href="#" onclick="event.preventDefault(); _siteSec='${_one.tab}'; promoSeg('site')">진열 탭에서 넣기</a>`}</div>`}${L.length > shown.length ? `<button type="button" class="cat-more-btn" onclick="_one.more=true; oneRender()">${L.length - shown.length}품번 더 보기</button>` : ''}</div>`;
+  const u = _one.item ? oneU(_one.item) : null;
+  let right = '<div class="rx-empty" style="padding:40px 10px;">왼쪽에서 품번을 골라 주세요</div>';
+  if (u) {
+    if (!_one.sel) _one.sel = oneDefSel(u);
+    const gs = catGroupsOf(u), on = g => catGroupMembers(g).some(m => _one.sel.has(m.item + '|' + m.color)), n = gs.filter(on).length, ph = phOf(u);
+    if (!(catPhotoKey(u) in _catPhotos) && !oneRender._ld) { oneRender._ld = 1; catPhotoLoad([catPhotoKey(u)]).then(() => { oneRender._ld = 0; if (_promoSeg === 'img') oneRender(); }); }
+    right = `<div class="one-h">② ${esc(u.item)} <small>${sea === 'ss' ? 'S/S' : 'F/W'} 사진 · ${n}/${gs.length}컬러</small></div>
+      <div class="one-top"><div class="one-big">${ph ? `<img src="${ph}" alt="">` : `<div class="no">소재 사진 없음<br><a href="#" onclick="event.preventDefault(); _pmPhotoQ=${jq(u.item)}; promoSeg('photo')">원단 탭에서 넣기</a></div>`}</div>
+      <div class="one-opts"><div class="one-lb">넣을 컬러 <small>눌러서 빼기 / 넣기</small><span class="r"><button type="button" class="cat-mini" onclick="oneColAll(true)">모두</button><button type="button" class="cat-mini gray" onclick="oneColAll(false)">처음대로</button></span></div>
+        <div class="cs one-cs">${gs.map((g, gi) => `<button type="button" class="${on(g) ? 'on' : ''}" onclick="oneColToggle(${gi})">${esc(custColorLabel(g))}</button>`).join('')}</div>
+        <div class="one-lb">어디에 올릴까</div><div class="cat-pills">${ONE_FMTS.map(([k, t]) => `<button type="button" class="${_one.fmt === k ? 'on' : ''}" onclick="oneFmt('${k}')">${t}</button>`).join('')}</div>
+        <div class="one-lb">제목</div><input id="one-title" class="rx-in" style="width:100%;" placeholder="${esc(oneDefTitle())}" value="${esc(_one.title)}" oninput="_one.title=this.value">
+      </div></div>
+      <div id="one-design" class="one-design"></div>
+      <div class="one-count" id="one-count"></div>
+      <div class="one-acts"><button type="button" class="ui-btn ui-btn-sub" onclick="oneGen('preview')">미리보기</button><button type="button" id="one-go" class="ui-btn ui-btn-main" onclick="oneGen('share')">이미지 만들기</button><button type="button" class="ui-btn ui-btn-sub" onclick="oneLink()">이 품번 링크 복사</button></div>
+      <div class="one-note">「이 품번 링크 복사」 = 사이트의 ${esc(u.item)} 화면 · 거래처에 한 품번만 보낼 때 이미지 대신 링크</div>`;
+  }
+  htmlKeepInput(box, `<div class="one-wrap"><div class="one-l">${left}</div><div class="one-r">${right}</div></div>`);
+  const db0 = document.getElementById('one-design'); if (db0) catDesignRenderTo(db0);
+  oneCountRender();
+}
 const CAT_FMT_SHORT = { chat: '카톡 대화', promo: '채널 4:3', ig34: '인스타 3:4', ig45: '인스타 4:5' };
 function catFmtPick(v) { const f = document.getElementById('cat-format'); if (!f) return; f.value = v; catUpdateCount(); }
 function catSrcAfterCount(cfg, items) { // 크기 버튼 · 사진 없는 품번 한 줄
@@ -15740,6 +15844,10 @@ function readCatalogCfg() {
   };
   cfg.stockDisplay = _catMode === 'stock' ? display : _catPrefDisplay.stock;
   cfg.newDisplay = _catMode === 'new' ? display : _catPrefDisplay.new;
+  if (_one.on) { // 보내기 「한 품번씩」: 고른 품번 · 컬러 · 형식만
+    cfg.mode = 'new'; cfg.sel = _one.sel || new Set(); cfg.itemsSel = null; cfg.format = CAT_FMT[_one.fmt] ? _one.fmt : 'ig45'; cfg.display = cfg.newDisplay;
+    cfg.title = String(_one.title || '').trim() || oneDefTitle(); if (oneIsBest()) cfg.noNewTag = true; else delete cfg.noNewTag;
+  }
   return cfg;
 }
 function catPicked(cfg) { if (cfg.mode === 'stock' && _catItems.size === 0) return []; const out = selectCatalogItems(cfg, _catUniverse); if (cfg.mode === 'new' && cfg.sel !== _catSel) { const ord = catBsItems().map(normalizeNameForMatch); out.sort((a, b) => ord.indexOf(normalizeNameForMatch(a.item)) - ord.indexOf(normalizeNameForMatch(b.item))); } return out; } // Best는 사이트 순서대로 // 재고표는 품목을 하나라도 골라야 만들어짐
@@ -15758,7 +15866,7 @@ function catUpdateCount() {
 async function generateCatalog(mode) {
   const cfg = readCatalogCfg();
   const items = catPicked(cfg);
-  if (items.length === 0) { showToast(cfg.mode === 'new' ? '신상 목록에 컬러를 먼저 추가해 주세요' : '재고표에 넣을 품목을 검색해서 추가해 주세요'); return; }
+  if (items.length === 0) { showToast(_one.on ? '넣을 컬러를 하나 이상 골라 주세요' : cfg.mode === 'new' ? '진열 신상에 원단을 먼저 넣어 주세요' : '재고표에 넣을 품목을 검색해서 추가해 주세요'); return; }
   if (items.length > 30) { showToast(`품목이 ${items.length}개입니다 - 카톡은 한 번에 사진 30장까지라서 품목을 골라 주세요`); return; }
   showToast('이미지를 만드는 중입니다...');
   await catPhotoLoad([...items.map(catPhotoKey), ...items.flatMap(it => it.colors.map(c => c.nk))], true);
@@ -17743,7 +17851,7 @@ function pubNowLoad(force) {
   if (_pubNowLoading || (!force && _pubIdx && Date.now() - _pubNowAt < 60000)) { pubNowRender(); return; }
   if (typeof db === 'undefined' || !db) { pubNowRender(); return; }
   _pubNowLoading = true; pubNowRender();
-  pubLoadIndex().then(ix => { _pubIdx = ix; _pubNowAt = Date.now(); }).catch(() => {}).finally(() => { _pubNowLoading = false; pubNowRender(); renderCatalogScope(); if (currentTab === 'promo' && _promoSeg === 'img') catSrcApply(); if (currentTab === 'promo' && promoSiteSeg()) siteTabRender(); if (currentTab === 'promo') renderPromoSummary(); });
+  pubLoadIndex().then(ix => { _pubIdx = ix; _pubNowAt = Date.now(); }).catch(() => {}).finally(() => { _pubNowLoading = false; pubNowRender(); renderCatalogScope(); if (currentTab === 'promo' && _promoSeg === 'img') { catSrcApply(); oneRender(); } if (currentTab === 'promo' && promoSiteSeg()) siteTabRender(); if (currentTab === 'promo') renderPromoSummary(); });
 }
 function pubSecsOf(item) { const nk = normalizeNameForMatch(item); return _pubIdx ? PUB_ORDER.filter(sec => _pubIdx.entries.some(e => e.sec === sec && normalizeNameForMatch(e.item) === nk)) : []; }
 const PUB_SHORT = { new: '신상', best_fw: 'Best F/W', best_ss: 'Best S/S' };
