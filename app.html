@@ -3279,7 +3279,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-18-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-19-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -26301,18 +26301,15 @@ function compactTangsForItemColor(item, color) {
   }
 }
 
-// ===== 탕 고유번호 (lot): 영문+숫자 4자리 (예: K7P3) · 한 번 붙으면 안 바뀜 =====
+// ===== 탕 고유번호 (lot): 영문 1자 + 숫자 3자리 (예: K482) · 한 번 붙으면 안 바뀜 =====
 // 「탕1 · 탕2」는 앞 탕이 다 나가면 번호가 당겨지지만(compactTangsForItemColor) lot은 절(롤)에 붙어서 그대로 따라감 → 반품 · 「같은 탕이에요?」 확인용
 // 같은 탕에 추가 입고 · 가공소에서 돌아온 절 · 반품은 원래 lot · 다 나가서 비어 있던 탕 자리에 새로 들어온 것만 새 lot
-const LOT_ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // 헷갈리는 0 O 1 I L 뺌
+const LOT_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ'; // 헷갈리는 I L O 뺌 (숫자와 섞이지 않게 영문은 맨 앞 한 글자만)
+const LOT_RE = /^[A-HJKMNP-Z][0-9]{3}$/;
 function lotHash(str) { let h = 2166136261 >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d) >>> 0; h ^= h >>> 12; h = Math.imul(h, 0x297a2d39) >>> 0; h ^= h >>> 15; return h >>> 0; }
 function lotMake(seed, used) { // 같은 장부 · 같은 절이면 어느 기기에서 만들어도 같은 번호 (동시에 열어 둔 기기끼리 달라지지 않게)
-  for (let k = 0; k < 400; k++) {
-    let h = lotHash(seed + '#' + k), c = ''; for (let i = 0; i < 4; i++) { c += LOT_ABC[h % 31]; h = Math.floor(h / 31); }
-    if (!/[A-Z]/.test(c) || !/[2-9]/.test(c) || used.has(c)) continue; // 글자 · 숫자 섞인 것만
-    used.add(c); return c;
-  }
-  for (;;) { let c = ''; for (let i = 0; i < 4; i++) c += LOT_ABC[Math.floor(Math.random() * 31)]; if (/[A-Z]/.test(c) && /[2-9]/.test(c) && !used.has(c)) { used.add(c); return c; } }
+  for (let k = 0; k < 2000; k++) { const h = lotHash(seed + '#' + k), c = LOT_ABC[h % 23] + String(Math.floor(h / 23) % 1000).padStart(3, '0'); if (!used.has(c)) { used.add(c); return c; } }
+  for (;;) { const c = LOT_ABC[Math.floor(Math.random() * 23)] + String(Math.floor(Math.random() * 1000)).padStart(3, '0'); if (!used.has(c)) { used.add(c); return c; } }
 }
 function lotUsedSet() { const u = new Set(); for (const r of rolls) if (r.lot) u.add(r.lot); for (const e of shipmentLog) for (const p of (e.deductBreakdown || [])) if (p && p.lot) u.add(p.lot); for (const b of procList()) for (const r of (b.rolls || [])) if (r && r.lot) u.add(r.lot); return u; }
 function lotKey(r) { return String(r.item).trim() + '|' + String(r.color).trim() + '|' + (Number(r.tang) || 1); }
@@ -26331,10 +26328,30 @@ function ensureRollLots() { // lot 없는 절에 번호 붙임 (입고 · 예전
   }
   return miss.length;
 }
-async function lotMigrateIfNeeded() { // 예전 재고에 한 번에 번호 붙이기 (화면엔 바로 · 저장은 대표 · 매니저가 열었을 때)
-  if (!rolls.some(r => r && !r.lot)) return;
+function lotConvertOld() { // 2026-12-18-g의 4자리(EZA9) → 영문 1자 + 숫자 3자리(K482): 같은 탕끼리 같은 번호 · 출고 기록 · 가공 중인 절도 같이
+  const old = new Map(); // 예전 번호 → 제일 작은 절 id (어느 기기에서도 같은 순서로 바꾸려고)
+  const see = (l, id) => { if (l && !LOT_RE.test(l)) old.set(l, Math.min(old.has(l) ? old.get(l) : Infinity, Number(id) || 0)); };
+  for (const r of rolls) see(r.lot, r.id);
+  for (const e of shipmentLog) for (const p of (e.deductBreakdown || [])) if (p) see(p.lot, p.rollId || 9e15);
+  for (const b of procList()) for (const r of (b.rolls || [])) if (r) see(r.lot, r.id);
+  if (!old.size) return { rolls: 0, ship: 0, proc: 0 };
+  const used = new Set(), map = new Map();
+  for (const r of rolls) if (r.lot && LOT_RE.test(r.lot)) used.add(r.lot);
+  for (const e of shipmentLog) for (const p of (e.deductBreakdown || [])) if (p && p.lot && LOT_RE.test(p.lot)) used.add(p.lot);
+  for (const [l] of [...old.entries()].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1))) map.set(l, lotMake(String(SHOP_ID || '') + '|old|' + l, used));
+  let nr = 0, ns = 0;
+  for (const r of rolls) if (r.lot && map.has(r.lot)) { r.lot = map.get(r.lot); nr++; }
+  shipmentLog = shipmentLog.map(e => { const B = e.deductBreakdown; if (!B || !B.some(p => p && p.lot && map.has(p.lot))) return e; ns++; return { ...e, deductBreakdown: B.map(p => p && p.lot && map.has(p.lot) ? { ...p, lot: map.get(p.lot) } : p) }; });
+  let np = 0; for (const b of procList()) for (const r of (b.rolls || [])) if (r && r.lot && map.has(r.lot)) { r.lot = map.get(r.lot); np++; }
+  return { rolls: nr, ship: ns, proc: np };
+}
+async function lotMigrateIfNeeded() { // 예전 재고에 한 번에 번호 붙이기 · 예전 4자리 번호 바꾸기 (화면엔 바로 · 저장은 대표 · 매니저가 열었을 때)
+  const cv = lotConvertOld(), miss = rolls.some(r => r && !r.lot);
+  if (!cv.rolls && !cv.ship && !cv.proc && !miss) return;
   ensureRollLots();
-  if ((ROLE === 'owner' || ROLE === 'manager') && !(typeof billState === 'function' && billState() === 'locked')) { try { await persistRolls(); } catch (e) { console.warn('탕 번호 저장', e); } }
+  if ((ROLE === 'owner' || ROLE === 'manager') && !(typeof billState === 'function' && billState() === 'locked')) {
+    try { await persistRolls(); if (cv.ship) await persistShipmentLog(); if (cv.proc) await persistSettings(); } catch (e) { console.warn('탕 번호 저장', e); }
+  }
 }
 function bdLotHtml(e, st) { // 출고 기록: 나간 탕 (고유번호가 있으면 번호 칩, 없으면 예전처럼 여러 탕일 때만 「탕N:y」)
   const B = (e && e.deductBreakdown) || []; if (!B.length) return '';
@@ -26359,7 +26376,7 @@ function lotSameOpen(item, color) { // 「같은 탕이에요?」: 이 컬러가
     ${L.length ? L.slice(0, 40).map(x => `<div class="lot-c"><div class="h"><b>${esc(x.c)}</b><small>${esc(x.d.slice(5).replace('-', '/'))}</small></div>${[...x.lots.entries()].sort((a, b) => b[1].localeCompare(a[1])).map(([l, d]) => `<div class="l">${lotHtml(l)}<small>${esc(d.slice(5).replace('-', '/'))}</small>${st(l)}</div>`).join('')}</div>`).join('') : '<div class="mut" style="font-size:12.5px;">탕 번호가 남은 출고가 아직 없습니다 (탕 번호가 생긴 뒤 출고부터 남음)</div>'}</div>`, { html: true, title: `같은 탕 확인 · ${ti} ${tc}` });
 }
 function lotHtml(lot) { return lot ? `<span class="lot" title="탕 고유번호 · 눌러서 어디로 나갔는지 보기" onclick="event.stopPropagation(); lotOpen('${escAttr(lot)}')">${esc(lot)}</span>` : ''; }
-function lotOf(code) { const c = String(code || '').trim().toUpperCase(); return /^[2-9A-Z]{4}$/.test(c) ? c : ''; }
+function lotOf(code) { const c = String(code || '').trim().toUpperCase(); return LOT_RE.test(c) ? c : ''; }
 function lotFind(code) { const c = lotOf(code); if (!c) return null; const rs = rolls.filter(r => r.lot === c), outs = [];
   for (const e of shipmentLog) { const ps = (e.deductBreakdown || []).filter(p => p && p.lot === c); if (ps.length) outs.push({ e, y: ps.reduce((s2, p) => s2 + (Number(p.qty) || 0), 0) }); }
   if (!rs.length && !outs.length) return null;
