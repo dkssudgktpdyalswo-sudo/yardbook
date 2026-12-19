@@ -1824,6 +1824,19 @@
   .sh-fold { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); }
   .sx-onoff { display: flex; align-items: center; gap: 8px; font-size: 13px; flex: none; }
   .cat-sea-lb { font-size: 11.5px; color: var(--muted); }
+  /* 탕 고유번호 */
+  .lot { display: inline-block; font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 800; font-size: 11.5px; letter-spacing: .5px; background: #fff6dc; color: #8a5a00; border: 1px solid #f0d58c; border-radius: 5px; padding: 0 5px; line-height: 17px; cursor: pointer; vertical-align: 1px; }
+  .lot-ban { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #fffaf0; border: 1px solid #f0d58c; border-radius: 12px; padding: 10px 14px; margin: 0 0 10px; cursor: pointer; font-size: 14px; } .lot-ban span { color: var(--muted); font-size: 12.5px; } .lot-ban em { font-style: normal; margin-left: auto; color: var(--primary-dark); font-weight: 700; font-size: 12.5px; }
+  .lot-card { text-align: left; font-size: 13px; } .lot-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14.5px; }
+  .lot-kv { display: grid; grid-template-columns: 74px 1fr; row-gap: 5px; background: #f6f7f9; border-radius: 10px; padding: 9px 11px; } .lot-kv > span { color: var(--muted); }
+  .lot-sh { font-size: 12px; font-weight: 800; color: var(--muted); margin: 12px 0 5px; } .lot-sh small { font-weight: 500; }
+  .lot-o { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f0ede6; } .lot-o small { color: var(--muted); } .lot-o .y { margin-left: auto; font-weight: 800; }
+  .lot-now { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; } .lot-now small { color: var(--muted); margin-left: 3px; }
+  .lot-c { border-bottom: 1px solid #f0ede6; padding: 7px 0; } .lot-c .h { display: flex; gap: 8px; align-items: baseline; } .lot-c .h small { color: var(--muted); }
+  .lot-c .l { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 12.5px; } .lot-c .l small { color: var(--muted); }
+  .lot-ok { color: #1f7a3a; font-weight: 800; } .lot-no { color: #b3261e; font-weight: 800; }
+  .lot-same-btn { border: 1px solid #f0d58c; background: #fffaf0; color: #8a5a00; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; width: calc(100% - 24px); margin: 8px 12px; cursor: pointer; }
+  .ccode { font-size: 12px !important; font-weight: 500 !important; color: var(--muted) !important; letter-spacing: 0; white-space: nowrap; } .pcv-row .ccode, .pcv-dh .ccode { font-size: 11.5px !important; } /* 중국 품번: 품번 옆에 작게 */
   /* 보내기 「한 품번씩」 (2026-12-18-f) */
   .one-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 14px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 10px; }
   @media (max-width: 860px) { .one-wrap { grid-template-columns: minmax(0, 1fr); padding: 12px; } .one-list { max-height: 300px; } }
@@ -3266,7 +3279,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-18-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-18-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -6213,6 +6226,7 @@ async function persistRolls() {
     (await uiAlert('⚠️ 아직 서버에서 재고를 불러오는 중입니다.\n잠시 후 다시 시도해 주세요. (계속 뜨면 화면을 새로고침해 주세요)'));
     return false;
   }
+  try { ensureRollLots(); } catch (e) { console.warn('탕 번호', e); } // 새로 생긴 절에 탕 고유번호
   const okRolls = await persistGuarded('rolls', 'rolls', rolls);
   if (okRolls) pubStockSchedule(); // 고객 페이지 재고 탭에도 반영
   return okRolls;
@@ -7889,7 +7903,7 @@ function clStable(v) { // 열쇠 순서와 상관없이 같은 값이면 같은 
   if (Array.isArray(v)) return '[' + v.map(clStable).join(',') + ']';
   return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + clStable(v[k])).join(',') + '}';
 }
-const CL_ROLL_SILENT = new Set(['freightPerY', 'freightBatchId', 'inQty', 'cat', 'frAdj', 'procSent', 'procFrEmb', 'procFrDone', 'procFrManual']); // 재고: 운임 정산·분류 자동 계산 값 (되돌리기 대상 아님)
+const CL_ROLL_SILENT = new Set(['lot', 'freightPerY', 'freightBatchId', 'inQty', 'cat', 'frAdj', 'procSent', 'procFrEmb', 'procFrDone', 'procFrManual']); // 재고: 운임 정산·분류 자동 계산 값 (되돌리기 대상 아님)
 function clSkipKey(k, docId) { return CL_IGNORE.has(k) || k === 'ts' || k === 'updatedAt' || (docId === 'rolls' && CL_ROLL_SILENT.has(k)); }
 function clNormRow(o, docId) { if (!o || typeof o !== 'object' || Array.isArray(o)) return clStable(o); const x = {}; for (const k of Object.keys(o)) if (!clSkipKey(k, docId)) x[k] = o[k]; return clStable(x); }
 function clWon(n) { return `${Math.round(Number(n) || 0).toLocaleString()}원`; }
@@ -9166,6 +9180,20 @@ function findColorFeeFor(itemName, color) {
   const t_color = String(color).trim();
   return costs.find(c => c.isColorFee && String(c.item).trim() === t && c.color && String(c.color).trim() === t_color);
 }
+let _chIdx = null;
+function itemChinaCodes(cat, item) { // 품번에 연결된 중국(공급처) 품번 전부: 스왓치(품번 · 컬러) · 품번 연결표 · 발주 기록 — 두 가지 이상 섞어 쓰면 다 나옴
+  if (!_chIdx || Date.now() - _chIdx.t > 1500) {
+    const m = new Map(), add = (it, v) => { const k = String(it == null ? '' : it).trim(); if (!k || v == null) return; for (const c0 of String(v).split(/[,/·\s]+/)) { const c = c0.replace(/^#+/, '').trim(); if (!c) continue; if (!m.has(k)) m.set(k, []); const L = m.get(k); if (!L.some(x => x.toUpperCase() === c.toUpperCase())) L.push(c); } };
+    for (const s of swatchInfo) if (s.color == null && s.chinaCode) add(s.item, s.chinaCode);
+    for (const [, i, c] of ITEM_CHINA_CODES) add(i, c);
+    for (const x of chinaProductMap) add(x.itemName, x.chinaCode);
+    for (const o of chinaOrders) if (o.chinaCode) add(o.item, o.chinaCode);
+    for (const s of swatchInfo) if (s.color != null && s.chinaCode) add(s.item, s.chinaCode);
+    _chIdx = { t: Date.now(), m };
+  }
+  return _chIdx.m.get(String(item == null ? '' : item).trim()) || [];
+}
+function itemChinaHtml(cat, item, tag) { const L = itemChinaCodes(cat, item); return L.length ? ` <${tag || 'small'} class="ccode">${L.map(c => '#' + esc(c)).join(' · ')}</${tag || 'small'}>` : ''; } // 품번 옆에 작게 (모든 화면 같은 모양)
 function findItemChinaCode(cat, item) {
   const t_item = String(item).trim();
   const live = swatchInfo.find(s => s.cat === cat && String(s.item).trim() === t_item && s.color == null && s.chinaCode);
@@ -9818,7 +9846,9 @@ function renderInv() {
     }
   }
   if (activeCat !== null) groups = groups.filter(g => (g.cat || '미분류') === activeCat);
-  if (searchTerm.trim()) {
+  let lotHit = null;
+  if (searchTerm.trim() && lotOf(searchTerm) && (lotHit = lotFind(searchTerm))) groups = groups.filter(g => String(g.item).trim() === String(lotHit.item).trim() && String(g.color).trim() === String(lotHit.color).trim()); // 탕 고유번호로 찾기
+  else if (searchTerm.trim()) {
     const t = searchTerm.trim();
     // 품목 이름에 검색어가 들어간 품목이 하나라도 있으면 그 품목들만 보여줌 ("코코" 품목을 찾는데 다른 품목의 "코코" 컬러가 같이 뜨지 않게).
     // 품목 이름으로 찾아지는 게 하나도 없을 때만 컬러/탕 메모/혼용률까지 넓혀서 찾음 ("2 인디고"처럼 품목+컬러를 띄어 쓴 검색도 계속 됨)
@@ -9868,6 +9898,7 @@ function renderInv() {
 
   const list = document.getElementById('list');
   list.innerHTML = '';
+  if (lotHit) { const lv = lotHit.rolls.filter(r => !r.defective && r.qty > 0), ly = lv.reduce((a, r) => a + r.qty, 0); list.insertAdjacentHTML('beforeend', `<div class="lot-ban" onclick="lotOpen('${escAttr(lotHit.lot)}')">${lotHtml(lotHit.lot)}<b>${esc(lotHit.item)} ${esc(lotHit.color)}</b><span>${lv.length ? `남은 ${lv.length}절 · ${Math.round(ly * 10) / 10}y` : '다 나감'} · 나간 곳 ${lotHit.outs.length}번</span><em>자세히 ›</em></div>`); }
   if (itemGroups.length === 0) { list.insertAdjacentHTML('beforeend', rolls.length === 0 && !searchTerm.trim() ? emptyGuideHtml('inv') : '<div class="empty">해당 조건의 재고가 없습니다</div>'); return; }
   const carryIdx = buildCarryoverIndex();
   const pendingOfColor = (item, color) => { // {list, viaBase} - 가공 컬러는 자기 이름으로 발주가 없을 때만 무지 발주를 대신 보여줌 (알림과 같은 규칙)
@@ -9894,7 +9925,7 @@ function renderInv() {
     itemDiv.innerHTML = `
       <div class="group-head" onclick="toggleGroup('${escAttr(ik)}')">
         ${invThItemHtml(ig.item, 'ivt ivt-i')}<div class="info">
-          <div class="name">${esc(ig.item)}${itemChina ? ` <span style="font-weight:400;font-size:12px;color:var(--muted);">#${esc(itemChina)}</span>` : ''}${storePriceViewHtml(ig.item)}</div>
+          <div class="name">${esc(ig.item)}${itemChinaHtml(ig.cat, ig.item, 'span')}${storePriceViewHtml(ig.item)}</div>
           ${mixMap.get(normalizeNameForMatch(ig.item)) ? `<div class="sub" style="font-size:11px; color:#8a8a8a; margin-top:1px;">혼용률 ${esc(mixMap.get(normalizeNameForMatch(ig.item)))}</div>` : ''}
           <div class="sub">${catIsAuto(ig.item, ig.cat) ? '' : `분류 ${esc(ig.cat)} · `}컬러 ${seasonView ? `${seasonView} ${viewColors.length}종` : `${ig.colors.length}종`}${itemCarry ? ` · <span class="carry-chip">이월 ${fmtCarry(itemCarry)}</span>` : ''}</div>
           <div style="margin-top:4px;">${moreBtn([...(isPremium() ? [['고객 페이지 링크 복사', `pubItemLinkCopy(${JSON.stringify(ig.item)})`], ['QR 라벨 인쇄', `qlOpen(${JSON.stringify(ig.item)})`], ['사이트 컬러 표시 (품절 · 진행 불가)', `scfOpen(${JSON.stringify(ig.item)})`]] : []), ['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}</div>
@@ -10005,14 +10036,13 @@ function invPcvRender(list, itemGroups, x) {
   _pcvSel.inv = sel.ik;
   const wrap = document.createElement('div'); wrap.className = 'pcv-split pcv-inv';
   wrap.innerHTML = `<div class="pcv-left pcv-card"><div class="pcv-row pcv-head">${pcvTh('inv', 'name', '품번')}<span>혼용률</span>${pcvTh('inv', 'sp', '매장가', 1)}${pcvTh('inv', 'colors', '컬러', 1)}${pcvTh('inv', 'jeol', '절 · 난단', 1)}${pcvTh('inv', 'qty', '재고', 1)}<span></span></div>${sorted.map(r => {
-    const china = findItemChinaCode(r.ig.cat, r.ig.item);
-    return `<div class="pcv-row${r === sel ? ' sel' : ''}" data-k="${escH(r.ik)}" onclick="pcvPick('inv', this.dataset.k)"><span class="nm" title="${escH(r.ig.item + (china ? ' #' + china : ''))}">${invThItemHtml(r.ig.item, 'ivt ivt-s') || (_invThAny ? '<i class="ivt-s0"></i>' : '')}${esc(r.ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</span><span class="mut ell" title="${escH(r.mix)}">${esc(r.mix)}</span><span class="r">${r.sp != null ? r.sp.toLocaleString() : '<i class="mut">-</i>'}</span><span class="r">${r.colors}</span><span class="r pcv-jn">${r.jeol ? `<span>절 ${r.jeol}</span>` : ''}${r.nan ? `<span class="nd">난단 ${r.nan}</span>` : ''}${!r.jeol && !r.nan ? '0' : ''}</span><span class="r num">${r.qty.toLocaleString()}y</span><span class="r">${r.low ? `<em class="pcv-tag w" title="재고 부족 컬러 ${r.low}개">부족 ${r.low}</em>` : r.carry ? '<em class="pcv-tag c" title="이월 남음">이월</em>' : ''}</span></div>`;
+    const china = itemChinaCodes(r.ig.cat, r.ig.item);
+    return `<div class="pcv-row${r === sel ? ' sel' : ''}" data-k="${escH(r.ik)}" onclick="pcvPick('inv', this.dataset.k)"><span class="nm" title="${escH(r.ig.item + (china.length ? ' ' + china.map(c => '#' + c).join(' · ') : ''))}">${invThItemHtml(r.ig.item, 'ivt ivt-s') || (_invThAny ? '<i class="ivt-s0"></i>' : '')}${esc(r.ig.item)}${itemChinaHtml(r.ig.cat, r.ig.item)}</span><span class="mut ell" title="${escH(r.mix)}">${esc(r.mix)}</span><span class="r">${r.sp != null ? r.sp.toLocaleString() : '<i class="mut">-</i>'}</span><span class="r">${r.colors}</span><span class="r pcv-jn">${r.jeol ? `<span>절 ${r.jeol}</span>` : ''}${r.nan ? `<span class="nd">난단 ${r.nan}</span>` : ''}${!r.jeol && !r.nan ? '0' : ''}</span><span class="r num">${r.qty.toLocaleString()}y</span><span class="r">${r.low ? `<em class="pcv-tag w" title="재고 부족 컬러 ${r.low}개">부족 ${r.low}</em>` : r.carry ? '<em class="pcv-tag c" title="이월 남음">이월</em>' : ''}</span></div>`;
   }).join('')}</div><div class="pcv-right pcv-card"></div>`;
   list.appendChild(wrap);
   const det = wrap.querySelector('.pcv-right'), ig = sel.ig, ik = sel.ik; invThNeed(ig.item);
   const { hasSpring, seasonView, viewColors } = invSeasonColors(ig, ik);
-  const china = findItemChinaCode(ig.cat, ig.item);
-  det.innerHTML = `<div class="pcv-dh"><div class="t"><h3>${esc(ig.item)}${china ? ` <small>#${esc(china)}</small>` : ''}</h3><div class="mut">${esc(sel.mix ? '혼용률 ' + sel.mix : '')}${!catIsAuto(ig.item, ig.cat) ? `${sel.mix ? ' · ' : ''}분류 ${esc(ig.cat)}` : ''}</div></div><div class="b">${moreBtn([...(isPremium() ? [['고객 페이지 링크 복사', `pubItemLinkCopy(${JSON.stringify(ig.item)})`], ['QR 라벨 인쇄', `qlOpen(${JSON.stringify(ig.item)})`], ['사이트 컬러 표시 (품절 · 진행 불가)', `scfOpen(${JSON.stringify(ig.item)})`]] : []), ['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}<button type="button" class="pcv-btn k" onclick="openRollAddModalFor(${escJsonAttr(ig.item)}, '')">+ 입고</button></div></div>
+  det.innerHTML = `<div class="pcv-dh"><div class="t"><h3>${esc(ig.item)}${itemChinaHtml(ig.cat, ig.item)}</h3><div class="mut">${esc(sel.mix ? '혼용률 ' + sel.mix : '')}${!catIsAuto(ig.item, ig.cat) ? `${sel.mix ? ' · ' : ''}분류 ${esc(ig.cat)}` : ''}</div></div><div class="b">${moreBtn([...(isPremium() ? [['고객 페이지 링크 복사', `pubItemLinkCopy(${JSON.stringify(ig.item)})`], ['QR 라벨 인쇄', `qlOpen(${JSON.stringify(ig.item)})`], ['사이트 컬러 표시 (품절 · 진행 불가)', `scfOpen(${JSON.stringify(ig.item)})`]] : []), ['스왓치 일괄수정', `openSwatchBulkModal(${JSON.stringify(ig.cat)}, ${JSON.stringify(ig.item)})`], ['품목 이름 수정', `renameInventoryItem(${JSON.stringify(ig.item)})`], ['이 품목 전체 삭제', `deleteAllRollsForItem(${JSON.stringify(ig.item)})`, 1]], '관리')}<button type="button" class="pcv-btn k" onclick="openRollAddModalFor(${escJsonAttr(ig.item)}, '')">+ 입고</button></div></div>
     <div class="pcv-facts"><div><span>재고</span><b>${sel.qty.toLocaleString()}y</b></div><div><span>절 · 난단</span><b>절 ${sel.jeol}${sel.nan ? `<br>난단 ${sel.nan}` : ''}</b></div><div><span>컬러</span><b>${sel.colors}종</b></div><div><span>매장가</span><b class="sp">${esc(storePriceViewHtml(ig.item).replace(/<[^>]+>/g, '').trim().replace(/^매장 /, '')).split(' · ').join('<br>') || '-'}</b></div><div><span>이월 남음</span><b>${sel.carry ? fmtCarry(sel.carry) : '-'}</b></div>${sel.low ? `<div><span>재고 부족</span><b class="w">${sel.low}컬러</b></div>` : ''}</div>
     ${hasSpring ? `<div class="season-tog">${['전체', 'S/S', 'F/W'].map(v => `<span class="chip${(seasonView || '전체') === v ? ' active' : ''}" onclick="setSeasonView('${escAttr(ik)}','${v}')">${v}</span>`).join('')}<span class="season-legend"><i style="background:#2f8f6b"></i>S/S 번호<i style="background:var(--primary)"></i>F/W 번호</span></div>` : ''}
     <div class="pcv-row pcv-head pcv-c"><span>번호</span><span>컬러</span><span class="r">절 · 난단</span><span class="r">재고</span><span>이월 · 발주 · 원가</span><span></span></div>`;
@@ -10259,7 +10289,7 @@ async function procRecv() {
         : { procFrEmb: Math.round(supplierEstShip(frSp) * (procTargetCost(b) != null ? r.qty * (1 - (Number(b.lossPct) || 0) / 100) : r.qty) / q * 100) / 100 };
       if (!nr) {
         if (!tmap.has(r.tang)) { let t = Number(r.tang) || 1; if (used.has(t)) t = ++next; else next = Math.max(next, t); tmap.set(r.tang, t); used.add(t); }
-        nr = { id: nextId++, cat, item: toItem, color: toColor, tang: tmap.get(r.tang), qty: q, inQty: q, inDate: r.inDate || date, costPerY: cost, procSent: r.qty, ...frInfo, note: r.note || '', rollNote: [r.rollNote || '', `${b.procName} 가공 ${String(date).slice(3)} · ${r.qty == q ? q + 'y' : r.qty + 'y→' + q + 'y'}`].filter(Boolean).join(' · '), procRef: ref, procFrom: { item: b.item, color: b.color, tang: r.tang, qty: r.qty, sent: b.sentDate, back: date, name: b.procName, vendor: b.vendor } };
+        nr = { id: nextId++, cat, item: toItem, color: toColor, tang: tmap.get(r.tang), ...(r.lot ? { lot: r.lot } : {}), qty: q, inQty: q, inDate: r.inDate || date, costPerY: cost, procSent: r.qty, ...frInfo, note: r.note || '', rollNote: [r.rollNote || '', `${b.procName} 가공 ${String(date).slice(3)} · ${r.qty == q ? q + 'y' : r.qty + 'y→' + q + 'y'}`].filter(Boolean).join(' · '), procRef: ref, procFrom: { item: b.item, color: b.color, tang: r.tang, qty: r.qty, sent: b.sentDate, back: date, name: b.procName, vendor: b.vendor } };
         rolls.push(nr); made.push(nr);
       }
       backRecs.push({ from: r.id, id: nr.id, sent: r.qty, qty: nr.qty, cost: nr.costPerY, tang: nr.tang, otang: r.tang, ...(r.inQty != null ? { inQty: r.inQty } : {}), ...(r.inDate ? { inDate: r.inDate } : {}) });
@@ -10322,7 +10352,7 @@ function invFillRolls(rollsDiv, g, carry) { // 펼친 컬러 안의 탕·절 줄
           const tangNote = getTangNote(g.item, g.color, tn, g.rolls);
           const tangCostLabel = getTangCostLabel(g.item, g.color, tn, g.rolls);
           th.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div>탕${tn} · ${tangTotal.toLocaleString()}y</div>
+              <div>탕${tn} · ${tangTotal.toLocaleString()}y ${[...new Set(tangRolls.map(r => r.lot).filter(Boolean))].map(lotHtml).join(' ')}</div>
               <div style="display:flex; gap:6px; flex:none;">
                 <button class="btn-out" style="background:var(--b-info);color:var(--primary-dark);" onclick="event.stopPropagation(); openTangCostModal('${escAttr(g.item)}','${escAttr(g.color)}',${tn})" ${canSeeCost() ? '' : 'hidden'}>원가</button>
                 <button class="btn-out" style="background:var(--b-warn);color:#a15c1e;" onclick="event.stopPropagation(); openTangNoteModal('${escAttr(g.item)}','${escAttr(g.color)}',${tn})">메모</button>
@@ -10378,6 +10408,7 @@ function invFillRolls(rollsDiv, g, carry) { // 펼친 컬러 안의 탕·절 줄
           rollsDiv.appendChild(pb);
         }
       }
+      if (g.rolls.some(r => r.lot)) { const lb = document.createElement('button'); lb.type = 'button'; lb.className = 'lot-same-btn'; lb.textContent = '같은 탕 확인 (거래처별로 나간 탕)'; lb.onclick = (ev) => { ev.stopPropagation(); lotSameOpen(g.item, g.color); }; rollsDiv.appendChild(lb); }
 }
 
 // ---------- 재고 확인 (예전 "재고 실사") ----------
@@ -11846,7 +11877,7 @@ function uiDialog(kind, msg, opts) {
     const cancelText = opts.cancel || (/취소/.test(okText) ? '그대로 두기' : '취소');
     const ov = document.createElement('div'); ov.className = 'ui-dlg-ov';
     const box = document.createElement('div'); box.className = 'ui-dlg' + (warn ? ' warn' : ''); box.setAttribute('role', kind === 'alert' ? 'alertdialog' : 'dialog');
-    box.innerHTML = (title ? `<div class="ui-dlg-t">${warn ? '<span class="ui-dlg-i">!</span>' : ''}${esc(title)}</div>` : '') + (body ? `<div class="ui-dlg-b">${esc(body)}</div>` : '')
+    box.innerHTML = (title ? `<div class="ui-dlg-t">${warn ? '<span class="ui-dlg-i">!</span>' : ''}${esc(title)}</div>` : '') + (body ? `<div class="ui-dlg-b">${opts.html ? body : esc(body)}</div>` : '')
       + (kind === 'prompt' ? `<input class="ui-dlg-in" type="${opts.type === 'password' ? 'password' : 'text'}" autocomplete="${opts.type === 'password' ? 'new-password' : 'off'}">` : '')
       + (kind === 'copy' ? `<textarea class="ui-dlg-in" readonly style="min-height:90px;"></textarea>` : '')
       + `<div class="ui-dlg-a">${kind === 'confirm' || kind === 'prompt' ? `<button type="button" class="ui-btn ui-btn-sub" data-v="0">${esc(cancelText)}</button>` : ''}${opts.alt ? `<button type="button" class="ui-btn ui-btn-sub" data-v="2">${esc(opts.alt)}</button>` : ''}<button type="button" class="ui-btn ${danger ? 'ui-btn-danger' : 'ui-btn-main'}" data-v="1">${esc(okText)}</button></div>`;
@@ -13009,6 +13040,7 @@ function restoreToInventory(item, color, cat, tang, qty, rollId, snap) {
   if (placeholder) {
     placeholder.qty = qty;
     if (snap && !placeholder.inDate) Object.assign(placeholder, rollSnapshot(snap));
+    if (snap && snap.lot) placeholder.lot = snap.lot; // 나갔던 탕 고유번호 그대로
   } else {
     rolls.push({ id: nextId++, cat, item, color, tang, qty, ...(snap ? rollSnapshot(snap) : {}) });
   }
@@ -23933,7 +23965,7 @@ function renderSales() {
           <div class="order-top">
             <div>
               <div class="order-name">${esc(e.item)} ${esc(e.color || '')}${e.isSample ? ' <span style="color:#a15c1e; font-weight:600;">샘플</span>' : ''}</div>
-              <div class="order-sub">${e.item === '이월 미수금' ? `${(e.saleAmount || 0).toLocaleString()}원` : `${e.amount}${e.unit}${e.unit === '절' ? ` (${e.yardsShipped}y${e.yardsEstimated ? ' 추정' : ''})` : ''}${e.deductBreakdown && e.deductBreakdown.length > 1 ? ` <span style="color:var(--muted);">(${e.deductBreakdown.map(b => `탕${b.tang}:${b.qty}y`).join('+')})</span>` : ''}${e.unitPrice ? ` × ${e.unitPrice.toLocaleString()}원` : ''} 출고${e.yardsEstimated ? ' <span style="color:var(--danger);">· 추정치</span>' : ''}`}</div>
+              <div class="order-sub">${e.item === '이월 미수금' ? `${(e.saleAmount || 0).toLocaleString()}원` : `${e.amount}${e.unit}${e.unit === '절' ? ` (${e.yardsShipped}y${e.yardsEstimated ? ' 추정' : ''})` : ''}${bdLotHtml(e, '')}${e.unitPrice ? ` × ${e.unitPrice.toLocaleString()}원` : ''} 출고${e.yardsEstimated ? ' <span style="color:var(--danger);">· 추정치</span>' : ''}`}</div>
             </div>
             <div class="order-status ${statusClass2}">${statusLabel2}</div>
           </div>
@@ -25190,7 +25222,7 @@ function renderShipmentLog() {
               </div>
               <div class="order-status ${(e.isReturn || e.isDefect) ? 'status-wait' : (e.isFullCompletion ? 'status-done' : 'status-partial')}">${e.isDefect ? '불량' : e.isReturn ? '반품' : (e.isFullCompletion ? '전량완료' : '부분출고')}</div>
             </div>
-            <div class="order-progress">${(e.isReturn || e.isDefect) ? `<span style="color:var(--danger);font-weight:700;">${e.isDefect ? '불량' : '반품'} ${rdQtyText(e)}${e.deductAmount != null ? ` (-${e.deductAmount.toLocaleString()}원)` : ''}</span>${e.note ? ` · ${esc(e.note)}` : ''}` : e.isFee ? `${(e.saleAmount || 0).toLocaleString()}원${e.note ? ` · ${esc(e.note)}` : ''}` : e.manualClose ? `수동 완료 처리${e.note ? ' · ' + esc(e.note) : ''}` : `출고 ${e.amount}${e.unit}${e.unit === '절' && e.yardsShipped ? ` (${e.yardsShipped}y${e.yardsEstimated ? ' 추정' : ''})` : ''}${e.deductBreakdown && e.deductBreakdown.length > 1 ? ` <span style="color:var(--muted);font-size:12px;">(${e.deductBreakdown.map(b => `탕${b.tang}:${b.qty}y`).join('+')})</span>` : ''}${e.remainAfter > 0 ? ` <span style="color:var(--muted);font-size:12px;">(잔여 ${e.remainAfter}${e.unit})</span>` : ''}${e.note ? ` · ${esc(e.note)}` : ''}`}</div>
+            <div class="order-progress">${(e.isReturn || e.isDefect) ? `<span style="color:var(--danger);font-weight:700;">${e.isDefect ? '불량' : '반품'} ${rdQtyText(e)}${e.deductAmount != null ? ` (-${e.deductAmount.toLocaleString()}원)` : ''}</span>${e.note ? ` · ${esc(e.note)}` : ''}` : e.isFee ? `${(e.saleAmount || 0).toLocaleString()}원${e.note ? ` · ${esc(e.note)}` : ''}` : e.manualClose ? `수동 완료 처리${e.note ? ' · ' + esc(e.note) : ''}` : `출고 ${e.amount}${e.unit}${e.unit === '절' && e.yardsShipped ? ` (${e.yardsShipped}y${e.yardsEstimated ? ' 추정' : ''})` : ''}${bdLotHtml(e, 'font-size:12px;')}${e.remainAfter > 0 ? ` <span style="color:var(--muted);font-size:12px;">(잔여 ${e.remainAfter}${e.unit})</span>` : ''}${e.note ? ` · ${esc(e.note)}` : ''}`}</div>
             <div class="order-btns">
               <button class="btn-out" onclick="openLogEditModal(${e.id})">수정</button>
               <button class="btn-del" onclick="cancelShipmentLogEntry(${e.id})">이 출고 취소</button>
@@ -26269,8 +26301,82 @@ function compactTangsForItemColor(item, color) {
   }
 }
 
+// ===== 탕 고유번호 (lot): 영문+숫자 4자리 (예: K7P3) · 한 번 붙으면 안 바뀜 =====
+// 「탕1 · 탕2」는 앞 탕이 다 나가면 번호가 당겨지지만(compactTangsForItemColor) lot은 절(롤)에 붙어서 그대로 따라감 → 반품 · 「같은 탕이에요?」 확인용
+// 같은 탕에 추가 입고 · 가공소에서 돌아온 절 · 반품은 원래 lot · 다 나가서 비어 있던 탕 자리에 새로 들어온 것만 새 lot
+const LOT_ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // 헷갈리는 0 O 1 I L 뺌
+function lotHash(str) { let h = 2166136261 >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d) >>> 0; h ^= h >>> 12; h = Math.imul(h, 0x297a2d39) >>> 0; h ^= h >>> 15; return h >>> 0; }
+function lotMake(seed, used) { // 같은 장부 · 같은 절이면 어느 기기에서 만들어도 같은 번호 (동시에 열어 둔 기기끼리 달라지지 않게)
+  for (let k = 0; k < 400; k++) {
+    let h = lotHash(seed + '#' + k), c = ''; for (let i = 0; i < 4; i++) { c += LOT_ABC[h % 31]; h = Math.floor(h / 31); }
+    if (!/[A-Z]/.test(c) || !/[2-9]/.test(c) || used.has(c)) continue; // 글자 · 숫자 섞인 것만
+    used.add(c); return c;
+  }
+  for (;;) { let c = ''; for (let i = 0; i < 4; i++) c += LOT_ABC[Math.floor(Math.random() * 31)]; if (/[A-Z]/.test(c) && /[2-9]/.test(c) && !used.has(c)) { used.add(c); return c; } }
+}
+function lotUsedSet() { const u = new Set(); for (const r of rolls) if (r.lot) u.add(r.lot); for (const e of shipmentLog) for (const p of (e.deductBreakdown || [])) if (p && p.lot) u.add(p.lot); for (const b of procList()) for (const r of (b.rolls || [])) if (r && r.lot) u.add(r.lot); return u; }
+function lotKey(r) { return String(r.item).trim() + '|' + String(r.color).trim() + '|' + (Number(r.tang) || 1); }
+function ensureRollLots() { // lot 없는 절에 번호 붙임 (입고 · 예전 재고 · 복원 절) · 바뀐 절 수를 돌려줌
+  const miss = rolls.filter(r => r && !r.lot); if (!miss.length) return 0;
+  const used = lotUsedSet(), groups = new Map();
+  for (const r of miss) { const k = lotKey(r); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+  for (const [k, G] of groups) {
+    const fresh = G.some(r => r.inQty != null || r.importQty != null); // 새로 입고된 절: 다 나간(0y) 탕 자리면 새 lot
+    const same = rolls.filter(r => r.lot && lotKey(r) === k), live = same.filter(r => r.qty > 0 || r.defective);
+    const pool = live.length ? live : fresh ? [] : same;
+    let lot = '';
+    if (pool.length) { const cnt = new Map(); for (const r of pool) cnt.set(r.lot, (cnt.get(r.lot) || 0) + (Number(r.qty) || 0) + 0.001); lot = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0][0]; }
+    else lot = lotMake(String(SHOP_ID || '') + '|' + k.replace(/\|[^|]*$/, '') + '|' + Math.min(...G.map(r => Number(r.id) || 0)), used);
+    for (const r of G) r.lot = lot;
+  }
+  return miss.length;
+}
+async function lotMigrateIfNeeded() { // 예전 재고에 한 번에 번호 붙이기 (화면엔 바로 · 저장은 대표 · 매니저가 열었을 때)
+  if (!rolls.some(r => r && !r.lot)) return;
+  ensureRollLots();
+  if ((ROLE === 'owner' || ROLE === 'manager') && !(typeof billState === 'function' && billState() === 'locked')) { try { await persistRolls(); } catch (e) { console.warn('탕 번호 저장', e); } }
+}
+function bdLotHtml(e, st) { // 출고 기록: 나간 탕 (고유번호가 있으면 번호 칩, 없으면 예전처럼 여러 탕일 때만 「탕N:y」)
+  const B = (e && e.deductBreakdown) || []; if (!B.length) return '';
+  if (B.some(b => b && b.lot)) { const m = new Map(); for (const b of B) { const k = (b && b.lot) || ('탕' + b.tang); m.set(k, (m.get(k) || 0) + (Number(b.qty) || 0)); } return ' ' + [...m.entries()].map(([k, q]) => (/^탕/.test(k) ? `<span style="color:var(--muted);${st}">${esc(k)}</span>` : lotHtml(k)) + (m.size > 1 ? `<small style="color:var(--muted);">${Math.round(q * 10) / 10}y</small>` : '')).join(' '); }
+  return B.length > 1 ? ` <span style="color:var(--muted);${st}">(${B.map(b => `탕${b.tang}:${b.qty}y`).join('+')})</span>` : '';
+}
+function lotSameOpen(item, color) { // 「같은 탕이에요?」: 이 컬러가 거래처마다 어느 탕으로 나갔는지 + 그 탕이 지금 남았는지
+  const ti = String(item).trim(), tc = String(color).trim(), nk = normalizeNameForMatch;
+  const left = new Map(); for (const r of rolls) if (r.lot && String(r.item).trim() === ti && String(r.color).trim() === tc && !r.defective && r.qty > 0) left.set(r.lot, (left.get(r.lot) || 0) + r.qty);
+  const by = new Map();
+  for (const e of shipmentLog) {
+    if (!e || nk(e.item) !== nk(ti) || nk(resolveInventoryColor(e.item, e.color)) !== nk(tc)) continue;
+    const lots = [...new Set((e.deductBreakdown || []).map(b => b && b.lot).filter(Boolean))]; if (!lots.length) continue;
+    const c = String(e.customer || '').trim() || '(거래처 없음)'; if (!by.has(c)) by.set(c, { c, d: '', lots: new Map() });
+    const x = by.get(c); for (const l of lots) { if (!x.lots.has(l) || String(e.date) > x.lots.get(l)) x.lots.set(l, String(e.date || '')); } if (String(e.date || '') > x.d) x.d = String(e.date || '');
+  }
+  const L = [...by.values()].sort((a, b) => b.d.localeCompare(a.d));
+  const st = l => left.has(l) ? `<span class="lot-ok">${Math.round(left.get(l) * 10) / 10}y 남음 ✓</span>` : '<span class="lot-no">다 나감</span>';
+  const now = [...left.entries()].map(([l, y]) => `${lotHtml(l)}<small>${Math.round(y * 10) / 10}y</small>`).join(' ') || '<span class="lot-no">재고 없음</span>';
+  uiAlert(`<div class="lot-card"><div class="lot-sh" style="margin-top:0;">지금 있는 탕</div><div class="lot-now">${now}</div>
+    <div class="lot-sh">거래처별로 나간 탕 <small>최근 순</small></div>
+    ${L.length ? L.slice(0, 40).map(x => `<div class="lot-c"><div class="h"><b>${esc(x.c)}</b><small>${esc(x.d.slice(5).replace('-', '/'))}</small></div>${[...x.lots.entries()].sort((a, b) => b[1].localeCompare(a[1])).map(([l, d]) => `<div class="l">${lotHtml(l)}<small>${esc(d.slice(5).replace('-', '/'))}</small>${st(l)}</div>`).join('')}</div>`).join('') : '<div class="mut" style="font-size:12.5px;">탕 번호가 남은 출고가 아직 없습니다 (탕 번호가 생긴 뒤 출고부터 남음)</div>'}</div>`, { html: true, title: `같은 탕 확인 · ${ti} ${tc}` });
+}
+function lotHtml(lot) { return lot ? `<span class="lot" title="탕 고유번호 · 눌러서 어디로 나갔는지 보기" onclick="event.stopPropagation(); lotOpen('${escAttr(lot)}')">${esc(lot)}</span>` : ''; }
+function lotOf(code) { const c = String(code || '').trim().toUpperCase(); return /^[2-9A-Z]{4}$/.test(c) ? c : ''; }
+function lotFind(code) { const c = lotOf(code); if (!c) return null; const rs = rolls.filter(r => r.lot === c), outs = [];
+  for (const e of shipmentLog) { const ps = (e.deductBreakdown || []).filter(p => p && p.lot === c); if (ps.length) outs.push({ e, y: ps.reduce((s2, p) => s2 + (Number(p.qty) || 0), 0) }); }
+  if (!rs.length && !outs.length) return null;
+  const ref = rs[0] || outs[0].e; return { lot: c, item: ref.item, color: rs[0] ? rs[0].color : ref.color, rolls: rs, outs }; }
+function lotOpen(code) {
+  const L = lotFind(code); if (!L) { showToast('그 탕 번호를 찾지 못했습니다'); return; }
+  const live = L.rolls.filter(r => !r.defective && r.qty > 0), left = live.reduce((s2, r) => s2 + r.qty, 0), inY = L.rolls.reduce((s2, r) => s2 + (Number(r.inQty) || 0), 0);
+  const dates = [...new Set(L.rolls.map(r => r.inDate).filter(Boolean))].sort();
+  const outs = L.outs.slice().sort((a, b) => String(b.e.date || '').localeCompare(String(a.e.date || '')));
+  const row = o => { const ret = (Number(o.e.yardsShipped) || 0) < 0 || o.e.type === 'return' || o.e.isReturn; return `<div class="lot-o"><b>${esc(o.e.customer || '')}</b><small>${esc(String(o.e.date || '').slice(5).replace('-', '/'))}${ret ? ' · 반품' : ''}</small><span class="y">${ret ? '-' : ''}${Math.round(Math.abs(o.y) * 10) / 10}y</span></div>`; };
+  uiAlert(`<div class="lot-card"><div class="lot-h"><span class="lot">${esc(L.lot)}</span> <b>${esc(L.item)} ${esc(L.color)}</b></div>
+    <div class="lot-kv"><span>입고</span><div>${dates.length ? dates.map(d => esc(String(d).slice(2).replace(/-/g, '/'))).join(' · ') : '-'}</div>${inY ? `<span>들어온 양</span><div>${Math.round(inY * 10) / 10}y</div>` : ''}<span>남은 양</span><div>${live.length ? `<b>${live.length}절 · ${Math.round(left * 10) / 10}y</b>` : '<b style="color:#b3261e">다 나감</b>'}</div><span>지금 탕</span><div>${[...new Set(L.rolls.map(r => '탕' + r.tang))].join(' · ') || '-'}</div></div>
+    <div class="lot-sh">나간 곳 ${outs.length ? outs.length + '번' : ''}</div>${outs.length ? outs.slice(0, 40).map(row).join('') : '<div class="mut" style="font-size:12.5px;">아직 없음 (탕 번호가 생긴 뒤 출고부터 남음)</div>'}</div>`, { html: true, title: '탕 ' + L.lot });
+}
 function rollSnapshot(r) { // 출고 기록에 같이 남겨둘 롤 정보 (나중에 반품되면 입고날짜·원가·탕 메모가 같이 돌아오게)
   const o = {};
+  if (r && r.lot) o.lot = r.lot; // 탕 고유번호 (반품되면 원래 탕으로)
   if (r && r.inDate) o.inDate = r.inDate;
   if (r && r.costPerY != null) o.costPerY = r.costPerY;
   if (r && r.note) o.note = r.note;
@@ -27413,13 +27519,14 @@ async function confirmReturnInner() {
     let retPiece = null;
     if (!isDefectType) {
       retPiece = resolveReturnPiece(customer, item, color, rowEl.dataset.saleEntryId ? Number(rowEl.dataset.saleEntryId) : pendingReturnSaleEntryId, yardsAmount, tangElForRet.dataset.userEdited ? chosenTang : null);
-      if (retPiece && !tangElForRet.dataset.userEdited) chosenTang = retPiece.tang;
+      if (retPiece && !tangElForRet.dataset.userEdited) { chosenTang = retPiece.tang; if (retPiece.lot) { const lr = rolls.find(r => r.lot === retPiece.lot && String(r.item).trim() === String(item).trim()); if (lr) chosenTang = lr.tang; } } // 탕 번호가 그 사이 당겨졌어도 같은 탕(고유번호)으로
       if (isKnownItemForReturn(item)) {
         const resolvedColor = resolveInventoryColor(item, color);
         const t_it = String(item).trim();
         const existingCat = (rolls.find(r => String(r.item).trim() === t_it) || {}).cat || (swatchInfo.find(s => String(s.item).trim() === t_it && s.cat) || {}).cat || (costs.find(c => !c.color && String(c.item).trim() === t_it && c.cat) || {}).cat || '';
         // 반품은 기존 재고에 합치지 않고, 항상 새 개별 항목으로 넣음 (같은 탕 번호여도 따로 구분되게)
         const newRoll = { id: nextId++, cat: existingCat, item, color: resolvedColor, tang: chosenTang, qty: yardsAmount, ...(retPiece ? rollSnapshot(retPiece) : {}) };
+        if (newRoll.lot && tangElForRet.dataset.userEdited) { const lr = rolls.find(r => r.lot === newRoll.lot && String(r.item).trim() === String(item).trim()); if (lr && lr.tang !== newRoll.tang) delete newRoll.lot; } // 탕을 직접 바꿨으면 그 탕 번호를 따름
         rolls.push(newRoll);
         returnRollId = newRoll.id;
         returnAddedToInventory = true;
@@ -29125,6 +29232,7 @@ async function init() {
   await applyCarryoverUnpaidIfNeeded();
   await cleanupKimoInheritedOrders(); // 기모 컬러에 붙어있던 중복 순번 정리
   await fixLegacyFeeEntriesIfNeeded();
+  await lotMigrateIfNeeded(); // 탕 고유번호 (예전 재고)
   render();
 }
 // ===== 저장/등록 버튼을 빠르게 두 번 눌러도 한 번만 처리되게 막는 장치 =====
