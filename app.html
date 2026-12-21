@@ -3281,7 +3281,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-21-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-21-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -28113,11 +28113,20 @@ const QL_FACES = [
   { k: 'pf', n: 'Playfair (영문)', css: `'Playfair Display',${QL_PRE}`, g: 'Playfair+Display:wght@400;700', f: ['Playfair Display'] },
   { k: 'bask', n: 'Baskerville (영문)', css: `'Libre Baskerville',${QL_PRE}`, g: 'Libre+Baskerville:wght@400;700', f: ['Libre Baskerville'] },
   { k: 'gowun', n: '고운바탕', css: `'Gowun Batang',${QL_PRE}`, g: 'Gowun+Batang:wght@400;700', f: ['Gowun Batang'] },
-  { k: 'corm', n: 'Cormorant (영문)', css: `'Cormorant Garamond','Gowun Batang',${QL_PRE}`, g: 'Cormorant+Garamond:wght@500;700&family=Gowun+Batang:wght@400;700', f: ['Cormorant Garamond', 'Gowun Batang'] }];
+  { k: 'corm', n: 'Cormorant (영문)', css: `'Cormorant Garamond','Gowun Batang',${QL_PRE}`, g: 'Cormorant+Garamond:wght@500;700&family=Gowun+Batang:wght@400;700', f: ['Cormorant Garamond', 'Gowun Batang'] },
+  { k: 'dm', n: 'DM Sans (영문)', css: `'DM Sans',${QL_PRE}`, g: 'DM+Sans:wght@400;500;700;800', f: ['DM Sans'] },
+  { k: 'ebg', n: 'EB Garamond (영문 명조)', css: `'EB Garamond',${QL_PRE}`, g: 'EB+Garamond:wght@400;500;700', f: ['EB Garamond'] },
+  { k: 'osw', n: 'Oswald (영문 · 좁고 굵게)', css: `Oswald,${QL_PRE}`, g: 'Oswald:wght@500;600;700', f: ['Oswald'] },
+  { k: 'mont', n: 'Montserrat (영문)', css: `Montserrat,${QL_PRE}`, g: 'Montserrat:wght@500;700;800', f: ['Montserrat'] }];
 const QL_PARTS = [['n', '품번'], ['tg', '시즌'], ['gw', '중량 · 폭'], ['mx', '혼용'], ['og', '원산지'], ['pr', '단가'], ['kk', '전 컬러 보기']];
 const qlAll = (k, o) => Object.fromEntries(QL_PARTS.map(([p]) => [p, (o && o[p]) || k]));
 const QL_FONTS = [ // 한 번에 바꾸기 (묶음)
   { k: 'pre', n: '프리텐다드', p: qlAll('pre') },
+  { k: 'mini', n: '미니멀 (프리텐다드 + DM Sans)', p: qlAll('dm', { n: 'pre', kk: 'pre' }) },
+  { k: 'fash', n: '패션 브랜드 (+ 시즌만 영문 명조)', p: qlAll('dm', { n: 'pre', tg: 'ebg', kk: 'pre' }) },
+  { k: 'edit', n: '에디토리얼 (품번 · 시즌 명조 + Inter)', p: qlAll('inter', { n: 'corm', tg: 'corm', kk: 'pre' }) },
+  { k: 'street', n: '스트릿 (품번 Oswald + Inter)', p: qlAll('inter', { n: 'osw', kk: 'pre' }) },
+  { k: 'bold', n: '모던 볼드 (품번 Montserrat + DM Sans)', p: qlAll('dm', { n: 'mont', kk: 'pre' }) },
   { k: 'old', n: '예전 글씨 (맑은 고딕 + Cambria)', p: qlAll('cambria', { n: 'malgun', kk: 'malgun' }) },
   { k: 'pf', n: '프리텐다드 + Playfair (영문)', p: qlAll('pf', { n: 'pre', kk: 'pre' }) },
   { k: 'inter', n: 'Inter (숫자 · 영문) + 프리텐다드', p: qlAll('inter') },
