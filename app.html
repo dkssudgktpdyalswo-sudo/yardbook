@@ -3279,7 +3279,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-19-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-21-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -28098,21 +28098,40 @@ function qlLabelHtml(d) { // 백야 예전 라벨 양식 그대로: [품번 크�
     + `<i class="vl"></i><div class="kk"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="2" width="13" height="13" rx="2.5" fill="#111"/><rect x="19" y="2" width="13" height="13" rx="2.5" fill="#111" opacity=".55"/><rect x="2" y="19" width="13" height="13" rx="2.5" fill="#111" opacity=".3"/><rect x="19" y="19" width="13" height="13" rx="2.5" fill="none" stroke="#111" stroke-width="2"/></svg><span>전 컬러<br>보기</span></div>`
     + `<div class="q">${qlSvg(d.url)}</div></div>`;
 }
+// 라벨 글씨체 (2026-12-21) - 기본은 프리텐다드. 예전 양식은 맑은 고딕 + Cambria. 그 밖의 글씨는 라벨 창을 열 때만 구글 글꼴에서 받아 옴 (앱은 안 느려짐)
+const QL_PRE = `'Pretendard Variable',Pretendard,'Malgun Gothic','Apple SD Gothic Neo',sans-serif`;
+const QL_FONTS = [
+  { k: 'pre', n: '프리텐다드', ko: QL_PRE, ser: QL_PRE },
+  { k: 'old', n: '예전 글씨 (맑은 고딕 + Cambria)', ko: `'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Pretendard Variable',sans-serif`, ser: `Cambria,'Cambria Math','Times New Roman',Georgia,serif` },
+  { k: 'pf', n: '프리텐다드 + Playfair (영문)', ko: QL_PRE, ser: `'Playfair Display',Georgia,serif`, g: 'Playfair+Display:wght@400;700', f: ['Playfair Display'] },
+  { k: 'inter', n: 'Inter (숫자 · 영문) + 프리텐다드', ko: `Inter,${QL_PRE}`, ser: `Inter,${QL_PRE}`, g: 'Inter:wght@400;600;800', f: ['Inter'] },
+  { k: 'plex', n: 'IBM Plex Sans KR', ko: `'IBM Plex Sans KR',${QL_PRE}`, ser: `'IBM Plex Sans KR',${QL_PRE}`, g: 'IBM+Plex+Sans+KR:wght@400;600;700', f: ['IBM Plex Sans KR'] },
+  { k: 'bask', n: '프리텐다드 + Baskerville (영문)', ko: QL_PRE, ser: `'Libre Baskerville',Georgia,serif`, g: 'Libre+Baskerville:wght@400;700', f: ['Libre Baskerville'] },
+  { k: 'gowun', n: '고운바탕 + Cormorant (명조)', ko: `'Gowun Batang',${QL_PRE}`, ser: `'Cormorant Garamond',Georgia,serif`, g: 'Gowun+Batang:wght@400;700&family=Cormorant+Garamond:wght@500;700', f: ['Gowun Batang', 'Cormorant Garamond'] }];
+let _qlFontTmp = null; // 라벨 창에서 고르는 중인 글씨 (인쇄할 때 저장)
+function qlFontNow() { const k = _qlFontTmp || settings.qlFont; return QL_FONTS.find(f => f.k === k) || QL_FONTS[0]; }
+async function qlFontLoad(F, text) { // 고른 글씨를 받아 두고 다 올 때까지 기다림 (최대 3초 · 못 받으면 프리텐다드로 나옴)
+  F = F || qlFontNow(); if (!F.g) return;
+  const id = 'qlf-' + F.k; if (!document.getElementById(id)) { const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + F.g + '&display=swap'; document.head.appendChild(l); await new Promise(r => { l.onload = l.onerror = r; setTimeout(r, 2500); }); }
+  if (!(document.fonts && document.fonts.load)) return;
+  const t = text || '버블 간절기 Item 420g / 59in Poly78 R19 S3 @6,000 0123456789';
+  await Promise.race([Promise.all(F.f.flatMap(n => [400, 700].map(w => document.fonts.load(`${w} 16px "${n}"`, t).catch(() => null)))), new Promise(r => setTimeout(r, 3000))]);
+}
 function qlCss(root) {
-  const ox = Number(settings.qlOffX) || 0, oy = Number(settings.qlOffY) || 0, R = root, SER = `Cambria,'Cambria Math','Times New Roman',Georgia,serif`, KO = `'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Pretendard Variable',sans-serif`;
+  const F = qlFontNow(), ox = Number(settings.qlOffX) || 0, oy = Number(settings.qlOffY) || 0, R = root, SER = F.ser, KO = F.ko;
   return `${R === '#printArea' ? '@page{size:A4 portrait;margin:0}body:has(#printArea .ql-sheet){margin:0!important;padding:0!important}' : ''}
 ${R} .ql-sheet{width:210mm;height:297mm;box-sizing:border-box;padding:${QL.top + oy}mm 0 0 ${Math.round((qlLeftNow() + ox) * 100) / 100}mm;display:grid;grid-template-columns:repeat(${QL.cols},${QL.w}mm);grid-auto-rows:${QL.h}mm;column-gap:${qlGapNow()}mm;background:#fff;overflow:hidden;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 ${R} .ql-sheet:last-child{break-after:auto;page-break-after:auto}
 ${R} .ql-sheet.ln .ql-l,${R} .ql-sheet.ln .ql-e{outline:.2mm dashed #999;outline-offset:-.1mm}
 ${R} .ql-l{flex:none;width:${QL.w}mm;height:${QL.h}mm;box-sizing:border-box;display:flex;align-items:center;gap:1.6mm;padding:.6mm 2mm .6mm 2.6mm;color:#111;background:#fff;overflow:hidden;font-family:${SER}}
 ${R} .ql-l *{box-sizing:border-box}
-${R} .ql-l .lt{flex:1 1 auto;min-width:0;height:13.8mm;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+${R} .ql-l .lt{flex:1 1 auto;min-width:0;height:15mm;margin:-.6mm 0;padding:.6mm 0;display:flex;flex-direction:column;justify-content:center;overflow:hidden} /* 2026-12-21 「버블」의 「블」 윗부분이 잘려 「버믈」로 인쇄됨 → 글씨 자리는 13.8mm 그대로, 잘리는 선만 라벨 끝(15mm)까지 넓힘 */
 ${R} .ql-l .r1{display:flex;align-items:stretch;gap:1.4mm;min-width:0}
 ${R} .ql-l .n{flex:none;font-family:${KO};font-weight:800;font-size:19pt;line-height:.95;letter-spacing:-.02em;white-space:nowrap;align-self:center}
-${R} .ql-l .r1s{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:space-between;white-space:nowrap;overflow:hidden;border-left:.15mm solid #333;padding:.35mm 0 .25mm 1.4mm;box-sizing:border-box} /* 품번 옆 얇은 선 · 시즌은 품번 글씨 위 · 중량은 아래에 맞춤 */${R} .ql-l .r1s>*{flex:none}
-${R} .ql-l .tg{font-family:${KO};font-size:6.4pt;line-height:1;overflow:hidden}${R} .ql-l .tg i{font-style:normal;font-family:${SER};font-size:7pt}${R} .ql-l .tg.en{font-family:${SER};font-size:7pt}
-${R} .ql-l .gw{font-size:8pt;line-height:1;overflow:hidden}
-${R} .ql-l .mx,${R} .ql-l .og,${R} .ql-l .pr{font-size:9.5pt;line-height:1.05;white-space:nowrap;overflow:hidden}${R} .ql-l .mx{margin-top:.3mm} /* 2026-12-17 인쇄본 보고 혼용 · 단가를 키움: 위아래 여백 · 품번 줄 높이를 줄여 자리 만듦 (예전엔 칸에 맞추느라 7pt로 줄어 나왔음) */
+${R} .ql-l .r1s{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:space-between;white-space:nowrap;overflow-x:clip;overflow-y:visible;border-left:.15mm solid #333;padding:.35mm 0 .25mm 1.4mm;box-sizing:border-box} /* 품번 옆 얇은 선 · 시즌은 품번 글씨 위 · 중량은 아래에 맞춤 */${R} .ql-l .r1s>*{flex:none}
+${R} .ql-l .tg{font-family:${KO};font-size:6.4pt;line-height:1;overflow-x:clip;overflow-y:visible}${R} .ql-l .tg i{font-style:normal;font-family:${SER};font-size:7pt}${R} .ql-l .tg.en{font-family:${SER};font-size:7pt}
+${R} .ql-l .gw{font-size:8pt;line-height:1;overflow-x:clip;overflow-y:visible} /* 2026-12-21 글씨 줄은 옆으로만 자름 (g · y · @ 아래 꼬리가 잘리던 것) */
+${R} .ql-l .mx,${R} .ql-l .og,${R} .ql-l .pr{font-size:9.5pt;line-height:1.05;white-space:nowrap;overflow-x:clip;overflow-y:visible}${R} .ql-l .mx{margin-top:.3mm} /* 2026-12-17 인쇄본 보고 혼용 · 단가를 키움: 위아래 여백 · 품번 줄 높이를 줄여 자리 만듦 (예전엔 칸에 맞추느라 7pt로 줄어 나왔음) */
 ${R} .ql-l .vl{flex:none;align-self:center;width:0;height:8.6mm;border-left:.15mm solid #333}
 ${R} .ql-l .kk{flex:none;width:8.6mm;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.6mm}${R} .ql-l .kk svg{width:4.4mm;height:auto;display:block;margin-left:.3mm}${R} .ql-l .kk span{font-family:${KO};font-weight:700;font-size:6.3pt;line-height:1.2;white-space:nowrap}
 ${R} .ql-l .q{flex:none;width:11.6mm;height:11.6mm}${R} .ql-l .q svg{width:100%;height:100%;display:block}`;
@@ -28123,6 +28142,7 @@ async function qlFitHtml(html) { // 글꼴을 불러온 뒤, 보이지 않는 �
   try {
     const txt = tmp.textContent.slice(0, 4000);
     if (document.fonts && document.fonts.load) await Promise.race([Promise.all([500, 600, 700, 800].map(w => document.fonts.load(`${w} 16px "Pretendard Variable"`, txt).catch(() => null))), new Promise(r => setTimeout(r, 2500))]);
+    try { await qlFontLoad(null, txt); } catch (e) { /* 못 받으면 프리텐다드로 잰다 */ }
     try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* 그냥 잰다 */ }
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     qlFit(tmp.querySelector('#qlfit'));
@@ -28162,20 +28182,21 @@ async function qlOpen(item) {
   if (!isPremium()) { showToast('QR 라벨은 프리미엄에서 쓸 수 있습니다'); return; }
   const old = document.getElementById('qlModal'); if (old) old.remove();
   try { await qlTools(); } catch (e) { showToast('QR 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요'); return; }
-  _qlSel = new Map(); _qlQ = ''; if (item) _qlSel.set(item, 1);
+  _qlSel = new Map(); _qlQ = ''; _qlFontTmp = null; if (item) _qlSel.set(item, 1);
   const ov = document.createElement('div'); ov.className = 'sm-ov'; ov.id = 'qlModal';
   ov.innerHTML = `<div class="sm-box rx-box" style="max-width:560px;"><div class="rx-top"><h3>QR 라벨 인쇄 · 폼텍 3154</h3><button type="button" class="rx-x" aria-label="닫기">✕</button></div>
     <div class="rx-sub">62.7×15mm · A4 한 장 54칸. QR을 찍으면 그 품번의 전 컬러 페이지가 열립니다. 단가는 재고의 매장 판매가, 중량 · 폭 · 원산지는 소재 정보에서 가져옵니다. 시즌(간절기 · S/S · F/W)은 스와치 책 번호로 정해지고(두 책에 다 있으면 간절기), ✏️에서 품번마다 바꿀 수 있습니다.</div>
     <div id="ql-warn"></div><div class="ql-pv" id="ql-pv"></div><div id="ql-ed"></div>
     <div style="display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 6px;"><input type="search" id="ql-q" placeholder="품번 검색" style="flex:1 1 140px; min-width:0;"><button type="button" class="cat-mini gray" id="ql-all" style="flex:none;">사이트 품번 전체</button><button type="button" class="cat-mini gray" id="ql-none" style="flex:none;">선택 해제</button></div>
     <div class="ql-list" id="ql-list"></div>
-    <div class="ql-opt"><label>시작 칸 <input type="number" id="ql-start" min="1" max="54" value="1"> <small>(쓰다 남은 장이면 비어 있는 첫 칸 번호)</small></label>
+    <div class="ql-opt"><label>글씨체 <select id="ql-font" style="flex:1 1 180px; min-width:0; padding:4px 6px;">${QL_FONTS.map(f => `<option value="${f.k}"${f.k === qlFontNow().k ? ' selected' : ''}>${esc(f.n)}</option>`).join('')}</select></label>
+    <label>시작 칸 <input type="number" id="ql-start" min="1" max="54" value="1"> <small>(쓰다 남은 장이면 비어 있는 첫 칸 번호)</small></label>
     <label><input type="checkbox" id="ql-ln"> 칸 테두리도 인쇄 <small>(일반 종이로 위치 맞춰 볼 때)</small></label>
     <label>위치 맞춤 가로 <input type="number" id="ql-ox" step="0.5" value="${Number(settings.qlOffX) || 0}"> 세로 <input type="number" id="ql-oy" step="0.5" value="${Number(settings.qlOffY) || 0}"> mm <small>(+는 오른쪽 · 아래)</small></label>
     <label>칸 사이 (가로) <input type="number" id="ql-gx" step="0.1" min="0" max="8" value="${qlGapNow()}"> mm <small>(왼쪽 칸일수록 왼쪽으로 붙으면 줄이고, 오른쪽으로 붙으면 늘림)</small></label></div>
     <div class="rx-acts"><button type="button" class="ui-btn ui-btn-sub" id="ql-cancel">닫기</button><button type="button" class="ui-btn ui-btn-main" id="ql-print">인쇄</button></div></div>`;
   document.body.appendChild(ov);
-  const close = () => ov.remove();
+  const close = () => { _qlFontTmp = null; ov.remove(); };
   ov.querySelector('.rx-x').onclick = close; ov.querySelector('#ql-cancel').onclick = close; ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
   if (!(_siteInfo && _siteInfo.n > 0)) await siteLoadInfo();
   if (!ov.isConnected) return;
@@ -28198,6 +28219,8 @@ async function qlOpen(item) {
   ov.querySelector('#ql-all').onclick = () => { U.filter(onSite).forEach(u => { if (!_qlSel.has(u.item)) _qlSel.set(u.item, 1); }); list(); };
   ov.querySelector('#ql-none').onclick = () => { _qlSel.clear(); list(); };
   ov.querySelector('#ql-start').addEventListener('input', list);
+  ov.querySelector('#ql-font').addEventListener('change', async e => { _qlFontTmp = e.target.value; list(); try { await qlFontLoad(); } catch (er) { /* 그대로 */ } if (ov.isConnected) list(); });
+  qlFontLoad().then(() => { if (ov.isConnected) list(); }).catch(() => null);
   ov.querySelector('#ql-list').addEventListener('change', e => {
     const t = e.target;
     if (t.dataset.it != null) { if (t.checked) { _qlSel.set(t.dataset.it, 1); focusIt = U.find(u => u.item === t.dataset.it) || null; } else _qlSel.delete(t.dataset.it); list(); }
@@ -28205,7 +28228,7 @@ async function qlOpen(item) {
   });
   ov.querySelector('#ql-print').onclick = async () => {
     const ox = Math.max(-10, Math.min(10, Number(ov.querySelector('#ql-ox').value) || 0)), oy = Math.max(-10, Math.min(10, Number(ov.querySelector('#ql-oy').value) || 0));
-    { const gx = Math.max(0, Math.min(8, Number(ov.querySelector('#ql-gx').value))); const before = settings; settings = { ...settings, qlOffX: ox, qlOffY: oy, qlGap: isNaN(gx) ? QL.gap : Math.round(gx * 10) / 10 }; if ((await persistSettings()) === false) settings = before; }
+    { const gx = Math.max(0, Math.min(8, Number(ov.querySelector('#ql-gx').value))); const before = settings; settings = { ...settings, qlOffX: ox, qlOffY: oy, qlGap: isNaN(gx) ? QL.gap : Math.round(gx * 10) / 10, qlFont: qlFontNow().k }; if ((await persistSettings()) === false) settings = before; }
     const data = []; for (const u of U) { const c = _qlSel.get(u.item); if (c) { const d = qlData(u); for (let i = 0; i < c; i++) data.push(d); } }
     if (!data.length) return;
     const st = Math.min(54, Math.max(1, parseInt(ov.querySelector('#ql-start').value) || 1));
