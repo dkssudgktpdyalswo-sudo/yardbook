@@ -11,6 +11,7 @@
 
 필요: pip install cryptography
 """
+import re
 import argparse, base64, json, os, sys, datetime
 
 KEEP = 12
@@ -99,7 +100,7 @@ def clean(r):
                 pr = None
             pu, pi = s(pd.get('url'), 500), s(pd.get('img'), 500)
             prods.append({'name': s(pd.get('name'), 80), 'shop': s(pd.get('shop'), 30), 'reviews': pr, 'url': pu if pu.startswith('https://') else '', 'img': pi if pi.startswith('https://') else ''})
-        out['trends'].append({'title': s(t.get('title'), 80), 'reviews': rv, 'evidence': s(t.get('evidence'), 300), 'baekya': s(t.get('baekya'), 300), 'new': bool(t.get('new')), 'src': s(t.get('src'), 20), 'seg': s(t.get('seg'), 10), 'stage': s(t.get('stage'), 10), 'sig': s(t.get('sig'), 20), 'metric': s(t.get('metric'), 24), 'trendline': [round(float(x), 2) for x in (t.get('trendline') or [])[:16] if isinstance(x, (int, float))], 'products': prods})
+        out['trends'].append({'title': s(t.get('title'), 80), 'reviews': rv, 'evidence': s(t.get('evidence'), 300), 'baekya': s(t.get('baekya'), 300), 'new': bool(t.get('new')), 'src': s(t.get('src'), 20), 'seg': s(t.get('seg'), 10), 'stage': s(t.get('stage'), 10), 'sig': s(t.get('sig'), 20), 'metric': s(t.get('metric'), 24), 'colors': [{'name': s(c.get('name'), 16), 'hex': s(c.get('hex'), 7) if re.fullmatch(r'#[0-9A-Fa-f]{6}', s(c.get('hex'), 7)) else '', 'why': s(c.get('why'), 50)} for c in (t.get('colors') or [])[:6] if isinstance(c, dict) and s(c.get('name'), 16)], 'trendline': [round(float(x), 2) for x in (t.get('trendline') or [])[:16] if isinstance(x, (int, float))], 'products': prods})
     for it in (r.get('items') or [])[:60]:
         if not s(it.get('code'), 60):
             continue
