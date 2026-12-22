@@ -71,14 +71,19 @@ def clean(r):
     for t in (r.get('trends') or [])[:8]:
         if not s(t.get('title'), 80):
             continue
-        out['trends'].append({'title': s(t.get('title'), 80), 'evidence': s(t.get('evidence'), 300), 'baekya': s(t.get('baekya'), 300), 'new': bool(t.get('new'))})
-    for it in (r.get('items') or [])[:15]:
+        rv = t.get('reviews')
+        try:
+            rv = int(str(rv).replace(',', '')) if rv not in (None, '') else None
+        except ValueError:
+            rv = None
+        out['trends'].append({'title': s(t.get('title'), 80), 'reviews': rv, 'evidence': s(t.get('evidence'), 300), 'baekya': s(t.get('baekya'), 300), 'new': bool(t.get('new'))})
+    for it in (r.get('items') or [])[:60]:
         if not s(it.get('code'), 60):
             continue
         url = s(it.get('url'), 500)
         if url and not url.startswith('https://'):
             url = ''
-        out['items'].append({'kind': s(it.get('kind'), 20), 'code': s(it.get('code'), 60), 'shop': s(it.get('shop'), 80), 'url': url, 'desc': s(it.get('desc'), 200)})
+        out['items'].append({'kind': s(it.get('kind'), 20), 'code': s(it.get('code'), 60), 'shop': s(it.get('shop'), 80), 'url': url, 'desc': s(it.get('desc'), 200), 'pick': bool(it.get('pick'))})
     return out
 
 
