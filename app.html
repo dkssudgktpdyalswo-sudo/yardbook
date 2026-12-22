@@ -1411,6 +1411,12 @@
   .rd-ic { flex: none; min-width: 62px; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .rd-id { flex: 1; min-width: 0; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; } .rd-id small { display: block; color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
   .rd-id small.why { color: #3d6b35; white-space: normal; }
   .rd-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 6px; } .rd-tools > button, .rd-pbs button { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 5px 10px; font-size: 12.5px; color: #333; } .rd-pbs { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; } .rd-pbs button.on { background: #1f2a24; color: #fff; border-color: #1f2a24; }
+  .rd-segb { display: flex; background: #e9e5de; border-radius: 12px; padding: 3px; margin: 4px 0 8px; } .rd-segb button { flex: 1; border: 0; background: none; padding: 9px 0; border-radius: 10px; font-size: 14px; font-weight: 700; color: #7a7065; font-family: inherit; cursor: pointer; } .rd-segb button.on { background: #fff; color: #222; box-shadow: 0 1px 3px rgba(0,0,0,.08); } .rd-segb b { color: #c0582a; }
+  .rd-bxg { font-size: 13px; font-weight: 700; color: #5a4f43; margin: 12px 2px 6px; } .rd-bxg small { font-weight: 500; color: var(--muted); margin-left: 4px; }
+  .rd-bxs { font-size: 12.5px; color: #6e6457; margin: 8px 2px 4px; } .rd-bxs small { color: #b26a00; font-weight: 600; }
+  .rd-bxr { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 9px 10px; margin-bottom: 6px; } .rd-bxt { flex: 1; min-width: 0; cursor: pointer; } .rd-bxt b { font-size: 14.5px; display: block; } .rd-bxt small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-bxx { border: 0; background: none; font-size: 17px; color: #aaa; padding: 6px 8px; cursor: pointer; flex: none; }
+  .rd-bxo { background: #fffaf0; border: 1px dashed #e8c98f; border-radius: 12px; padding: 2px 8px 4px; margin-top: 10px; }
   .rd-pbn { font-size: 12px; color: var(--muted); margin: 0 2px 8px; }
   .rd-it a { flex: none; color: var(--muted); text-decoration: none; font-size: 15px; padding: 0 4px; }
   .rd-sigs { display: flex; gap: 5px; overflow-x: auto; margin: -2px 0 10px; padding-bottom: 2px; } .rd-sigs button { flex: none; border: 0; background: #fde9e4; color: #b4361f; border-radius: 7px; padding: 4px 9px; font-size: 12.5px; font-weight: 600; } .rd-sigs button:first-child { background: #eee; color: #555; } .rd-sigs button.on { background: #b4361f; color: #fff; }
@@ -3366,7 +3372,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-22-r"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-23-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -4020,10 +4026,10 @@ function radarPriceM(it) { // 「¥20/m」 같은 글에서 위안/미터 숫자
   return /码|\/\s*y\b|yd|야드/i.test(t) ? v / 0.9144 : v;
 }
 // 분류 (2026-12-22): 용도(바지감 · 상의감) · 소재(TR · 폴리 · 면 …) · 무늬(무지 · 체크 · 스트라이프 …) — 리포트에 적힌 값 우선, 없으면 혼용률 · 설명으로 짐작
-const RADAR_MATS = ['TR', '폴리', '면', '린넨·마', '텐셀', '나일론', '레이온', '니트', '울', '기타'], RADAR_PATS = ['무지', '체크', '스트라이프', '헤링본', '자카드', '프린트'];
+const RADAR_MATS = ['TR', '폴리', '다이마루', '면', '린넨·마', '텐셀', '나일론', '레이온', '울', '기타'], RADAR_PATS = ['무지', '체크', '스트라이프', '헤링본', '자카드', '프린트'];
 function radarPart(it) { return it.part === '상의감' || it.part === '바지감' ? it.part : (/셔츠|블라우스|상의감|衬衫|雪纺/.test(String(it.desc || '')) ? '상의감' : '바지감'); }
-function radarMat(it) { if (it.mat) return String(it.mat); const t = `${it.mix || ''} ${it.desc || ''}`;
-  if (/니트|폰테|罗马|针织|knit/i.test(t)) return '니트';
+function radarMat(it) { if (it.mat) return /^(니트|다이마루)$/.test(String(it.mat)) ? '다이마루' : String(it.mat); const t = `${it.mix || ''} ${it.desc || ''}`; // 니트 바지감은 시장에서 부르는 「다이마루」로
+  if (/니트|다이마루|폰테|로마지|罗马|针织|knit/i.test(t)) return '다이마루';
   if (/텐셀|天丝|lyocell|莱赛尔/i.test(t)) return '텐셀';
   if (/린넨|리넨|亚麻|linen/i.test(t) && !/린넨룩|仿麻/.test(t)) return '린넨·마';
   if (/TR|T\/R|涤粘/i.test(t)) return 'TR';
@@ -4171,6 +4177,33 @@ function radarItemView(r, j) {
     <button type="button" class="rd-copy" onclick="radarCopyOne(${j})">에이전시 문구 복사</button>`;
 }
 function radarStatsHtml() { const r = (_radar.reps || [])[0]; return r ? `<span>매주 월요일 아침 · 최근 ${radarDateLabel(r)}</span>` : '<span>매주 월요일 아침 업데이트</span>'; }
+// 담은 품번 (2026-12-23): 체크만이 아니라 따로 모아 보관 — 아직 요청 안 함(매장별) · 요청함 · 지난주에 담고 요청 안 한 것
+function radarBoxOld(reps, idx) { const out = []; (reps || []).forEach((rr, k) => { if (k <= idx) return; const c = radarChecks(rr); (rr.items || []).forEach((it, i) => { if (c.has(i) && !radarSent(it)) out.push({ rr, k, i, it }); }); }); return out; }
+function radarBoxRow(it, sub, x) { return `<div class="rd-bxr">${it.img ? radarSw(it) : ''}<div class="rd-bxt"${x.go != null ? ` onclick="radarGo('i', ${x.go})"` : ''}><b>${esc(it.code)}${radarPriceM(it) != null ? ` · ¥${Math.round(radarPriceM(it) * 10) / 10}/m` : it.price ? ` · ${esc(it.price)}` : ''}${x.tag || ''}</b><small>${esc([it.desc].filter(Boolean).join(''))}</small>${sub ? `<small>${sub}</small>` : ''}</div><button type="button" class="rd-bxx" aria-label="빼기" onclick="${x.rm}">✕</button></div>`; }
+function radarBoxRm(k, i) { const r = (_radar.reps || [])[k]; if (r) radarSetChk(r, [i], false).then(() => radarRender()); }
+async function radarCopyBox() {
+  const reps = _radar.reps || [], r = reps[_radar.idx]; if (!r) return; const c = radarChecks(r);
+  const its = [...(r.items || []).filter((it, i) => c.has(i) && !radarSent(it)), ...radarBoxOld(reps, _radar.idx).map(x => x.it)];
+  if (!its.length) { showToast('요청 안 한 담은 품번이 없습니다'); return; }
+  const t = [RADAR_HEAD, ...its.map(it => [it.code, it.shop, it.addr, it.url].filter(Boolean).join(' / '))].join('\n');
+  if (await shCopyText(t)) { showToast(`${its.length}개 품번 문구를 복사했습니다 · 에이전시 카톡에 붙여넣어 주세요 (「요청함」으로 옮겼어요)`); radarMarkSent(its, true); }
+}
+function radarBoxHtml(reps, r, its, picked, ti) {
+  const un = picked.filter(i => !radarSent(its[i])), sent = picked.filter(i => radarSent(its[i])), old = radarBoxOld(reps, _radar.idx);
+  if (!picked.length && !old.length) return '<div class="rd-note">아직 담은 품번이 없어요 · 「전체 품번」에서 체크하면 여기로 모여요</div>';
+  const shopOf = it => radarShopShort(it.shop) || '매장 모름', flow = it => { const k = ti(it); return k >= 0 ? `${esc(r.trends[k].title)} 흐름` : ''; };
+  let h = '';
+  if (un.length) { const g = new Map(); for (const i of un) { const k = shopOf(its[i]); if (!g.has(k)) g.set(k, []); g.get(k).push(i); }
+    h += `<div class="rd-bxg">아직 요청 안 함 · ${un.length}개 <small>매장별로 묶음</small></div>`;
+    for (const [shop, ix] of g) { h += `<div class="rd-bxs">${radarZh(shop)}${ix.length > 1 ? ` <small>같은 매장 ${ix.length}개 · 한 번에 받기</small>` : ''}</div>`;
+      h += ix.map(i => radarBoxRow(its[i], flow(its[i]), { go: i, rm: `radarBoxRm(${_radar.idx}, ${i})` })).join(''); } }
+  if (sent.length) { h += `<div class="rd-bxg">요청함 · ${sent.length}개 <small>컬러북 오는 중</small></div>`;
+    h += sent.map(i => radarBoxRow(its[i], radarZh(shopOf(its[i])), { go: i, rm: `radarBoxRm(${_radar.idx}, ${i})`, tag: `<em class="rd-sent">요청함 ${radarSentLabel(radarSent(its[i]))}</em>` })).join(''); }
+  if (old.length) { h += `<div class="rd-bxo"><div class="rd-bxg">지난주에 담고 아직 요청 안 함 · ${old.length}개</div>`;
+    h += old.map(x => radarBoxRow(x.it, `${radarZh(shopOf(x.it))} · ${esc(radarDateLabel(x.rr))} 리포트`, { rm: `radarBoxRm(${x.k}, ${x.i})`, tag: '<em class="rd-again">지난주</em>' })).join('') + '</div>'; }
+  const nUn = un.length + old.length;
+  return h + `<button type="button" class="rd-copy${nUn ? ' stk' : ''}" onclick="radarCopyBox()" ${nUn ? '' : 'disabled'}>📋 ${nUn ? `요청 안 한 ${nUn}개 에이전시 문구 복사` : '요청 안 한 품번이 없어요'}</button><div class="rd-pbn">✕ 누르면 담은 품번에서 빠져요 · 복사하면 자동으로 「요청함」으로 옮겨져요</div>`;
+}
 function radarRender() {
   const box = document.getElementById('radarPane'); if (!box || currentTab !== 'radar') return;
   if (!_radar.reps && !_radar.loading && !_radar.err) { radarLoad(); return; }
@@ -4233,13 +4266,14 @@ function radarRender() {
       const now = sec(futI.length || tr.some(t => t.stage) ? '지금 잘 팔리는 것' : '이번 주 흐름', futI.length ? '확인용' : '', nowI, futI.length ? 2 : 4, futI.length ? 'moreNow' : 'more', futI.length ? '' : segChips, !!futI.length);
       return fut + now || `<div class="rd-h rd-hs"><span>흐름</span>${segChips}</div>${sigChips}<div class="rd-note">${sig ? '이 신호의 흐름이 없습니다' : '이 손님층 흐름이 없습니다'}</div>`; })() : ''}
     ${its.length ? `<div class="rd-isec"><div class="rd-h">컬러북 요청할 중국 품번 <small>${nChk ? `${nChk}개 담음 · ` : ''}${its.filter(radarSent).length ? `요청함 ${its.filter(radarSent).length} · ` : ''}전체 ${its.length}개</small></div>
+    <div class="rd-segb"><button type="button" class="${_radar.box ? '' : 'on'}" onclick="_radar.box=false; radarRender()">전체 품번 ${its.length}</button><button type="button" class="${_radar.box ? 'on' : ''}" onclick="_radar.box=true; radarRender()">담은 품번 <b>${nChk + radarBoxOld(reps, _radar.idx).length}</b></button></div>
     <div class="rd-pbn">담은 품번 · 요청 기록은 가게 모두에게 같이 보여요</div>
-    <div class="rd-tools"><button type="button" onclick="radarSetAll(true)">전체 선택</button><button type="button" onclick="radarSetAll(false)">전체 해제</button>${anyPrice ? `<span class="rd-pbs">${[{ k: '', n: '전체 단가' }, ...RADAR_PB].filter(b => !b.k || its.some(it => radarBand(it) === b.k)).map(b => `<button type="button" class="${pb === b.k ? 'on' : ''}" onclick="_radar.pb='${b.k}'; radarRender()">${b.n}${b.k ? ` ${its.filter(it => radarBand(it) === b.k).length}` : ''}</button>`).join('')}</span>` : ''}</div>
+    ${_radar.box ? radarBoxHtml(reps, r, its, picked, it => radarTrendOf(r, it)) + '</div>' : `<div class="rd-tools"><button type="button" onclick="radarSetAll(true)">전체 선택</button><button type="button" onclick="radarSetAll(false)">전체 해제</button>${anyPrice ? `<span class="rd-pbs">${[{ k: '', n: '전체 단가' }, ...RADAR_PB].filter(b => !b.k || its.some(it => radarBand(it) === b.k)).map(b => `<button type="button" class="${pb === b.k ? 'on' : ''}" onclick="_radar.pb='${b.k}'; radarRender()">${b.n}${b.k ? ` ${its.filter(it => radarBand(it) === b.k).length}` : ''}</button>`).join('')}</span>` : ''}</div>
     ${facets ? `<div class="rd-fcs">${facets}</div>` : ''}
     ${anyPrice ? '' : '<div class="rd-pbn">단가별 보기는 단가가 있는 리포트부터 나와요</div>'}
     <div class="rd-its">${rows || '<div class="rd-note">이 단가대 품번이 없습니다</div>'}<div class="rd-note" id="rd-nomatch" hidden>찾는 품번이 없습니다</div></div>
     ${hidden > 0 || (_radar.all && its.length > base.length) ? `<button type="button" class="rd-more" id="rd-moreb" onclick="_radar.all=!_radar.all; radarRender()">${_radar.all ? '추천 · 담은 것만 보기' : `후보 ${hidden}개 더 보기`}</button>` : ''}
-    <button type="button" class="rd-copy${nChk ? ' stk' : ''}" onclick="radarCopy()" ${nChk ? '' : 'disabled'}>📋 ${nChk ? `담은 품번 ${nChk}개 에이전시 문구 복사` : '품번을 체크하면 에이전시 문구를 복사할 수 있어요'}</button></div>` : ''}
+    <button type="button" class="rd-copy${nChk ? ' stk' : ''}" onclick="radarCopy()" ${nChk ? '' : 'disabled'}>📋 ${nChk ? `담은 품번 ${nChk}개 에이전시 문구 복사` : '품번을 체크하면 에이전시 문구를 복사할 수 있어요'}</button></div>`}` : ''}
     <div class="rd-ft">${_radar.loading ? '새로 받는 중…' : `<a href="#" onclick="event.preventDefault(); radarLoad(true)">새로고침</a>`}</div>
   </div>`;
   radarApplyQ();
