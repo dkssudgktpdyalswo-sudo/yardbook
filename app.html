@@ -3359,7 +3359,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-22-p"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-22-q"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -4058,7 +4058,7 @@ function radarColorDots(cs, big) { // 뜨는 컬러 (색 동그라미 + 이름).
   return `<div class="rd-cols${big ? ' big' : ''}">${ok.map(c => `<span title="${escH(c.why || '')}"><i style="background:${/^#[0-9a-f]{6}$/i.test(c.hex || '') ? c.hex : '#ccc'}"></i>${esc(c.name)}${big && c.why ? `<small>${esc(c.why)}</small>` : ''}</span>`).join('')}</div>`;
 }
 function radarPh() { return '<i class="rd-ph"><svg viewBox="0 0 40 60" aria-hidden="true"><path d="M11 3h18l2.5 54h-8.5L20 21l-3 36H8.5z" fill="#7d736a"/></svg></i>'; } // 사진이 없을 때 자리 (바지 모양)
-const RADAR_SIGS = [['search', '검색 증가', /검색/], ['rise', '급상승', /급상승|순위|랭킹|→/], ['brand', '브랜드 신상', /브랜드|신상|컬렉션/], ['last', '작년 이맘때', /작년|지난해/]];
+const RADAR_SIGS = [['whole', '동대문 도매', /도매|신상마켓|링크샵스|APM|디오트|청평화|제일평화|신평화/i], ['home', '홈쇼핑', /홈쇼핑/], ['china', '중국 도매', /중국|四季青|十三行|南油|사계청|십삼행|난유/], ['search', '검색 증가', /검색/], ['rise', '급상승', /급상승|순위|랭킹|→/], ['brand', '브랜드 신상', /브랜드|신상|컬렉션/], ['last', '작년 이맘때', /작년|지난해/]]; // 손님(동대문 도매 · 국내 브랜드)이 보는 신호를 앞에
 function radarSigCat(t) { const s = `${t.sig || ''} ${t.metric || ''} ${t.src && t.src !== '플랫폼' ? t.src : ''}`; const f = RADAR_SIGS.find(x => x[2].test(s)); return f ? f[0] : ''; }
 function radarTrendIdx(r, t) { const n = radarNorm(t.title); if (!n) return []; return (r.items || []).map((it, j) => { const f = radarNorm(it.for); return f && (f === n || f.includes(n) || n.includes(f)) ? j : -1; }).filter(j => j >= 0); } // 이 흐름에 맞는 품번 (리포트의 for 칸)
 function radarTrendOf(r, it) { const f = radarNorm(it.for); if (!f) return -1; return (r.trends || []).findIndex(t => { const n = radarNorm(t.title); return n && (f === n || f.includes(n) || n.includes(f)); }); }
