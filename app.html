@@ -1386,6 +1386,24 @@
   .scf-seg { display: flex; flex: none; background: #f0efed; border-radius: 8px; padding: 2px; } .scf-seg button { border: none; background: none; border-radius: 6px; padding: 6px 9px; font-size: 12.5px; font-weight: 700; color: var(--muted); } .scf-seg button.on { background: var(--primary); color: #fff; } .scf-seg button.on.out { background: #b45309; } .scf-seg button.on.stop { background: #6b7280; }
   .ql-edb { flex: none; border: none; background: none; font-size: 15px; padding: 2px 4px; cursor: pointer; opacity: .75; } .ql-edb:hover { opacity: 1; }
   .ql-ed-tag { font-style: normal; color: #b45309; font-weight: 700; }
+  /* 신상 레이더 */
+  #radarPane { padding: 4px 12px 90px; } .rd-wrap { max-width: 720px; margin: 0 auto; }
+  .rd-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 10px; } .rd-wk b { display: block; font-size: 19px; } .rd-wk small { color: var(--muted); font-size: 12.5px; }
+  .rd-prevs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; } .rd-prevs button { flex: none; border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 600; text-align: left; } .rd-prevs button small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; } .rd-prevs button.on { border-color: var(--primary); background: #eef4ff; }
+  .rd-sum { background: #1f2a24; color: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; } .rd-sum small { opacity: .7; font-size: 11.5px; letter-spacing: .5px; } .rd-sum p { margin: 4px 0 0; font-size: 15.5px; font-weight: 700; line-height: 1.45; }
+  .rd-note { color: var(--muted); font-size: 13px; padding: 6px 2px; }
+  .rd-h { font-weight: 800; font-size: 15px; margin: 18px 2px 8px; } .rd-h small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
+  .rd-trs { display: grid; gap: 8px; } .rd-tr { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .rd-tt { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .rd-new { background: #e8453c; color: #fff; font-size: 10.5px; font-weight: 800; border-radius: 6px; padding: 1px 6px; letter-spacing: .5px; }
+  .rd-ev, .rd-by { font-size: 13.5px; line-height: 1.5; margin-top: 6px; color: #333; } .rd-ev em, .rd-by em { font-style: normal; display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; } .rd-by { background: #f4f7f2; border-radius: 8px; padding: 7px 9px; } .rd-by em { color: #3d6b35; }
+  .rd-more { width: 100%; margin-top: 8px; border: 1px dashed var(--border); background: #fafafa; border-radius: 10px; padding: 9px; font-size: 13.5px; font-weight: 600; color: #444; }
+  .rd-its { display: grid; gap: 6px; } .rd-it { display: flex; align-items: flex-start; gap: 10px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; cursor: pointer; } .rd-it input { width: 19px; height: 19px; margin-top: 2px; flex: none; }
+  .rd-itx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .rd-ic { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .rd-ic b { font-size: 15px; } .rd-ic i { font-style: normal; font-size: 11px; background: #f0f0f0; color: #666; border-radius: 5px; padding: 1px 6px; } .rd-ic i.k { background: #fff1e0; color: #b45f06; }
+  .rd-is { font-size: 12.5px; color: #555; } .rd-id { font-size: 13px; color: #333; line-height: 1.45; }
+  .rd-it a { flex: none; font-size: 12.5px; font-weight: 700; color: var(--primary); text-decoration: none; padding: 2px 0; }
+  .rd-copy { width: 100%; margin-top: 10px; padding: 13px; font-size: 15px; } .rd-copy:disabled { opacity: .45; }
+  .rd-ft { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; } .rd-ft a { color: var(--primary); }
+  .rd-empty { max-width: 520px; margin: 40px auto; text-align: center; color: #555; font-size: 14px; line-height: 1.6; display: flex; flex-direction: column; align-items: center; gap: 6px; } .rd-empty b { font-size: 16px; color: #222; } .rd-empty .cat-mini { margin-top: 8px; }
   .ql-fparts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; padding: 8px 10px; background: #fafafa; border: 1px solid var(--border); border-radius: 8px; } .ql-fparts[hidden] { display: none; } .ql-fparts label { display: flex; align-items: center; gap: 6px; } .ql-fparts span { flex: none; width: 64px; color: var(--muted); } .ql-fparts select { flex: 1; min-width: 0; padding: 4px 6px; }
   .ql-edp .sv { font-size: 12px; color: var(--muted); align-self: center; }
   .ql-edp { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 8px; background: #fafafa; } .ql-edp .t { font-size: 13px; margin-bottom: 8px; } .ql-edp .t small { color: var(--muted); margin-left: 4px; }
@@ -2029,6 +2047,7 @@
     <button class="tab-btn" id="tab-order" onclick="switchTab('order')">이월장부</button>
     <button class="tab-btn" id="tab-sales" onclick="switchTab('sales')">매출·수금</button>
     <button class="tab-btn" id="tab-promo" onclick="switchTab('promo')">홍보<span class="tab-dot hidden" id="tab-promo-dot"></span></button>
+    <button class="tab-btn hidden" id="tab-radar" onclick="switchTab('radar')">신상 레이더<span class="tab-dot hidden" id="tab-radar-dot"></span></button>
   </div>
 </header>
 
@@ -2087,6 +2106,7 @@
 </div>
 
 <div id="list"></div>
+<div id="radarPane" class="hidden"></div>
 <div id="promoPane" class="hidden">
   <div id="pm-lock" class="hidden"></div>
   <div id="pm-main">
@@ -3281,7 +3301,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-21-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-22-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3757,16 +3777,17 @@ const PERM_AREAS = [
   { k: 'promo', name: '홍보 · 고객 페이지', sub: '신상/베스트 · 요청함' },
   { k: 'link', name: '거래처 장부 링크', sub: '링크 보내기 · 비밀번호', need: 'sales' },
   { k: 'del', name: '삭제', sub: '재고 · 컬러 · 주문 · 매출 삭제' },
+  { k: 'radar', name: '신상 레이더', sub: '주간 원단 리포트 (연결한 가게만)', radar: true },
 ];
 const PERM_BASE_STAFF = { stock: true, order: true, carry: true };
 const PERM_PRESETS = {
-  basic: { name: '기본', desc: '매니저는 원가·리포트 빼고 전부 / 직원은 재고·발주·이월장부', mgr: { stock: 1, order: 1, carry: 1, sales: 1, pay: 1, promo: 1, link: 1, del: 1 }, stf: PERM_BASE_STAFF },
-  small: { name: '작은 가게', desc: '매니저는 대표와 같게 / 직원은 재고·발주·이월장부', mgr: { stock: 1, order: 1, carry: 1, sales: 1, pay: 1, cost: 1, report: 1, promo: 1, link: 1, del: 1 }, stf: PERM_BASE_STAFF },
-  strict: { name: '엄격하게', desc: '매니저는 매출·입금까지만 / 직원은 재고·발주·이월장부', mgr: { stock: 1, order: 1, carry: 1, sales: 1, pay: 1 }, stf: PERM_BASE_STAFF },
+  basic: { name: '기본', desc: '매니저는 원가·리포트 빼고 전부 / 직원은 재고·발주·이월장부', mgr: { stock: 1, order: 1, carry: 1, sales: 1, pay: 1, promo: 1, link: 1, del: 1, radar: 1 }, stf: PERM_BASE_STAFF },
+  small: { name: '작은 가게', desc: '매니저는 대표와 같게 / 직원은 재고·발주·이월장부', mgr: { stock: 1, order: 1, carry: 1, sales: 1, pay: 1, cost: 1, report: 1, promo: 1, link: 1, del: 1, radar: 1 }, stf: PERM_BASE_STAFF },
+  strict: { name: '엄격하게', desc: '매니저는 매출·입금까지만 / 직원은 재고·발주·이월장부', mgr: { stock: 1, order: 1, carry: 1, sales: 1, pay: 1, radar: 1 }, stf: PERM_BASE_STAFF },
 };
 function permOf() { // 저장된 권한 (없으면 지금까지와 같은 「기본」 + 예전 "매니저 원가 보기")
   const p = settings && settings.perms;
-  if (p && p.mgr && p.stf) return p;
+  if (p && p.mgr && p.stf) { if (p.mgr.radar === undefined || p.stf.radar === undefined) return { mgr: { radar: true, ...p.mgr }, stf: { radar: false, ...p.stf } }; return p; } // 신상 레이더(2026-12-22 추가): 저장된 적 없으면 매니저 O · 직원 X
   const b = PERM_PRESETS.basic; const mgr = {}, stf = {};
   for (const a of PERM_AREAS) { mgr[a.k] = !!b.mgr[a.k]; stf[a.k] = !!b.stf[a.k]; }
   if (settings && settings.costMgr === true) mgr.cost = true;
@@ -3801,7 +3822,7 @@ function openPermModal() {
     <div class="rx-types pm-pre">${Object.entries(PERM_PRESETS).map(([k, v]) => `<button type="button" class="rx-type${pre === k ? ' on' : ''}" onclick="permPreset('${k}')">${v.name}</button>`).join('')}</div>
     <div class="pm-desc">${pre ? esc(PERM_PRESETS[pre].desc) : '직접 고른 설정'}</div>
     <div class="pm-tbl"><div class="pm-th"><span>영역</span><span>매니저</span><span>직원</span></div>
-    ${PERM_AREAS.map(a => `<div class="pm-tr"><div><b>${esc(a.name)}</b>${a.sub ? `<small>${esc(a.sub)}</small>` : ''}</div>${sw('mgr', a)}${sw('stf', a)}</div>`).join('')}</div>
+    ${PERM_AREAS.filter(a => !a.radar || radarLinked()).map(a => `<div class="pm-tr"><div><b>${esc(a.name)}</b>${a.sub ? `<small>${esc(a.sub)}</small>` : ''}</div>${sw('mgr', a)}${sw('stf', a)}</div>`).join('')}</div>
     <div class="pm-lock">🔒 항상 대표만: 직원 관리 · 권한 설정 · 기능 설정 · 변경 기록 · 가게 정보 · 직원 급여 · 가공비 · 운임 정산 (발주처는 발주 권한이 있으면 발주 탭에서)</div>
     <div class="rx-acts"><button type="button" class="ui-btn ui-btn-main" onclick="document.getElementById('permModal').remove()">닫기</button></div></div>`;
 }
@@ -3826,6 +3847,107 @@ async function askCostMgrOnce() { // 매니저를 처음 둘 때 한 번 묻기 
   if (!isOwner() || typeof settings.costMgr === 'boolean' || (settings.perms && settings.perms.mgr)) return;
   const ch = await uiChoice('매니저가 쓸 영역을 정해 주세요.\n\n「기본」은 원가·리포트를 뺀 전부, 「대표와 같게」는 원가·리포트까지입니다. 직원은 재고·발주·이월장부만 씁니다.\n(⚙ 설정 > 권한 설정에서 영역별로 바꿀 수 있습니다)', '대표와 같게', '기본'); if (!ch) return; const yes = ch === 'ok';
   await permPreset(yes ? 'small' : 'basic'); const m = document.getElementById('permModal'); if (m) m.remove();
+}
+// ===== 신상 레이더 (2026-12-22) =====
+// 매주 월요일 예약 작업이 만든 「바지 원단 주간 리포트」를 앱 안에서 봄.
+// 리포트 파일은 공개 저장소(yardbook.kr/radar/<파일>.json)에 AES-GCM으로 잠가서 올라오고, 키는 이 가게 설정에만 있음.
+// 탭을 열 때만 받아서 풂 (앱 시작에는 아무것도 안 받음 → 안 느려짐). 연결은 대표가 연결 링크(#radar=…)를 한 번 열면 끝.
+let _radar = { reps: null, at: 0, loading: false, err: '', idx: 0, more: false, prev: false };
+let _radarHashDone = false;
+const RADAR_AAD = 'yardbook-radar-v1', RADAR_HEAD = '아래 원단 컬러북(色卡) 먼저 받아 주세요.';
+function radarCfg() { const r = settings && settings.radar; return r && typeof r === 'object' && /^[a-z0-9]{8,20}$/.test(r.file || '') && /^[A-Za-z0-9_-]{40,50}$/.test(r.key || '') ? r : null; }
+function radarLinked() { return !!radarCfg(); }
+function radarTabSync() { // 연결된 가게 + 권한 있는 사람만 탭이 보임. 새 리포트 점: 월요일 10시가 지났는데 아직 그 주 리포트를 안 봤으면
+  const b = document.getElementById('tab-radar'); if (!b) return;
+  const on = radarLinked() && can('radar'); b.classList.toggle('hidden', !on);
+  const dot = document.getElementById('tab-radar-dot'); if (!dot) return;
+  if (!on) { dot.classList.add('hidden'); return; }
+  const now = new Date(), mon = new Date(now); mon.setHours(10, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7)); if (mon > now) mon.setDate(mon.getDate() - 7);
+  let seen = ''; try { seen = localStorage.getItem('radarSeen_' + SHOP_ID) || ''; } catch (e) { /* 그대로 */ }
+  dot.classList.toggle('hidden', !!seen && seen >= kdIso(mon));
+}
+function kdIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function radarB64(s) { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+async function radarDecrypt(env, keyStr) {
+  if (!env || env.v !== 1 || env.alg !== 'A256GCM') throw new Error('format');
+  const k = await crypto.subtle.importKey('raw', radarB64(keyStr), 'AES-GCM', false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: radarB64(env.iv), additionalData: new TextEncoder().encode(RADAR_AAD) }, k, radarB64(env.ct));
+  const d = JSON.parse(new TextDecoder().decode(pt));
+  return (Array.isArray(d.reports) ? d.reports : []).filter(r => r && r.date).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+async function radarLoad(force) {
+  const c = radarCfg(); if (!c || _radar.loading) return;
+  if (!force && _radar.reps && Date.now() - _radar.at < 10 * 60e3) return;
+  _radar.loading = true; _radar.err = ''; radarRender();
+  try {
+    const res = await fetch(`radar/${c.file}.json?t=${Math.floor(Date.now() / 60e3)}`, { cache: 'no-store' });
+    if (res.status === 404) { _radar.reps = []; _radar.err = 'none'; }
+    else if (!res.ok) throw new Error('http ' + res.status);
+    else { try { _radar.reps = await radarDecrypt(await res.json(), c.key); } catch (e) { _radar.reps = null; _radar.err = 'key'; } }
+    _radar.at = Date.now(); if (_radar.idx >= ((_radar.reps || []).length || 1)) _radar.idx = 0;
+    if (_radar.reps && _radar.reps[0]) { try { localStorage.setItem('radarSeen_' + SHOP_ID, String(_radar.reps[0].date)); } catch (e) { /* 그대로 */ } radarTabSync(); }
+  } catch (e) { console.warn('radar', e); _radar.err = 'net'; }
+  _radar.loading = false; if (currentTab === 'radar') radarRender();
+}
+function radarWeekLabel(r) { if (r.week) return r.week; const d = new Date(String(r.date) + 'T00:00:00'); if (isNaN(d)) return r.date; return `${d.getMonth() + 1}월 ${Math.ceil(d.getDate() / 7)}주차`; }
+function radarDateLabel(r) { const d = new Date(String(r.date) + 'T00:00:00'); return isNaN(d) ? esc(r.date) : `${d.getMonth() + 1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`; }
+function radarNorm(t) { return String(t || '').replace(/[\s·,./()\-]/g, '').toLowerCase(); }
+function radarIsNew(t, prev) { if (typeof t.new === 'boolean') return t.new; if (!prev) return false; const n = radarNorm(t.title); return !(prev.trends || []).some(p => radarNorm(p.title) === n); }
+function radarChkKey(r) { return `radarChk_${SHOP_ID}_${r.date}`; }
+function radarChecks(r) { // 체크 상태 (휴대폰마다 · 주마다). 처음엔 경방성 매장 품번만 체크
+  try { const v = JSON.parse(localStorage.getItem(radarChkKey(r)) || 'null'); if (Array.isArray(v)) return new Set(v); } catch (e) { /* 처음 */ }
+  return new Set((r.items || []).map((it, i) => /경방성/.test(it.kind || '') ? i : -1).filter(i => i >= 0));
+}
+function radarChk(i, on) { const r = (_radar.reps || [])[_radar.idx]; if (!r) return; const s = radarChecks(r); if (on) s.add(i); else s.delete(i); try { localStorage.setItem(radarChkKey(r), JSON.stringify([...s])); } catch (e) { /* 그대로 */ } radarRender(); }
+async function radarCopy() {
+  const r = (_radar.reps || [])[_radar.idx]; if (!r) return; const s = radarChecks(r), its = (r.items || []).filter((x, i) => s.has(i));
+  if (!its.length) { showToast('복사할 품번을 체크해 주세요'); return; }
+  const t = [RADAR_HEAD, ...its.map(it => [it.code, it.shop, it.url].filter(Boolean).join(' / '))].join('\n');
+  if (await shCopyText(t)) showToast(`${its.length}개 품번 문구를 복사했습니다 · 에이전시 카톡에 붙여넣어 주세요`);
+}
+function radarStatsHtml() { const r = (_radar.reps || [])[0]; return r ? `<span>매주 월요일 아침 · 최근 ${radarDateLabel(r)}</span>` : '<span>매주 월요일 아침 업데이트</span>'; }
+function radarRender() {
+  const box = document.getElementById('radarPane'); if (!box || currentTab !== 'radar') return;
+  if (!_radar.reps && !_radar.loading && !_radar.err) { radarLoad(); return; }
+  if (_radar.loading && !_radar.reps) { box.innerHTML = '<div class="rd-empty">리포트를 불러오는 중…</div>'; return; }
+  if (_radar.err === 'key') { box.innerHTML = `<div class="rd-empty"><b>리포트를 열 수 없습니다</b>연결 코드가 바뀌었을 수 있어요. 대표님이 새 연결 링크를 한 번 열어 주세요.</div>`; return; }
+  if (_radar.err === 'net' && !_radar.reps) { box.innerHTML = `<div class="rd-empty"><b>리포트를 받지 못했습니다</b>인터넷 연결을 확인해 주세요.<button type="button" class="cat-mini" onclick="radarLoad(true)">다시 받기</button></div>`; return; }
+  const reps = _radar.reps || [];
+  if (!reps.length) { box.innerHTML = `<div class="rd-empty"><b>아직 리포트가 없습니다</b>매주 월요일 아침 9시쯤 이번 주 리포트가 여기 올라와요.</div>`; return; }
+  const r = reps[_radar.idx] || reps[0], prev = reps[_radar.idx + 1], tr = r.trends || [], its = r.items || [], chk = radarChecks(r);
+  const shown = _radar.more ? tr : tr.slice(0, 2);
+  const card = t => `<div class="rd-tr"><div class="rd-tt">${esc(t.title)}${radarIsNew(t, prev) ? '<span class="rd-new">NEW</span>' : ''}</div>${t.evidence ? `<div class="rd-ev"><em>근거</em>${esc(t.evidence)}</div>` : ''}${t.baekya ? `<div class="rd-by"><em>백야 원단으로 옮기면</em>${esc(t.baekya)}</div>` : ''}</div>`;
+  const nChk = its.filter((x, i) => chk.has(i)).length;
+  box.innerHTML = `<div class="rd-wrap">
+    <div class="rd-top"><div class="rd-wk"><b>${esc(radarWeekLabel(r))}</b><small>${radarDateLabel(r)} 리포트${_radar.idx ? ' · 지난 리포트' : ''}</small></div>
+      ${reps.length > 1 ? `<button type="button" class="cat-mini gray" onclick="_radar.prev=!_radar.prev; radarRender()">지난 주 ${_radar.prev ? '▴' : '▾'}</button>` : ''}</div>
+    ${_radar.prev ? `<div class="rd-prevs">${reps.map((x, i) => `<button type="button" class="${i === _radar.idx ? 'on' : ''}" onclick="_radar.idx=${i}; _radar.more=false; _radar.prev=false; radarRender(); window.scrollTo(0,0)">${esc(radarWeekLabel(x))}<small>${radarDateLabel(x)}</small></button>`).join('')}</div>` : ''}
+    ${r.summary ? `<div class="rd-sum"><small>이번 주 한 줄 요약</small><p>${esc(r.summary)}</p></div>` : ''}
+    ${r.note ? `<div class="rd-note">${esc(r.note)}</div>` : ''}
+    <div class="rd-h">4050 소비자 바지 흐름 <small>포스티 · 퀸잇 베스트 기준</small></div>
+    ${tr.length ? `<div class="rd-trs">${shown.map(card).join('')}</div>${tr.length > 2 ? `<button type="button" class="rd-more" onclick="_radar.more=!_radar.more; radarRender()">${_radar.more ? '접기 ▴' : `더 보기 (${tr.length - 2}개) ▾`}</button>` : ''}` : '<div class="rd-note">이번 주 흐름이 없습니다</div>'}
+    <div class="rd-h">경방성 품번 <small>체크한 품번만 에이전시 문구로</small></div>
+    ${its.length ? `<div class="rd-its">${its.map((it, i) => `<label class="rd-it"><input type="checkbox" ${chk.has(i) ? 'checked' : ''} onchange="radarChk(${i}, this.checked)"><span class="rd-itx"><span class="rd-ic"><b>${esc(it.code)}</b>${it.kind ? `<i class="${/경방성/.test(it.kind) ? 'k' : ''}">${esc(it.kind)}</i>` : ''}</span>${it.shop ? `<span class="rd-is">${esc(it.shop)}</span>` : ''}${it.desc ? `<span class="rd-id">${esc(it.desc)}</span>` : ''}</span>${it.url ? `<a href="${escH(it.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">열기 ↗</a>` : ''}</label>`).join('')}</div>
+    <button type="button" class="ui-btn ui-btn-main rd-copy" onclick="radarCopy()" ${nChk ? '' : 'disabled'}>체크한 품번 에이전시 문구 복사${nChk ? ` (${nChk})` : ''}</button>` : '<div class="rd-note">이번 주 품번이 없습니다</div>'}
+    <div class="rd-ft">매주 월요일 아침 자동으로 올라옵니다${_radar.loading ? ' · 새로 받는 중…' : ` · <a href="#" onclick="event.preventDefault(); radarLoad(true)">새로고침</a>`}</div>
+  </div>`;
+}
+async function radarHashCheck() { // 연결 링크: yardbook.kr/app.html#radar=YBR1.<파일>.<키> (대표가 한 번 열면 저장)
+  if (!settingsFirstLoadDone || !ROLE) return; _radarHashDone = true;
+  const m = String(location.hash || '').match(/radar=YBR1\.([a-z0-9]{8,20})\.([A-Za-z0-9_-]{40,50})/); if (!m) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+  if (!isOwner()) { uiAlert('신상 레이더 연결은 대표 계정으로 링크를 열어야 합니다.'); return; }
+  const cur = radarCfg(); if (cur && cur.file === m[1] && cur.key === m[2]) { showToast('신상 레이더가 이미 연결돼 있습니다'); return; }
+  const before = settings; settings = { ...settings, radar: { file: m[1], key: m[2], at: Date.now() } };
+  if (await persistSettings() === false) { settings = before; showToast('연결하지 못했습니다. 링크를 다시 열어 주세요'); return; }
+  _radar = { reps: null, at: 0, loading: false, err: '', idx: 0, more: false, prev: false }; radarTabSync();
+  showToast('신상 레이더를 연결했습니다 · 위 탭에서 볼 수 있어요');
+}
+async function radarUnlink() {
+  if (!isOwner()) return; if (!await uiConfirm('신상 레이더 연결을 끊을까요?\n탭이 사라지고, 다시 보려면 연결 링크를 다시 열어야 합니다.', { danger: true })) return;
+  const before = settings, s2 = { ...settings }; delete s2.radar; settings = s2;
+  if (await persistSettings() === false) { settings = before; showToast('끊지 못했습니다'); return; }
+  _radar = { reps: null, at: 0, loading: false, err: '', idx: 0, more: false, prev: false }; if (currentTab === 'radar') switchTab('today'); radarTabSync(); render(); showToast('연결을 끊었습니다');
 }
 const ROLE_LABEL = { owner: '대표', manager: '매니저', staff: '직원' };
 function lockMsg(t) { const el = document.getElementById('lock-error'); if (el) el.textContent = t || ''; }
@@ -3907,6 +4029,7 @@ function applyRoleChrome() {
   for (const k of ['stock', 'order', 'carry', 'promo', 'pay', 'del', 'link', 'report']) document.body.classList.toggle('no-' + k, !can(k));
   document.body.classList.toggle('not-owner', !isOwner());
   document.body.classList.toggle('no-premium', !isPremium());
+  radarTabSync();
   renderAcctBar();
 }
 function renderAcctBar() {
@@ -3964,6 +4087,7 @@ function settingsSections() {
   sec('가게', [
     own && ['가', '가게 정보', '상호·주소·계좌·명세서 로고', '', 'openBizInfoModal()'],
     own && ['기', '기능 켜기/끄기', '해외 발주·운임·가공비·직원 급여', '', 'openFeatureModal()'],
+    own && radarLinked() && ['레', '신상 레이더', '매주 월요일 원단 리포트 · 연결됨', '연결 끊기', 'radarUnlink()'],
   ]);
   sec('직원·권한', [
     own && ['직', '직원 관리', '초대·이름·사용 중지', '', 'openStaffModal()'],
@@ -8542,23 +8666,25 @@ function updateRateBar() {
 
 // ---------- 탭 ----------
 function applyTabChrome(tab) {
-  for (const t of ['today', 'inv', 'china', 'cost', 'order', 'sales', 'promo']) document.getElementById('tab-' + t).classList.toggle('active', tab === t);
-  const titles = { today: '홈', inv: '재고', cost: '원가표', order: '이월장부', sales: '매출·수금', china: '발주', promo: '홍보' };
+  for (const t of ['today', 'inv', 'china', 'cost', 'order', 'sales', 'promo', 'radar']) document.getElementById('tab-' + t).classList.toggle('active', tab === t);
+  const titles = { today: '홈', inv: '재고', cost: '원가표', order: '이월장부', sales: '매출·수금', china: '발주', promo: '홍보', radar: '신상 레이더' };
   const placeholders = { today: '', inv: '품번(품목) 또는 컬러 검색', cost: '품목(품번) 검색', order: '거래처 또는 품목 검색', sales: '거래처 또는 품목 검색', china: '품명, 중국품번, 컬러 검색' };
-  const fabLabels = { today: '', inv: '+ 입고', cost: '+ 원가 등록', order: '+ 주문 등록', sales: '', china: '+ 발주 등록', promo: '' };
+  const fabLabels = { today: '', inv: '+ 입고', cost: '+ 원가 등록', order: '+ 주문 등록', sales: '', china: '+ 발주 등록', promo: '', radar: '' };
   document.getElementById('page-title').textContent = titles[tab];
   document.getElementById('search').placeholder = placeholders[tab] || '';
   document.getElementById('fabAdd').textContent = fabLabels[tab];
-  document.getElementById('fabAdd').style.display = (tab === 'sales' || tab === 'today' || tab === 'promo') ? 'none' : '';
+  document.getElementById('fabAdd').style.display = (tab === 'sales' || tab === 'today' || tab === 'promo' || tab === 'radar') ? 'none' : '';
   const controls = document.querySelector('.controls');
-  if (controls) controls.style.display = (tab === 'today' || tab === 'promo') ? 'none' : ''; // 오늘·홍보 화면엔 검색창/분류칩이 필요 없음
-  document.getElementById('list').classList.toggle('hidden', tab === 'promo');
+  if (controls) controls.style.display = (tab === 'today' || tab === 'promo' || tab === 'radar') ? 'none' : ''; // 오늘·홍보 화면엔 검색창/분류칩이 필요 없음
+  document.getElementById('list').classList.toggle('hidden', tab === 'promo' || tab === 'radar');
+  { const rp = document.getElementById('radarPane'); if (rp) rp.classList.toggle('hidden', tab !== 'radar'); }
   document.getElementById('promoPane').classList.toggle('hidden', tab !== 'promo');
 }
 applyTabChrome('today');
 function switchTab(tab) {
   if (tab === 'cost' && !canSeeCost()) { permDeny('cost'); return; }
   if (tab === 'promo' && !can('promo')) { permDeny('promo'); return; }
+  if (tab === 'radar' && !(radarLinked() && can('radar'))) { if (radarLinked()) permDeny('radar'); return; }
   if ((tab === 'inv' && !can('stock')) || (tab === 'china' && !can('order')) || (tab === 'order' && !can('carry'))) { permDeny(tab === 'inv' ? 'stock' : tab === 'china' ? 'order' : 'carry'); return; }
   const enteringPromo = tab === 'promo' && currentTab !== 'promo';
   if (tab === 'sales' && !salesAdminUnlocked) {
@@ -8879,7 +9005,8 @@ function render() { whqEnsure(); /* 발주할 것 계산은 다시 그릴 때마
 function _renderMain() {
   document.body.classList.toggle('no-cost', !canSeeCost()); document.body.classList.toggle('no-sales', !canSeeSales());
   for (const k of ['stock', 'order', 'carry', 'promo', 'pay', 'del', 'link', 'report']) document.body.classList.toggle('no-' + k, !can(k)); // 다른 기기에서 권한을 바꿔도 바로 반영
-  { const need = { inv: 'stock', china: 'order', order: 'carry', sales: 'sales', promo: 'promo', cost: 'cost' }[currentTab]; if (need && !can(need) && typeof switchTab === 'function') { currentTab = 'today'; for (const t of ['today', 'inv', 'china', 'cost', 'order', 'sales', 'promo']) { const b = document.getElementById('tab-' + t); if (b) b.classList.toggle('active', t === 'today'); } } }
+  radarTabSync(); if (!_radarHashDone) radarHashCheck();
+  { const need = { inv: 'stock', china: 'order', order: 'carry', sales: 'sales', promo: 'promo', cost: 'cost', radar: 'radar' }[currentTab]; if (need && (!can(need) || (need === 'radar' && !radarLinked())) && typeof switchTab === 'function') { currentTab = 'today'; applyTabChrome('today'); } }
   if (!_costFreezeStartupDone && (!useFirebase || (shipmentLogFirstLoadDone && costsFirstLoadDone && settingsFirstLoadDone && rollsFirstLoadDone))) { // 데이터를 다 불러온 뒤 한 번만: 기존 매출들의 원가를 지금 값으로 고정해서 저장
     _costFreezeStartupDone = true;
     if (useFirebase) setTimeout(() => { try { clWarmShadows(); } catch (e) {} }, 2500); // 변경 기록용 그림자 미리 만들기
@@ -8897,6 +9024,7 @@ function _renderMain() {
   else if (currentTab === 'cost') renderCost();
   else if (currentTab === 'order') renderOrders();
   else if (currentTab === 'china') renderChinaOrders();
+  else if (currentTab === 'radar') { const st = document.getElementById('stats'); if (st) st.innerHTML = radarStatsHtml(); radarRender(); }
   else if (currentTab === 'promo') { if (isPremium()) renderPromoSummary(); const st = document.getElementById('stats'); if (st && !isPremium()) st.innerHTML = ''; else if (st) st.innerHTML = promoStatsHtml(); }
   else renderSales();
 }

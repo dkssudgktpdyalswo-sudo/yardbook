@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""신상 레이더 리포트 파일 만들기 (월요일 예약 작업이 씀).
+
+리포트는 공개 저장소(yardbook)에 올라가니까 AES-GCM으로 잠가서 올린다.
+키는 백야 앱 설정에만 있고, 앱이 탭을 열 때 받아서 푼다.
+
+  python3 radar/pack.py show --file radar/<id>.json --key <키>
+      → 지난 리포트(가장 최근 주)를 JSON으로 출력 (없으면 {})
+  python3 radar/pack.py add --file radar/<id>.json --key <키> --report new.json
+      → 이번 주 리포트를 맨 앞에 넣고(같은 주가 있으면 바꿈) 최근 12주만 남겨 다시 잠금
+
+필요: pip install cryptography
+"""
+import argparse, base64, json, os, sys, datetime
+
+KEEP = 12
+
+
+def b64d(s):
+    s = s.strip()
+    return base64.urlsafe_b64decode(s + '=' * (-len(s) % 4))
+
+
+def b64e(b):
+    return base64.b64encode(b).decode()
+
+
+def aes():
+    try:
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        return AESGCM
+    except ImportError:
+        sys.exit('cryptography가 없습니다: pip install cryptography')
+
+
+def load(path, key):
+    if not os.path.exists(path):
+        return []
+    env = json.load(open(path, encoding='utf-8'))
+    if env.get('v') != 1 or env.get('alg') != 'A256GCM':
+        sys.exit('모르는 파일 형식입니다')
+    pt = aes()(key).decrypt(base64.b64decode(env['iv']), base64.b64decode(env['ct']), b'yardbook-radar-v1')
+    data = json.loads(pt.decode('utf-8'))
+    return data.get('reports', [])
+
+
+def save(path, key, reports):
+    iv = os.urandom(12)
+    pt = json.dumps({'reports': reports}, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    ct = aes()(key).encrypt(iv, pt, b'yardbook-radar-v1')
+    env = {'v': 1, 'alg': 'A256GCM', 'iv': b64e(iv), 'ct': b64e(ct), 'at': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')}
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(env, f, separators=(',', ':'))
+        f.write('\n')
+
+
+def clean(r):
+    """앱이 읽는 모양으로 다듬기 (모르는 칸은 버림)."""
+    s = lambda v, n=400: str(v or '').strip()[:n]
+    if not s(r.get('date'), 10):
+        sys.exit('date(YYYY-MM-DD)가 없습니다')
+    out = {
+        'date': s(r.get('date'), 10),
+        'week': s(r.get('week'), 40),
+        'summary': s(r.get('summary'), 300),
+        'trends': [], 'items': [],
+        'agency': s(r.get('agency'), 4000),
+        'note': s(r.get('note'), 300),
+    }
+    for t in (r.get('trends') or [])[:8]:
+        if not s(t.get('title'), 80):
+            continue
+        out['trends'].append({'title': s(t.get('title'), 80), 'evidence': s(t.get('evidence'), 300), 'baekya': s(t.get('baekya'), 300), 'new': bool(t.get('new'))})
+    for it in (r.get('items') or [])[:15]:
+        if not s(it.get('code'), 60):
+            continue
+        url = s(it.get('url'), 500)
+        if url and not url.startswith('https://'):
+            url = ''
+        out['items'].append({'kind': s(it.get('kind'), 20), 'code': s(it.get('code'), 60), 'shop': s(it.get('shop'), 80), 'url': url, 'desc': s(it.get('desc'), 200)})
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd', choices=['show', 'add'])
+    ap.add_argument('--file', required=True)
+    ap.add_argument('--key', required=True)
+    ap.add_argument('--report')
+    a = ap.parse_args()
+    key = b64d(a.key)
+    if len(key) != 32:
+        sys.exit('키 길이가 맞지 않습니다')
+    reports = load(a.file, key)
+    if a.cmd == 'show':
+        print(json.dumps(reports[0] if reports else {}, ensure_ascii=False, indent=1))
+        return
+    if not a.report:
+        sys.exit('--report가 필요합니다')
+    new = clean(json.load(open(a.report, encoding='utf-8')))
+    reports = [new] + [r for r in reports if r.get('date') != new['date']]
+    reports.sort(key=lambda r: r.get('date', ''), reverse=True)
+    save(a.file, key, reports[:KEEP])
+    print(f"저장: {a.file} · {new['date']} · 흐름 {len(new['trends'])} · 품번 {len(new['items'])} · 보관 {min(len(reports), KEEP)}주")
+
+
+if __name__ == '__main__':
+    main()
