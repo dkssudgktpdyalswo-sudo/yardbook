@@ -68,6 +68,25 @@ def cint(v):
         return None
 
 
+def s(v, n=400):
+    return str(v or '').strip()[:n]
+
+
+def evt(e):  # 흐름 근거 (왜 뜰까)
+    if not isinstance(e, dict): return {}
+    o = {'sum': s(e.get('sum'), 120), 'where': s(e.get('where'), 60), 'tags': [s(x, 30) for x in (e.get('tags') or [])[:8] if s(x, 30)], 'num': s(e.get('num'), 60), 'numS': s(e.get('numS'), 120), 'why': s(e.get('why'), 160), 'miss': s(e.get('miss'), 120)}
+    c = cint(e.get('conf'))
+    if c in (1, 2, 3): o['conf'] = c
+    return {k: v for k, v in o.items() if v not in ('', [], None)}
+
+
+def evi(e):  # 품번 근거 (왜 이 품번?)
+    if not isinstance(e, dict): return {}
+    o = {'sum': s(e.get('sum'), 120), 'trend': s(e.get('trend'), 120), 'sales': s(e.get('sales'), 60), 'salesS': s(e.get('salesS'), 120), 'priceS': s(e.get('priceS'), 120), 'season': s(e.get('season'), 20), 'warn': s(e.get('warn'), 120), 'checked': s(e.get('checked'), 80)}
+    if e.get('salesOk') is False: o['salesOk'] = False
+    return {k: v for k, v in o.items() if v not in ('', [], None)}
+
+
 def clean(r):
     """앱이 읽는 모양으로 다듬기 (모르는 칸은 버림)."""
     s = lambda v, n=400: str(v or '').strip()[:n]
@@ -100,7 +119,7 @@ def clean(r):
                 pr = None
             pu, pi = s(pd.get('url'), 500), s(pd.get('img'), 500)
             prods.append({'name': s(pd.get('name'), 80), 'shop': s(pd.get('shop'), 30), 'reviews': pr, 'url': pu if pu.startswith('https://') else '', 'img': pi if pi.startswith('https://') else ''})
-        out['trends'].append({'title': s(t.get('title'), 80), 'reviews': rv, 'evidence': s(t.get('evidence'), 300), 'baekya': s(t.get('baekya'), 300), 'new': bool(t.get('new')), 'src': s(t.get('src'), 20), 'seg': s(t.get('seg'), 10), 'stage': s(t.get('stage'), 10), 'sig': s(t.get('sig'), 20), 'metric': s(t.get('metric'), 24), 'colors': [{'name': s(c.get('name'), 16), 'hex': s(c.get('hex'), 7) if re.fullmatch(r'#[0-9A-Fa-f]{6}', s(c.get('hex'), 7)) else '', 'why': s(c.get('why'), 50)} for c in (t.get('colors') or [])[:6] if isinstance(c, dict) and s(c.get('name'), 16)], 'trendline': [round(float(x), 2) for x in (t.get('trendline') or [])[:16] if isinstance(x, (int, float))], 'products': prods})
+        out['trends'].append({'title': s(t.get('title'), 80), 'reviews': rv, 'evidence': s(t.get('evidence'), 300), 'baekya': s(t.get('baekya'), 300), 'new': bool(t.get('new')), 'src': s(t.get('src'), 20), 'seg': s(t.get('seg'), 10), 'stage': s(t.get('stage'), 10), 'sig': s(t.get('sig'), 20), 'metric': s(t.get('metric'), 40), 'colors': [{'name': s(c.get('name'), 16), 'hex': s(c.get('hex'), 7) if re.fullmatch(r'#[0-9A-Fa-f]{6}', s(c.get('hex'), 7)) else '', 'why': s(c.get('why'), 50)} for c in (t.get('colors') or [])[:6] if isinstance(c, dict) and s(c.get('name'), 16)], 'trendline': [round(float(x), 2) for x in (t.get('trendline') or [])[:16] if isinstance(x, (int, float))], 'products': prods, 'ev': evt(t.get('ev'))})
     for it in (r.get('items') or [])[:120]:
         if not s(it.get('code'), 60):
             continue
@@ -115,7 +134,7 @@ def clean(r):
         out['items'].append({'kind': s(it.get('kind'), 20), 'code': s(it.get('code'), 60), 'shop': s(it.get('shop'), 80), 'addr': s(it.get('addr'), 80), 'url': url, 'desc': s(it.get('desc'), 200),
                              'stat': s(it.get('stat'), 120), 'price': s(it.get('price'), 40), 'why': s(it.get('why'), 200), 'prio': pr if pr in (1, 2, 3) else 0, 'pick': bool(it.get('pick')),
                              'for': s(it.get('for'), 80), 'colors': cint(it.get('colors')), 'spot': bool(it.get('spot')), 'img': img if img.startswith('https://') else '',
-                             'mix': s(it.get('mix'), 80), 'same': s(it.get('same'), 120), 'part': s(it.get('part'), 8), 'mat': s(it.get('mat'), 10), 'pat': s(it.get('pat'), 10),
+                             'mix': s(it.get('mix'), 80), 'same': s(it.get('same'), 120), 'part': s(it.get('part'), 8), 'mat': s(it.get('mat'), 10), 'pat': s(it.get('pat'), 10), 'ev': evi(it.get('ev')),
                              'wear': [{'img': hs(w.get('img')), 'url': hs(w.get('url')), 'note': s(w.get('note'), 60)} for w in (it.get('wear') or [])[:4] if isinstance(w, dict) and hs(w.get('img'))],
                              'like': [{'name': s(x.get('name'), 80), 'shop': s(x.get('shop'), 40), 'mix': s(x.get('mix'), 80), 'reviews': cint(x.get('reviews')), 'url': hs(x.get('url')), 'img': hs(x.get('img'))} for x in (it.get('like') or [])[:3] if isinstance(x, dict) and s(x.get('name'), 80)],
                              'alts': [{'shop': s(a.get('shop'), 80), 'price': s(a.get('price'), 40), 'url': s(a.get('url'), 500) if s(a.get('url'), 500).startswith('https://') else ''} for a in (it.get('alts') or [])[:4] if isinstance(a, dict) and s(a.get('shop'), 80)]})
