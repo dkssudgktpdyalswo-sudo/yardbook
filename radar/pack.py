@@ -68,7 +68,7 @@ def clean(r):
         'agency': s(r.get('agency'), 4000),
         'note': s(r.get('note'), 300),
     }
-    for t in (r.get('trends') or [])[:8]:
+    for t in (r.get('trends') or [])[:14]:
         if not s(t.get('title'), 80):
             continue
         rv = t.get('reviews')
@@ -87,7 +87,7 @@ def clean(r):
                 pr = None
             pu, pi = s(pd.get('url'), 500), s(pd.get('img'), 500)
             prods.append({'name': s(pd.get('name'), 80), 'shop': s(pd.get('shop'), 30), 'reviews': pr, 'url': pu if pu.startswith('https://') else '', 'img': pi if pi.startswith('https://') else ''})
-        out['trends'].append({'title': s(t.get('title'), 80), 'reviews': rv, 'evidence': s(t.get('evidence'), 300), 'baekya': s(t.get('baekya'), 300), 'new': bool(t.get('new')), 'src': s(t.get('src'), 20), 'products': prods})
+        out['trends'].append({'title': s(t.get('title'), 80), 'reviews': rv, 'evidence': s(t.get('evidence'), 300), 'baekya': s(t.get('baekya'), 300), 'new': bool(t.get('new')), 'src': s(t.get('src'), 20), 'seg': s(t.get('seg'), 10), 'stage': s(t.get('stage'), 10), 'sig': s(t.get('sig'), 20), 'products': prods})
     for it in (r.get('items') or [])[:60]:
         if not s(it.get('code'), 60):
             continue
