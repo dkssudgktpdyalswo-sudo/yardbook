@@ -83,7 +83,12 @@ def clean(r):
         url = s(it.get('url'), 500)
         if url and not url.startswith('https://'):
             url = ''
-        out['items'].append({'kind': s(it.get('kind'), 20), 'code': s(it.get('code'), 60), 'shop': s(it.get('shop'), 80), 'url': url, 'desc': s(it.get('desc'), 200), 'pick': bool(it.get('pick'))})
+        try:
+            pr = int(it.get('prio') or 0)
+        except (TypeError, ValueError):
+            pr = 0
+        out['items'].append({'kind': s(it.get('kind'), 20), 'code': s(it.get('code'), 60), 'shop': s(it.get('shop'), 80), 'addr': s(it.get('addr'), 80), 'url': url, 'desc': s(it.get('desc'), 200),
+                             'stat': s(it.get('stat'), 120), 'price': s(it.get('price'), 40), 'prio': pr if pr in (1, 2, 3) else 0, 'pick': bool(it.get('pick'))})
     return out
 
 

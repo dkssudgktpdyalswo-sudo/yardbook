@@ -1401,7 +1401,7 @@
   .rd-more { display: block; width: 100%; margin-top: 6px; border: 0; background: none; color: var(--muted); font-size: 13px; padding: 8px; }
   .rd-its { display: flex; flex-direction: column; } .rd-kh { font-size: 11.5px; color: var(--muted); margin: 8px 2px 2px; }
   .rd-it { display: flex; align-items: center; gap: 10px; padding: 7px 2px; cursor: pointer; font-size: 14px; min-width: 0; } .rd-it input { width: 18px; height: 18px; flex: none; margin: 0; }
-  .rd-ic { flex: none; min-width: 62px; font-weight: 600; } .rd-id { flex: 1; min-width: 0; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; }
+  .rd-ic { flex: none; min-width: 62px; font-weight: 600; } .rd-id { flex: 1; min-width: 0; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; } .rd-id small { display: block; color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
   .rd-it a { flex: none; color: var(--muted); text-decoration: none; font-size: 15px; padding: 0 4px; }
   .rd-copy { display: block; width: 100%; margin-top: 12px; padding: 12px; font-size: 15px; font-weight: 600; background: #fff; border: 1px solid #cfcfcf; border-radius: 12px; color: #222; } .rd-copy:disabled { opacity: .45; }
   .rd-ft { text-align: center; color: var(--muted); font-size: 12px; margin-top: 16px; } .rd-ft a { color: var(--muted); }
@@ -3303,7 +3303,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-22-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-22-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3908,7 +3908,7 @@ function radarChk(i, on) { const r = (_radar.reps || [])[_radar.idx]; if (!r) re
 async function radarCopy() {
   const r = (_radar.reps || [])[_radar.idx]; if (!r) return; const s = radarChecks(r), its = (r.items || []).filter((x, i) => s.has(i));
   if (!its.length) { showToast('복사할 품번을 체크해 주세요'); return; }
-  const t = [RADAR_HEAD, ...its.map(it => [it.code, it.shop, it.url].filter(Boolean).join(' / '))].join('\n');
+  const t = [RADAR_HEAD, ...its.map(it => [it.code, it.shop, it.addr, it.url].filter(Boolean).join(' / '))].join('\n'); // 매장 위치(시장·층·호수)가 있으면 같이 → 에이전시가 바로 찾아감
   if (await shCopyText(t)) showToast(`${its.length}개 품번 문구를 복사했습니다 · 에이전시 카톡에 붙여넣어 주세요`);
 }
 function radarStatsHtml() { const r = (_radar.reps || [])[0]; return r ? `<span>매주 월요일 아침 · 최근 ${radarDateLabel(r)}</span>` : '<span>매주 월요일 아침 업데이트</span>'; }
@@ -3927,11 +3927,16 @@ function radarRender() {
   // 품번: 처음엔 리포트가 고른 것 + 내가 체크한 것만 (체크를 풀어도 그 자리에 남음), 「후보 더 보기」로 전부
   const order = its.map((it, i) => i), picked = order.filter(i => chk.has(i)), def = radarDefault(r);
   const base0 = order.filter(i => def.has(i) || chk.has(i)), base = base0.length ? base0 : order.slice(0, 8), list = _radar.all ? order : order.filter(i => base.includes(i)), hidden = its.length - list.length;
-  const kinds = [...new Set(its.map(it => it.kind || ''))], grouped = kinds.length > 1;
+  // 묶음: 순위(1·2·3순위)가 있으면 순위별, 없으면 구분(경방성 매장 · 커차오 공장 · 커차오 밖)별
+  const PR = { 1: '1순위 · 4050 미시 바지감', 2: '2순위 · 2040 바지감', 3: '3순위 · 기본 바지 · 상의감' }, byPrio = its.some(it => it.prio);
+  const gk = it => byPrio ? (PR[it.prio] || '기타') : (it.kind || '기타');
+  const ordList = byPrio ? list.slice().sort((a, b) => ((its[a].prio || 9) - (its[b].prio || 9)) || (a - b)) : list;
+  const grouped = new Set(its.map(gk)).size > 1;
   let rows = '', lastK = null;
-  for (const i of list) { const it = its[i];
-    if (grouped && it.kind !== lastK) { lastK = it.kind; rows += `<div class="rd-kh">${esc(it.kind || '기타')}</div>`; }
-    rows += `<label class="rd-it"><input type="checkbox" ${chk.has(i) ? 'checked' : ''} onchange="radarChk(${i}, this.checked)"><b class="rd-ic">${esc(it.code)}</b><span class="rd-id">${esc([it.desc, it.shop].filter(Boolean).join(' · '))}</span>${it.url ? `<a href="${escH(it.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="1688에서 열기">↗</a>` : ''}</label>`; }
+  for (const i of ordList) { const it = its[i];
+    if (grouped && gk(it) !== lastK) { lastK = gk(it); rows += `<div class="rd-kh">${esc(lastK)}</div>`; }
+    const sub = [byPrio && it.kind && !/경방성/.test(it.kind) ? it.kind : '', it.addr, it.stat, it.price].filter(Boolean).join(' · ');
+    rows += `<label class="rd-it"><input type="checkbox" ${chk.has(i) ? 'checked' : ''} onchange="radarChk(${i}, this.checked)"><b class="rd-ic">${esc(it.code)}</b><span class="rd-id">${esc([it.desc, it.shop].filter(Boolean).join(' · '))}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${it.url ? `<a href="${escH(it.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="1688에서 열기">↗</a>` : ''}</label>`; }
   const nChk = picked.length;
   box.innerHTML = `<div class="rd-wrap">
     <div class="rd-top"><span>${esc(radarWeekLabel(r))} · ${_radar.idx ? `${radarDateLabel(r)} 리포트` : '월요일 자동 갱신'}</span>
