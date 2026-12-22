@@ -55,6 +55,11 @@ def save(path, key, reports):
         f.write('\n')
 
 
+def hs(v):
+    v = str(v or '').strip()[:500]
+    return v if v.startswith('https://') else ''
+
+
 def cint(v):
     try:
         return int(str(v).replace(',', '')) if v not in (None, '') else None
@@ -109,6 +114,9 @@ def clean(r):
         out['items'].append({'kind': s(it.get('kind'), 20), 'code': s(it.get('code'), 60), 'shop': s(it.get('shop'), 80), 'addr': s(it.get('addr'), 80), 'url': url, 'desc': s(it.get('desc'), 200),
                              'stat': s(it.get('stat'), 120), 'price': s(it.get('price'), 40), 'why': s(it.get('why'), 200), 'prio': pr if pr in (1, 2, 3) else 0, 'pick': bool(it.get('pick')),
                              'for': s(it.get('for'), 80), 'colors': cint(it.get('colors')), 'spot': bool(it.get('spot')), 'img': img if img.startswith('https://') else '',
+                             'mix': s(it.get('mix'), 80), 'same': s(it.get('same'), 120),
+                             'wear': [{'img': hs(w.get('img')), 'url': hs(w.get('url')), 'note': s(w.get('note'), 60)} for w in (it.get('wear') or [])[:4] if isinstance(w, dict) and hs(w.get('img'))],
+                             'like': [{'name': s(x.get('name'), 80), 'shop': s(x.get('shop'), 40), 'mix': s(x.get('mix'), 80), 'reviews': cint(x.get('reviews')), 'url': hs(x.get('url')), 'img': hs(x.get('img'))} for x in (it.get('like') or [])[:3] if isinstance(x, dict) and s(x.get('name'), 80)],
                              'alts': [{'shop': s(a.get('shop'), 80), 'price': s(a.get('price'), 40), 'url': s(a.get('url'), 500) if s(a.get('url'), 500).startswith('https://') else ''} for a in (it.get('alts') or [])[:4] if isinstance(a, dict) and s(a.get('shop'), 80)]})
     return out
 

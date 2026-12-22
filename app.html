@@ -1411,7 +1411,7 @@
   .rd-ic { flex: none; min-width: 62px; font-weight: 600; } .rd-id { flex: 1; min-width: 0; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; } .rd-id small { display: block; color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
   .rd-id small.why { color: #3d6b35; white-space: normal; }
   .rd-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 6px; } .rd-tools > button, .rd-pbs button { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 5px 10px; font-size: 12.5px; color: #333; } .rd-pbs { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; } .rd-pbs button.on { background: #1f2a24; color: #fff; border-color: #1f2a24; }
-  .rd-pbn { font-size: 12px; color: var(--muted); align-self: center; }
+  .rd-pbn { font-size: 12px; color: var(--muted); margin: 0 2px 8px; }
   .rd-it a { flex: none; color: var(--muted); text-decoration: none; font-size: 15px; padding: 0 4px; }
   .rd-sigs { display: flex; gap: 5px; overflow-x: auto; margin: -2px 0 10px; padding-bottom: 2px; } .rd-sigs button { flex: none; border: 0; background: #fde9e4; color: #b4361f; border-radius: 7px; padding: 4px 9px; font-size: 12.5px; font-weight: 600; } .rd-sigs button:first-child { background: #eee; color: #555; } .rd-sigs button.on { background: #b4361f; color: #fff; }
   .rd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } @media (min-width: 560px) { .rd-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -1425,6 +1425,16 @@
   .rd-gb small { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rd-gb span { font-size: 12px; color: #3d6b35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .rd-grid.tx { grid-template-columns: minmax(0, 1fr); gap: 8px; } .rd-g.tx { display: flex; align-items: center; gap: 8px; padding-right: 10px; } .rd-g.tx .rd-gb { flex: 1; padding: 11px 14px; gap: 3px; } .rd-g.tx .rd-gb b { font-size: 15px; white-space: normal; } .rd-g.tx .rd-gb span { -webkit-line-clamp: 3; font-size: 13px; }
   .rd-gt { display: flex; gap: 5px; align-items: center; } .rd-gt em { font-style: normal; font-size: 11px; font-weight: 700; color: #b4361f; background: #fde9e4; border-radius: 5px; padding: 1px 6px; } .rd-gx { flex: none; font-style: normal; color: #bbb; font-size: 20px; }
+  .rd-its [hidden], .rd-kh[hidden] { display: none !important; } .rd-kh small { margin-left: 3px; }
+  .rd-zh { font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif; }
+  .rd-q { display: block; width: 100%; box-sizing: border-box; margin: 0 0 8px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14.5px; background: #fff; }
+  .rd-l1 { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rd-again { font-style: normal; font-size: 10.5px; font-weight: 600; color: #6b5a00; background: #fff3c4; border-radius: 4px; padding: 1px 5px; margin-right: 5px; vertical-align: 1px; }
+  .rd-sent { font-style: normal; font-size: 10.5px; font-weight: 600; color: #1d6b3a; background: #dff3e5; border-radius: 4px; padding: 1px 5px; margin-right: 5px; vertical-align: 1px; } .rd-lx .rd-sent { margin: 0 0 0 4px; }
+  .rd-bx a.rd-unsent { color: var(--muted); font-weight: 400; font-size: 12.5px; margin-left: 6px; text-decoration: underline; }
+  .rd-wear { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 8px; padding-bottom: 2px; } .rd-wear a { flex: none; width: 128px; text-decoration: none; color: #333; } .rd-wear img { width: 128px; height: 160px; object-fit: cover; border-radius: 10px; display: block; background: #eee; } .rd-wear span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .rd-bx p.rd-sm { font-size: 12px; color: var(--muted); }
+  .rd-bx a.rd-like { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid #f0f0f0; color: #222; font-weight: 400; white-space: normal; } .rd-like img { width: 44px; height: 54px; object-fit: cover; border-radius: 6px; flex: none; } .rd-like span { flex: 1; min-width: 0; display: flex; flex-direction: column; } .rd-like b { font-size: 14px; font-weight: 600; } .rd-like small { font-size: 12px; color: var(--muted); } .rd-like em { font-style: normal; color: var(--muted); }
+  .rd-copy.stk { position: sticky; bottom: 12px; z-index: 5; background: #222; color: #fff; border-color: #222; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
   .rd-itx { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; } .rd-itx .rd-sw + .rd-ic { min-width: 0; } .rd-itx > em { flex: none; font-style: normal; color: #bbb; font-size: 18px; padding: 0 2px; }
   .rd-back { border: 0; background: none; font-size: 16px; font-weight: 600; color: #222; padding: 10px 2px; margin: 2px 0 4px; }
   .rd-gal { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; border-radius: 14px; } .rd-gal > a, .rd-gal > div { flex: none; width: 100%; scroll-snap-align: start; aspect-ratio: 4 / 5; max-height: 62vh; position: relative; border-radius: 14px; overflow: hidden; background: #e2ddd3; display: block; }
@@ -1432,15 +1442,15 @@
   .rd-gph .rd-ph svg { height: 60%; } .rd-galn { text-align: center; font-size: 12px; color: var(--muted); margin-top: 6px; }
   .rd-dt { margin: 14px 2px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .rd-dt b { font-size: 20px; font-weight: 700; } .rd-dt > span:not(.rd-new) { flex-basis: 100%; font-size: 14px; color: #555; } .rd-dt .rd-src { margin-left: 0; }
   .rd-bx { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; margin-bottom: 8px; } .rd-bh { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  .rd-bx p { margin: 2px 0; font-size: 14.5px; line-height: 1.55; color: #222; word-break: keep-all; overflow-wrap: anywhere; } .rd-bx a { color: #1f5fbf; text-decoration: none; font-weight: 600; } .rd-met { font-weight: 700; color: #b4361f !important; }
+  .rd-bx p { margin: 2px 0; font-size: 14.5px; line-height: 1.55; color: #222; word-break: keep-all; overflow-wrap: anywhere; } .rd-bx a { color: #1f5fbf; text-decoration: none; font-weight: 600; white-space: nowrap; } .rd-met { font-weight: 700; color: #b4361f !important; }
   .rd-bars { display: flex; align-items: flex-end; gap: 5px; height: 64px; margin-top: 10px; } .rd-bars i { flex: 1; background: #ecb8ab; border-radius: 3px 3px 0 0; } .rd-bars i.on { background: #c2412b; }
   .rd-barl { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 3px; }
   .rd-pcs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; } .rd-pcs .rd-pc { max-width: 100%; }
   .rd-lis { padding: 4px 12px; } .rd-li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f0f0; } .rd-li:last-child { border-bottom: 0; } .rd-li input { width: 18px; height: 18px; flex: none; margin: 0; }
   .rd-lx { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; } .rd-lx span { flex: 1; min-width: 0; display: flex; flex-direction: column; } .rd-lx b { font-size: 14.5px; } .rd-lx small { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rd-lx em { font-style: normal; color: #bbb; font-size: 18px; }
   .rd-sw { flex: none; width: 44px; height: 44px; border-radius: 8px; object-fit: cover; display: block; background: repeating-linear-gradient(45deg, #8f857a 0 3px, #7a7066 3px 6px); } .rd-sw.big { width: 100%; height: auto; aspect-ratio: 3 / 1; border-radius: 14px; }
-  .rd-ip { margin: 14px 2px 0; display: flex; align-items: baseline; gap: 8px; } .rd-ip b { font-size: 26px; font-weight: 800; } .rd-ip small { font-size: 14px; color: var(--muted); }
-  .rd-dv .rd-dt { margin-top: 4px; } .rd-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 12px; } .rd-chips span { background: #f0efeb; border-radius: 7px; padding: 3px 9px; font-size: 12.5px; color: #333; }
+  .rd-ip { margin: -4px 2px 12px; display: flex; align-items: baseline; gap: 8px; } .rd-ip b { font-size: 26px; font-weight: 800; } .rd-ip small { font-size: 14px; color: var(--muted); }
+  .rd-dv .rd-dt { margin-top: 4px; } .rd-dv .rd-sw.big + .rd-dt { margin-top: 14px; } .rd-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 12px; } .rd-chips span { background: #f0efeb; border-radius: 7px; padding: 3px 9px; font-size: 12.5px; color: #333; }
   .rd-cta { display: block; width: 100%; margin-top: 12px; padding: 13px; font-size: 15px; font-weight: 700; background: #222; color: #fff; border: 0; border-radius: 12px; } .rd-cta.off { background: #fff; color: #222; border: 1px solid #222; }
   .rd-dv .rd-copy { margin-top: 8px; }
   .rd-copy { display: block; width: 100%; margin-top: 12px; padding: 12px; font-size: 15px; font-weight: 600; background: #fff; border: 1px solid #cfcfcf; border-radius: 12px; color: #222; } .rd-copy:disabled { opacity: .45; }
@@ -3345,7 +3355,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-22-j"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-22-m"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3896,7 +3906,7 @@ async function askCostMgrOnce() { // 매니저를 처음 둘 때 한 번 묻기 
 // 매주 월요일 예약 작업이 만든 「바지 원단 주간 리포트」를 앱 안에서 봄.
 // 리포트 파일은 공개 저장소(yardbook.kr/radar/<파일>.json)에 AES-GCM으로 잠가서 올라오고, 키는 이 가게 설정에만 있음.
 // 탭을 열 때만 받아서 풂 (앱 시작에는 아무것도 안 받음 → 안 느려짐). 연결은 대표가 연결 링크(#radar=…)를 한 번 열면 끝.
-let _radar = { reps: null, at: 0, loading: false, err: '', idx: 0, more: false, moreNow: false, prev: false, open: -1, all: false, pb: '', seg: '', sig: '', vs: [] };
+let _radar = { reps: null, at: 0, loading: false, err: '', idx: 0, more: false, moreNow: false, prev: false, open: -1, all: false, pb: '', seg: '', sig: '', vs: [], q: '' };
 let _radarHashDone = false;
 const RADAR_AAD = 'yardbook-radar-v1', RADAR_HEAD = '아래 원단 컬러북(色卡) 먼저 받아 주세요.';
 function radarCfg() { const r = settings && settings.radar; return r && typeof r === 'object' && /^[a-z0-9]{8,20}$/.test(r.file || '') && /^[A-Za-z0-9_-]{40,50}$/.test(r.key || '') ? r : null; }
@@ -3920,7 +3930,7 @@ async function radarDecrypt(env, keyStr) {
   return (Array.isArray(d.reports) ? d.reports : []).filter(r => r && r.date).sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
 async function radarLoad(force) {
-  const c = radarCfg(); if (!c || _radar.loading) return;
+  const c = radarCfg(); if (!c || _radar.loading) return; radarPicksListen();
   if (!force && _radar.reps && Date.now() - _radar.at < 10 * 60e3) return;
   _radar.loading = true; _radar.err = ''; radarRender();
   try {
@@ -3929,6 +3939,7 @@ async function radarLoad(force) {
     else if (!res.ok) throw new Error('http ' + res.status);
     else { try { _radar.reps = await radarDecrypt(await res.json(), c.key); } catch (e) { _radar.reps = null; _radar.err = 'key'; } }
     _radar.at = Date.now(); if (_radar.idx >= ((_radar.reps || []).length || 1)) _radar.idx = 0;
+    if (_radar.reps) radarMigrateLocal();
     if (_radar.reps) { try { localStorage.setItem('radarSeen_' + SHOP_ID, _radar.reps[0] ? String(_radar.reps[0].date) > kdIso(new Date()) ? String(_radar.reps[0].date) : kdIso(new Date()) : kdIso(new Date())); } catch (e) { /* 그대로 */ } radarTabSync(); } // 열어 봤으면 점 끔 (리포트가 없어도 다음 월요일까지)
   } catch (e) { console.warn('radar', e); _radar.err = 'net'; }
   _radar.loading = false; if (currentTab === 'radar') radarRender();
@@ -3948,9 +3959,47 @@ function radarProducts(t) { // 흐름의 대표 상품 (사진 · 링크). 예�
 function radarNorm(t) { return String(t || '').replace(/[\s·,./()\-]/g, '').toLowerCase(); }
 function radarIsNew(t, prev) { if (typeof t.new === 'boolean') return t.new; if (!prev) return false; const n = radarNorm(t.title); return !(prev.trends || []).some(p => radarNorm(p.title) === n); }
 function radarChkKey(r) { return `radarChk_${SHOP_ID}_${r.date}`; }
-function radarChecks(r) { // 체크 상태 (휴대폰마다 · 주마다). 처음엔 리포트가 고른 것(pick), 고른 게 없으면 경방성 매장 품번
-  try { const v = JSON.parse(localStorage.getItem(radarChkKey(r)) || 'null'); if (Array.isArray(v)) return new Set(v); } catch (e) { /* 처음 */ }
-  return radarDefault(r);
+// 담기(체크) · 요청 기록은 가게 전체가 같이 봄 (data/radarPicks · 탭을 열 때만 받아 옴). 담기는 리포트가 고른 것(pick)에서 바꾼 것만 저장 { chk: { 날짜: { 번호: true/false } }, sent: { 품번키: { d, by } } }
+let _rdp = null, _rdpOn = false;
+function radarPicksListen() {
+  if (!useFirebase) { if (!_rdp) { try { _rdp = JSON.parse(localStorage.getItem('radarPicks_' + (SHOP_ID || 'local')) || 'null'); } catch (e) { _rdp = null; } _rdp = _rdp && typeof _rdp === 'object' ? { chk: _rdp.chk || {}, sent: _rdp.sent || {} } : { chk: {}, sent: {} }; } return; }
+  if (_rdpOn) return; _rdpOn = true;
+  try { shopCol('data').doc('radarPicks').onSnapshot(doc => { const d = doc.exists ? doc.data() : {}; _rdp = { chk: d.chk || {}, sent: d.sent || {} }; radarMigrateLocal(); if (currentTab === 'radar') radarRender(); }, () => { _rdpOn = false; }); } catch (e) { _rdpOn = false; }
+}
+async function radarPicksSave(patch, undo) { // 바로 화면에 반영하고 저장 (실패하면 되돌림)
+  if (!useFirebase) { try { localStorage.setItem('radarPicks_' + (SHOP_ID || 'local'), JSON.stringify(_rdp)); } catch (e) { /* 그대로 */ } return true; }
+  try { await shopCol('data').doc('radarPicks').set({ stamp: SCHEMA_STAMP, ...patch }, { merge: true }); return true; }
+  catch (e) { console.warn('radarPicks', e); if (undo) undo(); if (currentTab === 'radar') radarRender(); showToast('저장하지 못했습니다 · 인터넷 연결을 확인해 주세요'); return false; }
+}
+function radarMigrateLocal() { // 예전(휴대폰마다) 체크가 있고 가게 기록이 아직 없으면 한 번 옮김
+  if (!_rdp || !_radar.reps) return;
+  for (const r of _radar.reps) { let v = null; try { v = JSON.parse(localStorage.getItem(radarChkKey(r)) || 'null'); } catch (e) { v = null; } if (!Array.isArray(v)) continue;
+    try { localStorage.removeItem(radarChkKey(r)); } catch (e) { /* 그대로 */ }
+    if (_rdp.chk[r.date]) continue;
+    const def = radarDefault(r), now = new Set(v), m = {}; (r.items || []).forEach((it, i) => { if (def.has(i) !== now.has(i)) m[i] = now.has(i); });
+    if (Object.keys(m).length) radarSetChk(r, Object.keys(m).map(Number).filter(i => m[i]), true, true).then(() => radarSetChk(r, Object.keys(m).map(Number).filter(i => !m[i]), false, true)); }
+}
+function radarChecks(r) { // 담은 품번 (가게 전체). 처음엔 리포트가 고른 것(pick), 고른 게 없으면 경방성 매장 품번
+  const s = radarDefault(r), o = _rdp && _rdp.chk && _rdp.chk[r.date];
+  if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { const i = Number(k); if (!(i >= 0)) continue; if (v) s.add(i); else s.delete(i); }
+  return s;
+}
+async function radarSetChk(r, idx, on, quiet) {
+  if (!r || !idx.length) return true; if (!_rdp) _rdp = { chk: {}, sent: {} };
+  const prev = _rdp.chk[r.date], m = {}; idx.forEach(i => { m[i] = !!on; });
+  _rdp = { ..._rdp, chk: { ..._rdp.chk, [r.date]: { ...(prev || {}), ...m } } }; if (!quiet) radarRender();
+  return radarPicksSave({ chk: { [r.date]: m } }, () => { _rdp = { ..._rdp, chk: { ..._rdp.chk, [r.date]: prev } }; });
+}
+function radarItemKey(it) { return ('k' + radarNorm(it.code) + '_' + radarNorm(radarShopShort(it.shop))).slice(0, 120); } // 요청 기록 키 (주가 바뀌어도 같은 품번 · 매장이면 같음)
+function radarSent(it) { const x = _rdp && _rdp.sent && _rdp.sent[radarItemKey(it)]; return x && x.d ? x : null; }
+function radarSentLabel(x) { const d = new Date(String(x.d) + 'T00:00:00'); return isNaN(d) ? '' : `${d.getMonth() + 1}/${d.getDate()}`; }
+async function radarMarkSent(items, on) { // 에이전시 문구를 복사하면 「요청함 날짜」로 남김 (6달 지난 기록은 지움)
+  if (!items.length) return; if (!_rdp) _rdp = { chk: {}, sent: {} };
+  const before = _rdp.sent, today = kdIso(new Date()), cut = kdIso(new Date(Date.now() - 183 * 864e5)), FV = useFirebase ? firebase.firestore.FieldValue : null, patch = {}, sent = { ...before };
+  for (const it of items) { const k = radarItemKey(it); if (on) { sent[k] = { d: today, by: scWho() }; patch[k] = sent[k]; } else { delete sent[k]; patch[k] = FV ? FV.delete() : null; } }
+  for (const [k, x] of Object.entries(before)) if (x && x.d && x.d < cut && !(k in patch)) { delete sent[k]; patch[k] = FV ? FV.delete() : null; }
+  _rdp = { ..._rdp, sent }; if (currentTab === 'radar') radarRender();
+  return radarPicksSave({ sent: patch }, () => { _rdp = { ..._rdp, sent: before }; });
 }
 function radarDefault(r) { const its = r.items || [], anyPick = its.some(it => it.pick); return new Set(its.map((it, i) => (anyPick ? it.pick : /경방성/.test(it.kind || '')) ? i : -1).filter(i => i >= 0)); }
 const RADAR_PB = [{ k: 'a', n: '¥15 이하', lo: 0, hi: 15 }, { k: 'b', n: '¥15-25', lo: 15, hi: 25 }, { k: 'c', n: '¥25-35', lo: 25, hi: 35 }, { k: 'd', n: '¥35 이상', lo: 35, hi: 1e9 }, { k: 'x', n: '단가 모름' }];
@@ -3962,15 +4011,25 @@ function radarBand(it) { const v = radarPriceM(it); if (v == null) return 'x'; r
 function radarPriceTxt(it) { const v = radarPriceM(it); if (v == null) return it.price || ''; const rate = Number(settings && settings.rate) || 0; return `¥${Math.round(v * 10) / 10}/m${rate > 0 ? ` (약 ${(Math.round(v * 0.9144 * rate / 10) * 10).toLocaleString()}원/y)` : ''}`; } // 환율이 있으면 원/y로도
 function radarSetAll(on) { // 지금 보이는 묶음(단가 칸을 골랐으면 그 단가대) 전체 체크 / 해제
   const r = (_radar.reps || [])[_radar.idx]; if (!r) return; const its = r.items || [], s = radarChecks(r);
-  its.forEach((it, i) => { if (_radar.pb && radarBand(it) !== _radar.pb) return; if (on) s.add(i); else s.delete(i); });
-  try { localStorage.setItem(radarChkKey(r), JSON.stringify([...s])); } catch (e) { /* 그대로 */ } if (on && !_radar.pb) _radar.all = true; radarRender();
+  const vis = _radar.q ? new Set([...document.querySelectorAll('#radarPane .rd-its .rd-it:not([hidden])')].map(e => +e.dataset.i)) : null; // 찾는 중이면 찾은 것만
+  its.forEach((it, i) => { if (_radar.pb && radarBand(it) !== _radar.pb) return; if (vis && !vis.has(i)) return; if (on) s.add(i); else s.delete(i); }); // s: 바꾼 뒤 모습
+  const now0 = radarChecks(r), ch = its.map((it, i) => i).filter(i => s.has(i) !== now0.has(i)); if (on && !_radar.pb && !_radar.q) _radar.all = true; radarSetChk(r, ch, on).then(() => radarRender());
 }
-function radarChk(i, on) { const r = (_radar.reps || [])[_radar.idx]; if (!r) return; const s = radarChecks(r); if (on) s.add(i); else s.delete(i); try { localStorage.setItem(radarChkKey(r), JSON.stringify([...s])); } catch (e) { /* 그대로 */ } radarRender(); }
+function radarChk(i, on) { radarSetChk((_radar.reps || [])[_radar.idx], [i], on); }
 async function radarCopy() {
   const r = (_radar.reps || [])[_radar.idx]; if (!r) return; const s = radarChecks(r), its = (r.items || []).filter((x, i) => s.has(i));
   if (!its.length) { showToast('복사할 품번을 체크해 주세요'); return; }
   const t = [RADAR_HEAD, ...its.map(it => [it.code, it.shop, it.addr, it.url].filter(Boolean).join(' / '))].join('\n'); // 매장 위치(시장·층·호수)가 있으면 같이 → 에이전시가 바로 찾아감
-  if (await shCopyText(t)) showToast(`${its.length}개 품번 문구를 복사했습니다 · 에이전시 카톡에 붙여넣어 주세요`);
+  if (await shCopyText(t)) { showToast(`${its.length}개 품번 문구를 복사했습니다 · 에이전시 카톡에 붙여넣어 주세요 (「요청함」으로 표시)`); radarMarkSent(its, true); }
+}
+function radarShopShort(n) { const t = String(n || '').trim(), x = t.replace(/^(浙江省)?(绍兴市)?(柯桥区)?(中国轻纺城)?/, '').trim(); return x.length >= 2 ? x : t; } // 「绍兴市柯桥区中国轻纺城嘟呗布行」 → 「嘟呗布行」 (목록에서만 짧게 · 복사 · 상세는 전체)
+function radarZh(t) { return t ? `<span class="rd-zh" lang="zh-CN">${esc(t)}</span>` : ''; } // 중국어 글씨는 중국어 글꼴로 (한글 글꼴로 나오면 모양이 어색함)
+function radarApplyQ() { // 품번 찾기: 화면에서 바로 거름 (다시 그리지 않아서 입력이 안 끊김). 찾는 글이 없으면 추천 + 체크(또는 「후보 더 보기」)만
+  const box = document.getElementById('radarPane'); if (!box) return; const q = radarNorm(_radar.q || ''); let n = 0;
+  box.querySelectorAll('.rd-its .rd-it').forEach(el => { const on = q ? (el.dataset.q || '').includes(q) : el.dataset.b === '1'; el.hidden = !on; if (on) n++; });
+  box.querySelectorAll('.rd-its .rd-kh').forEach(h => { let c = 0, e = h.nextElementSibling; while (e && !e.classList.contains('rd-kh')) { if (!e.hidden && e.classList.contains('rd-it')) c++; e = e.nextElementSibling; } h.hidden = !c; const sm = h.querySelector('small'); if (sm) sm.textContent = c; });
+  const nm = box.querySelector('#rd-nomatch'); if (nm) nm.hidden = !(q && !n);
+  const mb = box.querySelector('#rd-moreb'); if (mb) mb.hidden = !!q;
 }
 function radarPh() { return '<i class="rd-ph"><svg viewBox="0 0 40 60" aria-hidden="true"><path d="M11 3h18l2.5 54h-8.5L20 21l-3 36H8.5z" fill="#7d736a"/></svg></i>'; } // 사진이 없을 때 자리 (바지 모양)
 const RADAR_SIGS = [['search', '검색 증가', /검색/], ['rise', '급상승', /급상승|순위|랭킹|→/], ['brand', '브랜드 신상', /브랜드|신상|컬렉션/], ['last', '작년 이맘때', /작년|지난해/]];
@@ -3979,12 +4038,13 @@ function radarTrendIdx(r, t) { const n = radarNorm(t.title); if (!n) return []; 
 function radarTrendOf(r, it) { const f = radarNorm(it.for); if (!f) return -1; return (r.trends || []).findIndex(t => { const n = radarNorm(t.title); return n && (f === n || f.includes(n) || n.includes(f)); }); }
 function radarGo(k, i) { (_radar.vs = _radar.vs || []).push({ k, i, y: window.scrollY || 0 }); radarRender(); window.scrollTo(0, 0); }
 function radarBack() { const e = (_radar.vs || []).pop(); radarRender(); window.scrollTo(0, e ? e.y : 0); }
-function radarChkMany(idx, on) { const r = (_radar.reps || [])[_radar.idx]; if (!r) return; const s = radarChecks(r); idx.forEach(i => on ? s.add(i) : s.delete(i)); try { localStorage.setItem(radarChkKey(r), JSON.stringify([...s])); } catch (e) { /* 그대로 */ } radarRender(); if (on) showToast(`${idx.length}개 품번을 컬러북 요청에 담았습니다`); }
-async function radarCopyOne(j) { const r = (_radar.reps || [])[_radar.idx], it = r && (r.items || [])[j]; if (!it) return; if (await shCopyText([RADAR_HEAD, [it.code, it.shop, it.addr, it.url].filter(Boolean).join(' / ')].join('\n'))) showToast('문구를 복사했습니다 · 에이전시 카톡에 붙여넣어 주세요'); }
+function radarChkMany(idx, on) { radarSetChk((_radar.reps || [])[_radar.idx], idx, on).then(ok => { if (ok && on) showToast(`${idx.length}개 품번을 컬러북 요청에 담았습니다`); }); }
+async function radarCopyOne(j) { const r = (_radar.reps || [])[_radar.idx], it = r && (r.items || [])[j]; if (!it) return; if (await shCopyText([RADAR_HEAD, [it.code, it.shop, it.addr, it.url].filter(Boolean).join(' / ')].join('\n'))) { showToast('문구를 복사했습니다 · 에이전시 카톡에 붙여넣어 주세요 (「요청함」으로 표시)'); radarMarkSent([it], true); } }
+function radarUnsent(j) { const r = (_radar.reps || [])[_radar.idx], it = r && (r.items || [])[j]; if (it) radarMarkSent([it], false); }
 const RADAR_PRS = { 1: '1순위 · 4050 미시', 2: '2순위 · 2040', 3: '3순위 · 기본' };
 function radarSw(it, big) { if (!it.img) return ''; return it.img ? `<img class="rd-sw${big ? ' big' : ''}" src="${escH(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'rd-sw${big ? ' big' : ''}'}))">` : `<i class="rd-sw${big ? ' big' : ''}"></i>`; } // 원단 사진 (없으면 빗금 칸)
 function radarLinkRow(r, j, chk) { const it = r.items[j];
-  return `<div class="rd-li"><input type="checkbox" ${chk.has(j) ? 'checked' : ''} onchange="radarChk(${j}, this.checked)"><div class="rd-lx" onclick="radarGo('i', ${j})">${radarSw(it)}<span><b>${esc(it.code)}${radarPriceM(it) != null ? ` · ¥${Math.round(radarPriceM(it) * 10) / 10}/m` : ''}</b><small>${esc([it.desc, it.shop].filter(Boolean).join(' · '))}</small></span><em>›</em></div></div>`; }
+  return `<div class="rd-li"><input type="checkbox" ${chk.has(j) ? 'checked' : ''} onchange="radarChk(${j}, this.checked)"><div class="rd-lx" onclick="radarGo('i', ${j})">${radarSw(it)}<span><b>${esc(it.code)}${radarPriceM(it) != null ? ` · ¥${Math.round(radarPriceM(it) * 10) / 10}/m` : ''}${radarSent(it) ? ` <em class="rd-sent">요청함 ${radarSentLabel(radarSent(it))}</em>` : ''}</b><small>${esc(it.desc || '')}${it.desc && it.shop ? ' · ' : ''}${radarZh(radarShopShort(it.shop))}</small></span><em>›</em></div></div>`; }
 function radarTrendView(r, i, prev) {
   const t = (r.trends || [])[i]; if (!t) return '<div class="rd-note">흐름을 찾을 수 없습니다</div>';
   const ps = radarProducts(t), imgs = ps.filter(p => p.img), chk = radarChecks(r), idx = radarTrendIdx(r, t), allOn = idx.length && idx.every(j => chk.has(j));
@@ -4007,13 +4067,17 @@ function radarItemView(r, j) {
   const chips = [RADAR_PRS[it.prio], it.kind, it.spot ? '현물' : '', it.colors ? `컬러 ${it.colors}` : ''].filter(Boolean);
   const alts = (it.alts || []).filter(a => a && a.shop);
   return `${radarSw(it, true)}
-    <div class="rd-ip">${v != null ? `<b>¥${Math.round(v * 10) / 10}/m</b>${rate > 0 ? `<small>약 ${(Math.round(v * 0.9144 * rate / 10) * 10).toLocaleString()}원/y</small>` : ''}` : it.price ? `<b>${esc(it.price)}</b>` : '<small>단가 미확인</small>'}</div>
     <div class="rd-dt"><b>${esc(it.code)}</b>${it.desc ? `<span>${esc(it.desc)}</span>` : ''}</div>
+    ${v != null || it.price ? `<div class="rd-ip">${v != null ? `<b>¥${Math.round(v * 10) / 10}/m</b>${rate > 0 ? `<small>약 ${(Math.round(v * 0.9144 * rate / 10) * 10).toLocaleString()}원/y</small>` : ''}` : `<b>${esc(it.price)}</b>`}</div>` : ''}
     ${chips.length ? `<div class="rd-chips">${chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
+    ${(it.wear || []).length ? `<div class="rd-h rd-hs"><span>이 원단으로 만든 옷 <small>매장이 올린 사진</small></span></div><div class="rd-wear">${it.wear.map(w => `<a href="${escH(w.url || w.img)}" target="_blank" rel="noopener noreferrer"><img src="${escH(w.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">${w.note ? `<span>${esc(w.note)}</span>` : ''}</a>`).join('')}</div>` : ''}
     ${box('고른 이유', it.why ? `<p>${esc(it.why)}</p>` : '')}
+    ${box('같은 원단이라고 표시한 곳 (同款)', it.same ? `<p>${esc(it.same)}</p><p class="rd-sm">매장이 적어 둔 것이라 확실하진 않아요</p>` : '')}
+    ${box('혼용률이 비슷한 국내 인기 상품', (it.like || []).length ? `${it.mix ? `<p class="rd-sm">이 원단 · ${esc(it.mix)}</p>` : ''}${it.like.map(x => `<a class="rd-like" href="${escH(x.url || radarShopSearch(x.name))}" target="_blank" rel="noopener noreferrer">${x.img ? `<img src="${escH(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span><b>${esc(x.name)}</b><small>${esc([x.shop, x.mix, x.reviews ? `후기 ${Number(x.reviews).toLocaleString()}` : ''].filter(Boolean).join(' · '))}</small></span><em>↗</em></a>`).join('')}<p class="rd-sm">같은 원단이라는 보장은 없고, 비슷한 원단이에요</p>` : '')}
     ${box('판매 근거', it.stat ? `<p>${esc(it.stat)}</p>` : '')}
-    ${box('매장', it.shop || it.addr || it.url ? `<p>${esc(it.shop || '')}${it.addr ? `<br>${esc(it.addr)}` : ''}${it.url ? `${it.shop || it.addr ? ' · ' : ''}<a href="${escH(it.url)}" target="_blank" rel="noopener noreferrer">1688에서 보기 ↗</a>` : ''}</p>` : '')}
-    ${box('같은 원단 다른 매장', alts.length ? alts.map(a => `<p>${a.price ? `<b>${esc(a.price)}</b> · ` : ''}${a.url ? `<a href="${escH(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.shop)} ↗</a>` : esc(a.shop)}</p>`).join('') : '')}
+    ${box('매장', it.shop || it.addr || it.url ? `<p>${radarZh(it.shop)}${it.addr ? `<br>${radarZh(it.addr)}` : ''}${it.url ? `${it.shop || it.addr ? ' · ' : ''}<a href="${escH(it.url)}" target="_blank" rel="noopener noreferrer">1688에서 보기 ↗</a>` : ''}</p>` : '')}
+    ${box('같은 원단 다른 매장', alts.length ? alts.map(a => `<p>${a.price ? `<b>${esc(a.price)}</b> · ` : ''}${a.url ? `<a href="${escH(a.url)}" target="_blank" rel="noopener noreferrer">${radarZh(radarShopShort(a.shop))} ↗</a>` : radarZh(radarShopShort(a.shop))}</p>`).join('') : '')}
+    ${radarSent(it) ? box('에이전시 요청', `<p>${radarSentLabel(radarSent(it))}에 요청함${radarSent(it).by ? ` · ${esc(radarSent(it).by)}` : ''} <a href="#" class="rd-unsent" onclick="event.preventDefault(); radarUnsent(${j})">기록 지우기</a></p>`) : ''}
     ${ti >= 0 ? box('이 품번이 맞는 흐름', `<p><a href="#" onclick="event.preventDefault(); radarGo('t', ${ti})">${esc(r.trends[ti].title)} ›</a></p>`) : ''}
     <button type="button" class="rd-cta${on ? ' off' : ''}" onclick="radarChk(${j}, ${on ? 'false' : 'true'})">${on ? '컬러북 요청에 담김 ✓ · 빼기' : '컬러북 요청에 담기'}</button>
     <button type="button" class="rd-copy" onclick="radarCopyOne(${j})">에이전시 문구 복사</button>`;
@@ -4050,7 +4114,8 @@ function radarRender() {
   const order = its.map((it, i) => i), picked = order.filter(i => chk.has(i)), def = radarDefault(r);
   const base0 = order.filter(i => def.has(i) || chk.has(i)), base = base0.length ? base0 : order.slice(0, 8);
   const anyPrice = its.some(it => radarPriceM(it) != null), pb = anyPrice ? _radar.pb : '';
-  const list = pb ? order.filter(i => radarBand(its[i]) === pb) : _radar.all ? order : order.filter(i => base.includes(i)), hidden = pb ? 0 : its.length - list.length; // 단가 칸을 고르면 그 단가대 전부
+  const showAll = !!pb || _radar.all, list = order.filter(i => !pb || radarBand(its[i]) === pb), hidden = showAll ? 0 : list.filter(i => !base.includes(i)).length; // 다 그려 두고 처음엔 추천 + 체크만 보임 (단가 칸을 고르면 그 단가대 전부 · 찾기는 전부에서)
+  const pk = x => radarNorm(x.code) + '|' + radarNorm(radarShopShort(x.shop)), prevK = new Set(((prev && prev.items) || []).map(pk)); // 지난주 리포트에도 있던 품번
   // 묶음: 순위(1·2·3순위)가 있으면 순위별, 없으면 구분(경방성 매장 · 커차오 공장 · 커차오 밖)별
   const PR = { 1: '1순위 · 4050 미시 바지감', 2: '2순위 · 2040 바지감', 3: '3순위 · 기본 바지 · 상의감' }, byPrio = its.some(it => it.prio);
   const gk = it => byPrio ? (PR[it.prio] || '기타') : (it.kind || '기타');
@@ -4058,26 +4123,32 @@ function radarRender() {
   const grouped = new Set(its.map(gk)).size > 1;
   let rows = '', lastK = null;
   for (const i of ordList) { const it = its[i];
-    if (grouped && gk(it) !== lastK) { lastK = gk(it); rows += `<div class="rd-kh">${esc(lastK)}</div>`; }
-    const sub = [byPrio && it.kind && !/경방성/.test(it.kind) ? it.kind : '', radarPriceTxt(it), it.stat, it.addr].filter(Boolean).join(' · ');
-    rows += `<div class="rd-it"><input type="checkbox" ${chk.has(i) ? 'checked' : ''} onchange="radarChk(${i}, this.checked)"><div class="rd-itx" onclick="radarGo('i', ${i})">${it.img ? radarSw(it) : ''}<b class="rd-ic">${esc(it.code)}</b><span class="rd-id">${esc([it.desc, it.shop].filter(Boolean).join(' · '))}${sub ? `<small>${esc(sub)}</small>` : ''}${it.why ? `<small class="why">고른 이유 · ${esc(it.why)}</small>` : ''}</span><em>›</em></div></div>`; } // 품번을 누르면 품번 상세, 체크칸은 요청 담기
+    if (grouped && gk(it) !== lastK) { lastK = gk(it); rows += `<div class="rd-kh">${esc(lastK)} <small></small></div>`; }
+    const sub = [byPrio && it.kind && !/경방성/.test(it.kind) ? it.kind : '', radarPriceTxt(it), it.stat, (it.wear || []).length ? `옷 사진 ${it.wear.length}` : '', it.same ? '同款 표시' : ''].filter(Boolean).join(' · ');
+    const qs = radarNorm([it.code, it.desc, it.shop, it.addr, it.kind, it.why, it.for, it.price].filter(Boolean).join(' '));
+    rows += `<div class="rd-it" data-i="${i}" data-b="${showAll || base.includes(i) ? 1 : 0}" data-q="${escH(qs)}"><input type="checkbox" ${chk.has(i) ? 'checked' : ''} onchange="radarChk(${i}, this.checked)" aria-label="${escH(it.code)} 담기"><div class="rd-itx" onclick="radarGo('i', ${i})">${it.img ? radarSw(it) : ''}<b class="rd-ic">${esc(it.code)}</b><span class="rd-id"><span class="rd-l1">${radarSent(it) ? `<em class="rd-sent">요청함 ${radarSentLabel(radarSent(it))}</em>` : prevK.has(pk(it)) ? '<em class="rd-again">지난주에도</em>' : ''}${esc(it.desc || '')}</span>${it.shop ? `<small>${radarZh(radarShopShort(it.shop))}${it.addr ? ` · ${radarZh(it.addr)}` : ''}</small>` : ''}${sub ? `<small>${esc(sub)}</small>` : ''}${it.why ? `<small class="why">고른 이유 · ${esc(it.why)}</small>` : ''}</span><em>›</em></div></div>`; } // 품번을 누르면 품번 상세, 체크칸은 요청 담기
   const nChk = picked.length;
   box.innerHTML = `<div class="rd-wrap">
     <div class="rd-top"><span>${esc(radarWeekLabel(r))} · ${_radar.idx ? `${radarDateLabel(r)} 리포트` : '월요일 자동 갱신'}</span>
       ${reps.length > 1 ? `<button type="button" class="rd-pv" onclick="_radar.prev=!_radar.prev; radarRender()">지난 주 ${_radar.prev ? '︿' : '﹀'}</button>` : ''}</div>
-    ${_radar.prev ? `<div class="rd-prevs">${reps.map((x, i) => `<button type="button" class="${i === _radar.idx ? 'on' : ''}" onclick="_radar.idx=${i}; _radar.more=false; _radar.prev=false; _radar.open=-1; _radar.all=false; _radar.vs=[]; radarRender(); window.scrollTo(0,0)">${esc(radarWeekLabel(x))}<small>${radarDateLabel(x)}</small></button>`).join('')}</div>` : ''}
+    ${_radar.prev ? `<div class="rd-prevs">${reps.map((x, i) => `<button type="button" class="${i === _radar.idx ? 'on' : ''}" onclick="_radar.idx=${i}; _radar.more=false; _radar.prev=false; _radar.open=-1; _radar.all=false; _radar.vs=[]; _radar.q=''; radarRender(); window.scrollTo(0,0)">${esc(radarWeekLabel(x))}<small>${radarDateLabel(x)}</small></button>`).join('')}</div>` : ''}
     ${r.summary ? `<div class="rd-sum">${esc(r.summary)}</div>` : ''}
     ${r.note ? `<div class="rd-note">${esc(r.note)}</div>` : ''}
     ${tr.length ? (() => { const sec = (title, sub, idx, n, key, chips, sm) => idx.length ? `<div class="rd-h rd-hs"><span>${title}${sub ? ` <small>${sub}</small>` : ''}</span>${chips}</div>${!sm ? sigChips : ''}<div class="rd-grid${idx.some(i => radarProducts(tr[i]).some(p => p.img)) ? '' : ' tx'}">${(_radar[key] ? idx : idx.slice(0, n)).map(i => gcard(i, sm)).join('')}</div>${idx.length > n ? `<button type="button" class="rd-more" onclick="_radar.${key}=!_radar.${key}; radarRender()">${_radar[key] ? '접기' : `흐름 ${idx.length - n}개 더 보기`}</button>` : ''}` : '';
       const fut = sec('앞으로 뜰 흐름', '2-3달 뒤', futI, 4, 'more', segChips);
-      const now = sec('지금 잘 팔리는 것', futI.length ? '확인용' : '', nowI, futI.length ? 2 : 4, futI.length ? 'moreNow' : 'more', futI.length ? '' : segChips, !!futI.length);
+      const now = sec(futI.length || tr.some(t => t.stage) ? '지금 잘 팔리는 것' : '이번 주 흐름', futI.length ? '확인용' : '', nowI, futI.length ? 2 : 4, futI.length ? 'moreNow' : 'more', futI.length ? '' : segChips, !!futI.length);
       return fut + now || `<div class="rd-h rd-hs"><span>흐름</span>${segChips}</div>${sigChips}<div class="rd-note">${sig ? '이 신호의 흐름이 없습니다' : '이 손님층 흐름이 없습니다'}</div>`; })() : ''}
-    ${its.length ? `<div class="rd-h">컬러북 요청할 경방성 품번${its.length > 8 ? ` <small>${nChk}/${its.length}개 체크</small>` : ''}</div><div class="rd-tools"><button type="button" onclick="radarSetAll(true)">전체 선택</button><button type="button" onclick="radarSetAll(false)">전체 해제</button>${anyPrice ? `<span class="rd-pbs">${[{ k: '', n: '전체 단가' }, ...RADAR_PB].filter(b => !b.k || its.some(it => radarBand(it) === b.k)).map(b => `<button type="button" class="${pb === b.k ? 'on' : ''}" onclick="_radar.pb='${b.k}'; radarRender()">${b.n}${b.k ? ` ${its.filter(it => radarBand(it) === b.k).length}` : ''}</button>`).join('')}</span>` : `<span class="rd-pbs"><span class="rd-pbn">단가별 보기 · 이 리포트엔 단가가 없어요</span></span>`}</div>
-    <div class="rd-its">${rows || '<div class="rd-note">이 단가대 품번이 없습니다</div>'}</div>
-    ${hidden > 0 || (_radar.all && its.length > base.length) ? `<button type="button" class="rd-more" onclick="_radar.all=!_radar.all; radarRender()">${_radar.all ? '체크한 것만 보기' : `후보 ${hidden}개 더 보기`}</button>` : ''}
-    <button type="button" class="rd-copy" onclick="radarCopy()" ${nChk ? '' : 'disabled'}>📋 체크한 품번 에이전시 문구 복사${nChk ? ` (${nChk})` : ''}</button>` : ''}
+    ${its.length ? `<div class="rd-isec"><div class="rd-h">컬러북 요청할 중국 품번 <small>${nChk ? `${nChk}개 담음 · ` : ''}${its.filter(radarSent).length ? `요청함 ${its.filter(radarSent).length} · ` : ''}전체 ${its.length}개</small></div>
+    <div class="rd-pbn">담은 품번 · 요청 기록은 가게 모두에게 같이 보여요</div>
+    ${its.length > 8 ? `<input type="search" class="rd-q" placeholder="품번 · 매장 · 원단 찾기 (예: 4way, 嘟呗)" value="${escH(_radar.q || '')}" oninput="_radar.q=this.value; radarApplyQ()">` : ''}
+    <div class="rd-tools"><button type="button" onclick="radarSetAll(true)">전체 선택</button><button type="button" onclick="radarSetAll(false)">전체 해제</button>${anyPrice ? `<span class="rd-pbs">${[{ k: '', n: '전체 단가' }, ...RADAR_PB].filter(b => !b.k || its.some(it => radarBand(it) === b.k)).map(b => `<button type="button" class="${pb === b.k ? 'on' : ''}" onclick="_radar.pb='${b.k}'; radarRender()">${b.n}${b.k ? ` ${its.filter(it => radarBand(it) === b.k).length}` : ''}</button>`).join('')}</span>` : ''}</div>
+    ${anyPrice ? '' : '<div class="rd-pbn">단가별 보기는 단가가 있는 리포트부터 나와요</div>'}
+    <div class="rd-its">${rows || '<div class="rd-note">이 단가대 품번이 없습니다</div>'}<div class="rd-note" id="rd-nomatch" hidden>찾는 품번이 없습니다</div></div>
+    ${hidden > 0 || (_radar.all && its.length > base.length) ? `<button type="button" class="rd-more" id="rd-moreb" onclick="_radar.all=!_radar.all; radarRender()">${_radar.all ? '추천 · 담은 것만 보기' : `후보 ${hidden}개 더 보기`}</button>` : ''}
+    <button type="button" class="rd-copy${nChk ? ' stk' : ''}" onclick="radarCopy()" ${nChk ? '' : 'disabled'}>📋 ${nChk ? `담은 품번 ${nChk}개 에이전시 문구 복사` : '품번을 체크하면 에이전시 문구를 복사할 수 있어요'}</button></div>` : ''}
     <div class="rd-ft">${_radar.loading ? '새로 받는 중…' : `<a href="#" onclick="event.preventDefault(); radarLoad(true)">새로고침</a>`}</div>
   </div>`;
+  radarApplyQ();
 }
 async function radarHashCheck() { // 연결 링크: yardbook.kr/app.html#radar=YBR1.<파일>.<키> (대표가 한 번 열면 저장)
   if (!settingsFirstLoadDone || !ROLE) return; _radarHashDone = true;
