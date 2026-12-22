@@ -76,7 +76,18 @@ def clean(r):
             rv = int(str(rv).replace(',', '')) if rv not in (None, '') else None
         except ValueError:
             rv = None
-        out['trends'].append({'title': s(t.get('title'), 80), 'reviews': rv, 'evidence': s(t.get('evidence'), 300), 'baekya': s(t.get('baekya'), 300), 'new': bool(t.get('new'))})
+        prods = []
+        for pd in (t.get('products') or [])[:4]:
+            if not isinstance(pd, dict) or not s(pd.get('name'), 80):
+                continue
+            pr = pd.get('reviews')
+            try:
+                pr = int(str(pr).replace(',', '')) if pr not in (None, '') else None
+            except ValueError:
+                pr = None
+            pu, pi = s(pd.get('url'), 500), s(pd.get('img'), 500)
+            prods.append({'name': s(pd.get('name'), 80), 'shop': s(pd.get('shop'), 30), 'reviews': pr, 'url': pu if pu.startswith('https://') else '', 'img': pi if pi.startswith('https://') else ''})
+        out['trends'].append({'title': s(t.get('title'), 80), 'reviews': rv, 'evidence': s(t.get('evidence'), 300), 'baekya': s(t.get('baekya'), 300), 'new': bool(t.get('new')), 'src': s(t.get('src'), 20), 'products': prods})
     for it in (r.get('items') or [])[:60]:
         if not s(it.get('code'), 60):
             continue
@@ -88,7 +99,7 @@ def clean(r):
         except (TypeError, ValueError):
             pr = 0
         out['items'].append({'kind': s(it.get('kind'), 20), 'code': s(it.get('code'), 60), 'shop': s(it.get('shop'), 80), 'addr': s(it.get('addr'), 80), 'url': url, 'desc': s(it.get('desc'), 200),
-                             'stat': s(it.get('stat'), 120), 'price': s(it.get('price'), 40), 'prio': pr if pr in (1, 2, 3) else 0, 'pick': bool(it.get('pick'))})
+                             'stat': s(it.get('stat'), 120), 'price': s(it.get('price'), 40), 'why': s(it.get('why'), 200), 'prio': pr if pr in (1, 2, 3) else 0, 'pick': bool(it.get('pick'))})
     return out
 
 
