@@ -1423,6 +1423,9 @@
   .rd-it { display: flex; align-items: center; } .rd-li { display: flex; align-items: center; } .rd-li .rd-lx { flex: 1; min-width: 0; }
   .rd-bxd { flex: none; border: 0; background: #2f7a52; color: #fff; border-radius: 9px; padding: 7px 12px; font-weight: 800; font-size: 13px; font-family: inherit; cursor: pointer; align-self: center; }
   .rd-bxgf { display: flex; justify-content: space-between; align-items: center; } .rd-bxgf button { border: 1.5px solid #2f7a52; background: #fff; color: #2f7a52; border-radius: 9px; padding: 5px 10px; font-weight: 800; font-size: 12.5px; font-family: inherit; cursor: pointer; }
+  .rd-mmb { background: #fffbe8; border: 1px solid #eadfa8; border-radius: 12px; padding: 10px 12px; margin: 14px 0 10px; } .rd-mmh { font-weight: 800; font-size: 14px; margin-bottom: 6px; } .rd-mmh small { font-weight: 500; color: var(--muted); font-size: 11.5px; margin-left: 4px; }
+  .rd-mm { width: 100%; box-sizing: border-box; border: 1px solid #ddd3b8; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; line-height: 1.45; resize: vertical; background: #fff; }
+  .rd-imw { display: block; margin-top: 6px; } .rd-imw[hidden] { display: none; } .rd-im { font-size: 13px; padding: 6px 8px; } .rd-imb { display: block; margin-top: 4px; border: 0; background: none; color: #2f6fd6; font-weight: 700; font-size: 12.5px; font-family: inherit; padding: 2px 0; cursor: pointer; } .rd-imr { color: #8a6d1a !important; }
   .rd-pbn { font-size: 12px; color: var(--muted); margin: 0 2px 8px; }
   .rd-it a { flex: none; color: var(--muted); text-decoration: none; font-size: 15px; padding: 0 4px; }
   .rd-sigs { display: flex; gap: 5px; overflow-x: auto; margin: -2px 0 10px; padding-bottom: 2px; } .rd-sigs button { flex: none; border: 0; background: #fde9e4; color: #b4361f; border-radius: 7px; padding: 4px 9px; font-size: 12.5px; font-weight: 600; } .rd-sigs button:first-child { background: #eee; color: #555; } .rd-sigs button.on { background: #b4361f; color: #fff; }
@@ -3378,7 +3381,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-23-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-23-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3985,9 +3988,9 @@ function radarChkKey(r) { return `radarChk_${SHOP_ID}_${r.date}`; }
 // 담기(체크) · 요청 기록은 가게 전체가 같이 봄 (data/radarPicks · 탭을 열 때만 받아 옴). 담기는 리포트가 고른 것(pick)에서 바꾼 것만 저장 { chk: { 날짜: { 번호: true/false } }, sent: { 품번키: { d, by } } }
 let _rdp = null, _rdpOn = false;
 function radarPicksListen() {
-  if (!useFirebase) { if (!_rdp) { try { _rdp = JSON.parse(localStorage.getItem('radarPicks_' + (SHOP_ID || 'local')) || 'null'); } catch (e) { _rdp = null; } _rdp = _rdp && typeof _rdp === 'object' ? { chk: _rdp.chk || {}, sent: _rdp.sent || {} } : { chk: {}, sent: {} }; } return; }
+  if (!useFirebase) { if (!_rdp) { try { _rdp = JSON.parse(localStorage.getItem('radarPicks_' + (SHOP_ID || 'local')) || 'null'); } catch (e) { _rdp = null; } _rdp = _rdp && typeof _rdp === 'object' ? { chk: _rdp.chk || {}, sent: _rdp.sent || {}, memo: _rdp.memo || '', im: _rdp.im || {} } : { chk: {}, sent: {} }; } return; }
   if (_rdpOn) return; _rdpOn = true;
-  try { shopCol('data').doc('radarPicks').onSnapshot(doc => { const d = doc.exists ? doc.data() : {}; _rdp = { chk: d.chk || {}, sent: d.sent || {} }; radarMigrateLocal(); if (currentTab === 'radar') radarRender(); }, () => { _rdpOn = false; }); } catch (e) { _rdpOn = false; }
+  try { shopCol('data').doc('radarPicks').onSnapshot(doc => { const d = doc.exists ? doc.data() : {}; _rdp = { chk: d.chk || {}, sent: d.sent || {}, memo: typeof d.memo === 'string' ? d.memo : '', im: d.im || {} }; radarMigrateLocal(); if (currentTab === 'radar' && !radarMemoBusy()) radarRender(); }, () => { _rdpOn = false; }); } catch (e) { _rdpOn = false; }
 }
 async function radarPicksSave(patch, undo) { // 바로 화면에 반영하고 저장 (실패하면 되돌림)
   if (!useFirebase) { try { localStorage.setItem('radarPicks_' + (SHOP_ID || 'local'), JSON.stringify(_rdp)); } catch (e) { /* 그대로 */ } return true; }
@@ -4064,10 +4067,22 @@ function radarAdd(i, btn) { const r = (_radar.reps || [])[_radar.idx]; if (!r) r
   radarSetChk(r, [i], true, true).then(ok => { if (ok === false) { radarRender(); return; } showToast(`${it.code} 담았어요 · 담은 품번 ${radarChecks(r).size}개 · 누르면 되돌리기`, () => radarSetChk(r, [i], false).then(() => radarRender())); setTimeout(() => radarRender(), 380); }); }
 function radarAddVisible() { const r = (_radar.reps || [])[_radar.idx]; if (!r) return; const ids = [...document.querySelectorAll('#radarPane .rd-its .rd-it:not([hidden])')].filter(e => e.dataset.h !== '1').map(e => +e.dataset.i);
   if (!ids.length) { showToast('담을 품번이 없습니다'); return; } radarSetChk(r, ids, true, true).then(ok => { if (ok === false) return; showToast(`${ids.length}개 품번을 담았어요 · 누르면 되돌리기`, () => radarSetChk(r, ids, false).then(() => radarRender())); radarRender(); }); }
+// 메모 (2026-12-23): 담은 품번 전체 메모 + 품번 메모 · 가게 전체가 같이 봄 · 에이전시 복사 문구엔 안 들어감
+function radarMemoBusy() { const a = document.activeElement; return !!(a && a.classList && a.classList.contains('rd-mm')); }
+function radarItemMemo(it) { const v = _rdp && _rdp.im && _rdp.im[radarItemKey(it)]; return typeof v === 'string' ? v.trim() : ''; }
+function radarCopyText(its) { return [RADAR_HEAD, ...its.map(it => [it.code, it.shop, it.addr, it.url].filter(Boolean).join(' / '))].join('\n'); } // 메모는 내 메모라 복사 문구엔 안 들어감
+const _rdmT = {};
+function radarMemoSet(kind, k, v, now) { if (!_rdp) _rdp = { chk: {}, sent: {} }; v = String(v || '').slice(0, 1000);
+  if (kind === 'all') { if ((_rdp.memo || '') === v) return; _rdp = { ..._rdp, memo: v }; }
+  else { const cur = (_rdp.im || {})[k] || ''; if (cur === v) return; const im = { ...(_rdp.im || {}) }; if (v) im[k] = v; else delete im[k]; _rdp = { ..._rdp, im }; }
+  const id = kind + (k || ''); clearTimeout(_rdmT[id]);
+  const go = () => { const FV = useFirebase ? firebase.firestore.FieldValue : null; radarPicksSave(kind === 'all' ? { memo: v } : { im: { [k]: v ? v : (FV ? FV.delete() : null) } }); };
+  if (now) go(); else _rdmT[id] = setTimeout(go, 1200); }
+function radarMemoOpen(btn) { const w = btn.parentElement.querySelector('.rd-imw'); if (w) { w.hidden = false; btn.hidden = true; const t = w.querySelector('textarea'); if (t) t.focus(); } }
 async function radarCopy() {
   const r = (_radar.reps || [])[_radar.idx]; if (!r) return; const s = radarChecks(r), its = (r.items || []).filter((x, i) => s.has(i));
   if (!its.length) { showToast('복사할 품번을 체크해 주세요'); return; }
-  const t = [RADAR_HEAD, ...its.map(it => [it.code, it.shop, it.addr, it.url].filter(Boolean).join(' / '))].join('\n'); // 매장 위치(시장·층·호수)가 있으면 같이 → 에이전시가 바로 찾아감
+  const t = radarCopyText(its); // 매장 위치(시장·층·호수)가 있으면 같이 → 에이전시가 바로 찾아감
   if (await shCopyText(t)) { showToast(`${its.length}개 품번 문구를 복사했습니다 · 에이전시 카톡에 붙여넣어 주세요 (「요청함」으로 표시)`); radarMarkSent(its, true); }
 }
 function radarShopShort(n) { const t = String(n || '').trim(), x = t.replace(/^(浙江省)?(绍兴市)?(柯桥区)?(中国轻纺城)?/, '').trim(); return x.length >= 2 ? x : t; } // 「绍兴市柯桥区中国轻纺城嘟呗布行」 → 「嘟呗布行」 (목록에서만 짧게 · 복사 · 상세는 전체)
@@ -4091,7 +4106,7 @@ function radarTrendOf(r, it) { const f = radarNorm(it.for); if (!f) return -1; r
 function radarGo(k, i) { (_radar.vs = _radar.vs || []).push({ k, i, y: window.scrollY || 0 }); radarRender(); window.scrollTo(0, 0); }
 function radarBack() { const e = (_radar.vs || []).pop(); radarRender(); window.scrollTo(0, e ? e.y : 0); }
 function radarChkMany(idx, on) { radarSetChk((_radar.reps || [])[_radar.idx], idx, on).then(ok => { if (ok && on) showToast(`${idx.length}개 품번을 컬러북 요청에 담았습니다`); }); }
-async function radarCopyOne(j) { const r = (_radar.reps || [])[_radar.idx], it = r && (r.items || [])[j]; if (!it) return; if (await shCopyText([RADAR_HEAD, [it.code, it.shop, it.addr, it.url].filter(Boolean).join(' / ')].join('\n'))) { showToast('문구를 복사했습니다 · 에이전시 카톡에 붙여넣어 주세요 (「요청함」으로 표시)'); radarMarkSent([it], true); } }
+async function radarCopyOne(j) { const r = (_radar.reps || [])[_radar.idx], it = r && (r.items || [])[j]; if (!it) return; if (await shCopyText(radarCopyText([it]))) { showToast('문구를 복사했습니다 · 에이전시 카톡에 붙여넣어 주세요 (「요청함」으로 표시)'); radarMarkSent([it], true); } }
 function radarUnsent(j) { const r = (_radar.reps || [])[_radar.idx], it = r && (r.items || [])[j]; if (it) radarMarkSent([it], false); }
 const RADAR_PRS = { 1: '1순위 · 4050 미시', 2: '2순위 · 2040', 3: '3순위 · 기본' };
 function radarSw(it, big) { if (!it.img) return ''; return it.img ? `<img class="rd-sw${big ? ' big' : ''}" src="${escH(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'rd-sw${big ? ' big' : ''}'}))">` : `<i class="rd-sw${big ? ' big' : ''}"></i>`; } // 원단 사진 (없으면 빗금 칸)
@@ -4192,7 +4207,7 @@ function radarItemView(r, j) {
 function radarStatsHtml() { const r = (_radar.reps || [])[0]; return r ? `<span>매주 월요일 아침 · 최근 ${radarDateLabel(r)}</span>` : '<span>매주 월요일 아침 업데이트</span>'; }
 // 담은 품번 (2026-12-23): 체크만이 아니라 따로 모아 보관 — 아직 요청 안 함(매장별) · 요청함 · 지난주에 담고 요청 안 한 것
 function radarBoxOld(reps, idx) { const out = []; (reps || []).forEach((rr, k) => { if (k <= idx) return; const c = radarChecks(rr); (rr.items || []).forEach((it, i) => { if (c.has(i) && !radarSent(it)) out.push({ rr, k, i, it }); }); }); return out; }
-function radarBoxRow(it, sub, x) { return `<div class="rd-bxr">${it.img ? radarSw(it) : ''}<div class="rd-bxt"${x.go != null ? ` onclick="radarGo('i', ${x.go})"` : ''}><b>${esc(it.code)}${radarPriceM(it) != null ? ` · ¥${Math.round(radarPriceM(it) * 10) / 10}/m` : it.price ? ` · ${esc(it.price)}` : ''}${x.tag || ''}</b><small>${esc([it.desc].filter(Boolean).join(''))}</small>${sub ? `<small>${sub}</small>` : ''}</div>${x.done ? `<button type="button" class="rd-bxd" onclick="${x.done}">완료</button>` : `<button type="button" class="rd-bxx" aria-label="빼기" onclick="${x.rm}">✕</button>`}</div>`; }
+function radarBoxRow(it, sub, x) { return `<div class="rd-bxr">${it.img ? radarSw(it) : ''}<div class="rd-bxt"${x.go != null ? ` onclick="radarGo('i', ${x.go})"` : ''}><b>${esc(it.code)}${radarPriceM(it) != null ? ` · ¥${Math.round(radarPriceM(it) * 10) / 10}/m` : it.price ? ` · ${esc(it.price)}` : ''}${x.tag || ''}</b><small>${esc([it.desc].filter(Boolean).join(''))}</small>${sub ? `<small>${sub}</small>` : ''}${x.memo ? (() => { const mv = radarItemMemo(it), k = radarItemKey(it); return `<span class="rd-imw"${mv ? '' : ' hidden'} onclick="event.stopPropagation()"><textarea class="rd-mm rd-im" rows="1" maxlength="300" data-k="${escH(k)}" placeholder="이 품번 메모" oninput="radarMemoSet('it', this.dataset.k, this.value)" onchange="radarMemoSet('it', this.dataset.k, this.value, true)">${esc(mv)}</textarea></span>${mv ? '' : `<button type="button" class="rd-imb" onclick="event.stopPropagation(); radarMemoOpen(this)">+ 품번 메모</button>`}`; })() : x.memoRO && radarItemMemo(it) ? `<small class="rd-imr">※ ${esc(radarItemMemo(it))}</small>` : ''}</div>${x.done ? `<button type="button" class="rd-bxd" onclick="${x.done}">완료</button>` : `<button type="button" class="rd-bxx" aria-label="빼기" onclick="${x.rm}">✕</button>`}</div>`; }
 // 요청 완료 (2026-12-23): 컬러북 받은 품번을 담은 품번에서 아예 지움. 「요청함」 기록은 남아서 다음 주에 또 나와도 「전체 품번」에 안 보임
 function radarBoxDone(ids) { const r = (_radar.reps || [])[_radar.idx]; if (!r || !ids.length) return; const its = r.items || [];
   radarSetChk(r, ids, false, true).then(ok => { if (ok === false) return; radarRender(); showToast(`${ids.length === 1 ? its[ids[0]].code : ids.length + '개 품번'} 요청 완료 · 목록에서 지웠어요 · 누르면 되돌리기`, () => radarSetChk(r, ids, true).then(() => radarRender())); }); }
@@ -4201,7 +4216,7 @@ async function radarCopyBox() {
   const reps = _radar.reps || [], r = reps[_radar.idx]; if (!r) return; const c = radarChecks(r);
   const its = [...(r.items || []).filter((it, i) => c.has(i) && !radarSent(it)), ...radarBoxOld(reps, _radar.idx).map(x => x.it)];
   if (!its.length) { showToast('요청 안 한 담은 품번이 없습니다'); return; }
-  const t = [RADAR_HEAD, ...its.map(it => [it.code, it.shop, it.addr, it.url].filter(Boolean).join(' / '))].join('\n');
+  const t = radarCopyText(its);
   if (await shCopyText(t)) { showToast(`${its.length}개 품번 문구를 복사했습니다 · 에이전시 카톡에 붙여넣어 주세요 (「요청함」으로 옮겼어요)`); radarMarkSent(its, true); }
 }
 function radarBoxHtml(reps, r, its, picked, ti) {
@@ -4212,12 +4227,13 @@ function radarBoxHtml(reps, r, its, picked, ti) {
   if (un.length) { const g = new Map(); for (const i of un) { const k = shopOf(its[i]); if (!g.has(k)) g.set(k, []); g.get(k).push(i); }
     h += `<div class="rd-bxg">아직 요청 안 함 · ${un.length}개 <small>매장별로 묶음</small></div>`;
     for (const [shop, ix] of g) { h += `<div class="rd-bxs">${radarZh(shop)}${ix.length > 1 ? ` <small>같은 매장 ${ix.length}개 · 한 번에 받기</small>` : ''}</div>`;
-      h += ix.map(i => radarBoxRow(its[i], flow(its[i]), { go: i, rm: `radarBoxRm(${_radar.idx}, ${i})` })).join(''); } }
+      h += ix.map(i => radarBoxRow(its[i], flow(its[i]), { go: i, rm: `radarBoxRm(${_radar.idx}, ${i})`, memo: 1 })).join(''); } }
   if (sent.length) { h += `<div class="rd-bxg rd-bxgf"><span>요청함 · ${sent.length}개 <small>컬러북 오는 중</small></span>${sent.length > 1 ? `<button type="button" onclick="radarBoxDone([${sent.join(',')}])">전부 완료</button>` : ''}</div>`;
-    h += sent.map(i => radarBoxRow(its[i], radarZh(shopOf(its[i])), { go: i, done: `radarBoxDone([${i}])`, tag: `<em class="rd-sent">요청함 ${radarSentLabel(radarSent(its[i]))}</em>` })).join(''); }
+    h += sent.map(i => radarBoxRow(its[i], radarZh(shopOf(its[i])), { go: i, done: `radarBoxDone([${i}])`, memoRO: 1, tag: `<em class="rd-sent">요청함 ${radarSentLabel(radarSent(its[i]))}</em>` })).join(''); }
   if (old.length) { h += `<div class="rd-bxo"><div class="rd-bxg">지난주에 담고 아직 요청 안 함 · ${old.length}개</div>`;
-    h += old.map(x => radarBoxRow(x.it, `${radarZh(shopOf(x.it))} · ${esc(radarDateLabel(x.rr))} 리포트`, { rm: `radarBoxRm(${x.k}, ${x.i})`, tag: '<em class="rd-again">지난주</em>' })).join('') + '</div>'; }
+    h += old.map(x => radarBoxRow(x.it, `${radarZh(shopOf(x.it))} · ${esc(radarDateLabel(x.rr))} 리포트`, { rm: `radarBoxRm(${x.k}, ${x.i})`, memo: 1, tag: '<em class="rd-again">지난주</em>' })).join('') + '</div>'; }
   const nUn = un.length + old.length;
+  h += `<div class="rd-mmb"><div class="rd-mmh">메모</div><textarea class="rd-mm" rows="3" maxlength="1000" placeholder="자유롭게 적어 두세요" oninput="radarMemoSet('all', '', this.value)" onchange="radarMemoSet('all', '', this.value, true)">${esc((_rdp && _rdp.memo) || '')}</textarea></div>`;
   return h + `<button type="button" class="rd-copy${nUn ? ' stk' : ''}" onclick="radarCopyBox()" ${nUn ? '' : 'disabled'}>📋 ${nUn ? `요청 안 한 ${nUn}개 에이전시 문구 복사` : '요청 안 한 품번이 없어요'}</button><div class="rd-pbn">✕ 누르면 담은 품번에서 빠져요 · 복사하면 자동으로 「요청함」으로 옮겨져요 · 「완료」 누르면 목록에서 지워지고 다음 주에도 다시 안 나와요</div>`;
 }
 function radarRender() {
