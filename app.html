@@ -3372,7 +3372,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-23-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-23-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -15189,12 +15189,14 @@ function catGroupsOf(it) {
   }
   return groups;
 }
+function catSeasonHas(g, sea) { const sw = catSwOfGroup(g); return sea === 'ss' ? !!(sw && sw.orderSpring != null) : (!sw || sw.order != null || sw.orderSpring == null); } // 이 컬러가 그 시즌 스왓치에 있나 (번호 없는 컬러는 F/W 쪽)
+function catGroupsSea(it) { const gs = catGroupsOf(it); if (!catSeasonOn() || !itemHasSpring(it.item)) return gs; const f = gs.filter(g => catSeasonHas(g, catSeason())); return f.length ? f : gs; } // 이미지 · 영상 · 고객 페이지: 고른 시즌 컬러만 (S/S와 F/W 컬러가 다른 품번에서 F/W 사진이 섞여 나오던 것)
 const CAT_PER_PAGE = 10, CAT_PER_PAGE_PHOTO = 6; // 폰에서 스크롤 없이 한눈에 보이도록 한 장에 최대 10타일 (5줄), 컬러 사진이 들어가면 타일이 커져서 6타일 (3줄)
 const CAT_PER_PAGE_WIDE = 9; // 4:3 한 장에 3x3 타일
 // 크기가 정해진 이미지 형식: 채널 메시지(4:3, 800x600 디자인 → 1200x900) / 인스타 4:5(디자인 800 폭 → 1.35배로 정확히 1080x1350)
 const CAT_FMT = { promo: { W: 800, H: 600, per: 9, scale: 1.5, label: '4:3', kind: '채널' }, ig45: { W: 800, H: 1000, per: 6, cols: 2, rows: 3, scale: 1.35, label: '인스타 4:5 1080x1350', kind: '인스타', insta: true, maxImg: 20 }, ig34: { W: 800, H: 1067, per: 6, cols: 2, rows: 3, scale: 1.35, label: '인스타 3:4 1080x1440', kind: '인스타', insta: true, maxImg: 20 } }; // 3:4 = 인스타 프로필 격자 비율 (2025년부터) → 격자에서 안 잘림
 function catSplitGroups(it, wide, cols) { // cols: 한 줄 칸 수 (인스타/고객 페이지는 2) - 주면 앞 장은 줄이 꽉 차게(짝수) 나눔. 안 그러면 10컬러가 5+5로 나뉘어 1장이 5번에서 끊겨 보임 // 타일이 많으면 비슷한 개수로 나눠서 여러 장으로 (줄이 맞도록 짝수 개씩, 4:3은 3열이라 그냥 균등)
-  const groups = catGroupsOf(it);
+  const groups = catGroupsSea(it);
   const cap = wide ? (typeof wide === 'number' ? wide : CAT_PER_PAGE_WIDE) : (catItemHasColorPhoto(it) ? CAT_PER_PAGE_PHOTO : CAT_PER_PAGE);
   let per = cap; if (cols > 1 && per % cols) per = Math.max(cols, per - per % cols); // 앞 장은 빈칸 없이 꽉 채우고 남는 것만 다음 장으로 (예전: 7컬러를 4 + 3처럼 반씩 나눠 앞 장이 비어 보임)
   const out = [];
@@ -15416,9 +15418,9 @@ async function vidLoadUrl(item) { const v = vidOf(item); return v && v.u ? v.u :
 // 품번 · 혼용 · 폭 · 중량 · 컬러 수 · 컬러 사진은 사진·정보에서. 음악은 인스타에서 (저작권). 위 · 아래 · 오른쪽은 인스타 글씨 · 버튼 자리라 비움
 const REEL_W = 1080, REEL_H = 1920;
 let _vidLast = null; // 방금 올린 영상 원본 (같은 품번이면 다시 안 고르고 바로 릴스로)
-function reelInfo(item) {
+function reelInfo(item, sea) { // sea: 'ss' · 'fw' = 그 시즌 컬러만 (S/S · F/W 컬러가 다른 품번)
   if (!_catUniverse.length) _catUniverse = catalogUniverse();
-  const nk = normalizeNameForMatch(item), u = _catUniverse.find(x => normalizeNameForMatch(x.item) === nk), gs = u ? catGroupsOf(u) : [];
+  const nk = normalizeNameForMatch(item), u = _catUniverse.find(x => normalizeNameForMatch(x.item) === nk), pv = _catSeasonOv; if (sea) _catSeasonOv = sea; let gs; try { gs = u ? catGroupsSea(u) : []; } finally { _catSeasonOv = pv; }
   const fi = fiGet(item), spec = [fiMixOf(item), fi.w, fi.g, gs.length ? gs.length + '컬러' : ''].filter(Boolean).join(' · ');
   const tags = [(fi.use || []).slice(0, 3).join(' · '), (fi.feel || []).slice(0, 3).join(' · ')].filter(Boolean).join('   |   '); // 추천 용도 | 특징 (한 줄)
   return { item, spec, tags, dots: gs.slice(0, 8).map(g => _catPhotos[g.main.nk] || ''), more: Math.max(0, gs.length - 8) };
@@ -15452,8 +15454,8 @@ async function reelLayer(kind, info) { // 영상 빼고 나머지(배경 · 로�
   if (info.more) { x.fillStyle = sub; x.font = `600 32px -apple-system, 'Noto Sans KR', sans-serif`; x.textBaseline = 'middle'; x.fillText('+' + info.more, TX + dots.length * 64 + 6, DY); }
   return cv;
 }
-async function reelMake(kind, item, file, onProg) {
-  const info = reelInfo(item), layer = await reelLayer(kind, info), A = kind === 'a', VX = 84, VY = 378, VW = 912, VH = info.tags ? 860 : 888;
+async function reelMake(kind, item, file, onProg, sea) {
+  const info = reelInfo(item, sea), layer = await reelLayer(kind, info), A = kind === 'a', VX = 84, VY = 378, VW = 912, VH = info.tags ? 860 : 888;
   const paint = A ? (x, v) => { x.drawImage(layer, 0, 0); x.save(); reelRR(x, VX, VY, VW, VH, 14); x.clip(); reelCover(x, v, VX, VY, VW, VH); x.restore(); }
                   : (x, v) => { reelCover(x, v, 0, 0, REEL_W, REEL_H); x.drawImage(layer, 0, 0); };
   await vidTools();
@@ -15473,21 +15475,22 @@ async function vidOpen(item) { // 사진·정보 「영상」
     <div class="rx-sub">메인 컬러 하나를 손으로 만지거나 흔들어 3-6초 찍어 주세요. 앞 6초만 고화질(1080p)로 다시 담아 올리고, 소리는 빠집니다. 고객 페이지 품번 화면에 표지와 ▶가 생깁니다.</div>
     <div id="vid-body" class="vid-body">${v ? '<div class="rx-empty">불러오는 중…</div>' : '<div class="rx-empty">아직 영상이 없습니다</div>'}</div>
     <input type="file" id="vid-file" accept="video/*" style="display:none"><input type="file" id="reel-file" accept="video/*" style="display:none">
-    <div class="reel-row"><b>인스타 릴스로 저장</b><button type="button" class="cat-mini gray" data-reel="a">A 여백 프레임</button><button type="button" class="cat-mini gray" data-reel="b">B 꽉 찬 화면</button></div>
+    <div class="reel-row"><b>인스타 릴스로 저장</b>${itemHasSpring(item) ? `<span class="cat-sea" id="reel-sea">${['ss', 'fw'].map(x => `<button type="button" class="${catSeason() === x ? 'on' : ''}" data-rsea="${x}">${catSeasonLabel(x)} 컬러</button>`).join('')}</span>` : ''}<button type="button" class="cat-mini gray" data-reel="a">A 여백 프레임</button><button type="button" class="cat-mini gray" data-reel="b">B 꽉 찬 화면</button></div>
     <div class="rx-acts">${v ? '<button type="button" class="ui-btn ui-btn-sub" style="color:var(--danger);" id="vid-del">삭제</button>' : ''}<button type="button" class="ui-btn ui-btn-sub" id="vid-cancel">닫기</button><button type="button" class="ui-btn ui-btn-main" id="vid-pick">${v ? '바꾸기' : '영상 올리기'}</button></div></div>`;
   document.body.appendChild(ov);
   ov.querySelector('.rx-x').onclick = close; ov.querySelector('#vid-cancel').onclick = close; ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
   const body = ov.querySelector('#vid-body'), fi = ov.querySelector('#vid-file');
   if (v) vidLoadUrl(item).then(u => { if (!ov.isConnected) return; body.innerHTML = u ? `<video src="${u}" controls autoplay muted loop playsinline></video><div class="vid-meta">${v.sec || ''}초 · ${String(v.at || '').slice(0, 10)}</div>` : '<div class="rx-empty">영상을 불러오지 못했습니다</div>'; }).catch(() => { body.innerHTML = '<div class="rx-empty">영상을 불러오지 못했습니다</div>'; });
   ov.querySelector('#vid-pick').onclick = () => fi.click();
-  const rf = ov.querySelector('#reel-file'); let reelKind = 'a';
+  const rf = ov.querySelector('#reel-file'); let reelKind = 'a', reelSea = itemHasSpring(item) ? catSeason() : '';
+  ov.querySelectorAll('[data-rsea]').forEach(b => b.onclick = () => { reelSea = b.dataset.rsea; ov.querySelectorAll('[data-rsea]').forEach(x => x.classList.toggle('on', x === b)); }); // 릴스에 넣을 컬러 · 컬러 수를 S/S로 할지 F/W로 할지
   const reelRun = async (f) => {
     ov.querySelectorAll('.rx-acts button, .reel-row button').forEach(b => b.disabled = true);
     body.innerHTML = `<div class="vid-prog"><b>릴스 만드는 중…</b><div class="bar"><i style="width:0%"></i></div><span>0 / ${VID_MAX_SEC}초</span></div>`;
     try {
-      const out = await reelMake(reelKind, item, f, (t, tot) => { const p = body.querySelector('.vid-prog'); if (!p) return; p.querySelector('i').style.width = Math.round(t / tot * 100) + '%'; p.querySelector('span').textContent = `${Math.floor(t)} / ${Math.round(tot)}초`; });
+      const out = await reelMake(reelKind, item, f, (t, tot) => { const p = body.querySelector('.vid-prog'); if (!p) return; p.querySelector('i').style.width = Math.round(t / tot * 100) + '%'; p.querySelector('span').textContent = `${Math.floor(t)} / ${Math.round(tot)}초`; }, reelSea);
       const name = `${String(item).replace(/[\\/:*?"<>|\s]+/g, '_')}_릴스${reelKind.toUpperCase()}.mp4`, u = URL.createObjectURL(out.blob);
-      body.innerHTML = `<video src="${u}" controls autoplay muted loop playsinline style="max-height:56vh; width:auto; max-width:100%; margin:0 auto; background:transparent;"></video><div class="vid-meta">릴스 ${reelKind === 'a' ? 'A 여백' : 'B 꽉 찬'} · ${out.sec}초 · ${(out.blob.size / 1048576).toFixed(1)}MB · 음악은 인스타에서 넣어 주세요</div><button type="button" class="ui-btn ui-btn-pri reel-save">저장 · 인스타로 보내기</button>`;
+      body.innerHTML = `<video src="${u}" controls autoplay muted loop playsinline style="max-height:56vh; width:auto; max-width:100%; margin:0 auto; background:transparent;"></video><div class="vid-meta">릴스 ${reelKind === 'a' ? 'A 여백' : 'B 꽉 찬'}${reelSea ? ` · ${catSeasonLabel(reelSea)} 컬러` : ''} · ${out.sec}초 · ${(out.blob.size / 1048576).toFixed(1)}MB · 음악은 인스타에서 넣어 주세요</div><button type="button" class="ui-btn ui-btn-pri reel-save">저장 · 인스타로 보내기</button>`;
       body.querySelector('.reel-save').onclick = () => reelShare(out.blob, name);
     } catch (e) { body.innerHTML = `<div class="rx-empty">${esc(e && e.message ? e.message : '만들지 못했습니다')}</div>`; }
     ov.querySelectorAll('.rx-acts button, .reel-row button').forEach(b => b.disabled = false);
@@ -15663,7 +15666,7 @@ function catDesignGeo(FM, kind) { // 한 장에 들어가는 칸 수 (카톡 대
 }
 function catDesignCount(items, FM, D) {
   const g = catDesignGeo(FM, D.kind), per = g.cols * g.rows;
-  return items.reduce((n, it) => n + Math.max(1, Math.ceil(catGroupsOf(it).length / per)) + (FM && catItemPhoto(it) ? 1 : 0), 0);
+  return items.reduce((n, it) => n + Math.max(1, Math.ceil(catGroupsSea(it).length / per)) + (FM && catItemPhoto(it) ? 1 : 0), 0);
 }
 function catImgCount(items, FM) { const D = catDesign(); return D.kind === 'sig' ? catImageCount(items, FM ? FM.per : false, FM && FM.insta ? FM.cols : 0) : catDesignCount(items, FM, D); }
 function catDefaultFoot() { const t = settings && settings.bizTel ? `문의 ${settings.bizTel}` : '', n = shopDisplayName(); return [t, n ? `카카오톡 채널 「${n}」` : ''].filter(Boolean).join(' · '); }
@@ -15879,7 +15882,7 @@ async function buildCatalogPages(cfg, items) {
     const P = cdPalette(D), isList = D.kind === 'list', fixed = !!FM, geo = catDesignGeo(FM, D.kind), per = geo.cols * geo.rows;
     const compact = fixed && FM.H <= 700, big = fixed && !compact; // 채널 4:3은 위아래가 좁아서 작게, 인스타는 폭 800이라 크게
     const k = big ? 1.25 : 1, px = n => Math.round(n * k);
-    const groups = catGroupsOf(it), itemSpring = itemHasSpring(it.item), photo = catItemPhoto(it);
+    const groups = catGroupsSea(it), itemSpring = itemHasSpring(it.item), photo = catItemPhoto(it);
     const chunks = []; for (let i = 0; i < groups.length; i += per) chunks.push(groups.slice(i, i + per)); if (!chunks.length) chunks.push([]);
     const total = chunks.length + (photo && fixed ? 1 : 0);
     const badge = cfg.mode === 'new' ? (cfg.noNewTag ? 'Best' : (cfg.title || '신상 입고')) : (cfg.title || '재고 현황');
@@ -16512,7 +16515,7 @@ async function publishCatalogRun(opt) { // opt: { sec, keys } = 「사이트」 
       const old = idx.entries.find(e => e.id === id);
       if (old && old.n > pages.length) for (let i = pages.length; i < old.n; i++) await pubDeletePage(id, i);
       const fiP = fiPublic(it.item);
-      const ent = { id, sec, item: it.item, mix: it.mix || '', ...(Object.keys(fiP).length ? { info: fiP } : {}), n: pages.length, colors: catGroupsOf(it).length, cl: catGroupsOf(it).map(custColorLabel).slice(0, 80), /* 컬러 수 = 손님 화면에 실제로 보이는 컬러 칸 수 (예전엔 묶이기 전 수라 「컬러 2」인데 1칸만 보였음) */ date: today, thumb, tc: (catDotColor(it.colors[0].color) || '') };
+      const ent = { id, sec, item: it.item, mix: it.mix || '', ...(Object.keys(fiP).length ? { info: fiP } : {}), n: pages.length, colors: catGroupsSea(it).length, cl: catGroupsSea(it).map(custColorLabel).slice(0, 80), /* 컬러 수 = 손님 화면에 실제로 보이는 컬러 칸 수 (예전엔 묶이기 전 수라 「컬러 2」인데 1칸만 보였음) */ date: today, thumb, tc: (catDotColor(it.colors[0].color) || '') };
       if (old) idx.entries[idx.entries.indexOf(old)] = ent; else newEntries.push(ent);
       done++;
     }
@@ -18988,11 +18991,13 @@ async function siteSync(manual) {
         let src = _catPhotos[cardSrcKey]; if (!src) { await catPhotoLoad([cardSrcKey], true); src = _catPhotos[cardSrcKey]; }
         if (src) { const jp = await siteJpeg(src, 600, true, 0.85); delete map[cardKey]; await sitePut(map, cardKey, jp, st, { src: map[cardSrcKey].h }); }
       }
-      const cols = [];
+      const cols = [], seaItem = catSeasonOn() && itemHasSpring(a.it.item);
       for (let gi = 0; gi < a.gs.length; gi++) {
         const g = a.gs[gi]; let ph = null;
         for (const k of a.cks[gi]) { ph = await ent(k, true); if (ph) break; }
         const col = { d: custColorLabel(g) }; { const fl = scfGet(a.it.item, g); if (fl) col.x = fl; } // 가게가 직접 표시한 품절 · 진행 불가
+        if (seaItem) { const inS = catSeasonHas(g, 'ss'), inF = catSeasonHas(g, 'fw'); if (inS !== inF) col.z = inS ? 'ss' : 'fw'; // S/S · F/W 컬러가 다른 품번: 손님 화면에서 시즌별로 나눠 보이게
+          const lab = x => { const pv = _catSeasonOv; _catSeasonOv = x; try { return custColorLabel(g); } finally { _catSeasonOv = pv; } }, ls = lab('ss'), lf = lab('fw'); if (ls !== col.d || lf !== col.d) col.l = { ss: ls, fw: lf }; } // 시즌마다 스왓치 번호가 다름
         if (ph) { col.t = ph.u; if (ph.c) col.k = ph.c; }
         if (open) { const ms = [g.main, ...g.variants.map(v => v.c)], ss = ms.map(stOf); col.s = Math.min(...ss); if (ms.length > 1) col.v = [{ n: '무지', s: ss[0] }, ...g.variants.map((v, i) => ({ n: v.label, s: ss[i + 1] }))]; }
         cols.push(col);
@@ -19005,7 +19010,7 @@ async function siteSync(manual) {
       const gN = parseFloat(String(info.g || '').replace(/[^0-9.]/g, '')) || 0;
       const pe = settings.sitePriceOff ? { base: 0, extra: {} } : storePriceEntry(a.it.item), pr = Number(pe.base) || 0, px = pr > 0 && Object.keys(pe.extra).length ? pe.extra : null;
       items.push({ id, item: a.it.item, mix: a.it.mix || '', ...(pr > 0 ? { pr } : {}), ...(px ? { px } : {}), ...(info.use ? { use: info.use } : {}), ...(info.feel ? { feel: info.feel } : {}), ...(gN ? { g: gN } : {}), ...(info.w ? { w: info.w } : {}), ...(info.g ? { gs: info.g } : {}),
-        ...(pf || ps ? { card: map[cardKey] ? map[cardKey].u : (pf || ps).u, big: (sea === 'ss' ? (ps || pf) : (pf || ps)).u } : { np: 1 }), sea: pf || ps ? [...(ps ? ['ss'] : []), ...(pf ? ['fw'] : [])] : siteSwSeas(a.it), n: cols.length, dots: cols.filter(c => c.k).slice(0, 7).map(c => c.k),
+        ...(pf || ps ? { card: map[cardKey] ? map[cardKey].u : (pf || ps).u, big: (sea === 'ss' ? (ps || pf) : (pf || ps)).u } : { np: 1 }), sea: pf || ps ? [...(ps ? ['ss'] : []), ...(pf ? ['fw'] : [])] : siteSwSeas(a.it), n: cols.filter(c => !c.z || c.z === sea).length, dots: cols.filter(c => c.k && (!c.z || c.z === sea)).slice(0, 7).map(c => c.k),
         ...(secs.has('new') ? { nw: 1, nwo: ordOf.new.get(k0) || 0 } : {}), ...(secs.has('best_ss') || secs.has('best_fw') ? { best: [...secs].filter(x => /^best_/.test(x)).map(x => x.slice(5)), bo: ordOf.best.get(k0) || 0 } : {}), date, h });
     }
     { const live = new Set(U.flatMap(a => [a.f, a.s, ...a.cks.flat()])); for (const k of Object.keys(map)) if (k.startsWith('c:') ? !usedCard.has(k) : !live.has(k)) delete map[k]; } // 지운 품번 · 컬러 · 안 쓰는 카드 사진 기록 정리 // 지운 품번 · 컬러의 사진 기록 정리
