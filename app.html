@@ -3381,7 +3381,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-23-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-23-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -3965,7 +3965,7 @@ async function radarLoad(force) {
     else if (!res.ok) throw new Error('http ' + res.status);
     else { try { _radar.reps = await radarDecrypt(await res.json(), c.key); } catch (e) { _radar.reps = null; _radar.err = 'key'; } }
     _radar.at = Date.now(); if (_radar.idx >= ((_radar.reps || []).length || 1)) _radar.idx = 0;
-    if (_radar.reps) radarMigrateLocal();
+    if (_radar.reps) { radarMigrateLocal(); radarDoneMigrate(_radar.reps); }
     if (_radar.reps) { try { localStorage.setItem('radarSeen_' + SHOP_ID, _radar.reps[0] ? String(_radar.reps[0].date) > kdIso(new Date()) ? String(_radar.reps[0].date) : kdIso(new Date()) : kdIso(new Date())); } catch (e) { /* 그대로 */ } radarTabSync(); } // 열어 봤으면 점 끔 (리포트가 없어도 다음 월요일까지)
   } catch (e) { console.warn('radar', e); _radar.err = 'net'; }
   _radar.loading = false; if (currentTab === 'radar') radarRender();
@@ -3988,9 +3988,9 @@ function radarChkKey(r) { return `radarChk_${SHOP_ID}_${r.date}`; }
 // 담기(체크) · 요청 기록은 가게 전체가 같이 봄 (data/radarPicks · 탭을 열 때만 받아 옴). 담기는 리포트가 고른 것(pick)에서 바꾼 것만 저장 { chk: { 날짜: { 번호: true/false } }, sent: { 품번키: { d, by } } }
 let _rdp = null, _rdpOn = false;
 function radarPicksListen() {
-  if (!useFirebase) { if (!_rdp) { try { _rdp = JSON.parse(localStorage.getItem('radarPicks_' + (SHOP_ID || 'local')) || 'null'); } catch (e) { _rdp = null; } _rdp = _rdp && typeof _rdp === 'object' ? { chk: _rdp.chk || {}, sent: _rdp.sent || {}, memo: _rdp.memo || '', im: _rdp.im || {} } : { chk: {}, sent: {} }; } return; }
+  if (!useFirebase) { if (!_rdp) { try { _rdp = JSON.parse(localStorage.getItem('radarPicks_' + (SHOP_ID || 'local')) || 'null'); } catch (e) { _rdp = null; } _rdp = _rdp && typeof _rdp === 'object' ? { chk: _rdp.chk || {}, sent: _rdp.sent || {}, memo: _rdp.memo || '', im: _rdp.im || {}, done: _rdp.done || {}, doneMig: !!_rdp.doneMig, got: 1 } : { chk: {}, sent: {}, got: 1 }; } return; }
   if (_rdpOn) return; _rdpOn = true;
-  try { shopCol('data').doc('radarPicks').onSnapshot(doc => { const d = doc.exists ? doc.data() : {}; _rdp = { chk: d.chk || {}, sent: d.sent || {}, memo: typeof d.memo === 'string' ? d.memo : '', im: d.im || {} }; radarMigrateLocal(); if (currentTab === 'radar' && !radarMemoBusy()) radarRender(); }, () => { _rdpOn = false; }); } catch (e) { _rdpOn = false; }
+  try { shopCol('data').doc('radarPicks').onSnapshot(doc => { const d = doc.exists ? doc.data() : {}; _rdp = { chk: d.chk || {}, sent: d.sent || {}, memo: typeof d.memo === 'string' ? d.memo : '', im: d.im || {}, done: d.done || {}, doneMig: !!d.doneMig, got: 1 }; radarMigrateLocal(); radarDoneMigrate(_radar.reps); if (currentTab === 'radar' && !radarMemoBusy()) radarRender(); }, () => { _rdpOn = false; }); } catch (e) { _rdpOn = false; }
 }
 async function radarPicksSave(patch, undo) { // 바로 화면에 반영하고 저장 (실패하면 되돌림)
   if (!useFirebase) { try { localStorage.setItem('radarPicks_' + (SHOP_ID || 'local'), JSON.stringify(_rdp)); } catch (e) { /* 그대로 */ } return true; }
@@ -4023,7 +4023,7 @@ async function radarMarkSent(items, on) { // 에이전시 문구를 복사하면
   if (!items.length) return; if (!_rdp) _rdp = { chk: {}, sent: {} };
   const before = _rdp.sent, today = kdIso(new Date()), cut = kdIso(new Date(Date.now() - 183 * 864e5)), FV = useFirebase ? firebase.firestore.FieldValue : null, patch = {}, sent = { ...before };
   for (const it of items) { const k = radarItemKey(it); if (on) { sent[k] = { d: today, by: scWho() }; patch[k] = sent[k]; } else { delete sent[k]; patch[k] = FV ? FV.delete() : null; } }
-  for (const [k, x] of Object.entries(before)) if (x && x.d && x.d < cut && !(k in patch)) { delete sent[k]; patch[k] = FV ? FV.delete() : null; }
+  for (const [k, x] of Object.entries(before)) if (x && x.d && x.d < cut && !(k in patch) && !(_rdp.done && _rdp.done[k])) { delete sent[k]; patch[k] = FV ? FV.delete() : null; }
   _rdp = { ..._rdp, sent }; if (currentTab === 'radar') radarRender();
   return radarPicksSave({ sent: patch }, () => { _rdp = { ..._rdp, sent: before }; });
 }
@@ -4209,8 +4209,28 @@ function radarStatsHtml() { const r = (_radar.reps || [])[0]; return r ? `<span>
 function radarBoxOld(reps, idx) { const out = []; (reps || []).forEach((rr, k) => { if (k <= idx) return; const c = radarChecks(rr); (rr.items || []).forEach((it, i) => { if (c.has(i) && !radarSent(it)) out.push({ rr, k, i, it }); }); }); return out; }
 function radarBoxRow(it, sub, x) { return `<div class="rd-bxr">${it.img ? radarSw(it) : ''}<div class="rd-bxt"${x.go != null ? ` onclick="radarGo('i', ${x.go})"` : ''}><b>${esc(it.code)}${radarPriceM(it) != null ? ` · ¥${Math.round(radarPriceM(it) * 10) / 10}/m` : it.price ? ` · ${esc(it.price)}` : ''}${x.tag || ''}</b><small>${esc([it.desc].filter(Boolean).join(''))}</small>${sub ? `<small>${sub}</small>` : ''}${x.memo ? (() => { const mv = radarItemMemo(it), k = radarItemKey(it); return `<span class="rd-imw"${mv ? '' : ' hidden'} onclick="event.stopPropagation()"><textarea class="rd-mm rd-im" rows="1" maxlength="300" data-k="${escH(k)}" placeholder="이 품번 메모" oninput="radarMemoSet('it', this.dataset.k, this.value)" onchange="radarMemoSet('it', this.dataset.k, this.value, true)">${esc(mv)}</textarea></span>${mv ? '' : `<button type="button" class="rd-imb" onclick="event.stopPropagation(); radarMemoOpen(this)">+ 품번 메모</button>`}`; })() : x.memoRO && radarItemMemo(it) ? `<small class="rd-imr">※ ${esc(radarItemMemo(it))}</small>` : ''}</div>${x.done ? `<button type="button" class="rd-bxd" onclick="${x.done}">완료</button>` : `<button type="button" class="rd-bxx" aria-label="빼기" onclick="${x.rm}">✕</button>`}</div>`; }
 // 요청 완료 (2026-12-23): 컬러북 받은 품번을 담은 품번에서 아예 지움. 「요청함」 기록은 남아서 다음 주에 또 나와도 「전체 품번」에 안 보임
-function radarBoxDone(ids) { const r = (_radar.reps || [])[_radar.idx]; if (!r || !ids.length) return; const its = r.items || [];
-  radarSetChk(r, ids, false, true).then(ok => { if (ok === false) return; radarRender(); showToast(`${ids.length === 1 ? its[ids[0]].code : ids.length + '개 품번'} 요청 완료 · 목록에서 지웠어요 · 누르면 되돌리기`, () => radarSetChk(r, ids, true).then(() => radarRender())); }); }
+// 완료 탭 (2026-12-23): 완료한 품번은 「완료」 탭에 남김 (사진·품번·매장·주소·단가·요청일·완료일 · 메모는 품번키로 그대로) · 완료 탭에서 삭제 가능 · 요청 기록은 남아서 다시 안 나옴
+function radarDoneSnap(it, today) { const sent = radarSent(it); const o = { code: String(it.code || '').slice(0, 60), shop: String(it.shop || '').slice(0, 80), d: today, sd: sent ? sent.d : '' };
+  for (const f of ['addr', 'url', 'img', 'price', 'desc']) if (it[f]) o[f] = String(it[f]).slice(0, f === 'desc' ? 160 : 400); o.by = scWho(); return o; }
+function radarDoneSave(add, rm, undo) { if (!_rdp) _rdp = { chk: {}, sent: {} }; const FV = useFirebase ? firebase.firestore.FieldValue : null, done = { ...(_rdp.done || {}) }, patch = {};
+  for (const [k, v] of Object.entries(add || {})) { done[k] = v; patch[k] = v; } for (const k of rm || []) { delete done[k]; patch[k] = FV ? FV.delete() : null; }
+  _rdp = { ..._rdp, done }; return radarPicksSave({ done: patch }, undo); }
+function radarBoxDone(ids) { const r = (_radar.reps || [])[_radar.idx]; if (!r || !ids.length) return; const its = r.items || [], today = kdIso(new Date()), add = {}, before = (_rdp && _rdp.done) || {};
+  ids.forEach(i => { if (its[i]) add[radarItemKey(its[i])] = radarDoneSnap(its[i], today); });
+  radarDoneSave(add, [], () => { _rdp = { ..._rdp, done: before }; }).then(ok0 => { if (ok0 === false) return;
+  radarSetChk(r, ids, false, true).then(ok => { if (ok === false) return; radarRender(); showToast(`${ids.length === 1 ? its[ids[0]].code : ids.length + '개 품번'} 요청 완료 · 「완료」 탭으로 옮겼어요 · 누르면 되돌리기`, () => radarDoneSave({}, Object.keys(add)).then(() => radarSetChk(r, ids, true)).then(() => radarRender())); }); }); }
+function radarDoneDel(k) { const x = _rdp && _rdp.done && _rdp.done[k]; if (!x) return; radarDoneSave({}, [k]).then(ok => { if (ok === false) return; radarRender(); showToast(`${x.code} 완료 목록에서 삭제했어요 · 누르면 되돌리기`, () => radarDoneSave({ [k]: x }, []).then(() => radarRender())); }); }
+function radarDoneMigrate(reps) { // 완료 탭 전에 「완료」 누른 품번(요청함인데 담은 품번에 없는 것)을 한 번 옮겨 둠
+  if (!_rdp || !_rdp.got || _rdp.doneMig || !reps || !reps.length) return; const add = {}, today = kdIso(new Date());
+  reps.forEach(rr => { const c = radarChecks(rr); (rr.items || []).forEach((it, i) => { const k = radarItemKey(it), sn = radarSent(it); if (sn && !c.has(i) && !add[k] && !(_rdp.done || {})[k]) { add[k] = radarDoneSnap(it, sn.d); } }); });
+  _rdp = { ..._rdp, doneMig: true, done: { ...(_rdp.done || {}), ...add } }; radarPicksSave({ doneMig: true, ...(Object.keys(add).length ? { done: add } : {}) }); }
+function radarDoneHtml() { const L = Object.entries((_rdp && _rdp.done) || {}).filter(([, x]) => x && x.code).sort((a, b) => String(b[1].d).localeCompare(String(a[1].d)) || String(a[1].code).localeCompare(String(b[1].code)));
+  if (!L.length) return '<div class="rd-note">아직 완료한 품번이 없어요 · 「담은 품번」 → 요청함에서 「완료」를 누르면 여기로 모여요</div>';
+  const md = d => { const t = new Date(String(d) + 'T00:00:00'); return isNaN(t) ? '' : `${t.getMonth() + 1}/${t.getDate()}`; }; let h = '', last = '';
+  for (const [k, x] of L) { if (x.d !== last) { last = x.d; h += `<div class="rd-bxg">${md(x.d)} 완료</div>`; }
+    const im = (_rdp.im || {})[k], pm = radarPriceM(x);
+    h += `<div class="rd-bxr">${x.img ? radarSw(x) : ''}<div class="rd-bxt"${x.url ? ` onclick="window.open('${escH(x.url).replace(/'/g, '%27')}', '_blank', 'noopener')"` : ''}><b>${esc(x.code)}${pm != null ? ` · ¥${Math.round(pm * 10) / 10}/m` : x.price ? ` · ${esc(x.price)}` : ''}</b><small>${esc(x.desc || '')}</small><small>${radarZh(radarShopShort(x.shop) || '매장 모름')}${x.sd ? ` · 요청 ${md(x.sd)}` : ''}</small>${typeof im === 'string' && im.trim() ? `<small class="rd-imr">※ ${esc(im.trim())}</small>` : ''}</div><button type="button" class="rd-bxx" aria-label="삭제" data-k="${escH(k)}" onclick="radarDoneDel(this.dataset.k)">✕</button></div>`; }
+  return h + '<div class="rd-pbn">✕ 누르면 완료 목록에서 삭제돼요 · 삭제해도 요청 기록은 남아서 리스트업에 다시 안 나와요</div>'; }
 function radarBoxRm(k, i) { const r = (_radar.reps || [])[k]; if (r) radarSetChk(r, [i], false).then(() => radarRender()); }
 async function radarCopyBox() {
   const reps = _radar.reps || [], r = reps[_radar.idx]; if (!r) return; const c = radarChecks(r);
@@ -4234,7 +4254,7 @@ function radarBoxHtml(reps, r, its, picked, ti) {
     h += old.map(x => radarBoxRow(x.it, `${radarZh(shopOf(x.it))} · ${esc(radarDateLabel(x.rr))} 리포트`, { rm: `radarBoxRm(${x.k}, ${x.i})`, memo: 1, tag: '<em class="rd-again">지난주</em>' })).join('') + '</div>'; }
   const nUn = un.length + old.length;
   h += `<div class="rd-mmb"><div class="rd-mmh">메모</div><textarea class="rd-mm" rows="3" maxlength="1000" placeholder="자유롭게 적어 두세요" oninput="radarMemoSet('all', '', this.value)" onchange="radarMemoSet('all', '', this.value, true)">${esc((_rdp && _rdp.memo) || '')}</textarea></div>`;
-  return h + `<button type="button" class="rd-copy${nUn ? ' stk' : ''}" onclick="radarCopyBox()" ${nUn ? '' : 'disabled'}>📋 ${nUn ? `요청 안 한 ${nUn}개 에이전시 문구 복사` : '요청 안 한 품번이 없어요'}</button><div class="rd-pbn">✕ 누르면 담은 품번에서 빠져요 · 복사하면 자동으로 「요청함」으로 옮겨져요 · 「완료」 누르면 목록에서 지워지고 다음 주에도 다시 안 나와요</div>`;
+  return h + `<button type="button" class="rd-copy${nUn ? ' stk' : ''}" onclick="radarCopyBox()" ${nUn ? '' : 'disabled'}>📋 ${nUn ? `요청 안 한 ${nUn}개 에이전시 문구 복사` : '요청 안 한 품번이 없어요'}</button><div class="rd-pbn">✕ 누르면 담은 품번에서 빠져요 · 복사하면 자동으로 「요청함」으로 옮겨져요 · 「완료」 누르면 「완료」 탭으로 옮겨지고 다음 주에도 다시 안 나와요</div>`;
 }
 function radarRender() {
   const box = document.getElementById('radarPane'); if (!box || currentTab !== 'radar') return;
@@ -4300,9 +4320,9 @@ function radarRender() {
       const now = sec(futI.length || tr.some(t => t.stage) ? '지금 잘 팔리는 것' : '이번 주 흐름', futI.length ? '확인용' : '', nowI, futI.length ? 2 : 4, futI.length ? 'moreNow' : 'more', futI.length ? '' : segChips, !!futI.length);
       return fut + now || `<div class="rd-h rd-hs"><span>흐름</span>${segChips}</div>${sigChips}<div class="rd-note">${sig ? '이 신호의 흐름이 없습니다' : '이 손님층 흐름이 없습니다'}</div>`; })() : ''}
     ${its.length ? `<div class="rd-isec"><div class="rd-h">컬러북 요청할 중국 품번 <small>${nChk ? `${nChk}개 담음 · ` : ''}${its.filter(radarSent).length ? `요청함 ${its.filter(radarSent).length} · ` : ''}전체 ${its.length}개</small></div>
-    <div class="rd-segb"><button type="button" class="${_radar.box ? '' : 'on'}" onclick="_radar.box=false; radarRender()">전체 품번 ${its.length - nHid}</button><button type="button" class="${_radar.box ? 'on' : ''}" onclick="_radar.box=true; radarRender()">담은 품번 <b>${nChk + radarBoxOld(reps, _radar.idx).length}</b></button></div>
+    <div class="rd-segb"><button type="button" class="${_radar.box ? '' : 'on'}" onclick="_radar.box=false; radarRender()">전체 품번 ${its.length - nHid}</button><button type="button" class="${_radar.box === true ? 'on' : ''}" onclick="_radar.box=true; radarRender()">담은 품번 <b>${nChk + radarBoxOld(reps, _radar.idx).length}</b></button><button type="button" class="${_radar.box === 'done' ? 'on' : ''}" onclick="_radar.box='done'; radarRender()">완료 ${Object.keys((_rdp && _rdp.done) || {}).length}</button></div>
     <div class="rd-pbn">담은 품번 · 요청 기록은 가게 모두에게 같이 보여요</div>
-    ${_radar.box ? radarBoxHtml(reps, r, its, picked, it => radarTrendOf(r, it)) + '</div>' : `${nHid ? `<div class="rd-hidn"><span>${[hidN.sent ? `요청한 품번 ${hidN.sent}개` : '', hidN.pick + hidN.old ? `담은 품번 ${hidN.pick + hidN.old}개` : ''].filter(Boolean).join(' · ')}는 여기서 빠져 있어요</span><button type="button" onclick="_radar.showHid=!_radar.showHid; radarRender()">${_radar.showHid ? '숨기기' : '보기'}</button></div>` : ''}<div class="rd-tools"><button type="button" onclick="radarAddVisible()">보이는 것 모두 담기</button>${anyPrice ? `<span class="rd-pbs">${[{ k: '', n: '전체 단가' }, ...RADAR_PB].filter(b => !b.k || its.some(it => radarBand(it) === b.k)).map(b => `<button type="button" class="${pb === b.k ? 'on' : ''}" onclick="_radar.pb='${b.k}'; radarRender()">${b.n}${b.k ? ` ${its.filter(it => radarBand(it) === b.k).length}` : ''}</button>`).join('')}</span>` : ''}</div>
+    ${_radar.box === 'done' ? radarDoneHtml() + '</div>' : _radar.box ? radarBoxHtml(reps, r, its, picked, it => radarTrendOf(r, it)) + '</div>' : `${nHid ? `<div class="rd-hidn"><span>${[hidN.sent ? `요청한 품번 ${hidN.sent}개` : '', hidN.pick + hidN.old ? `담은 품번 ${hidN.pick + hidN.old}개` : ''].filter(Boolean).join(' · ')}는 여기서 빠져 있어요</span><button type="button" onclick="_radar.showHid=!_radar.showHid; radarRender()">${_radar.showHid ? '숨기기' : '보기'}</button></div>` : ''}<div class="rd-tools"><button type="button" onclick="radarAddVisible()">보이는 것 모두 담기</button>${anyPrice ? `<span class="rd-pbs">${[{ k: '', n: '전체 단가' }, ...RADAR_PB].filter(b => !b.k || its.some(it => radarBand(it) === b.k)).map(b => `<button type="button" class="${pb === b.k ? 'on' : ''}" onclick="_radar.pb='${b.k}'; radarRender()">${b.n}${b.k ? ` ${its.filter(it => radarBand(it) === b.k).length}` : ''}</button>`).join('')}</span>` : ''}</div>
     ${facets ? `<div class="rd-fcs">${facets}</div>` : ''}
     ${anyPrice ? '' : '<div class="rd-pbn">단가별 보기는 단가가 있는 리포트부터 나와요</div>'}
     <div class="rd-its">${rows || '<div class="rd-note">이 단가대 품번이 없습니다</div>'}<div class="rd-note" id="rd-nomatch" hidden>찾는 품번이 없습니다</div></div>
