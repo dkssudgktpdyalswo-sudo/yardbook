@@ -701,6 +701,10 @@
   .rx-edit { display: flex; gap: 6px; align-items: center; padding: 0 12px 10px 42px; background: #eef5fa; }
   .rx-edit { flex-wrap: wrap; }
   .rx-edit .rx-qty { width: 66px; flex: none; }
+  .rx-tang { width: auto; flex: 0 1 auto; min-width: 0; max-width: 170px; font-size: 13px; padding: 6px 8px; }
+  .rx-plist { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; } .rx-prow { display: flex; align-items: center; gap: 6px; } .rx-pn { font-size: 12.5px; color: #777; width: 30px; flex: none; } .rx-prow .rx-part { width: 64px; padding-right: 8px !important; } .rx-prow .rx-tang { flex: 1 1 auto; max-width: none; } .rx-px2 { border: 0; background: none; color: #aaa; font-size: 13px; padding: 4px; cursor: pointer; flex: none; }
+  .rx-parts { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; } .rx-parts em { font-style: normal; color: #999; } .rx-pw { position: relative; display: inline-flex; } .rx-part { width: 62px; flex: none; padding-right: 18px !important; }
+  .rx-px { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: #aaa; font-size: 11px; padding: 2px; cursor: pointer; } .rx-pt { font-size: 13px; margin-left: 2px; }
   .rx-edit .rx-price { width: 84px; flex: none; }
   .rx-u { font-size: 13px; color: var(--muted); flex: none; }
   .rx-chip { flex: none; border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 14px; padding: 5px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -1915,6 +1919,10 @@
   button.pm-ph-none:hover { border-color: var(--primary); color: var(--primary-dark); }
   .pm-mv-gap { width: 22px; flex: none; margin: 0 -2px; }
   .pm-ph-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+  .pm-dt { flex: 1 0 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 8px 0 4px; } .pm-dt-s { display: flex; flex-direction: column; gap: 5px; } .pm-dt-s small { font-weight: 700; color: #555; font-size: 12.5px; }
+  .pm-dt-i { position: relative; } .pm-ph-row .pm-dt-i img { width: 100%; height: auto; max-height: none; aspect-ratio: 1; object-fit: contain; background: #f4f1ec; border-radius: 8px; display: block; cursor: zoom-in; } .pm-dt-i .pm-del { position: absolute; top: 4px; right: 4px; }
+  .pm-dt-e { width: 100%; aspect-ratio: 1; border-radius: 8px; background: #f4f1ec; border: 1.5px dashed #d8d0c4; display: flex; align-items: center; justify-content: center; color: #9a8f80; font-size: 13px; font-family: inherit; } .pm-dt-e.add { cursor: pointer; font-weight: 700; color: #6d6255; }
+  .pm-dt-n { grid-column: 1 / -1; font-size: 11.5px; color: #999; }
   .pm-ph-row label.pm-site-tog { display: flex; flex-direction: column; align-items: center; gap: 3px; margin: 0 0 0 6px; cursor: pointer; font-size: inherit; } .pm-ph-row .pm-site-tog .so-tog { display: block; } .pm-ph-row .pm-site-tog small { display: block; font-size: 10.5px; color: var(--muted); line-height: 1; }
   .pm-bulk { display: flex; gap: 6px; margin-top: 10px; } .pm-bulk button { flex: 1; padding: 9px 4px; }
   .pm-cust2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -3381,7 +3389,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-23-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-24-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7871,6 +7879,27 @@ function pmGoodsFilters() { // [키, 이름, 거르기]
   const phKnown = u => !!_invTh.m[ik(u)] || phK(u).every(k => k in _catPhotos), noPh = u => !_invTh.m[ik(u)] && phK(u).every(k => k in _catPhotos) && !phK(u).some(k => _catPhotos[k]);
   return { on, hasL, newS, phKnown, noPh, F: [['all', '전체', () => true], ['new', '신상', u => newS.has(ik(u))], ...(hasL ? [['on', '사이트에 올림', u => on.has(ik(u))], ['off', '안 올림', u => !on.has(ik(u))]] : []), ['np', '사진 없음', noPh], ['ni', '정보 없음', u => !fiFilled(u.item)]] };
 }
+// 상세컷 (2026-12-24): 품번마다 「원단 소재 상세컷」 · 「원단 바지컷」 한 장씩 — 지금은 앱 안에만 (고객 사이트·이미지·재고 작은 사진엔 안 씀)
+// 저장: data/catphoto_<해시(품번키@dt|@pt)> kind 'catDetail' (소재 사진 'catPhoto'와 따로라 작은 사진·사이트 반영에 섞이지 않음)
+const DT_SLOTS = [['dt', '원단 소재 상세컷'], ['pt', '원단 바지컷']];
+let _catDt = {}, _pmDtOpen = '', _dtPick = null;
+function dtKey(item, s) { return normalizeNameForMatch(item) + '@' + s; }
+async function dtLoad(item) { if (typeof db === 'undefined' || !db) return; const ks = DT_SLOTS.map(([s]) => dtKey(item, s)).filter(k => !(k in _catDt)); if (!ks.length) return;
+  await Promise.all(ks.map(async k => { try { const d = await shopCol('data').doc(catPhotoDocId(k)).get(); const o = d.exists ? d.data() : null; _catDt[k] = o && o.key === k && o.kind === 'catDetail' ? (o.dataUrl || '') : ''; } catch (e) { /* 다음에 다시 */ } })); }
+function dtToggle(item) { _pmDtOpen = _pmDtOpen === item ? '' : item; promoRenderPhotos(); if (_pmDtOpen) dtLoad(item).then(() => { if (currentTab === 'promo' && _promoSeg === 'photo') promoRenderPhotos(); }); }
+function dtPickFile(item, s) { _dtPick = { item, s }; let f = document.getElementById('dt-photo-input'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = 'dt-photo-input'; f.style.display = 'none'; f.onchange = () => dtChosen(f); document.body.appendChild(f); } f.value = ''; f.click(); }
+async function dtChosen(inp) { const file = inp.files && inp.files[0], p = _dtPick; if (!file || !p) return; const k = dtKey(p.item, p.s), lbl = (DT_SLOTS.find(x => x[0] === p.s) || [])[1] || '상세컷';
+  try { const data = await catPhotoCompress(file); if (typeof db === 'undefined' || !db) throw new Error('nodb');
+    await catPhotoPut(catPhotoDocId(k), { kind: 'catDetail', key: k, item: p.item, slot: p.s, dataUrl: data, updatedAt: new Date().toISOString(), stamp: SCHEMA_STAMP });
+    _catDt[k] = data; showToast(`${p.item} ${lbl}을 저장했습니다`); } catch (e) { showToast(catPhotoErrMsg(e)); }
+  if (currentTab === 'promo' && _promoSeg === 'photo') promoRenderPhotos(); }
+async function dtDel(item, s) { const k = dtKey(item, s), lbl = (DT_SLOTS.find(x => x[0] === s) || [])[1] || '상세컷';
+  if (!(await uiConfirm(`${item} ${lbl}을 지우시겠습니까?`, { ok: '삭제', cancel: '취소', danger: true }))) return;
+  try { await shopCol('data').doc(catPhotoDocId(k)).delete(); _catDt[k] = ''; showToast('사진 삭제 완료'); } catch (e) { showToast('사진을 지우지 못했습니다 (인터넷 연결을 확인해 주세요)'); }
+  if (currentTab === 'promo' && _promoSeg === 'photo') promoRenderPhotos(); }
+function dtBoxHtml(item) { const jq = x => JSON.stringify(x).replace(/"/g, '&quot;');
+  return `<div class="pm-dt">${DT_SLOTS.map(([s, lbl]) => { const k = dtKey(item, s), v = _catDt[k];
+    return `<div class="pm-dt-s"><small>${lbl}</small>${v === undefined ? '<div class="pm-dt-e">확인 중…</div>' : v ? `<div class="pm-dt-i"><img src="${v}" alt="" onclick="whqPhotoView(this.src)"><button type="button" class="pm-del" aria-label="${lbl} 지우기" onclick="dtDel(${jq(item)}, '${s}')">✕</button></div><button type="button" class="cat-mini gray" onclick="dtPickFile(${jq(item)}, '${s}')">바꾸기</button>` : `<button type="button" class="pm-dt-e add" onclick="dtPickFile(${jq(item)}, '${s}')">+ 사진 넣기</button>`}</div>`; }).join('')}<div class="pm-dt-n">지금은 앱 안에만 저장돼요 · 고객 사이트엔 아직 안 나와요</div></div>`; }
 function promoRenderPhotos() {
   const box = document.getElementById('pm-photo'); if (!box) return;
   if (!_catUniverse.length) _catUniverse = catalogUniverse();
@@ -7895,7 +7924,7 @@ function promoRenderPhotos() {
     const tog = G.hasL ? `<label class="pm-site-tog" title="사이트에 올리기"><span class="so-tog"><input type="checkbox" ${G.on.has(ik(u)) ? 'checked' : ''} onchange="siteOnToggle(${jq(u.item)}, this.checked)" aria-label="${esc(u.item)} 사이트에 올리기"><i></i></span><small>사이트</small></label>` : '';
     return `<div class="pm-ph-row"><div class="pm-seas">${slot(v2, 'S/S', 's-ss', k2)}${mv}${slot(v, 'F/W', 's-fw', k)}</div>
       <div class="pm-ph-txt"><b>${esc(u.item)}</b><small>소재 ${st} · 컬러 사진 <span class="${cHave >= cTot && cTot ? 'fi-ok' : 'fi-no'}">${cHave}/${cTot}</span>${isPremium() && vidOf(u.item) ? ` · <span class="ok">영상 ${vidOf(u.item).sec || ''}초</span>` : ''}</small><small>정보 ${fi ? `<span class="fi-ok">${fi}/9</span>` : '<span class="fi-no">없음</span>'}${sw ? ' · 스왓치 ' + esc(sw) : ''}</small></div>
-      <div class="pm-ph-btns"><button type="button" class="cat-mini gray" onclick="openColorPhotoModal(); cpPickItem(${idxOf(u)})">컬러 사진</button><button type="button" class="cat-mini" onclick="openFabricInfo(${jq(u.item)})">정보</button>${isPremium() ? `<button type="button" class="cat-mini${vidOf(u.item) ? ' vid-on' : ''}" onclick="vidOpen(${jq(u.item)})">${vidOf(u.item) ? '▶ 영상' : '영상'}</button>` : ''}${tog}</div></div>`;
+      <div class="pm-ph-btns"><button type="button" class="cat-mini gray" onclick="openColorPhotoModal(); cpPickItem(${idxOf(u)})">컬러 사진</button><button type="button" class="cat-mini${_pmDtOpen === u.item ? ' vid-on' : ''}" onclick="dtToggle(${jq(u.item)})">상세컷${(() => { const n = DT_SLOTS.filter(([x]) => _catDt[dtKey(u.item, x)]).length; return n ? ' ' + n : ''; })()}</button><button type="button" class="cat-mini" onclick="openFabricInfo(${jq(u.item)})">정보</button>${isPremium() ? `<button type="button" class="cat-mini${vidOf(u.item) ? ' vid-on' : ''}" onclick="vidOpen(${jq(u.item)})">${vidOf(u.item) ? '▶ 영상' : '영상'}</button>` : ''}${tog}</div>${_pmDtOpen === u.item ? dtBoxHtml(u.item) : ''}</div>`;
   };
   const nOn = G.hasL ? U.filter(u => G.on.has(ik(u))).length : 0;
   htmlKeepInput(box, `<div class="pm-goods-h"><b>원단 ${U.length}품번</b>${G.hasL ? `<small>사이트에 ${nOn}품번 올림 · 스위치를 켠 품번만 사이트에 올라가요 (소재 사진이 없으면 「사진 준비 중」)</small>` : ''}</div>
@@ -27328,7 +27357,7 @@ function resolveReturnPiece(customer, item, color, saleEntryId, qty, forceTang) 
   });
   if (pieces.length === 0) return null;
   if (forceTang != null) return pieces.find(pc => pc.tang === forceTang) || null;
-  return pieces.find(pc => pc.qty >= (qty || 0)) || pieces[0];
+  return pieces.find(pc => Math.abs(pc.qty - (qty || 0)) < 0.01) || pieces.find(pc => pc.qty >= (qty || 0)) || pieces[0]; // 같은 야드 절을 먼저 (39y · 41y로 나눠 반품할 때 각자 자기 탕으로)
 }
 function addReturnRow(item, color, unit, note) {
   const listEl = document.getElementById('ret-multi-rows');
@@ -27698,8 +27727,8 @@ function rxRender() {
       if (p) {
         if (p.price == null) p.price = price != null ? String(price) : '';
         edit = `<div class="rx-edit" onclick="event.stopPropagation()">
-          <input class="rx-in rx-qty" type="number" step="0.1" inputmode="decimal" placeholder="수량" value="${esc(p.qty)}" data-id="${e.id}" oninput="_rx.picks.get(${e.id}).qty=this.value; rxSummary()"><span class="rx-u">y</span>
-          <button type="button" class="rx-chip" onclick="rxFull(${e.id}, ${can})">전량 ${can}y</button>
+          ${p.parts ? rxPartsHtml('p', e.id, p.parts, e.item, e.color, e.id) : `<input class="rx-in rx-qty" type="number" step="0.1" inputmode="decimal" placeholder="수량" value="${esc(p.qty)}" data-id="${e.id}" oninput="_rx.picks.get(${e.id}).qty=this.value; rxSummary()"><span class="rx-u">y</span>
+          <button type="button" class="rx-chip" onclick="rxFull(${e.id}, ${can})">전량 ${can}y</button><button type="button" class="rx-chip" onclick="rxSplit('p', ${e.id})">절 나누기</button>${rxTangSel('p', e.id, 0, p, e.item, e.color, e.id, parseFloat(p.qty) || 0, 1)}`}
           ${money ? `<span class="rx-u" style="margin-left:auto;">단가</span><input class="rx-in rx-price" type="number" inputmode="numeric" value="${esc(p.price)}" placeholder="단가" oninput="_rx.picks.get(${e.id}).price=this.value; rxSummary()">` : ''}
         </div>`;
       }
@@ -27707,7 +27736,7 @@ function rxRender() {
     }).join('');
     const manual = _rx.manual.map((m, i) => `<div class="rx-man">
         <div style="display:flex;gap:6px;"><input class="rx-in" placeholder="품목" value="${esc(m.item)}" oninput="_rx.manual[${i}].item=this.value; rxManPrice(${i})"><input class="rx-in" placeholder="컬러" value="${esc(m.color)}" oninput="_rx.manual[${i}].color=this.value; rxManPrice(${i})"></div>
-        <div style="display:flex;gap:6px;margin-top:6px;align-items:center;"><input class="rx-in" type="number" step="0.1" placeholder="수량" value="${esc(m.qty)}" oninput="_rx.manual[${i}].qty=this.value; rxSummary()"><span class="rx-u">y</span>${money ? `<input class="rx-in" id="rx-man-price-${i}" type="number" placeholder="단가" value="${esc(m.price)}" oninput="_rx.manual[${i}].price=this.value; _rx.manual[${i}].priceTouched=1; rxSummary()">` : ''}<button type="button" class="rx-x" onclick="_rx.manual.splice(${i},1); rxRender()">✕</button></div>
+        <div style="display:flex;gap:6px;margin-top:6px;align-items:center;">${m.parts ? rxPartsHtml('m', i, m.parts, m.item, m.color, null) : `<input class="rx-in" type="number" step="0.1" placeholder="수량" value="${esc(m.qty)}" oninput="_rx.manual[${i}].qty=this.value; rxSummary()"><span class="rx-u">y</span><button type="button" class="rx-chip" onclick="rxSplit('m', ${i})">절 나누기</button>${rxTangSel('m', i, 0, m, m.item, m.color, null, parseFloat(m.qty) || 0, 1)}`}${money ? `<input class="rx-in" id="rx-man-price-${i}" type="number" placeholder="단가" value="${esc(m.price)}" oninput="_rx.manual[${i}].price=this.value; _rx.manual[${i}].priceTouched=1; rxSummary()">` : ''}<button type="button" class="rx-x" onclick="_rx.manual.splice(${i},1); rxRender()">✕</button></div>
       </div>`).join('');
     const tax = _rx.taxTouched ? _rx.tax : rxAutoTax();
     const ents = [..._rx.picks.keys()].map(id => rxFind(id)).filter(Boolean);
@@ -27735,7 +27764,29 @@ function rxToggle(id) {
   rxRender();
   const q = document.querySelector(`#retxModal .rx-qty[data-id="${id}"]`); if (q) q.focus();
 }
-function rxFull(id, can) { const p = _rx.picks.get(id); if (!p) return; p.qty = String(can); rxRender(); }
+// 절 나눠 반품 (2026-12-24): 같은 원단이 39y · 41y처럼 따로 돌아오면 절마다 재고에 따로 들어가게 (예전엔 80y 한 절로 합쳐짐)
+function rxPieceQtys(e) { const b = (e && e.deductBreakdown || []).filter(x => x && x.rollId != null && x.qty > 0); return b.length >= 2 ? b.map(x => Math.round(x.qty * 100) / 100) : null; } // 출고 때 여러 절에서 나갔으면 그 절 야드들
+function rxFull(id, can) { const p = _rx.picks.get(id); if (!p) return; const e = rxFind(id), pc = rxPieceQtys(e);
+  if (pc && rxReturnedOf(id) <= 0 && Math.abs(pc.reduce((a, b) => a + b, 0) - can) < 0.01) { p.parts = pc.map(String); p.qty = String(can); } else { delete p.parts; p.qty = String(can); } rxRender(); }
+function rxObj(k, i) { return k === 'p' ? _rx.picks.get(i) : _rx.manual[i]; }
+// 반품 탕 고르기 (2026-12-24): 절마다 「자동(원래 나간 탕)」 · 지금 있는 탕 · 새 탕 중에서 — 반품은 탕이 다를 수 있어서
+function rxTangInfo(item, color) { const t_i = String(item || '').trim(); if (!t_i) return { list: [], next: 1 }; const col = String(resolveInventoryColor(item, color)).trim();
+  const all = rolls.filter(r => String(r.item).trim() === t_i && String(r.color).trim() === col && !r.defective), m = new Map();
+  all.forEach(r => { if (r.qty > 0) m.set(r.tang, (m.get(r.tang) || 0) + r.qty); });
+  return { list: [...m.entries()].sort((a, b) => a[0] - b[0]).map(([t, q]) => ({ t, q: Math.round(q * 10) / 10 })), next: all.reduce((x, r) => Math.max(x, r.tang || 0), 0) + 1 }; }
+function rxTangVal(v, info) { if (v == null || v === '') return null; if (/^n\d+$/.test(v)) return info.next + Number(v.slice(1)); const n = parseInt(v); return n > 0 ? n : null; }
+function rxTangSet(k, i, j, v) { const o = rxObj(k, i); if (!o) return; if (!o.tangs) o.tangs = []; o.tangs[j] = v; rxSummary(); }
+function rxTangSel(k, i, j, o, item, color, saleId, qty, nNew) { if (_rx.type !== 'return' || !isKnownItemForReturn(item)) return ''; const info = rxTangInfo(item, color), cur = (o.tangs || [])[j] || '';
+  const pc = qty > 0 ? resolveReturnPiece(_rx.customer, item, color, saleId, qty, null) : null;
+  return `<select class="rx-in rx-tang" aria-label="들어갈 탕" onchange="rxTangSet('${k}', ${i}, ${j}, this.value)"><option value="">${pc ? `원래 탕${pc.tang} (자동)` : '자동'}</option>${info.list.map(x => `<option value="${x.t}" ${String(cur) === String(x.t) ? 'selected' : ''}>탕${x.t} (${x.q}y)</option>`).join('')}${Array.from({ length: Math.max(1, nNew) }, (_, z) => `<option value="n${z}" ${cur === 'n' + z ? 'selected' : ''}>새 탕${info.next + z}</option>`).join('')}</select>`; }
+function rxSplit(k, i) { const o = rxObj(k, i); if (!o) return; const q = parseFloat(o.qty); o.parts = q > 0 ? [String(q), ''] : ['', '']; rxRender(); const el = document.querySelector(`#retxModal .rx-part[data-k="${k}${i}"][data-j="${q > 0 ? 1 : 0}"]`); if (el) el.focus(); }
+function rxPartSet(k, i, j, v) { const o = rxObj(k, i); if (!o || !o.parts) return; o.parts[j] = v; const t = o.parts.reduce((a, x) => a + (parseFloat(x) || 0), 0); o.qty = t > 0 ? String(Math.round(t * 100) / 100) : ''; const el = document.getElementById(`rx-pt-${k}${i}`); if (el) el.textContent = o.qty ? (el.closest('.rx-plist') ? `합계 ${o.qty}y` : `= ${o.qty}y`) : ''; rxSummary(); }
+function rxPartAdd(k, i) { const o = rxObj(k, i); if (!o || !o.parts) return; o.parts.push(''); rxRender(); const el = document.querySelector(`#retxModal .rx-part[data-k="${k}${i}"][data-j="${o.parts.length - 1}"]`); if (el) el.focus(); }
+function rxPartDel(k, i, j) { const o = rxObj(k, i); if (!o || !o.parts) return; o.parts.splice(j, 1); if (o.tangs) o.tangs.splice(j, 1); if (o.parts.length < 2) { o.qty = o.parts[0] || o.qty; delete o.parts; } else { const t = o.parts.reduce((a, x) => a + (parseFloat(x) || 0), 0); o.qty = t > 0 ? String(Math.round(t * 100) / 100) : ''; } rxRender(); }
+function rxPartsHtml(k, i, parts, item, color, saleId) { const t = parts.reduce((a, x) => a + (parseFloat(x) || 0), 0), o = rxObj(k, i) || {}, tg = _rx.type === 'return' && isKnownItemForReturn(item);
+  if (!tg) return `<span class="rx-parts">${parts.map((v, j) => `${j ? '<em>+</em>' : ''}<span class="rx-pw"><input class="rx-in rx-part" type="number" step="0.1" inputmode="decimal" placeholder="절${j + 1}" value="${esc(v)}" data-k="${k}${i}" data-j="${j}" oninput="rxPartSet('${k}', ${i}, ${j}, this.value)"><button type="button" class="rx-px" aria-label="이 절 빼기" onclick="rxPartDel('${k}', ${i}, ${j})">✕</button></span>`).join('')}<button type="button" class="rx-chip" onclick="rxPartAdd('${k}', ${i})">+ 절</button><b class="rx-pt" id="rx-pt-${k}${i}">${t > 0 ? `= ${Math.round(t * 100) / 100}y` : ''}</b></span><div class="rx-note" style="flex-basis:100%;">절마다 재고에 따로 들어가요</div>`;
+  return `<div class="rx-plist">${parts.map((v, j) => `<div class="rx-prow"><span class="rx-pn">절${j + 1}</span><span class="rx-pw"><input class="rx-in rx-part" type="number" step="0.1" inputmode="decimal" placeholder="야드" value="${esc(v)}" data-k="${k}${i}" data-j="${j}" oninput="rxPartSet('${k}', ${i}, ${j}, this.value)"></span><span class="rx-u">y →</span>${rxTangSel(k, i, j, o, item, color, saleId, parseFloat(v) || 0, parts.length)}<button type="button" class="rx-px2" aria-label="이 절 빼기" onclick="rxPartDel('${k}', ${i}, ${j})">✕</button></div>`).join('')}<div class="rx-prow"><button type="button" class="rx-chip" onclick="rxPartAdd('${k}', ${i})">+ 절</button><b class="rx-pt" id="rx-pt-${k}${i}">${t > 0 ? `합계 ${Math.round(t * 100) / 100}y` : ''}</b></div></div>`; }
+function rxPartsOf(o, label, errs) { if (!o.parts) return null; const a = o.parts.filter(x => String(x).trim() !== '').map(x => parseFloat(x)); if (a.some(x => !(x > 0))) { errs.push(`${label}: 절 수량을 확인해 주세요`); return false; } return a.length >= 2 ? a.map(x => Math.round(x * 100) / 100) : null; }
 function rxManPrice(i) {
   const m = _rx.manual[i]; if (!m || m.priceTouched) return rxSummary();
   const p = findRememberedPrice(_rx.customer, m.item.trim(), m.color.trim());
@@ -27748,21 +27799,27 @@ function rxLines() {
   const autoTax = rxAutoTax();
   for (const [id, p] of _rx.picks) {
     const e = rxFind(id); if (!e) continue;
-    const qty = parseFloat(p.qty); const can = Math.round(((e.yardsShipped || 0) - rxReturnedOf(id)) * 100) / 100;
     const label = `${e.item}${e.color ? ' ' + e.color : ''}`;
+    let parts = rxPartsOf(p, label, errs); if (parts === false) continue;
+    const qty = parts ? Math.round(parts.reduce((a, b) => a + b, 0) * 100) / 100 : parseFloat(p.qty); const can = Math.round(((e.yardsShipped || 0) - rxReturnedOf(id)) * 100) / 100;
+    if (!parts && rxReturnedOf(id) <= 0) { const pc = rxPieceQtys(e); if (pc && Math.abs(pc.reduce((a, b) => a + b, 0) - qty) < 0.01) parts = pc; } // 출고 때 여러 절이 나갔고 전량 반품이면 절마다 따로
     if (!(qty > 0)) { errs.push(`${label}: 수량을 적어 주세요`); continue; }
     if (qty > can + 0.001) { errs.push(`${label}: 출고한 양(${can}y)보다 많습니다`); continue; }
     let price = parseFloat(p.price); if (!money) { const pp = e.unitPrice != null ? e.unitPrice : findRememberedPrice(_rx.customer, e.item, e.color); price = pp != null ? Number(pp) : NaN; }
     if (money && !(price > 0)) { errs.push(`${label}: 단가를 적어 주세요`); continue; }
-    out.push({ item: e.item, color: e.color || '', qty, price: price > 0 ? price : null, saleId: id, tax: _rx.taxTouched ? _rx.tax : rxTaxOf(e) });
+    const ti = rxTangInfo(e.item, e.color), tangs = (parts || [qty]).map((_, j) => _rx.type === 'return' && p.parts === undefined && parts ? null : rxTangVal((p.tangs || [])[j], ti));
+    out.push({ item: e.item, color: e.color || '', qty, parts, tangs, price: price > 0 ? price : null, saleId: id, tax: _rx.taxTouched ? _rx.tax : rxTaxOf(e) });
   }
   _rx.manual.forEach(m => {
-    const item = String(m.item || '').trim(), color = String(m.color || '').trim(), qty = parseFloat(m.qty), price = parseFloat(m.price);
+    const item = String(m.item || '').trim(), color = String(m.color || '').trim(), price = parseFloat(m.price);
+    const parts = rxPartsOf(m, item || '직접 입력', errs); if (parts === false) return;
+    const qty = parts ? Math.round(parts.reduce((a, b) => a + b, 0) * 100) / 100 : parseFloat(m.qty);
     if (!item && !m.qty) return;
     if (!item) { errs.push('직접 입력: 품목을 적어 주세요'); return; }
     if (!(qty > 0)) { errs.push(`${item}: 수량을 적어 주세요`); return; }
     if (money && !(price > 0)) { errs.push(`${item}: 단가를 적어 주세요`); return; }
-    out.push({ item, color, qty, price: price > 0 ? price : null, saleId: null, tax: _rx.taxTouched ? _rx.tax : autoTax });
+    const ti = rxTangInfo(item, color), tangs = (parts || [qty]).map((_, j) => rxTangVal((m.tangs || [])[j], ti));
+    out.push({ item, color, qty, parts, tangs, price: price > 0 ? price : null, saleId: null, tax: _rx.taxTouched ? _rx.tax : autoTax });
   });
   return { lines: out, errs };
 }
@@ -27786,9 +27843,9 @@ function rxSummary() {
   const { lines, errs } = rxLines();
   let deduct = 0, taxSum = 0, noPrice = 0; const inv = [];
   for (const l of lines) {
-    if (l.price) { const sup = Math.round(l.price * l.qty); const tx = l.tax ? Math.round(sup * 0.1) : 0; deduct += sup + tx; taxSum += tx; } else noPrice++;
+    if (l.price) { for (const q of (l.parts || [l.qty])) { const sup = Math.round(l.price * q); const tx = l.tax ? Math.round(sup * 0.1) : 0; deduct += sup + tx; taxSum += tx; } } else noPrice++; // 절마다 따로 기록되니 계산도 절마다
     if (t === 'return') {
-      if (isKnownItemForReturn(l.item)) { const pc = resolveReturnPiece(_rx.customer, l.item, l.color, l.saleId, l.qty, null); inv.push(`${l.item}${l.color ? ' ' + l.color : ''} +${l.qty}y${pc ? ` (탕${pc.tang})` : ''}`); }
+      if (isKnownItemForReturn(l.item)) { const pc = resolveReturnPiece(_rx.customer, l.item, l.color, l.saleId, l.qty, null); { const tg = j => (l.tangs && l.tangs[j] != null) ? l.tangs[j] : (resolveReturnPiece(_rx.customer, l.item, l.color, l.saleId, (l.parts || [l.qty])[j], null) || {}).tang; inv.push(l.parts ? `${l.item}${l.color ? ' ' + l.color : ''} ${l.parts.map((q, j) => `+${q}y${tg(j) ? `(탕${tg(j)})` : ''}`).join(' · ')}` : `${l.item}${l.color ? ' ' + l.color : ''} +${l.qty}y${tg(0) ? ` (탕${tg(0)})` : ''}`); } void pc; }
       else inv.push(`${l.item}: 재고에 없는 품목이라 재고는 그대로`);
     }
   }
@@ -27801,7 +27858,7 @@ function rxSummary() {
   } else if (!errs.length) h += '<small>위 목록에서 원단을 골라 주세요</small>';
   if (!dateOk) h += '<div class="rx-err">날짜를 확인해 주세요 (오늘 이후는 안 됩니다)</div>';
   sum.innerHTML = h;
-  btn.textContent = `${t === 'defect' ? '불량 차감' : '반품 등록'}${lines.length ? ` (${lines.length}건)` : ''}`;
+  { const nRow = lines.reduce((x, l) => x + (l.parts ? l.parts.length : 1), 0); btn.textContent = `${t === 'defect' ? '불량 차감' : '반품 등록'}${nRow ? ` (${nRow}건)` : ''}`; }
   btn.disabled = !lines.length || errs.length > 0 || !dateOk;
 }
 // 금액으로 빼는 불량: 적은 금액이 그대로 미수금에서 빠짐 (부가세 포함이면 공급가·세액으로 나눔)
@@ -27871,24 +27928,25 @@ async function rxSave() {
     for (const g of groups) {
       document.querySelector(`input[name="ret-type"][value="${rx.type}"]`).checked = true; onReturnTypeChange();
       document.getElementById('ret-multi-rows').innerHTML = '';
-      g.forEach(l => {
+      g.forEach(l => (l.parts || [l.qty]).forEach((q, j) => {
         addReturnRow(l.item, l.color, 'y', rx.note || '');
         const row = document.querySelector('#ret-multi-rows .ret-row:last-child');
-        row.querySelector('.ret-row-qty').value = String(l.qty);
+        row.querySelector('.ret-row-qty').value = String(q);
         row.querySelector('.ret-row-price').value = l.price ? String(l.price) : '';
         if (l.saleId != null) row.dataset.saleEntryId = String(l.saleId);
         updateReturnRowTangHint(row.querySelector('.ret-row-item'));
-      });
+        const tg = rx.type === 'return' && l.tangs ? l.tangs[j] : null; if (tg != null) { const ti = row.querySelector('.ret-row-tang'); ti.value = String(tg); ti.dataset.userEdited = '1'; } // 고른 탕 (자동이면 원래 나간 탕)
+      }));
       document.getElementById('ret-tax').checked = !!g[0].tax;
       pendingReturnDate = date; _rxSkipPick = true;
       document.getElementById('returnModal').style.visibility = 'hidden'; // 숨긴 채로 예전 저장 계산만 씀
       document.getElementById('returnModal').classList.add('open'); // 저장이 끝나면 닫힘 → 성공 여부 확인용 (화면엔 새 창이 위에 있어 안 보임)
       await confirmReturn();
       if (document.getElementById('returnModal').classList.contains('open')) { document.getElementById('returnModal').classList.remove('open'); showToast('저장하지 못한 항목이 있습니다. 다시 확인해 주세요'); return; }
-      n += g.length;
+      n += g.reduce((a, l) => a + (l.parts ? l.parts.length : 1), 0);
     }
     rxClose(); await whqRetDone(rx); if (rx.onDone) rx.onDone();
-    const total = lines.reduce((s, l) => s + (l.price ? Math.round(l.price * l.qty) + (l.tax ? Math.round(Math.round(l.price * l.qty) * 0.1) : 0) : 0), 0);
+    const total = lines.reduce((s, l) => s + (l.price ? (l.parts || [l.qty]).reduce((a, q) => a + Math.round(l.price * q) + (l.tax ? Math.round(Math.round(l.price * q) * 0.1) : 0), 0) : 0), 0);
     showToast(`${rx.type === 'defect' ? '불량' : '반품'} ${n}건 등록 완료${canSeeSales() && total ? ` · 미수금 −${total.toLocaleString()}원` : ''}`);
   } finally {
     _rxSaving = false; pendingReturnDate = null; _rxSkipPick = false; document.getElementById('returnModal').classList.remove('open'); document.getElementById('returnModal').style.visibility = '';
