@@ -1924,10 +1924,25 @@
   button.pm-ph-none:hover { border-color: var(--primary); color: var(--primary-dark); }
   .pm-mv-gap { width: 22px; flex: none; margin: 0 -2px; }
   .pm-ph-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+  .vs-card h4 { margin-bottom: 8px; } .vs-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; } .vs-chips { display: flex; gap: 5px; } .vs-chips button { border: 1.5px solid #d6cfc3; background: #fff; border-radius: 14px; padding: 5px 11px; font-size: 12.5px; font-family: inherit; cursor: pointer; color: #333; } .vs-chips button.on { background: var(--primary-dark, #2c4f6b); border-color: var(--primary-dark, #2c4f6b); color: #fff; } .vs-bar .rx-in { flex: 1 1 160px; min-width: 140px; max-width: 260px; margin-left: auto; }
+  .vs-body { display: block; } .vs-card.has-det .vs-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+  .vs-day { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: #777; margin: 12px 0 4px; } .vs-day small { font-weight: 500; }
+  .vs-v { display: grid; grid-template-columns: 46px 140px minmax(0, 1fr) 62px; gap: 10px; align-items: start; padding: 8px 6px; border-bottom: 1px solid #f1eee8; font-size: 13.5px; } .vs-v.cl { cursor: pointer; } .vs-v.cl:hover, .vs-v.sel { background: #eef4f8; border-radius: 8px; }
+  .vs-v .t { color: #888; } .vs-v .who b { display: block; } .vs-v .who small { display: block; color: #999; font-size: 11.5px; } .vs-v .who .an { color: #999; font-weight: 600; }
+  .vs-v .path { line-height: 1.9; } .vs-v .path i { font-style: normal; background: #f3f1ec; border-radius: 6px; padding: 1px 7px; margin-right: 4px; font-size: 12.5px; white-space: nowrap; } .vs-v .path i.ic { background: #e8f0f6; color: #2c4f6b; font-weight: 700; } .vs-v .path em { color: #bbb; font-style: normal; margin-right: 4px; }
+  .vs-v .n { text-align: right; color: #777; font-size: 12.5px; } .vs-v .rq { color: #c0392b; }
+  .vs-det { background: #f9f8f5; border-radius: 12px; padding: 12px; position: sticky; top: 10px; } .vs-dh { display: flex; align-items: center; gap: 8px; } .vs-dh b { font-size: 16px; } .vs-dh small { color: #999; } .vs-x { margin-left: auto; border: 0; background: none; color: #999; font-size: 16px; cursor: pointer; }
+  .vs-kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; } .vs-kp div { background: #fff; border-radius: 10px; padding: 8px 10px; } .vs-kp small { display: block; font-size: 11px; color: #888; } .vs-kp b { font-size: 17px; }
+  .vs-sub { font-size: 12px; color: #888; font-weight: 700; margin: 12px 0 5px; } .vs-it { display: flex; justify-content: space-between; font-size: 13.5px; padding: 5px 0; border-bottom: 1px solid #eee9e0; } .vs-it span:last-child { color: #888; }
+  .vs-tl { font-size: 12.5px; line-height: 1.8; color: #444; } .vs-tl b { color: #222; }
+  .vs-hr { display: flex; align-items: flex-end; gap: 3px; height: 60px; } .vs-hr i { flex: 1; background: var(--primary-dark, #2c4f6b); border-radius: 2px 2px 0 0; display: block; opacity: .85; } .vs-hl { display: flex; justify-content: space-between; font-size: 10.5px; color: #aaa; margin-top: 3px; } .vs-send { width: 100%; margin-top: 12px; }
+  @media (max-width: 900px) { .vs-card.has-det .vs-body { display: flex; flex-direction: column-reverse; } .vs-det { position: static; width: 100%; } .vs-v { grid-template-columns: 42px minmax(0, 1fr) 52px; } .vs-v .path { grid-column: 2 / 4; grid-row: 2; } .vs-bar .rx-in { max-width: none; margin-left: 0; } }
   .pe-modal { display: none; position: fixed; inset: 0; z-index: 3000; background: #f4f2ee; flex-direction: column; } .pe-modal.open { display: flex; } body.pe-on { overflow: hidden; }
   .pe-top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--primary-dark, #2c4f6b); color: #fff; flex-wrap: wrap; } .pe-top b { font-size: 16px; } .pe-fmts { display: flex; gap: 5px; flex-wrap: wrap; margin-left: auto; } .pe-fmts button { border: 1px solid rgba(255,255,255,.4); background: none; color: #fff; border-radius: 14px; padding: 5px 10px; font-size: 12.5px; font-family: inherit; cursor: pointer; } .pe-fmts button.on { background: #fff; color: #222; }
   .pe-x { border: 0; background: none; color: #fff; font-size: 20px; cursor: pointer; padding: 2px 6px; }
   .pe-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr) 320px; gap: 14px; padding: 14px; overflow: hidden; }
+  .pe-pv { overflow: hidden; background: #fff; border-radius: 3px; flex: none; position: relative; } .pe-pv video { width: 100%; height: 100%; object-fit: cover; display: block; } .pe-stage .pe-pv { box-shadow: 0 6px 24px rgba(0,0,0,.16); } .pe-pg .pe-pv { border-radius: 4px; }
+  .pe-lb .r { float: right; display: inline-flex; gap: 4px; } .pe-panel .one-cs { display: flex; flex-wrap: wrap; gap: 5px; } .pe-panel .one-cs button { border: 1.5px solid #d6cfc3; background: #fff; border-radius: 14px; padding: 5px 10px; font-size: 12.5px; font-family: inherit; cursor: pointer; color: #999; } .pe-panel .one-cs button.on { border-color: #2c4f6b; color: #2c4f6b; font-weight: 700; background: #eef4f8; }
   .pe-pages, .pe-panel { overflow-y: auto; min-height: 0; } .pe-mid { display: flex; flex-direction: column; align-items: center; min-height: 0; }
   .pe-stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; } .pe-cv { max-width: 100%; max-height: 100%; height: auto; box-shadow: 0 6px 24px rgba(0,0,0,.16); border-radius: 4px; background: #fff; }
   .pe-vid { max-height: 100%; max-width: 100%; height: 100%; position: relative; background: #111; border-radius: 4px; overflow: hidden; } .pe-vid video { width: 100%; height: 100%; object-fit: cover; display: block; } .pe-vid span { position: absolute; left: 10px; bottom: 10px; color: #fff; font-size: 12.5px; background: rgba(0,0,0,.45); border-radius: 10px; padding: 3px 8px; }
@@ -2227,7 +2242,7 @@
   <div id="pm-one" class="hidden"></div><!-- 보내기: 한 품번씩 (인스타 · 카톡 채널 · 거래처 한 품번) -->
   <details id="pm-multi" class="pm-multi hidden" ontoggle="try { localStorage.setItem('pmMulti', this.open ? '1' : '') } catch (e) {}"><summary><b>여러 품번 한 장에</b> <small>재고표 · 신상 모아 보기 — 가끔 쓸 때만</small></summary><div id="pm-host"></div></details>
   <div id="pm-photo" class="hidden"></div>
-  <div id="pm-cust" class="hidden"><div id="pm-kp"></div><div class="pm-cust2"><div class="sh-card pm-reqcard"><h4>새 요청 <small id="pm-req-sum"></small></h4><div id="pm-req"></div></div><div id="pm-seen"></div></div><div id="pm-stat"></div></div><!-- 손님: 요청 + 방문 + 본 기록 -->
+  <div id="pm-cust" class="hidden"><div id="pm-kp"></div><div class="pm-cust2"><div class="sh-card pm-reqcard"><h4>새 요청 <small id="pm-req-sum"></small></h4><div id="pm-req"></div></div><div id="pm-seen"></div></div><div id="pm-visits"></div><div id="pm-stat"></div></div><!-- 손님: 요청 + 방문 + 본 기록 -->
   <div id="pm-send2" class="pm-send2 hidden"><div class="sh-card pm-kc"><h4>카톡 채널 신상 문구 <small>진열 신상 · 혼용 · 컬러 수 + 사이트 링크</small></h4><div class="pm-kc-t">신상 품번으로 채널 「메시지 · 소식」에 붙여넣을 글을 만듭니다. 고쳐서 복사하세요.</div><button type="button" class="ui-btn ui-btn-main" style="width:100%; margin-top:10px;" onclick="kcOpen()">채널 신상 문구 만들기</button></div><div id="pm-share"></div></div><!-- 보내기: 채널 문구 · 거래처 링크 -->
   </div>
 </div>
@@ -3412,7 +3427,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-24-e"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-24-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7904,121 +7919,83 @@ function pmGoodsFilters() { // [키, 이름, 거르기]
   const phKnown = u => !!_invTh.m[ik(u)] || phK(u).every(k => k in _catPhotos), noPh = u => !_invTh.m[ik(u)] && phK(u).every(k => k in _catPhotos) && !phK(u).some(k => _catPhotos[k]);
   return { on, hasL, newS, phKnown, noPh, F: [['all', '전체', () => true], ['new', '신상', u => newS.has(ik(u))], ...(hasL ? [['on', '사이트에 올림', u => on.has(ik(u))], ['off', '안 올림', u => !on.has(ik(u))]] : []), ['np', '사진 없음', noPh], ['ni', '정보 없음', u => !fiFilled(u.item)]] };
 }
-// ===== 게시물 만들기 (2026-12-24): 원단 탭 품번 줄 「게시물」 → 장(표지 · 바지컷 · 소재 상세 · 영상 · 컬러)을 골라 순서 · 레이아웃 · 사진 · 글씨를 고쳐서 인스타 · 카톡용 이미지 + 소재 영상 저장 =====
-const PE_FMT = { ig45: { W: 1080, H: 1350, t: '인스타 4:5', g: [2, 3] }, ig34: { W: 1080, H: 1440, t: '인스타 3:4', g: [2, 3] }, story: { W: 1080, H: 1920, t: '스토리 9:16', g: [2, 4] }, kakao: { W: 1200, H: 900, t: '카톡 4:3', g: [3, 2] } };
-const PE_LAY = [['band', '아래 띠'], ['side', '옆 띠'], ['full', '사진 가득'], ['split', '2분할']];
-const PE_KIND = { cover: '표지', photo: '사진', colors: '컬러', color: '컬러 한 장', video: '영상' };
-let _pst = null; const _peImg = new Map();
-function peFont(w, px) { return `${w} ${px}px "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`; }
-function peLoad(src) { if (!src) return Promise.resolve(null); if (_peImg.has(src)) return _peImg.get(src); const p = new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; }); _peImg.set(src, p); return p; }
-function peU() { return _pst ? oneU(_pst.item) : null; }
-function peGroups(u) { return catGroupsSea(u).map(g => ({ label: custColorLabel(g), src: catGroupMembers(g).map(m => _catPhotos[m.nk]).find(Boolean) || '' })); }
-function peSrcList(u) { const L = [], f = _catPhotos[catPhotoKey(u)], s2 = _catPhotos[catPhotoKeySS(u)], dt = _catDt[dtKey(u.item, 'dt')], pt = _catDt[dtKey(u.item, 'pt')];
-  if (f) L.push(['fw', 'F/W', f]); if (s2) L.push(['ss', 'S/S', s2]); if (dt) L.push(['dt', '소재 상세', dt]); if (pt) L.push(['pt', '바지컷', pt]);
-  peGroups(u).forEach((g, i) => { if (g.src) L.push(['c' + i, g.label, g.src]); }); return L; }
-function peSrc(u, k) { const x = peSrcList(u).find(s => s[0] === k); return x ? x[2] : ''; }
-function peMainKey(u) { const sea = catSeason(); return (sea === 'ss' ? (_catPhotos[catPhotoKeySS(u)] ? 'ss' : 'fw') : (_catPhotos[catPhotoKey(u)] ? 'fw' : 'ss')); }
-function peSpec(u) { const a = qlAuto(u); return [a.mix, a.g, a.w].filter(Boolean).join(' · '); }
-function peBuild(u) { const a = qlAuto(u), main = peMainKey(u), v = isPremium() && vidOf(u.item), per = PE_FMT[_pst.fmt].g[0] * PE_FMT[_pst.fmt].g[1], gs = peGroups(u);
-  const base = { layout: 'band', title: u.item, sub: peSpec(u), logo: true, tag: true, dots: true, price: false, pos: 'bottom', tc: 'dark', tagText: a.tg || catSeasonLabel() + ' Item', priceText: a.base || '' };
-  const P = [{ ...base, kind: 'cover', on: true, src: main, src2: _catDt[dtKey(u.item, 'pt')] ? 'pt' : (_catDt[dtKey(u.item, 'dt')] ? 'dt' : '') }];
-  if (_catDt[dtKey(u.item, 'pt')]) P.push({ ...base, kind: 'photo', on: true, src: 'pt', layout: 'full', sub: '', dots: false, tag: false, pos: 'bottom' });
-  if (_catDt[dtKey(u.item, 'dt')]) P.push({ ...base, kind: 'photo', on: true, src: 'dt', layout: 'full', sub: peSpec(u), dots: false, tag: false });
-  if (v) P.push({ kind: 'video', on: true });
-  for (let i = 0; i < gs.length; i += per) P.push({ ...base, kind: 'colors', on: true, start: i, title: u.item, sub: `${gs.length}컬러` });
-  return P; }
-async function peOpen(item) { const u = oneU(item); if (!u) return; showToast('사진을 불러오는 중…');
+// ===== 게시물 만들기 (2026-12-24): 원단 탭 품번 줄 「게시물」 → 지금 올리던 이미지(표지 · 컬러 장) 그대로 만들고, 장 켜기 · 순서 · 표지 사진 · 제목 · 컬러 · 규격 · 디자인을 바꿈 + 같은 디자인의 바지컷 · 소재 상세 장 + 소재 영상 =====
+const PE_FMT = { ig45: '인스타 4:5', ig34: '인스타 3:4', promo: '채널 4:3' };
+const PE_TABS = [['new', 'NEW ARRIVAL'], ['best_ss', 'Best S/S'], ['best_fw', 'Best F/W']];
+let _pst = null, _pstSeq = 0;
+function pstU() { return _pst ? oneU(_pst.item) : null; }
+function pstSrc(u, k) { return k === 'fw' ? _catPhotos[catPhotoKey(u)] : k === 'ss' ? _catPhotos[catPhotoKeySS(u)] : k === 'dt' ? _catDt[dtKey(u.item, 'dt')] : k === 'pt' ? _catDt[dtKey(u.item, 'pt')] : ''; }
+async function pstHtml(cover, over) { // 지금 「보내기」와 같은 만들기(buildCatalogPages)로 · cover: 표지에 쓸 사진(없으면 원래대로)
+  const u = pstU(), keep = { item: _one.item, sel: _one.sel, fmt: _one.fmt, title: _one.title, tab: _one.tab }, fk = catPhotoKey(u), sk = catPhotoKeySS(u), f0 = _catPhotos[fk], s0 = _catPhotos[sk];
+  Object.assign(_one, { item: u.item, sel: new Set(_pst.sel), fmt: _pst.fmt, title: _pst.title, tab: _pst.tab }, over || {});
+  if (cover) { _catPhotos[fk] = cover; _catPhotos[sk] = cover; }
+  try { return await oneRun(async () => { const cfg = readCatalogCfg(); if (_pst.noFoot) cfg.noFooter = true; const items = catPicked(cfg); return items.length ? await buildCatalogPages(cfg, items) : ''; }); }
+  finally { _catPhotos[fk] = f0; _catPhotos[sk] = s0; if (f0 === undefined) delete _catPhotos[fk]; if (s0 === undefined) delete _catPhotos[sk]; Object.assign(_one, keep); } }
+function pstSplit(html) { const d = document.createElement('div'); d.innerHTML = html; return [...d.children].filter(e => e.classList && e.classList.contains('stm-img-page')).map(e => e.outerHTML); }
+async function pstBuild() { const u = pstU(); if (!u) return; const my = ++_pstSeq;
+  const base = pstSplit(await pstHtml(_pst.cover !== 'auto' ? pstSrc(u, _pst.cover) : '')); if (my !== _pstSeq) return;
+  const hasCover = !!(_pst.cover !== 'auto' ? pstSrc(u, _pst.cover) : catItemPhoto(u)), extra = {};
+  for (const [k, t] of [['pt', _pst.ptTitle || 'FIT'], ['dt', _pst.dtTitle || 'DETAIL']]) { const s = pstSrc(u, k); if (!s) continue; const h = pstSplit(await pstHtml(s, { tab: catSeason() === 'ss' ? 'best_ss' : 'best_fw', title: t })); if (h[0]) extra[k] = h[0].replace(/>Best( · \d+\/\d+)?</, '>' + esc(t) + '<'); } // 카드형 · 목록형 배지(Best · 1/3)도 그 장 글씨로
+  if (my !== _pstSeq) return;
+  const pages = base.map((h, i) => ({ k: i === 0 && hasCover ? 'cover' : 'c' + i, kind: i === 0 && hasCover ? 'cover' : 'colors', html: h }));
+  if (extra.pt) pages.splice(hasCover ? 1 : 0, 0, { k: 'pt', kind: 'pt', html: extra.pt }); if (extra.dt) pages.splice((hasCover ? 1 : 0) + (extra.pt ? 1 : 0), 0, { k: 'dt', kind: 'dt', html: extra.dt });
+  if (isPremium() && vidOf(u.item)) pages.splice(pages.findIndex(p => p.kind === 'colors') < 0 ? pages.length : pages.findIndex(p => p.kind === 'colors'), 0, { k: 'video', kind: 'video', html: '' });
+  if (_pst.order) pages.sort((a, b) => { const ia = _pst.order.indexOf(a.k), ib = _pst.order.indexOf(b.k); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib); });
+  pages.forEach(p => { p.on = !_pst.off.has(p.k); }); _pst.pages = pages; _pst.cur = Math.min(_pst.cur, Math.max(0, pages.length - 1)); peRender(); }
+async function peOpen(item) { const u = oneU(item); if (!u) return; showToast('이미지를 만드는 중…');
   await catPhotoLoad([catPhotoKey(u), ...u.colors.map(c => c.nk)]); await dtLoad(u.item); if (isPremium() && !_vidMap && !_vidMapLoading) { try { await vidMapLoad(); } catch (e) {} }
   let fmt = 'ig45'; try { const f = localStorage.getItem('peFmt'); if (PE_FMT[f]) fmt = f; } catch (e) {}
-  _pst = { item: u.item, fmt, cur: 0, pages: [] }; _pst.pages = peBuild(u);
+  _pst = { item: u.item, fmt, tab: 'new', title: '', sel: [...oneDefSel(u)], cover: 'auto', noFoot: false, off: new Set(), order: null, pages: [], cur: 0, ptTitle: 'FIT', dtTitle: 'DETAIL' };
   let m = document.getElementById('peModal'); if (!m) { m = document.createElement('div'); m.id = 'peModal'; m.className = 'pe-modal'; document.body.appendChild(m); }
-  m.classList.add('open'); document.body.classList.add('pe-on'); peRender(); }
+  m.classList.add('open'); document.body.classList.add('pe-on'); m.innerHTML = '<div class="rx-empty" style="padding:60px 0;">이미지를 만드는 중…</div>'; await pstBuild(); }
 function peClose() { const m = document.getElementById('peModal'); if (m) m.classList.remove('open'); document.body.classList.remove('pe-on'); _pst = null; }
-function peSet(k, v) { const p = _pst.pages[_pst.cur]; if (!p) return; p[k] = v; peRender(k === 'title' || k === 'sub' || k === 'tagText' || k === 'priceText'); }
+function pstSet(k, v) { if (!_pst) return; _pst[k] = v; if (k === 'fmt') { try { localStorage.setItem('peFmt', v); } catch (e) {} } pstBuild(); }
 function peGo(i) { _pst.cur = i; peRender(); }
-function peToggle(i) { const p = _pst.pages[i]; p.on = !p.on; peRender(); }
-function peMove(i, d) { const j = i + d, P = _pst.pages; if (j < 0 || j >= P.length) return; [P[i], P[j]] = [P[j], P[i]]; _pst.cur = j; peRender(); }
-function peAdd() { const u = peU(); const L = peSrcList(u); _pst.pages.push({ kind: 'photo', on: true, src: L[0] ? L[0][0] : '', layout: 'full', title: u.item, sub: '', logo: true, tag: false, dots: false, price: false, pos: 'bottom', tc: 'dark', tagText: '', priceText: qlAuto(u).base || '' }); _pst.cur = _pst.pages.length - 1; peRender(); }
-function peDel(i) { _pst.pages.splice(i, 1); _pst.cur = Math.max(0, Math.min(_pst.cur, _pst.pages.length - 1)); peRender(); }
-function peFmtSet(f) { if (!PE_FMT[f]) return; const u = peU(); _pst.fmt = f; try { localStorage.setItem('peFmt', f); } catch (e) {} // 컬러 장은 격자 칸 수가 바뀌니 다시
-  const keep = _pst.pages.filter(p => p.kind !== 'colors'), per = PE_FMT[f].g[0] * PE_FMT[f].g[1], gs = peGroups(u), first = _pst.pages.find(p => p.kind === 'colors'), at = _pst.pages.findIndex(p => p.kind === 'colors');
-  const cp = []; for (let i = 0; i < gs.length; i += per) cp.push({ ...(first || {}), kind: 'colors', on: first ? first.on : true, start: i, title: (first && first.title) || u.item, sub: (first && first.sub) || `${gs.length}컬러` });
-  keep.splice(at < 0 ? keep.length : Math.min(at, keep.length), 0, ...cp); _pst.pages = keep; _pst.cur = Math.min(_pst.cur, _pst.pages.length - 1); peRender(); }
-function peCover(x, im, dx, dy, dw, dh) { if (!im) { x.fillStyle = '#ece8e1'; x.fillRect(dx, dy, dw, dh); return; } const s = Math.max(dw / im.width, dh / im.height), w = im.width * s, h = im.height * s; x.save(); x.beginPath(); x.rect(dx, dy, dw, dh); x.clip(); x.drawImage(im, dx + (dw - w) / 2, dy + (dh - h) / 2, w, h); x.restore(); }
-function peFit(x, text, max, w, px) { let s = px; x.font = peFont(w, s); while (s > 14 && x.measureText(text).width > max) { s -= 2; x.font = peFont(w, s); } return s; }
-async function peDraw(p, fmtK, cv) { const F = PE_FMT[fmtK], W = F.W, H = F.H, u = peU(); cv.width = W; cv.height = H; const x = cv.getContext && cv.getContext('2d'); if (!x) return; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
-  const k = W / 1080, pad = Math.round(64 * k), dark = p.tc !== 'light';
-  const gs = peGroups(u), dotIms = p.dots ? await Promise.all(gs.slice(0, 12).map(g => peLoad(g.src))) : [];
-  const txt = async (bx, by, bw, bh, onPhoto, pos, dk) => { // 글씨 칸: 품번 · 설명 · 컬러 점 (bx..: 칸 위치)
-    const ink = dk ? '#1d1d1d' : '#ffffff', sub = dk ? '#5d5d5d' : 'rgba(255,255,255,.9)';
-    const tSize = peFit(x, p.title || '', bw, 800, Math.round((onPhoto ? 96 : 84) * k)), sSize = Math.round(30 * k), lines = [];
-    const subT = [p.sub, p.price && p.priceText ? p.priceText : ''].filter(Boolean).join('  ');
-    let h = tSize; if (subT) h += sSize * 1.7; if (p.dots && dotIms.some(Boolean)) h += 56 * k;
-    let y = pos === 'top' ? by + tSize : pos === 'center' ? by + (bh - h) / 2 + tSize : by + bh - h + tSize;
-    if (onPhoto && !dk) { x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 18 * k; }
-    x.fillStyle = ink; x.font = peFont(800, tSize); x.fillText(p.title || '', bx, y);
-    if (subT) { y += sSize * 1.7; x.fillStyle = sub; peFit(x, subT, bw, 500, sSize); x.fillText(subT, bx, y); }
-    x.shadowBlur = 0;
-    if (p.dots) { let dx = bx; const r = 20 * k, fit = Math.max(1, Math.floor((bw + 12 * k) / (r * 2 + 12 * k))); y += 24 * k + r; dotIms.filter(Boolean).slice(0, fit).forEach(im => { if (!im) return; x.save(); x.beginPath(); x.arc(dx + r, y, r, 0, Math.PI * 2); x.clip(); peCover(x, im, dx, y - r, r * 2, r * 2); x.restore(); x.strokeStyle = 'rgba(0,0,0,.12)'; x.lineWidth = 2; x.beginPath(); x.arc(dx + r, y, r, 0, Math.PI * 2); x.stroke(); dx += r * 2 + 12 * k; }); }
-    lines.length = 0; };
-  const chrome = (onPhotoTop) => { const c = onPhotoTop ? '#fff' : '#1d1d1d';
-    if (p.logo) { x.font = peFont(900, Math.round(34 * k)); x.fillStyle = c; if (onPhotoTop) { x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 14 * k; } const t = String(shopDisplayName() || '').toUpperCase().split('').join(String.fromCharCode(8202)); x.fillText(t, pad, pad + 26 * k); x.shadowBlur = 0; }
-    if (p.tag && p.tagText) { x.font = peFont(800, Math.round(26 * k)); const tw = x.measureText(p.tagText).width + 36 * k, th = 50 * k, tx = W - pad - tw, ty = pad - 12 * k; x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.roundRect ? x.roundRect(tx, ty, tw, th, th / 2) : x.rect(tx, ty, tw, th); x.fill(); x.fillStyle = '#1d1d1d'; x.fillText(p.tagText, tx + 18 * k, ty + th / 2 + 9 * k); } };
-  if (p.kind === 'colors') { const [cols, rows] = F.g, top = Math.round((p.logo ? 230 : 190) * k), gap = Math.round(18 * k), lab = Math.round(54 * k), cw = (W - pad * 2 - gap * (cols - 1)) / cols, ch = (H - top - pad - gap * (rows - 1)) / rows - lab;
-    if (p.logo) { x.font = peFont(900, Math.round(26 * k)); x.fillStyle = '#1d1d1d'; x.fillText(String(shopDisplayName() || '').toUpperCase(), pad, pad + 10 * k); }
-    x.fillStyle = '#1d1d1d'; peFit(x, p.title || '', W - pad * 2 - 200 * k, 800, Math.round(64 * k)); x.fillText(p.title || '', pad, top - 70 * k); x.font = peFont(500, Math.round(28 * k)); x.fillStyle = '#777'; const st = p.sub || ''; x.fillText(st, W - pad - x.measureText(st).width, top - 72 * k);
-    const part = gs.slice(p.start || 0, (p.start || 0) + cols * rows), ims = await Promise.all(part.map(g => peLoad(g.src)));
-    part.forEach((g, i) => { const cx = pad + (i % cols) * (cw + gap), cy = top + Math.floor(i / cols) * (ch + lab + gap); peCover(x, ims[i], cx, cy, cw, ch); x.fillStyle = '#1d1d1d'; peFit(x, g.label, cw, 600, Math.round(28 * k)); x.fillText(g.label, cx, cy + ch + 38 * k); });
-    return; }
-  const im = await peLoad(peSrc(u, p.src)), im2 = p.layout === 'split' ? await peLoad(peSrc(u, p.src2 || '')) : null;
-  if (p.layout === 'side') { const pw = Math.round(W * 0.58); peCover(x, im, 0, 0, pw, H); x.fillStyle = '#fff'; x.fillRect(pw, 0, W - pw, H); const sk = k; const ox = pw + pad * 0.8, bw = W - ox - pad * 0.6; await txt(ox, pad * 2, bw, H - pad * 3, false, p.pos, true); void sk; chrome(true); return; }
-  if (p.layout === 'full') { peCover(x, im, 0, 0, W, H); if (p.title || p.sub) { if (!dark) { const gr = x.createLinearGradient(0, p.pos === 'top' ? 0 : H, 0, p.pos === 'top' ? H * 0.45 : H * 0.55); gr.addColorStop(0, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H); } await txt(pad, pad * 2, W - pad * 2, H - pad * 3, true, p.pos, dark); } chrome(true); return; }
-  const bandH = Math.round(H * (H > W * 1.4 ? 0.2 : 0.25)), top = p.pos === 'top';
-  const py = top ? bandH : 0, ph = H - bandH;
-  if (p.layout === 'split') { const hw = (W - 8 * k) / 2; peCover(x, im, 0, py, hw, ph); peCover(x, im2, hw + 8 * k, py, hw, ph); } else peCover(x, im, 0, py, W, ph);
-  x.fillStyle = '#fff'; x.fillRect(0, top ? 0 : ph, W, bandH);
-  await txt(pad, top ? 0 : ph, W - pad * 2, bandH, false, 'center', true);
-  chrome(!top); }
-let _peSeq = 0;
-async function peDrawCur() { const p = _pst && _pst.pages[_pst.cur], box = document.getElementById('pe-stage'); if (!p || !box) return; const my = ++_peSeq;
-  if (p.kind === 'video') { const v = vidOf(_pst.item); box.innerHTML = v ? `<div class="pe-vid" style="aspect-ratio:${PE_FMT[_pst.fmt].W}/${PE_FMT[_pst.fmt].H}"><video src="${escH(v.u)}" poster="${escH(v.p || '')}" muted loop playsinline autoplay></video><span>소재 영상 ${v.sec || ''}초 · 이미지와 같이 저장</span></div>` : '<div class="rx-empty">소재 영상이 없습니다</div>'; return; }
-  const cv = document.createElement('canvas'); await peDraw(p, _pst.fmt, cv); if (my !== _peSeq) return; cv.className = 'pe-cv'; box.innerHTML = ''; box.appendChild(cv); }
-function peRender(textOnly) { const m = document.getElementById('peModal'); if (!m || !_pst) return; const u = peU(); if (!u) return;
-  if (textOnly) { peDrawCur(); peCountUpdate(); return; }
-  const P = _pst.pages, p = P[_pst.cur] || null, L = peSrcList(u), jq = x2 => JSON.stringify(x2).replace(/"/g, '&quot;');
-  const thumb = q => { if (q.kind === 'video') { const v = vidOf(_pst.item); return v && v.p ? `<img src="${escH(v.p)}" alt="">` : '<i class="pe-vt">▶</i>'; } if (q.kind === 'colors') { const g = peGroups(u)[q.start || 0]; return g && g.src ? `<img src="${g.src}" alt="">` : '<i></i>'; } const s = peSrc(u, q.src); return s ? `<img src="${s}" alt="">` : '<i></i>'; };
-  const subOf = q => q.kind === 'video' ? `${(vidOf(_pst.item) || {}).sec || ''}초` : q.kind === 'colors' ? `${(q.start || 0) + 1}-${Math.min(peGroups(u).length, (q.start || 0) + PE_FMT[_pst.fmt].g[0] * PE_FMT[_pst.fmt].g[1])}번째 컬러` : ((L.find(s => s[0] === q.src) || [])[1] || '');
-  const list = P.map((q, i) => `<div class="pe-pg${i === _pst.cur ? ' on' : ''}${q.on ? '' : ' off'}" onclick="peGo(${i})">${thumb(q)}<div class="t"><b>${i + 1} ${PE_KIND[q.kind]}</b><small>${esc(subOf(q))}</small></div><span class="pe-pa"><button type="button" onclick="event.stopPropagation(); peMove(${i}, -1)" aria-label="위로">▲</button><button type="button" onclick="event.stopPropagation(); peMove(${i}, 1)" aria-label="아래로">▼</button></span><button type="button" class="pe-ck${q.on ? ' on' : ''}" onclick="event.stopPropagation(); peToggle(${i})" aria-label="넣기">${q.on ? '✓' : ''}</button></div>`).join('');
-  const chip = (k, v, t, cur) => `<button type="button" class="${String(cur) === String(v) ? 'on' : ''}" onclick="peSet('${k}', ${jq(v)})">${t}</button>`;
-  let panel = '<div class="rx-empty">장을 골라 주세요</div>';
-  if (p && p.kind === 'video') panel = `<div class="pe-sec"><div class="pe-lb">영상</div><div class="pe-note">사진 · 정보에 올린 소재 영상이 게시물에 같이 들어갑니다. 바꾸려면 원단 탭 「영상」에서.</div></div>`;
-  else if (p) { const phs = L.map(s => `<button type="button" class="pe-ph${p.src === s[0] ? ' on' : ''}" onclick="peSet('src', '${s[0]}')"><img src="${s[2]}" alt=""><small>${esc(s[1])}</small></button>`).join('');
-    const phs2 = L.map(s => `<button type="button" class="pe-ph${p.src2 === s[0] ? ' on' : ''}" onclick="peSet('src2', '${s[0]}')"><img src="${s[2]}" alt=""><small>${esc(s[1])}</small></button>`).join('');
-    panel = `${p.kind !== 'colors' ? `<div class="pe-sec"><div class="pe-lb">레이아웃</div><div class="pe-chips">${PE_LAY.map(([k2, t]) => chip('layout', k2, t, p.layout)).join('')}</div>
-      <div class="pe-lb">사진${p.layout === 'split' ? ' (왼쪽)' : ''}</div><div class="pe-phs">${phs || '<small>사진이 없습니다 · 원단 탭에서 넣어 주세요</small>'}</div>
-      ${p.layout === 'split' ? `<div class="pe-lb">사진 (오른쪽)</div><div class="pe-phs">${phs2}</div>` : ''}</div>` : ''}
-      <div class="pe-sec"><div class="pe-lb">글씨</div><input class="rx-in pe-in" value="${esc(p.title || '')}" placeholder="품번" oninput="peSet('title', this.value)"><input class="rx-in pe-in" value="${esc(p.sub || '')}" placeholder="설명" oninput="peSet('sub', this.value)">
-      <div class="pe-chips">${[['logo', '로고'], ...(p.kind !== 'colors' ? [['tag', '시즌 태그'], ['dots', '컬러 점'], ['price', '단가']] : [])].map(([k2, t]) => `<button type="button" class="${p[k2] ? 'on' : ''}" onclick="peSet('${k2}', ${!p[k2]})">${t}</button>`).join('')}</div>
-      ${p.tag && p.kind !== 'colors' ? `<input class="rx-in pe-in" value="${esc(p.tagText || '')}" placeholder="태그 (S/S Item)" oninput="peSet('tagText', this.value)">` : ''}${p.price && p.kind !== 'colors' ? `<input class="rx-in pe-in" value="${esc(p.priceText || '')}" placeholder="@1,500" oninput="peSet('priceText', this.value)">` : ''}
-      ${p.kind !== 'colors' ? `<div class="pe-lb">글씨 위치 · 색</div><div class="pe-chips">${chip('pos', 'bottom', '아래', p.pos)}${chip('pos', 'top', '위', p.pos)}${p.layout === 'full' || p.layout === 'side' ? chip('pos', 'center', '가운데', p.pos) : ''}${p.layout === 'full' ? `<i class="pe-sp"></i>${chip('tc', 'dark', '검정', p.tc)}${chip('tc', 'light', '흰색', p.tc)}` : ''}</div>` : ''}</div>
-      ${p.kind === 'photo' ? `<button type="button" class="pe-del" onclick="peDel(${_pst.cur})">이 장 빼기</button>` : ''}`; }
-  m.innerHTML = `<div class="pe-top"><b>${esc(u.item)} · 게시물</b><span class="pe-fmts">${Object.entries(PE_FMT).map(([k2, f]) => `<button type="button" class="${_pst.fmt === k2 ? 'on' : ''}" onclick="peFmtSet('${k2}')">${f.t}</button>`).join('')}</span><button type="button" class="pe-x" onclick="peClose()" aria-label="닫기">✕</button></div>
-    <div class="pe-body"><div class="pe-pages">${list}<button type="button" class="pe-add" onclick="peAdd()">+ 장 추가</button></div>
-    <div class="pe-mid"><div id="pe-stage" class="pe-stage"></div><div class="pe-nav">${P.map((q, i) => `<i class="${i === _pst.cur ? 'on' : ''}${q.on ? '' : ' off'}"></i>`).join('')}</div></div>
-    <div class="pe-panel"><div class="pe-ph-h">${p ? `${_pst.cur + 1} ${PE_KIND[p.kind]}` : ''}</div>${panel}<button type="button" class="ui-btn ui-btn-main pe-go" id="pe-go" onclick="peExport()"></button></div></div>`;
-  peDrawCur(); peCountUpdate(); }
-function peCountUpdate() { const b = document.getElementById('pe-go'); if (!b || !_pst) return; const on = _pst.pages.filter(q => q.on), ni = on.filter(q => q.kind !== 'video').length, nv = on.some(q => q.kind === 'video'); b.textContent = `이미지 ${ni}장${nv ? ' + 영상' : ''} 저장`; b.disabled = !on.length; }
+function peToggle(i) { const p = _pst.pages[i]; p.on = !p.on; if (p.on) _pst.off.delete(p.k); else _pst.off.add(p.k); peRender(); }
+function peMove(i, d) { const j = i + d, P = _pst.pages; if (j < 0 || j >= P.length) return; [P[i], P[j]] = [P[j], P[i]]; _pst.order = P.map(p => p.k); _pst.cur = j; peRender(); }
+function pstCol(gi) { const u = pstU(), g = catGroupsOf(u)[gi]; if (!g) return; const ks = catGroupMembers(g).map(m => m.item + '|' + m.color), S = new Set(_pst.sel); if (ks.some(k => S.has(k))) ks.forEach(k => S.delete(k)); else ks.forEach(k => S.add(k)); _pst.sel = [...S]; pstBuild(); }
+function pstColAll(all) { const u = pstU(); _pst.sel = all ? u.colors.map(c => c.item + '|' + c.color) : [...oneDefSel(u)]; pstBuild(); }
+function pstPageBox(p, w) { const W = CAT_FMT[_pst.fmt].W, H = CAT_FMT[_pst.fmt].H, s = w / W;
+  if (p.kind === 'video') { const v = vidOf(_pst.item); return `<div class="pe-pv" style="width:${w}px;height:${Math.round(H * s)}px;background:#111;">${v ? `<video src="${escH(v.u)}" poster="${escH(v.p || '')}" muted loop playsinline ${w > 200 ? 'autoplay' : ''}></video>` : ''}</div>`; }
+  return `<div class="pe-pv" style="width:${w}px;height:${Math.round(H * s)}px;"><div style="width:${W}px;transform:scale(${s});transform-origin:0 0;">${p.html}</div></div>`; }
+const PE_KN = { cover: '표지', colors: '컬러', pt: '바지컷', dt: '소재 상세', video: '영상' };
+function peRender() { const m = document.getElementById('peModal'); if (!m || !_pst) return; const u = pstU(); if (!u) return;
+  const P = _pst.pages, jq = x => JSON.stringify(x).replace(/"/g, '&quot;'), nC = P.filter(p => p.kind === 'colors');
+  const lab = p => p.kind === 'colors' ? `컬러 ${nC.indexOf(p) + 1}/${nC.length}` : PE_KN[p.kind];
+  const list = P.map((p, i) => `<div class="pe-pg${i === _pst.cur ? ' on' : ''}${p.on ? '' : ' off'}" onclick="peGo(${i})">${pstPageBox(p, 44)}<div class="t"><b>${i + 1} ${lab(p)}</b></div><span class="pe-pa"><button type="button" onclick="event.stopPropagation(); peMove(${i}, -1)" aria-label="위로">▲</button><button type="button" onclick="event.stopPropagation(); peMove(${i}, 1)" aria-label="아래로">▼</button></span><button type="button" class="pe-ck${p.on ? ' on' : ''}" onclick="event.stopPropagation(); peToggle(${i})" aria-label="넣기">${p.on ? '✓' : ''}</button></div>`).join('');
+  const gs = catGroupsOf(u), S = new Set(_pst.sel), onG = g => catGroupMembers(g).some(x => S.has(x.item + '|' + x.color));
+  const covers = [['auto', '원래대로', catItemPhoto(u)], ['fw', 'F/W', pstSrc(u, 'fw')], ['ss', 'S/S', pstSrc(u, 'ss')], ['dt', '소재 상세', pstSrc(u, 'dt')], ['pt', '바지컷', pstSrc(u, 'pt')]].filter(c => c[2]);
+  const chip = (k, v, t, cur) => `<button type="button" class="${String(cur) === String(v) ? 'on' : ''}" onclick="pstSet('${k}', ${jq(v)})">${t}</button>`;
+  m.innerHTML = `<div class="pe-top"><b>${esc(u.item)} · 게시물</b><span class="pe-fmts">${Object.entries(PE_FMT).map(([k, t]) => `<button type="button" class="${_pst.fmt === k ? 'on' : ''}" onclick="pstSet('fmt', '${k}')">${t}</button>`).join('')}</span><button type="button" class="pe-x" onclick="peClose()" aria-label="닫기">✕</button></div>
+    <div class="pe-body"><div class="pe-pages">${list || '<div class="rx-empty">넣을 컬러를 골라 주세요</div>'}</div>
+    <div class="pe-mid"><div id="pe-stage" class="pe-stage"></div><div class="pe-nav">${P.map((p, i) => `<i class="${i === _pst.cur ? 'on' : ''}${p.on ? '' : ' off'}"></i>`).join('')}</div></div>
+    <div class="pe-panel">
+      <div class="pe-sec"><div class="pe-lb">위 글씨</div><div class="pe-chips">${PE_TABS.map(([k, t]) => chip('tab', k, t, _pst.tab)).join('')}</div>${_pst.tab !== 'new' ? `<input class="rx-in pe-in" style="margin-top:6px" value="${esc(_pst.title)}" placeholder="Best Item" onchange="pstSet('title', this.value)">` : ''}</div>
+      ${covers.length > 1 ? `<div class="pe-sec"><div class="pe-lb">표지 사진</div><div class="pe-phs">${covers.map(c => `<button type="button" class="pe-ph${_pst.cover === c[0] ? ' on' : ''}" onclick="pstSet('cover', '${c[0]}')"><img src="${c[2]}" alt=""><small>${c[1]}</small></button>`).join('')}</div></div>` : ''}
+      <div class="pe-sec"><div class="pe-lb">넣을 컬러 <span class="r"><button type="button" class="cat-mini" onclick="pstColAll(true)">모두</button><button type="button" class="cat-mini gray" onclick="pstColAll(false)">처음대로</button></span></div><div class="cs one-cs">${gs.map((g, gi) => `<button type="button" class="${onG(g) ? 'on' : ''}" onclick="pstCol(${gi})">${esc(custColorLabel(g))}</button>`).join('')}</div></div>
+      <div class="pe-sec"><div class="pe-lb">표지 아래</div><div class="pe-chips">${chip('noFoot', false, 'QR · 주소 넣기', _pst.noFoot)}${chip('noFoot', true, '빼기', _pst.noFoot)}</div>
+        ${pstSrc(u, 'pt') || pstSrc(u, 'dt') ? `<div class="pe-lb">바지컷 · 소재 상세 장 위 글씨</div>${pstSrc(u, 'pt') ? `<input class="rx-in pe-in" value="${esc(_pst.ptTitle)}" placeholder="FIT" onchange="pstSet('ptTitle', this.value)">` : ''}${pstSrc(u, 'dt') ? `<input class="rx-in pe-in" value="${esc(_pst.dtTitle)}" placeholder="DETAIL" onchange="pstSet('dtTitle', this.value)">` : ''}` : ''}</div>
+      <div class="pe-sec" id="pe-design"></div>
+      <button type="button" class="ui-btn ui-btn-main pe-go" id="pe-go" onclick="peExport()"></button></div></div>`;
+  const db = document.getElementById('pe-design'); if (db) { catDesignRenderTo(db); db.querySelectorAll('button, input').forEach(el => { const f = el.getAttribute('onclick') || ''; if (/catDesignSet/.test(f)) el.addEventListener('click', () => setTimeout(pstBuild, 30)); if (el.tagName === 'INPUT') el.addEventListener('change', () => setTimeout(pstBuild, 30)); }); }
+  peStage(); peCountUpdate(); }
+function peStage() { const box = document.getElementById('pe-stage'), p = _pst && _pst.pages[_pst.cur]; if (!box) return; if (!p) { box.innerHTML = ''; return; }
+  const W = CAT_FMT[_pst.fmt].W, H = CAT_FMT[_pst.fmt].H, r = box.getBoundingClientRect(), w = Math.max(200, Math.min(r.width || 420, ((r.height || 560) - 4) * W / H)); box.innerHTML = pstPageBox(p, Math.round(w)); }
+function peCountUpdate() { const b = document.getElementById('pe-go'); if (!b || !_pst) return; const on = _pst.pages.filter(q => q.on), ni = on.filter(q => q.kind !== 'video').length, nv = on.some(q => q.kind === 'video'); b.textContent = `이미지 ${ni}장${nv ? ' + 영상' : ''} 만들기`; b.disabled = !on.length; }
 async function peExport() { if (!_pst) return; const b = document.getElementById('pe-go'); if (b) { b.disabled = true; b.textContent = '만드는 중…'; }
-  try { const files = [], on = _pst.pages.filter(q => q.on), base = String(_pst.item).replace(/[\\/:*?"<>|\s]+/g, '_'); let n = 0, vidFail = false;
-    for (const q of on) { n++; const nn = String(n).padStart(2, '0');
-      if (q.kind === 'video') { const v = vidOf(_pst.item); if (!v) continue; try { const r = await fetch(v.u); if (!r.ok) throw new Error(r.status); files.push(new File([await r.blob()], `${base}_${nn}.mp4`, { type: 'video/mp4' })); } catch (e) { vidFail = v.u; } continue; }
-      const cv = document.createElement('canvas'); await peDraw(q, _pst.fmt, cv); const bl = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); if (bl) files.push(new File([bl], `${base}_${nn}.jpg`, { type: 'image/jpeg' })); }
-    if (!files.length) { showToast('저장할 장이 없습니다'); return; }
-    if (isMobileDevice() && navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); } catch (e) { if (e && e.name === 'AbortError') return; throw e; } }
-    else for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000); await new Promise(r => setTimeout(r, 300)); }
-    if (vidFail) { showToast('영상은 따로 저장해 주세요 · 새 창에서 열었습니다'); window.open(vidFail, '_blank', 'noopener'); } else showToast(`${files.length}개 파일을 저장했습니다`);
-  } catch (e) { console.warn('게시물 저장', e); showToast('저장하지 못했습니다'); }
+  try { const on = _pst.pages.filter(q => q.on), F = CAT_FMT[_pst.fmt], kind = (F.kind || '인스타') + '신상입고', html = on.filter(q => q.kind !== 'video').map(q => q.html).join('');
+    let files = html ? await renderStatementImages(html, _pst.item, kind, F.W, { scale: F.scale, maxBytes: 4500000, jpgOnPhone: true }) : [];
+    const v = on.some(q => q.kind === 'video') ? vidOf(_pst.item) : null; let vf = null;
+    if (v) { try { const r = await fetch(v.u); if (!r.ok) throw new Error(r.status); vf = new File([await r.blob()], `${String(_pst.item).replace(/[\\/:*?"<>|\s]+/g, '_')}_영상.mp4`, { type: 'video/mp4' }); } catch (e) { vf = null; } }
+    if (vf) { const vi = on.filter(q => q.kind !== 'video').length ? on.findIndex(q => q.kind === 'video') - on.slice(0, on.findIndex(q => q.kind === 'video')).filter(q => q.kind === 'video').length : 0; files.splice(Math.max(0, vi), 0, vf); }
+    if (!files.length) { showToast('만들 장이 없습니다'); return; }
+    if (isMobileDevice() && navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); } catch (e) { if (!(e && e.name === 'AbortError')) showToast('공유하지 못했습니다'); } return; }
+    const imgs = files.filter(f => /^image\//.test(f.type)); if (imgs.length) openShotModal(imgs, _pst.item, kind);
+    if (vf) { const a = document.createElement('a'); a.href = URL.createObjectURL(vf); a.download = vf.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000); }
+    else if (v) { showToast('영상은 새 창에서 열었습니다 · 따로 저장해 주세요'); window.open(v.u, '_blank', 'noopener'); }
+  } catch (e) { console.warn('게시물', e); showToast('이미지를 만들지 못했습니다'); }
   finally { peCountUpdate(); } }
+window.addEventListener('resize', () => { if (_pst) peStage(); });
 // 상세컷 (2026-12-24): 품번마다 「원단 소재 상세컷」 · 「원단 바지컷」 한 장씩 — 지금은 앱 안에만 (고객 사이트·이미지·재고 작은 사진엔 안 씀)
 // 저장: data/catphoto_<해시(품번키@dt|@pt)> kind 'catDetail' (소재 사진 'catPhoto'와 따로라 작은 사진·사이트 반영에 섞이지 않음)
 const DT_SLOTS = [['dt', '원단 소재 상세컷'], ['pt', '원단 바지컷']];
@@ -8186,7 +8163,48 @@ function stRender() {
       <div class="st-note">페이지가 열린 횟수입니다. 같은 휴대폰이 같은 화면을 30분 안에 다시 열면 한 번으로 세고, 가게 앱으로 로그인한 휴대폰은 세지 않습니다.<div class="st-me"><b>카톡으로 여는 내 폰 · 직원 폰 빼기</b> 카톡 안에서 열면 앱 로그인을 몰라서 방문으로 셉니다. 아래 링크를 나와의 채팅에 보내 그 폰에서 한 번 누르면, 그 폰 카톡은 이후로 안 셉니다. <button type="button" class="cat-mini gray" onclick="shMeCopy()">빼기 링크 복사</button></div></div>` : ''}`;
   { const k = document.getElementById('pm-kp'); if (k) k.innerHTML = kpH; } // 손님 탭 맨 위 숫자
   box.innerHTML = `<div class="st-two">${stPopHtml()}<div class="sh-card"><h4 style="cursor:pointer;" onclick="if (event.target.closest('button')) return; _stChartOpen=!_stChartOpen; stRender()">날짜별 방문 <small>최근 14일 · ${_sh.loadedAt ? shWhen(_sh.loadedAt) + ' 불러옴' : ''}</small><button type="button" class="cat-mini gray r" onclick="shLoad(true)">새로고침</button><span class="sh-fold">${_stChartOpen ? '접기 ▴' : '펼치기 ▾'}</span></h4>${_stChartOpen ? chartBody : ''}</div></div>`; // 날짜별 그래프는 처음엔 접어 둠 · 「많이 본 거래처」는 본 기록과 겹쳐서 뺌
+  vsRender();
 }
+// ===== 방문 기록 자세히 (2026-12-24): 본 기록(views)을 「방문」 단위로 묶어서 — 같은 거래처 링크(또는 링크 없이)에서 30분 안에 이어 본 화면 · 품번은 한 번 방문 · 새로 남기는 기록 없음 =====
+const VS_P = { new: '신상', best: 'Best', stock: '재고', home: '홈', all: '전체 원단' };
+let _vs = { days: 7, who: 'all', q: '', sel: '', more: false };
+function vsSessions() { const V = _sh.views.slice().sort((a, b) => a.at - b.at), open = new Map(), out = [];
+  for (const v of V) { const key = v.to && shNameOf(v.to) ? 'c:' + shNameOf(v.to) : (v.to ? 't:' + v.to : 'a'); let s = open.get(key);
+    if (!s || v.at - s.end > 30 * 60000) { s = { key, c: key.startsWith('c:') ? key.slice(2) : '', to: v.to || '', start: v.at, end: v.at, steps: [], items: [] }; open.set(key, s); out.push(s); }
+    s.end = v.at; if (v.i) { if (!s.items.includes(v.i)) s.items.push(v.i); const L = s.steps[s.steps.length - 1]; if (L && L.k === 'i') { if (!L.v.includes(v.i)) L.v.push(v.i); } else s.steps.push({ k: 'i', v: [v.i] }); }
+    else { const t = VS_P[v.p] || v.p; const L = s.steps[s.steps.length - 1]; if (!(L && L.k === 'p' && L.v === t)) s.steps.push({ k: 'p', v: t }); } }
+  const byC = new Map(); out.forEach(s => { if (!s.c) return; const L = byC.get(s.c) || []; s.nth = L.length + 1; s.gap = L.length ? s.start - L[L.length - 1].end : null; L.push(s); byC.set(s.c, L); });
+  const rq = typeof _rqList !== 'undefined' ? _rqList : []; out.forEach(s => { s.rq = s.c ? rq.filter(q => q.to && shNameOf(q.to) === s.c && (q.atMs || 0) >= s.start - 5 * 60000 && (q.atMs || 0) <= s.end + 30 * 60000).length : 0; });
+  return out.reverse(); }
+function vsWho(s) { if (!s.c) return `<span class="an">링크 없이</span><small>사이트 직접</small>`; const g = s.gap == null ? '' : s.gap >= 864e5 ? ` · ${Math.round(s.gap / 864e5)}일 만` : '';
+  return `<b>${esc(s.c)}</b><small>거래처 링크 · ${s.nth === 1 ? '첫 방문' : `${s.nth}번째`}${g}</small>`; }
+function vsPath(s) { return s.steps.map((x, j) => x.k === 'p' ? `${j ? '<em>→</em>' : ''}<i>${esc(x.v)}</i>` : `${j ? '<em>→</em>' : ''}${x.v.map(it => `<i class="ic">${esc(it)}</i>`).join('')}`).join(''); }
+function vsPathText(s) { return s.steps.map(x => x.k === 'p' ? x.v : x.v.join(' · ')).join(' → '); }
+function vsDetail(c, S) { const mine = S.filter(s => s.c === c), now = Date.now(); if (!mine.length) return '';
+  const cnt = new Map(); _sh.views.forEach(v => { if (v.i && shNameOf(v.to) === c) cnt.set(v.i, (cnt.get(v.i) || 0) + 1); });
+  const top = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5), rqN = (typeof _rqList !== 'undefined' ? _rqList : []).filter(q => (q.to && shNameOf(q.to) === c) || (!q.to && String(q.name || '').trim() === c)).filter(q => (q.atMs || 0) >= now - SH_DAYS * 864e5).length;
+  const hrs = new Array(24).fill(0); mine.forEach(s => { hrs[new Date(s.start).getHours()]++; }); const lo = 7, hi = 22, mx = Math.max(1, ...hrs.slice(lo, hi));
+  const last = mine[0].start, lastT = new Date(last).toDateString() === new Date().toDateString() ? '오늘' : shWhen(last);
+  return `<div class="vs-det"><div class="vs-dh"><b>${esc(c)}</b><small>거래처 링크</small><button type="button" class="vs-x" onclick="_vs.sel=''; vsRender()" aria-label="닫기">✕</button></div>
+    <div class="vs-kp"><div><small>30일 방문</small><b>${mine.length}번</b></div><div><small>마지막 방문</small><b>${esc(lastT)}</b></div><div><small>요청</small><b>${rqN}건</b></div></div>
+    ${top.length ? `<div class="vs-sub">많이 본 품번</div>${top.map(([i, n]) => `<div class="vs-it"><span>${esc(i)}</span><span>${n}번</span></div>`).join('')}` : ''}
+    <div class="vs-sub">방문 흐름</div><div class="vs-tl">${mine.slice(0, 6).map(s => { const d = new Date(s.start); return `<div><b>${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</b> ${esc(vsPathText(s))}</div>`; }).join('')}</div>
+    <div class="vs-sub">들어오는 시간대 (30일)</div><div class="vs-hr">${hrs.slice(lo, hi).map((n, j) => `<i style="height:${Math.max(n ? 8 : 2, Math.round(n / mx * 100))}%" title="${lo + j}시 · ${n}번"></i>`).join('')}</div><div class="vs-hl"><span>${lo}시</span><span>12시</span><span>17시</span><span>${hi - 1}시</span></div>
+    <button type="button" class="ui-btn ui-btn-main vs-send" onclick="shFind(${JSON.stringify(c).replace(/"/g, '&quot;')})">이 거래처에 링크 보내기</button></div>`; }
+function vsRender() { const box = document.getElementById('pm-visits'); if (!box) return; if (!isPremium() || !_sh.loadedAt) { box.innerHTML = ''; return; }
+  const S = vsSessions(), d0 = new Date(); d0.setHours(0, 0, 0, 0); const since = _vs.days === 1 ? d0.getTime() : d0.getTime() - (_vs.days - 1) * 864e5, q = normalizeNameForMatch(_vs.q || '');
+  const L = S.filter(s => s.start >= since && (_vs.who === 'all' || (_vs.who === 'link' ? !!s.c : !s.c)) && (!q || normalizeNameForMatch(s.c).includes(q) || s.items.some(i => normalizeNameForMatch(i).includes(q))));
+  const nC = new Set(L.filter(s => s.c).map(s => s.c)).size, wk = ['일', '월', '화', '수', '목', '금', '토'], shown = _vs.more ? L : L.slice(0, 40);
+  let h = '', lastDay = '';
+  for (const s of shown) { const d = new Date(s.start), dk = d.toDateString();
+    if (dk !== lastDay) { lastDay = dk; const day = L.filter(x => new Date(x.start).toDateString() === dk); h += `<div class="vs-day">${d.getMonth() + 1}/${d.getDate()} (${wk[d.getDay()]})<small>방문 ${day.length} · 품번 ${day.reduce((a, x) => a + x.items.length, 0)}</small></div>`; }
+    h += `<div class="vs-v${s.c && s.c === _vs.sel ? ' sel' : ''}${s.c ? ' cl' : ''}"${s.c ? ` onclick="_vs.sel=${JSON.stringify(s.c).replace(/"/g, '&quot;')}; vsRender(); const dd = document.querySelector('#pm-visits .vs-det'); if (dd && window.innerWidth < 900) dd.scrollIntoView({ block: 'start', behavior: 'smooth' })"` : ''}><span class="t">${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</span><span class="who">${vsWho(s)}</span><span class="path">${vsPath(s) || '<i>-</i>'}</span><span class="n">${s.items.length ? `품번 ${s.items.length}` : '-'}${s.rq ? `<br><b class="rq">요청 ${s.rq}</b>` : ''}</span></div>`; }
+  const chip = (k, v, t) => `<button type="button" class="${_vs[k] === v ? 'on' : ''}" onclick="_vs.${k}=${JSON.stringify(v).replace(/"/g, '&quot;')}; _vs.more=false; vsRender()">${t}</button>`;
+  const det = _vs.sel ? vsDetail(_vs.sel, S) : '';
+  htmlKeepInput(box, `<div class="sh-card vs-card${det ? ' has-det' : ''}"><h4>방문 기록 <small>${_vs.days === 1 ? '오늘' : `최근 ${_vs.days}일`} · ${L.length}번 방문 · 거래처 ${nC}곳</small></h4>
+    <div class="vs-bar"><span class="vs-chips">${chip('days', 1, '오늘')}${chip('days', 7, '7일')}${chip('days', 30, '30일')}</span><span class="vs-chips">${chip('who', 'all', '전체')}${chip('who', 'link', '거래처 링크')}${chip('who', 'anon', '링크 없이')}</span><input id="vs-q" class="rx-in" placeholder="거래처 · 품번 검색" value="${esc(_vs.q)}" oninput="_vs.q=this.value; _vs.more=false; vsRender()"></div>
+    <div class="vs-body"><div class="vs-list">${h || '<div class="rx-empty">이 기간에 방문 기록이 없습니다</div>'}${L.length > shown.length ? `<button type="button" class="cat-more-btn" onclick="_vs.more=true; vsRender()">${L.length - shown.length}번 더 보기</button>` : ''}</div>${det}</div>
+    <div class="st-note">같은 거래처 링크(링크 없이 들어온 곳은 따로)에서 30분 안에 이어 본 화면 · 품번을 방문 한 번으로 묶었어요. 거래처 이름을 누르면 그 거래처만 자세히 보여요.</div></div>`); }
 function shEnter() { shRender(); shLoad(); }
 function shStats() { // 거래처별: 링크 본 횟수·마지막·마지막 품번, 마지막 보낸 때
   const by = new Map(), g = c => { if (!by.has(c)) by.set(c, { c, n: 0, last: 0, lastI: '', lastP: '', sent: 0, sentItems: [] }); return by.get(c); };
