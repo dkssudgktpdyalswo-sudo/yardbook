@@ -3427,7 +3427,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-24-j"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-24-k"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -6799,6 +6799,7 @@ async function persistRolls() {
     return false;
   }
   try { ensureRollLots(); } catch (e) { console.warn('탕 번호', e); } // 새로 생긴 절에 탕 고유번호
+  try { rollsFillDates(); } catch (e) { console.warn('입고일', e); } // 매출에서 되돌아온 절인데 입고일이 없으면 같은 탕 절의 입고일로
   const okRolls = await persistGuarded('rolls', 'rolls', rolls);
   if (okRolls) pubStockSchedule(); // 고객 페이지 재고 탭에도 반영
   return okRolls;
@@ -13654,7 +13655,7 @@ async function confirmLogEdit() {
         } else if (delta < 0) {
           // 삭제됐던 롤인데 이번에 줄여서 복원해야 하면, 새로 만들어서 되돌려줌
           const existingCat = (rolls.find(r => String(r.item).trim() === String(e.item).trim()) || {}).cat || '';
-          rolls.push({ id: nextId++, cat: existingCat, item: e.item, color: resolveInventoryColor(e.item, e.color), tang, qty: -delta });
+          rolls.push({ id: nextId++, cat: existingCat, item: e.item, color: resolveInventoryColor(e.item, e.color), tang, qty: -delta, ...rollSnapshot((e.deductBreakdown || []).find(b => b && b.rollId === rollId) || {}) }); // 입고일 · 탕 고유번호 · 원가 그대로
         }
       }
       if (newTangQty > 0) { newBreakdown.push({ tang, qty: Math.round(newTangQty * 100) / 100, rollId }); newTotal += newTangQty; }
@@ -14251,7 +14252,7 @@ async function confirmSaleEditInner(keepOpen) {
           roll.qty = Math.round(Math.max(0, roll.qty - delta) * 100) / 100;
         } else if (delta < 0) {
           const existingCat = (rolls.find(r => String(r.item).trim() === String(entry.item).trim()) || {}).cat || '';
-          rolls.push({ id: nextId++, cat: existingCat, item: entry.item, color: resolveInventoryColor(entry.item, entry.color), tang, qty: -delta });
+          rolls.push({ id: nextId++, cat: existingCat, item: entry.item, color: resolveInventoryColor(entry.item, entry.color), tang, qty: -delta, ...rollSnapshot((entry.deductBreakdown || []).find(b => b && b.rollId === rollId) || {}) }); // 입고일 · 탕 고유번호 · 원가 그대로
         }
       }
       if (newTangQty > 0) newBreakdown.push({ tang, qty: Math.round(newTangQty * 100) / 100, rollId });
@@ -27153,6 +27154,12 @@ function lotOpen(code) {
     <div class="lot-kv"><span>입고</span><div>${dates.length ? dates.map(d => esc(String(d).slice(2).replace(/-/g, '/'))).join(' · ') : '-'}</div>${inY ? `<span>들어온 양</span><div>${Math.round(inY * 10) / 10}y</div>` : ''}<span>남은 양</span><div>${live.length ? `<b>${live.length}절 · ${Math.round(left * 10) / 10}y</b>` : '<b style="color:#b3261e">다 나감</b>'}</div><span>지금 탕</span><div>${[...new Set(L.rolls.map(r => '탕' + r.tang))].join(' · ') || '-'}</div></div>
     <div class="lot-sh">나간 곳 ${outs.length ? outs.length + '번' : ''}</div>${outs.length ? outs.slice(0, 40).map(row).join('') : '<div class="mut" style="font-size:12.5px;">아직 없음 (탕 번호가 생긴 뒤 출고부터 남음)</div>'}</div>`, { html: true, title: '탕 ' + L.lot });
 }
+function rollsFillDates() { // 입고일 없는 절: 같은 품번 · 컬러 · 탕(고유번호도 같으면)의 다른 절 입고일이 하나뿐이면 그 날짜로 (예전 출고 기록엔 입고일이 없어서 되돌리면 비던 것)
+  const by = new Map(), K = r => String(r.item).trim() + '|' + String(r.color).trim() + '|' + r.tang;
+  for (const r of rolls) if (r && r.inDate) { const k = K(r); if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+  let n = 0;
+  for (const r of rolls) { if (!r || r.inDate || !(r.qty > 0)) continue; const sib = (by.get(K(r)) || []).filter(x => !r.lot || !x.lot || x.lot === r.lot), ds = new Set(sib.map(x => x.inDate)); if (ds.size === 1) { r.inDate = [...ds][0]; n++; } }
+  return n; }
 function rollSnapshot(r) { // 출고 기록에 같이 남겨둘 롤 정보 (나중에 반품되면 입고날짜·원가·탕 메모가 같이 돌아오게)
   const o = {};
   if (r && r.lot) o.lot = r.lot; // 탕 고유번호 (반품되면 원래 탕으로)
