@@ -3427,7 +3427,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-24-h"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-24-i"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -28545,10 +28545,13 @@ async function spsHideDone() { // 완료된 샘플을 이 목록에서만 뺌 (�
   renderSampleStmt(); showToast(`${ids.length}건을 목록에서 삭제했습니다`);
 }
 function spsInTab(r) { return spsTab === 'all' || r.tab === spsTab; } // 'all' = 대기 + 완료 같이
-function spsAll(on, cust) { // 보고 있는 탭(대기/완료)의 줄을 한 번에 (거래처를 주면 그 거래처만)
+function spsDKey(d) { const p = String(d || '').split(/[.\-/]/).map(x => x.trim()).filter(Boolean).map(x => parseInt(x, 10)); return p.length >= 3 && p.slice(0, 3).every(n => n > 0) ? p[0] * 10000 + p[1] * 100 + p[2] : 0; } // 2026.12.4 → 20261204 (정렬용)
+function spsDLabel(d) { const k = spsDKey(d); if (!k) return String(d || '(날짜 없음)'); const y0 = Math.floor(k / 10000), y = y0 < 100 ? 2000 + y0 : y0, m = Math.floor(k / 100) % 100, dd = k % 100; return `${m}/${dd} (${'일월화수목금토'[new Date(y, m - 1, dd).getDay()]})`; }
+function spsAll(on, cust, day) { // 보고 있는 탭(대기/완료)의 줄을 한 번에 (거래처를 주면 그 거래처만 · 날짜를 주면 그 날짜만)
   for (const r of spsRows()) {
     if (!spsInTab(r)) continue;
     if (cust != null && String(r.o.customer || '').trim() !== cust) continue;
+    if (day != null && spsDKey(r.date) !== day) continue;
     const id = r.o.id;
     if (r.o.done) { if (on) spsOn.add(id); else spsOn.delete(id); } else { if (on) spsOff.delete(id); else spsOff.add(id); }
   }
@@ -28603,7 +28606,8 @@ function renderSampleStmt() {
   const all = spsRows(), hidN = spsRows(true).length;
   const waitN = all.filter(r => r.tab === 'wait').length, doneN = all.length - waitN;
   const chip = (t, label, on) => `<span onclick="spsSetTab('${t}')" style="cursor:pointer;white-space:nowrap;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;background:${on ? 'var(--primary-dark)' : '#ede3d0'};color:${on ? '#fff' : '#5f5e5a'};">${label}</span>`;
-  const rows = all.filter(spsInTab);
+  const rows = all.filter(spsInTab), byDay = spsTab === 'done'; // 완료: 날짜별 (최근 날짜 먼저)
+  if (byDay) rows.sort((a, b) => spsDKey(b.date) - spsDKey(a.date) || String(a.o.customer || '').localeCompare(String(b.o.customer || ''), 'ko') || (Number(a.o.id) - Number(b.o.id)));
   document.getElementById('sps-tabs').innerHTML = chip('wait', `대기 ${waitN}`, spsTab === 'wait') + chip('done', `완료 ${doneN}`, spsTab === 'done') + chip('all', `대기+완료 ${all.length}`, spsTab === 'all')
     + (hidN ? `<span onclick="spsSetTab('hidden')" style="cursor:pointer;white-space:nowrap;font-size:12px;color:var(--muted);text-decoration:underline;margin-left:2px;">지운 샘플 ${hidN}</span>` : '')
     + (rows.length > 1 ? `<span class="selall" style="margin:0 0 0 auto;white-space:nowrap;"><button type="button" onclick="spsAll(true)">전체 선택</button><button type="button" onclick="spsAll(false)">전체 해제</button></span>` : '');
@@ -28611,17 +28615,19 @@ function renderSampleStmt() {
   if (rows.length === 0) {
     listEl.innerHTML = `<div class="empty" style="padding:24px 10px;">${spsTab !== 'done' ? '출고 전인 샘플 주문이 없습니다<br><span style="font-size:11px;">이월장부에서 주문 등록할 때 "샘플 주문"를 체크하면 여기 모입니다</span>' : '출고 완료된 샘플이 없습니다'}</div>`;
   } else {
-    const multi = new Set(rows.map(r => String(r.o.customer || '').trim())).size > 1;
-    let lastCust = null, html = '';
+    const multi = !byDay && new Set(rows.map(r => String(r.o.customer || '').trim())).size > 1, showCust = byDay && !spsRenderedCust;
+    let lastCust = null, lastDay = null, html = '';
     for (const r of rows) {
-      const o = r.o, cust = String(o.customer || '').trim();
+      const o = r.o, cust = String(o.customer || '').trim(), day = spsDKey(r.date);
+      if (byDay && day !== lastDay) { const nD = rows.filter(x => spsDKey(x.date) === day).length; html += `<div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--primary-dark);margin:10px 0 2px;"><span>${esc(spsDLabel(r.date))} <span style="font-weight:500;color:var(--muted);">${nD}건</span></span>${nD > 1 ? `<span class="selall" style="margin:0;"><button type="button" onclick="spsAll(true, null, ${day})">이 날짜 선택</button><button type="button" onclick="spsAll(false, null, ${day})">해제</button></span>` : ''}</div>`; }
+      lastDay = day;
       if (multi && cust !== lastCust) { const nC = rows.filter(x => String(x.o.customer || '').trim() === cust).length; html += `<div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--primary-dark);margin:10px 0 2px;"><span>${esc(cust || '(거래처 미입력)')}</span>${nC > 1 ? `<span class="selall" style="margin:0;"><button type="button" onclick="spsAll(true, ${svA(cust)})">이 거래처 선택</button><button type="button" onclick="spsAll(false, ${svA(cust)})">해제</button></span>` : ''}</div>`; }
       lastCust = cust;
       const p = spsPriceOf(o);
       const qtyLabel = r.unit === '절' ? `${spsNum(r.qty)}절 ≈ ${spsNum(r.yards)}y` : `${spsNum(r.qty)}y`;
       html += `<div style="display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--border);">
         <input type="checkbox" ${spsIsOn(r) ? 'checked' : ''} onchange="spsToggle(${o.id}, this.checked)" style="width:18px;height:18px;flex:none;margin:0;padding:0;">
-        <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(o.item)} <span style="font-weight:500;">${esc(o.color || '')}</span></div><div style="font-size:11px;color:var(--muted);">${qtyLabel} · ${esc(spsMD(r.date))}${r.tab === 'done' ? ' 출고' : ''}${spsTab === 'all' ? (r.tab === 'done' ? ' · <b style="color:#2f6b46;">완료</b>' : ' · <b style="color:#a15c1e;">대기</b>') : ''}${spsFeeOf(o) ? ` · <span style="color:#6b4fbb;font-weight:700;">+ 추가금 ${Number(spsFeeOf(o).amount).toLocaleString()}원${spsFeeOf(o).note ? ' ' + esc(spsFeeOf(o).note) : ''}</span>` : ''}</div></div>
+        <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(o.item)} <span style="font-weight:500;">${esc(o.color || '')}</span></div><div style="font-size:11px;color:var(--muted);">${showCust ? `<b style="color:var(--text);">${esc(cust || '(거래처 미입력)')}</b> · ` : ''}${qtyLabel}${byDay ? '' : ` · ${esc(spsMD(r.date))}${r.tab === 'done' ? ' 출고' : ''}`}${spsTab === 'all' ? (r.tab === 'done' ? ' · <b style="color:#2f6b46;">완료</b>' : ' · <b style="color:#a15c1e;">대기</b>') : ''}${spsFeeOf(o) ? ` · <span style="color:#6b4fbb;font-weight:700;">+ 추가금 ${Number(spsFeeOf(o).amount).toLocaleString()}원${spsFeeOf(o).note ? ' ' + esc(spsFeeOf(o).note) : ''}</span>` : ''}</div></div>
         <input id="sps-price-${o.id}" type="text" inputmode="decimal" placeholder="단가" value="${p > 0 ? p.toLocaleString() : ''}" oninput="spsSetPrice(${o.id}, this.value, false)" onchange="spsSetPrice(${o.id}, this.value, true)" style="width:64px;text-align:right;padding:5px 6px;font-size:13px;${p > 0 ? '' : 'border-color:#e08a7a;background:#fff3f0;'}">
         <div id="sps-amt-${o.id}" style="width:62px;text-align:right;font-size:13px;font-weight:700;"></div>
       </div>`;
