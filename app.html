@@ -3427,7 +3427,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-24-f"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-24-g"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7927,15 +7927,16 @@ function pstU() { return _pst ? oneU(_pst.item) : null; }
 function pstSrc(u, k) { return k === 'fw' ? _catPhotos[catPhotoKey(u)] : k === 'ss' ? _catPhotos[catPhotoKeySS(u)] : k === 'dt' ? _catDt[dtKey(u.item, 'dt')] : k === 'pt' ? _catDt[dtKey(u.item, 'pt')] : ''; }
 async function pstHtml(cover, over) { // 지금 「보내기」와 같은 만들기(buildCatalogPages)로 · cover: 표지에 쓸 사진(없으면 원래대로)
   const u = pstU(), keep = { item: _one.item, sel: _one.sel, fmt: _one.fmt, title: _one.title, tab: _one.tab }, fk = catPhotoKey(u), sk = catPhotoKeySS(u), f0 = _catPhotos[fk], s0 = _catPhotos[sk];
-  Object.assign(_one, { item: u.item, sel: new Set(_pst.sel), fmt: _pst.fmt, title: _pst.title, tab: _pst.tab }, over || {});
+  const { photoOnly, ...ov } = over || {};
+  Object.assign(_one, { item: u.item, sel: new Set(_pst.sel), fmt: _pst.fmt, title: _pst.title, tab: _pst.tab }, ov);
   if (cover) { _catPhotos[fk] = cover; _catPhotos[sk] = cover; }
-  try { return await oneRun(async () => { const cfg = readCatalogCfg(); if (_pst.noFoot) cfg.noFooter = true; const items = catPicked(cfg); return items.length ? await buildCatalogPages(cfg, items) : ''; }); }
+  try { return await oneRun(async () => { const cfg = readCatalogCfg(); if (_pst.noFoot || photoOnly) cfg.noFooter = true; if (photoOnly) cfg.photoOnly = true; const items = catPicked(cfg); return items.length ? await buildCatalogPages(cfg, items) : ''; }); }
   finally { _catPhotos[fk] = f0; _catPhotos[sk] = s0; if (f0 === undefined) delete _catPhotos[fk]; if (s0 === undefined) delete _catPhotos[sk]; Object.assign(_one, keep); } }
 function pstSplit(html) { const d = document.createElement('div'); d.innerHTML = html; return [...d.children].filter(e => e.classList && e.classList.contains('stm-img-page')).map(e => e.outerHTML); }
 async function pstBuild() { const u = pstU(); if (!u) return; const my = ++_pstSeq;
   const base = pstSplit(await pstHtml(_pst.cover !== 'auto' ? pstSrc(u, _pst.cover) : '')); if (my !== _pstSeq) return;
   const hasCover = !!(_pst.cover !== 'auto' ? pstSrc(u, _pst.cover) : catItemPhoto(u)), extra = {};
-  for (const [k, t] of [['pt', _pst.ptTitle || 'FIT'], ['dt', _pst.dtTitle || 'DETAIL']]) { const s = pstSrc(u, k); if (!s) continue; const h = pstSplit(await pstHtml(s, { tab: catSeason() === 'ss' ? 'best_ss' : 'best_fw', title: t })); if (h[0]) extra[k] = h[0].replace(/>Best( · \d+\/\d+)?</, '>' + esc(t) + '<'); } // 카드형 · 목록형 배지(Best · 1/3)도 그 장 글씨로
+  for (const [k, t] of [['pt', _pst.ptTitle || 'FIT'], ['dt', _pst.dtTitle || 'DETAIL']]) { const s = pstSrc(u, k); if (!s) continue; const h = pstSplit(await pstHtml(s, { tab: catSeason() === 'ss' ? 'best_ss' : 'best_fw', title: t, photoOnly: true })); if (h[0]) extra[k] = h[0]; } // 사진만 한 장 (설명 · 태그 · QR 없이, 바지 전체가 보이게)
   if (my !== _pstSeq) return;
   const pages = base.map((h, i) => ({ k: i === 0 && hasCover ? 'cover' : 'c' + i, kind: i === 0 && hasCover ? 'cover' : 'colors', html: h }));
   if (extra.pt) pages.splice(hasCover ? 1 : 0, 0, { k: 'pt', kind: 'pt', html: extra.pt }); if (extra.dt) pages.splice((hasCover ? 1 : 0) + (extra.pt ? 1 : 0), 0, { k: 'dt', kind: 'dt', html: extra.dt });
@@ -16083,15 +16084,16 @@ async function buildCatalogPages(cfg, items) {
       const igFoot = cfg.noFooter ? '' : `<div style="margin-top:14px; padding-top:12px; border-top:1px solid ${HAIR}; display:flex; align-items:flex-start; gap:14px;"><div style="flex:none; width:58px;"><img src="${B.qr}" style="display:block; width:58px; height:58px;"><div style="margin-top:4px; width:58px; box-sizing:border-box; background:${BRAND}; color:#fff; border-radius:3px; text-align:center; font-size:9px; font-weight:700; line-height:14px; white-space:nowrap; letter-spacing:-.3px;">${B.qrLabel}</div></div><div style="flex:none; height:58px; display:flex; flex-direction:column; justify-content:space-between; color:${BRAND}; font-size:14px; line-height:1;"><div style="font-size:16px; font-weight:700;">${B.addr}</div><div>TEL ${B.tel}</div><div>FAX ${B.fax}</div></div></div>`;
       const side = fixed ? 74 : 36;
       const frame = fixed
-        ? `<div style="flex:1; min-height:0; margin-top:${Math.round(PH * 0.03)}px; background:#fff; padding:19px; box-sizing:border-box;"><div style="width:100%; height:100%; background:url('${photo}') center/cover no-repeat;"></div></div>`
+        ? `<div style="flex:1; min-height:0; margin-top:${Math.round(PH * 0.03)}px; background:#fff; padding:19px; box-sizing:border-box;"><div style="width:100%; height:100%; background:url('${photo}') center/${cfg.photoOnly ? 'contain' : 'cover'} no-repeat;"></div></div>`
         : `<div style="margin-top:20px; background:#fff; padding:14px; box-sizing:border-box;"><div style="width:100%; height:${PW - side * 2 - 28}px; background:url('${photo}') center/cover no-repeat;"></div></div>`;
       out.push(`<div class="stm-img-page" style="width:${PW}px; ${fixed ? `height:${PH}px; display:flex; flex-direction:column; overflow:hidden; padding:${Math.round(PH * 0.05)}px ${side}px ${Math.round(PH * 0.045)}px;` : `padding:24px ${side}px 34px;`} box-sizing:border-box; background:${PAPER}; color:${INK}; font-family:${fontFam};">
         <div style="display:flex; justify-content:space-between; align-items:center; flex:none;"><img src="${B.logo}" style="display:block; height:${Math.round((fixed ? 25 : 22) * logoScale('logoWeb'))}px; width:auto;"><span style="font-size:${fixed ? 15 : 13}px; letter-spacing:${fixed ? 5 : 4}px; color:${MUTED};">${isNew ? 'NEW ARRIVAL' : esc(cfg.title)}</span></div>
         ${frame}
-        <div style="flex:none; margin-top:${fixed ? Math.round(PH * 0.025) : 22}px;"><div style="font-size:${fixed ? 43 : 36}px; font-weight:800; line-height:1.15; letter-spacing:-.5px; word-break:keep-all; overflow-wrap:anywhere;">${esc(it.item)}</div>${catMixLine(it) ? `<div style="font-size:${fixed ? 18 : 16}px; margin-top:6px; color:${MUTED};">${esc(catMixLine(it))}</div>` : ''}${catOneLine(it.item) ? `<div style="font-size:${fixed ? 18 : 16}px; margin-top:4px; color:${INK}; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all;">${esc(catOneLine(it.item))}</div>` : ''}${catTagLine(it.item, fixed ? 15 : 13.5, INK, '#dcd4c6', 8)}</div>
-        ${igFoot}
+        ${cfg.photoOnly ? '' : `<div style="flex:none; margin-top:${fixed ? Math.round(PH * 0.025) : 22}px;"><div style="font-size:${fixed ? 43 : 36}px; font-weight:800; line-height:1.15; letter-spacing:-.5px; word-break:keep-all; overflow-wrap:anywhere;">${esc(it.item)}</div>${catMixLine(it) ? `<div style="font-size:${fixed ? 18 : 16}px; margin-top:6px; color:${MUTED};">${esc(catMixLine(it))}</div>` : ''}${catOneLine(it.item) ? `<div style="font-size:${fixed ? 18 : 16}px; margin-top:4px; color:${INK}; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all;">${esc(catOneLine(it.item))}</div>` : ''}${catTagLine(it.item, fixed ? 15 : 13.5, INK, '#dcd4c6', 8)}</div>
+        ${igFoot}`}
       </div>`);
     }
+    if (cfg.photoOnly) return out; // 바지컷 · 소재 상세 장: 사진만 (2026-12-24)
     const colSplit = catSplitGroups(it, per, cols);
     for (let si = 0; si < colSplit.length; si++) {
       const gs = colSplit[si];
@@ -16163,6 +16165,7 @@ async function buildCatalogPages(cfg, items) {
         <div style="flex:1; min-width:0;"><div style="display:flex; align-items:center; gap:6px; min-width:0;"><span style="font-size:${compact ? 17 : px(20)}px; font-weight:800; color:${P.ink}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(nameOf(g))}</span>${best ? `<span style="flex:none; font-size:${px(11)}px; font-weight:800; letter-spacing:1px; color:${P.acText}; border:1.5px solid ${P.acText}; border-radius:5px; padding:1px ${px(6)}px;">BEST</span>` : ''}</div>${varLine(g, px(14))}</div>
       </div>`; };
     const out = [];
+    if (cfg.photoOnly) return photo ? [page(`<div style="flex:none; padding:${px(22)}px ${pad}px ${px(14)}px; display:flex; justify-content:flex-end;"><div style="font-size:${px(13)}px; background:${P.ac}; color:${P.acInk}; border-radius:20px; padding:${px(4)}px ${px(12)}px; font-weight:700; white-space:nowrap;">${esc(cfg.title || '')}</div></div><div style="${fixed ? 'flex:1; min-height:0;' : `height:${px(640)}px; flex:none;`} margin:0 ${pad}px ${pad}px; border-radius:${px(14)}px; background:#fff url('${photo}') center/contain no-repeat;"></div>`)] : []; // 바지컷 · 소재 상세 장: 사진만
     if (photo && fixed) out.push(page(`${head(1)}<div style="flex:1; min-height:0; margin:0 ${pad}px; border-radius:${px(14)}px; background:url('${photo}') center/cover no-repeat;"></div>${foot}`));
     chunks.forEach((gs, ci) => {
       const no = ci + 1 + (photo && fixed ? 1 : 0), banner = photo && !fixed && ci === 0 ? `<div style="margin:0 ${pad}px ${px(16)}px; height:${px(300)}px; border-radius:${px(14)}px; background:url('${photo}') center/cover no-repeat; flex:none;"></div>` : '';
@@ -16181,7 +16184,7 @@ async function buildCatalogPages(cfg, items) {
   const _D = catDesign();
   const pagesOfItem = (it) => {
     if (_D.kind !== 'sig') return pagesOfItemDesign(it, _D);
-    if ((FM && FM.insta) || cfg.cardStyle) return pagesOfItemIG(it);
+    if ((FM && FM.insta) || cfg.cardStyle || cfg.photoOnly) return pagesOfItemIG(it);
     const itemSpring = itemHasSpring(it.item);
     const photo = catItemPhoto(it);
     const sp = catSplitGroups(it, FM ? FM.per : false);
