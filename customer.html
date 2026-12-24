@@ -198,6 +198,7 @@ body.site { max-width:none; background:#fff; }
 .st-det { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:44px; padding:28px 0; }
 .st-gal .main { position:relative; aspect-ratio:1/1; background:#f1efeb center/cover no-repeat; border-radius:6px; overflow:hidden; cursor:zoom-in; }
 .st-gal .main .zm { position:absolute; right:12px; top:12px; width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,.92); display:flex; align-items:center; justify-content:center; font-size:17px; box-shadow:0 1px 4px rgba(0,0,0,.15); pointer-events:none; }
+.st-gal .main.fit { aspect-ratio:4/5; background-color:#fff; background-size:contain; } .st-gal .tn button.fit { background-color:#fff; background-size:contain; background-repeat:no-repeat; }
 .st-gal .main.zooming { background-size:260%; } .st-gal .main.zooming .zm { display:none; }
 .st-gal .main .hint { position:absolute; left:12px; bottom:12px; background:rgba(0,0,0,.5); color:#fff; font-size:11.5px; padding:4px 9px; border-radius:12px; pointer-events:none; }
 .st-gal .main.zooming .hint { display:none; }
@@ -625,7 +626,7 @@ async function stDetail(P, x) {
   if (!o) { box.innerHTML = '<div class="empty">불러오지 못했어요</div>'; return; }
   if (rqItemId !== x.id) { rqSel.clear(); rqItemId = x.id; } rqItemName = o.item;
   const sea = stSea(), imgs = [];
-  const ord = sea === 'ss' ? ['ss', 'fw'] : ['fw', 'ss']; for (const k of ord) if (o.ph && o.ph[k]) imgs.push({ u: o.ph[k], l: k === 'ss' ? 'S/S' : 'F/W' }); if (imgs.length === 1) imgs[0].l = ''; // 사진이 한 장이면 시즌 글씨 안 붙임 (기본 칸이 F/W라 헷갈림)
+  const ord = sea === 'ss' ? ['ss', 'fw'] : ['fw', 'ss']; for (const k of ord) if (o.ph && o.ph[k]) imgs.push({ u: o.ph[k], l: k === 'ss' ? 'S/S' : 'F/W' }); if (imgs.length === 1) imgs[0].l = ''; if (o.dt) for (const [k, l] of [['pt', '바지컷'], ['dt', '소재 상세']]) if (o.dt[k]) imgs.push({ u: o.dt[k], l, fit: 1 }); // 바지컷 · 소재 상세: 자르지 않고 전체 // 사진이 한 장이면 시즌 글씨 안 붙임 (기본 칸이 F/W라 헷갈림)
   if (stImg >= imgs.length) stImg = 0;
   const zOn = o.cols.some(c => c.z || c.l); let cSea = zOn ? sea : ''; // S/S · F/W 컬러가 다른 품번: 시즌을 골라서 그 시즌 컬러만 (번호도 그 시즌 스왓치 번호)
   const nm = c => (cSea && c.l && c.l[cSea]) || c.d;
@@ -634,8 +635,8 @@ async function stDetail(P, x) {
   const spec = [['혼용', stMixFull(o.mix) || o.mix], ['폭', typeof info.w === 'string' ? stWs(info.w) : info.w], ['중량', typeof info.g === 'string' ? stGs(info.g) : info.g], ['조직', info.weave], ['가공', info.fin], ['원산지', info.org]].filter(r => typeof r[1] === 'string' && r[1]);
   const paint = () => {
     const cur = imgs[stImg], V = vis();
-    box.innerHTML = `<div class="st-det"><div class="st-gal">${cur ? `<div class="main" id="stmain" style="background-image:url('${esc(cur.u)}')"><span class="zm">⌕</span><span class="hint">${stHover() ? '마우스를 올리면 확대' : '눌러서 크게 보기'}</span></div>` : '<div class="main np"><b>사진 준비 중</b><span>소재 사진을 준비하고 있어요.<br>컬러 이름 · 번호로 먼저 보시고 샘플 · 스와치를 신청하실 수 있어요.</span></div>'}
-      ${imgs.length > 1 || vd ? `<div class="tn">${imgs.map((m, i) => `<div><button type="button" class="${i === stImg ? 'on' : ''}" data-img="${i}" style="background-image:url('${esc(m.u)}')"></button><small>${m.l}</small></div>`).join('')}${vd ? `<div><button type="button" class="v" data-vid>▶</button><small>영상</small></div>` : ''}</div>` : ''}<div class="vbox" id="vidBox"></div></div>
+    box.innerHTML = `<div class="st-det"><div class="st-gal">${cur ? `<div class="main${cur.fit ? ' fit' : ''}" id="stmain" style="background-image:url('${esc(cur.u)}')"><span class="zm">⌕</span><span class="hint">${stHover() ? '마우스를 올리면 확대' : '눌러서 크게 보기'}</span></div>` : '<div class="main np"><b>사진 준비 중</b><span>소재 사진을 준비하고 있어요.<br>컬러 이름 · 번호로 먼저 보시고 샘플 · 스와치를 신청하실 수 있어요.</span></div>'}
+      ${imgs.length > 1 || vd ? `<div class="tn">${imgs.map((m, i) => `<div><button type="button" class="${i === stImg ? 'on' : ''}${m.fit ? ' fit' : ''}" data-img="${i}" style="background-image:url('${esc(m.u)}')"></button><small>${m.l}</small></div>`).join('')}${vd ? `<div><button type="button" class="v" data-vid>▶</button><small>영상</small></div>` : ''}</div>` : ''}<div class="vbox" id="vidBox"></div></div>
       <div class="st-info"><div class="st-crumb"><a href="${url(back)}" data-go='${JSON.stringify(back)}'>${back.p === 'new' ? '신상' : back.p === 'best' ? 'Best' : back.p === 'home' ? '홈' : '원단'}</a> › ${esc(o.item)}</div><div class="tags">${x.nw ? '<em>NEW</em>' : ''}${x.best ? `<em class="b">BEST ${x.best.map(s => s === 'ss' ? 'S/S' : 'F/W').join(' · ')}</em>` : ''}</div><h1>${esc(o.item)}</h1>${x.pr > 0 ? `<div class="st-pr"><span>매장 판매가</span><b>${stWon(x.pr)}</b>원 / y${x.px ? Object.keys(x.px).map(k => `<i>${esc(k)} <b>${stWon(x.px[k])}</b>원</i>`).join('') : ''}</div>` : ''}
       ${spec.length ? `<table>${spec.map(([k, v]) => `<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</table>` : ''}${typeof info.desc === 'string' && info.desc ? `<div class="desc">${esc(info.desc)}</div>` : ''}
       ${feel.length ? `<h3>특징</h3><div class="st-fe">${feel.map(v => `<div>${stIco(v)}${esc(v)}</div>`).join('')}</div>` : ''}${use.length ? `<h3>추천 용도</h3><div class="st-fe">${use.map(v => `<div>${stIco(v)}${esc(v)}</div>`).join('')}</div>` : ''}
