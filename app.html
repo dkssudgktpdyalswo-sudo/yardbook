@@ -1924,6 +1924,24 @@
   button.pm-ph-none:hover { border-color: var(--primary); color: var(--primary-dark); }
   .pm-mv-gap { width: 22px; flex: none; margin: 0 -2px; }
   .pm-ph-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+  .pe-modal { display: none; position: fixed; inset: 0; z-index: 3000; background: #f4f2ee; flex-direction: column; } .pe-modal.open { display: flex; } body.pe-on { overflow: hidden; }
+  .pe-top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--primary-dark, #2c4f6b); color: #fff; flex-wrap: wrap; } .pe-top b { font-size: 16px; } .pe-fmts { display: flex; gap: 5px; flex-wrap: wrap; margin-left: auto; } .pe-fmts button { border: 1px solid rgba(255,255,255,.4); background: none; color: #fff; border-radius: 14px; padding: 5px 10px; font-size: 12.5px; font-family: inherit; cursor: pointer; } .pe-fmts button.on { background: #fff; color: #222; }
+  .pe-x { border: 0; background: none; color: #fff; font-size: 20px; cursor: pointer; padding: 2px 6px; }
+  .pe-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr) 320px; gap: 14px; padding: 14px; overflow: hidden; }
+  .pe-pages, .pe-panel { overflow-y: auto; min-height: 0; } .pe-mid { display: flex; flex-direction: column; align-items: center; min-height: 0; }
+  .pe-stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; } .pe-cv { max-width: 100%; max-height: 100%; height: auto; box-shadow: 0 6px 24px rgba(0,0,0,.16); border-radius: 4px; background: #fff; }
+  .pe-vid { max-height: 100%; max-width: 100%; height: 100%; position: relative; background: #111; border-radius: 4px; overflow: hidden; } .pe-vid video { width: 100%; height: 100%; object-fit: cover; display: block; } .pe-vid span { position: absolute; left: 10px; bottom: 10px; color: #fff; font-size: 12.5px; background: rgba(0,0,0,.45); border-radius: 10px; padding: 3px 8px; }
+  .pe-nav { display: flex; gap: 6px; padding: 10px 0 0; } .pe-nav i { width: 8px; height: 8px; border-radius: 50%; background: #c9c3b8; display: block; } .pe-nav i.on { background: #2c4f6b; } .pe-nav i.off { opacity: .3; }
+  .pe-pg { display: flex; align-items: center; gap: 8px; background: #fff; border: 2px solid transparent; border-radius: 10px; padding: 6px; margin-bottom: 7px; cursor: pointer; } .pe-pg.on { border-color: #2c4f6b; } .pe-pg.off { opacity: .5; }
+  .pe-pg img, .pe-pg > i { width: 44px; height: 54px; object-fit: cover; border-radius: 6px; background: #eee; flex: none; display: block; } .pe-pg .pe-vt { background: #222; color: #fff; font-style: normal; display: flex; align-items: center; justify-content: center; }
+  .pe-pg .t { flex: 1; min-width: 0; } .pe-pg .t b { display: block; font-size: 13px; } .pe-pg .t small { display: block; font-size: 11px; color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pe-pa { display: flex; flex-direction: column; } .pe-pa button { border: 0; background: none; color: #aaa; font-size: 10px; padding: 1px 3px; cursor: pointer; } .pe-ck { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid #ccc; background: #fff; color: #fff; font-size: 13px; cursor: pointer; flex: none; padding: 0; } .pe-ck.on { background: #2c4f6b; border-color: #2c4f6b; }
+  .pe-add { width: 100%; border: 1.5px dashed #c9c1b4; background: none; border-radius: 10px; padding: 9px; font-weight: 700; color: #7a6f61; font-family: inherit; cursor: pointer; }
+  .pe-ph-h { font-size: 13px; font-weight: 800; color: #555; margin-bottom: 8px; } .pe-sec { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 10px; } .pe-lb { font-size: 12px; color: #888; margin: 10px 0 6px; } .pe-lb:first-child { margin-top: 0; }
+  .pe-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; } .pe-chips button { border: 1.5px solid #d6cfc3; background: #fff; border-radius: 14px; padding: 5px 11px; font-size: 12.5px; font-family: inherit; cursor: pointer; color: #333; } .pe-chips button.on { background: #222; color: #fff; border-color: #222; } .pe-sp { width: 8px; }
+  .pe-phs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; } .pe-ph { border: 2px solid transparent; background: none; padding: 0; border-radius: 8px; cursor: pointer; font-family: inherit; } .pe-ph img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; background: #f4f1ec; } .pe-ph small { display: block; font-size: 10.5px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pe-ph.on { border-color: #2c4f6b; }
+  .pe-in { width: 100%; margin-bottom: 6px; } .pe-note { font-size: 12.5px; color: #777; line-height: 1.5; } .pe-del { width: 100%; border: 0; background: none; color: #c0392b; font-size: 13px; padding: 8px; cursor: pointer; font-family: inherit; } .pe-go { width: 100%; margin-top: 4px; position: sticky; bottom: 0; }
+  @media (max-width: 860px) { .pe-top b { flex: 1; } .pe-x { order: 2; } .pe-fmts { order: 3; width: 100%; margin: 0; flex-wrap: nowrap; overflow-x: auto; } .pe-fmts button { flex: none; } .pe-pg .t b { white-space: nowrap; } .pe-pg { width: 176px !important; } .pe-body { display: flex; flex-direction: column; overflow-y: auto; padding: 10px; } .pe-pages { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; flex: none; } .pe-pg { flex: none; width: 150px; margin: 0; } .pe-add { flex: none; width: 90px; } .pe-mid { flex: none; } .pe-stage { height: 56vh; } .pe-panel { overflow: visible; } }
   .pm-dt { flex: 1 0 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 150px)); gap: 10px; padding: 8px 0 4px; } .pm-dt-s { display: flex; flex-direction: column; gap: 5px; } .pm-dt-s small { font-weight: 700; color: #555; font-size: 12.5px; }
   .pm-dt-i { position: relative; } .pm-ph-row .pm-dt-i img { width: 100%; height: auto; max-height: none; aspect-ratio: 1; object-fit: contain; background: #f4f1ec; border-radius: 8px; display: block; cursor: zoom-in; } .pm-dt-i .pm-del { position: absolute; top: 4px; right: 4px; }
   .pm-dt-e { width: 100%; aspect-ratio: 1; border-radius: 8px; background: #f4f1ec; border: 1.5px dashed #d8d0c4; display: flex; align-items: center; justify-content: center; color: #9a8f80; font-size: 13px; font-family: inherit; } .pm-dt-e.add { cursor: pointer; font-weight: 700; color: #6d6255; }
@@ -2204,13 +2222,13 @@
   <div id="pm-lock" class="hidden"></div>
   <div id="pm-main">
   <div id="pm-grace"></div>
-  <div class="pm-seg"><button type="button" id="pm-seg-site" onclick="promoSeg('site')">진열</button><button type="button" id="pm-seg-photo" onclick="promoSeg('photo')">원단</button><button type="button" id="pm-seg-img" onclick="promoSeg('img')">보내기</button><button type="button" id="pm-seg-cust" onclick="promoSeg('cust')">손님<span class="pm-badge hidden" id="pm-req-n"></span></button><button type="button" id="pm-seg-design" onclick="promoSeg('design')">꾸미기·설정</button></div><!-- 예전 6탭(사이트 · 이미지·문구 · 요청 · 방문 · 거래처 · 사진·정보) + 사이트 안 3탭 → 5탭 -->
+  <div class="pm-seg"><button type="button" id="pm-seg-site" onclick="promoSeg('site')">진열</button><button type="button" id="pm-seg-photo" onclick="promoSeg('photo')">원단</button><button type="button" id="pm-seg-cust" onclick="promoSeg('cust')">손님<span class="pm-badge hidden" id="pm-req-n"></span></button><button type="button" id="pm-seg-design" onclick="promoSeg('design')">꾸미기·설정</button></div><!-- 예전 6탭(사이트 · 이미지·문구 · 요청 · 방문 · 거래처 · 사진·정보) + 사이트 안 3탭 → 5탭 -->
   <div id="pm-site" class="hidden"></div>
   <div id="pm-one" class="hidden"></div><!-- 보내기: 한 품번씩 (인스타 · 카톡 채널 · 거래처 한 품번) -->
-  <div id="pm-photo" class="hidden"></div>
-  <div id="pm-send2" class="pm-send2 hidden"><div class="sh-card pm-kc"><h4>카톡 채널 신상 문구 <small>진열 신상 · 혼용 · 컬러 수 + 사이트 링크</small></h4><div class="pm-kc-t">신상 품번으로 채널 「메시지 · 소식」에 붙여넣을 글을 만듭니다. 고쳐서 복사하세요.</div><button type="button" class="ui-btn ui-btn-main" style="width:100%; margin-top:10px;" onclick="kcOpen()">채널 신상 문구 만들기</button></div><div id="pm-share"></div></div><!-- 보내기: 채널 문구 · 거래처 링크 -->
   <details id="pm-multi" class="pm-multi hidden" ontoggle="try { localStorage.setItem('pmMulti', this.open ? '1' : '') } catch (e) {}"><summary><b>여러 품번 한 장에</b> <small>재고표 · 신상 모아 보기 — 가끔 쓸 때만</small></summary><div id="pm-host"></div></details>
+  <div id="pm-photo" class="hidden"></div>
   <div id="pm-cust" class="hidden"><div id="pm-kp"></div><div class="pm-cust2"><div class="sh-card pm-reqcard"><h4>새 요청 <small id="pm-req-sum"></small></h4><div id="pm-req"></div></div><div id="pm-seen"></div></div><div id="pm-stat"></div></div><!-- 손님: 요청 + 방문 + 본 기록 -->
+  <div id="pm-send2" class="pm-send2 hidden"><div class="sh-card pm-kc"><h4>카톡 채널 신상 문구 <small>진열 신상 · 혼용 · 컬러 수 + 사이트 링크</small></h4><div class="pm-kc-t">신상 품번으로 채널 「메시지 · 소식」에 붙여넣을 글을 만듭니다. 고쳐서 복사하세요.</div><button type="button" class="ui-btn ui-btn-main" style="width:100%; margin-top:10px;" onclick="kcOpen()">채널 신상 문구 만들기</button></div><div id="pm-share"></div></div><!-- 보내기: 채널 문구 · 거래처 링크 -->
   </div>
 </div>
 
@@ -3394,7 +3412,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-24-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-24-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7848,7 +7866,7 @@ function promoEnter() {
   catInit();
   promoSeg(_promoSeg, true);
 }
-function promoSegKey(v) { const M = { req: 'cust', stat: 'cust', share: 'img', new: 'img', stock: 'img' }; v = M[v] || v; return ['site', 'photo', 'img', 'cust', 'design'].includes(v) ? v : 'site'; } // 예전 탭 이름(요청 · 방문 · 거래처 · 신상 · 재고표)도 새 탭으로
+function promoSegKey(v) { const M = { req: 'cust', stat: 'cust', share: 'cust', new: 'photo', stock: 'photo', img: 'photo' }; v = M[v] || v; return ['site', 'photo', 'cust', 'design'].includes(v) ? v : 'site'; } // 2026-12-24: 「보내기」 탭은 원단(게시물 · 여러 품번 한 장에) · 손님(거래처 링크 · 채널 문구)으로 나눔 // 예전 탭 이름(요청 · 방문 · 거래처 · 신상 · 재고표)도 새 탭으로
 function promoSiteSeg() { return _promoSeg === 'site' || _promoSeg === 'design'; } // 진열 · 꾸미기는 같은 「사이트」 화면을 씀
 function promoSeg(seg, quiet) {
   const raw = seg;
@@ -7857,18 +7875,20 @@ function promoSeg(seg, quiet) {
   if (_promoSeg === 'design' && seg !== 'design' && !quiet && _sdDraft && sdDirty()) { uiConfirm('꾸미기에서 저장하지 않은 것이 있습니다. 저장하지 않고 나가시겠습니까?', { ok: '나가기', cancel: '계속 고치기' }).then(ok => { if (ok) { _sdDraft = null; promoSeg(raw); } }); return; }
   if (seg !== 'design') _sdDraft = null;
   _promoSeg = seg; try { localStorage.setItem('promoSeg', seg); } catch (e) {}
-  for (const k of ['site', 'photo', 'img', 'cust', 'design']) { const b = document.getElementById('pm-seg-' + k); if (b) b.classList.toggle('on', k === seg); }
-  document.getElementById('pm-host').classList.toggle('hidden', seg !== 'img');
-  document.getElementById('pm-share').classList.toggle('hidden', seg !== 'img');
-  for (const id of ['pm-one', 'pm-send2', 'pm-multi']) document.getElementById(id).classList.toggle('hidden', seg !== 'img');
+  for (const k of ['site', 'photo', 'cust', 'design']) { const b = document.getElementById('pm-seg-' + k); if (b) b.classList.toggle('on', k === seg); }
+  document.getElementById('pm-host').classList.remove('hidden'); document.getElementById('pm-one').classList.add('hidden'); // 한 품번 이미지는 원단 줄 「게시물」로
+  document.getElementById('pm-share').classList.toggle('hidden', seg !== 'cust');
+  document.getElementById('pm-send2').classList.toggle('hidden', seg !== 'cust');
+  document.getElementById('pm-multi').classList.toggle('hidden', seg !== 'photo');
   document.getElementById('pm-site').classList.toggle('hidden', seg !== 'site' && seg !== 'design');
   document.getElementById('pm-photo').classList.toggle('hidden', seg !== 'photo');
   document.getElementById('pm-cust').classList.toggle('hidden', seg !== 'cust');
-  if (seg === 'img' || seg === 'site' || seg === 'design' || seg === 'photo') pubNowLoad();
-  if (seg === 'photo') { promoRenderPhotos(); if (!_siteInfo) siteLoadInfo().then(() => { if (_promoSeg === 'photo') promoRenderPhotos(); }).catch(() => {}); }
-  else if (seg === 'cust') custEnter();
+  if (seg === 'site' || seg === 'design' || seg === 'photo') pubNowLoad();
+  if (seg === 'photo') { promoRenderPhotos(); if (!_siteInfo) siteLoadInfo().then(() => { if (_promoSeg === 'photo') promoRenderPhotos(); }).catch(() => {});
+    const m = _catSrc === 'stock' ? 'stock' : 'new'; if (_catMode !== m || quiet) catSetMode(m, quiet ? true : undefined); else catSrcApply(); // 여러 품번 한 장에 (접힌 칸)
+    { const md = document.getElementById('pm-multi'); if (md) { if (raw === 'new' || raw === 'stock' || raw === 'img') md.open = true; else if (quiet) { try { md.open = localStorage.getItem('pmMulti') === '1'; } catch (e) {} } } } }
+  else if (seg === 'cust') { custEnter(); shEnter(); }
   else if (seg === 'site' || seg === 'design') { _siteSub = seg === 'design' ? 'design' : 'list'; siteTabEnter(); }
-  else { const m = _catSrc === 'stock' ? 'stock' : 'new'; if (_catMode !== m || quiet) catSetMode(m, quiet ? true : undefined); else catSrcApply(); shEnter(); oneRender(); { const md = document.getElementById('pm-multi'); if (md && quiet) { try { md.open = localStorage.getItem('pmMulti') === '1'; } catch (e) {} } } }
   renderPromoSummary();
 }
 function custEnter() { rqRender(); stEnter(); shRender(); } // 손님: 요청 · 방문 숫자 · 본 기록 · 인기 원단
@@ -7884,6 +7904,122 @@ function pmGoodsFilters() { // [키, 이름, 거르기]
   const phKnown = u => !!_invTh.m[ik(u)] || phK(u).every(k => k in _catPhotos), noPh = u => !_invTh.m[ik(u)] && phK(u).every(k => k in _catPhotos) && !phK(u).some(k => _catPhotos[k]);
   return { on, hasL, newS, phKnown, noPh, F: [['all', '전체', () => true], ['new', '신상', u => newS.has(ik(u))], ...(hasL ? [['on', '사이트에 올림', u => on.has(ik(u))], ['off', '안 올림', u => !on.has(ik(u))]] : []), ['np', '사진 없음', noPh], ['ni', '정보 없음', u => !fiFilled(u.item)]] };
 }
+// ===== 게시물 만들기 (2026-12-24): 원단 탭 품번 줄 「게시물」 → 장(표지 · 바지컷 · 소재 상세 · 영상 · 컬러)을 골라 순서 · 레이아웃 · 사진 · 글씨를 고쳐서 인스타 · 카톡용 이미지 + 소재 영상 저장 =====
+const PE_FMT = { ig45: { W: 1080, H: 1350, t: '인스타 4:5', g: [2, 3] }, ig34: { W: 1080, H: 1440, t: '인스타 3:4', g: [2, 3] }, story: { W: 1080, H: 1920, t: '스토리 9:16', g: [2, 4] }, kakao: { W: 1200, H: 900, t: '카톡 4:3', g: [3, 2] } };
+const PE_LAY = [['band', '아래 띠'], ['side', '옆 띠'], ['full', '사진 가득'], ['split', '2분할']];
+const PE_KIND = { cover: '표지', photo: '사진', colors: '컬러', color: '컬러 한 장', video: '영상' };
+let _pst = null; const _peImg = new Map();
+function peFont(w, px) { return `${w} ${px}px "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`; }
+function peLoad(src) { if (!src) return Promise.resolve(null); if (_peImg.has(src)) return _peImg.get(src); const p = new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; }); _peImg.set(src, p); return p; }
+function peU() { return _pst ? oneU(_pst.item) : null; }
+function peGroups(u) { return catGroupsSea(u).map(g => ({ label: custColorLabel(g), src: catGroupMembers(g).map(m => _catPhotos[m.nk]).find(Boolean) || '' })); }
+function peSrcList(u) { const L = [], f = _catPhotos[catPhotoKey(u)], s2 = _catPhotos[catPhotoKeySS(u)], dt = _catDt[dtKey(u.item, 'dt')], pt = _catDt[dtKey(u.item, 'pt')];
+  if (f) L.push(['fw', 'F/W', f]); if (s2) L.push(['ss', 'S/S', s2]); if (dt) L.push(['dt', '소재 상세', dt]); if (pt) L.push(['pt', '바지컷', pt]);
+  peGroups(u).forEach((g, i) => { if (g.src) L.push(['c' + i, g.label, g.src]); }); return L; }
+function peSrc(u, k) { const x = peSrcList(u).find(s => s[0] === k); return x ? x[2] : ''; }
+function peMainKey(u) { const sea = catSeason(); return (sea === 'ss' ? (_catPhotos[catPhotoKeySS(u)] ? 'ss' : 'fw') : (_catPhotos[catPhotoKey(u)] ? 'fw' : 'ss')); }
+function peSpec(u) { const a = qlAuto(u); return [a.mix, a.g, a.w].filter(Boolean).join(' · '); }
+function peBuild(u) { const a = qlAuto(u), main = peMainKey(u), v = isPremium() && vidOf(u.item), per = PE_FMT[_pst.fmt].g[0] * PE_FMT[_pst.fmt].g[1], gs = peGroups(u);
+  const base = { layout: 'band', title: u.item, sub: peSpec(u), logo: true, tag: true, dots: true, price: false, pos: 'bottom', tc: 'dark', tagText: a.tg || catSeasonLabel() + ' Item', priceText: a.base || '' };
+  const P = [{ ...base, kind: 'cover', on: true, src: main, src2: _catDt[dtKey(u.item, 'pt')] ? 'pt' : (_catDt[dtKey(u.item, 'dt')] ? 'dt' : '') }];
+  if (_catDt[dtKey(u.item, 'pt')]) P.push({ ...base, kind: 'photo', on: true, src: 'pt', layout: 'full', sub: '', dots: false, tag: false, pos: 'bottom' });
+  if (_catDt[dtKey(u.item, 'dt')]) P.push({ ...base, kind: 'photo', on: true, src: 'dt', layout: 'full', sub: peSpec(u), dots: false, tag: false });
+  if (v) P.push({ kind: 'video', on: true });
+  for (let i = 0; i < gs.length; i += per) P.push({ ...base, kind: 'colors', on: true, start: i, title: u.item, sub: `${gs.length}컬러` });
+  gs.forEach((g, i) => { if (g.src) P.push({ ...base, kind: 'color', on: false, src: 'c' + i, title: u.item, sub: g.label, layout: 'band', dots: false }); });
+  return P; }
+async function peOpen(item) { const u = oneU(item); if (!u) return; showToast('사진을 불러오는 중…');
+  await catPhotoLoad([catPhotoKey(u), ...u.colors.map(c => c.nk)]); await dtLoad(u.item); if (isPremium() && !_vidMap && !_vidMapLoading) { try { await vidMapLoad(); } catch (e) {} }
+  let fmt = 'ig45'; try { const f = localStorage.getItem('peFmt'); if (PE_FMT[f]) fmt = f; } catch (e) {}
+  _pst = { item: u.item, fmt, cur: 0, pages: [] }; _pst.pages = peBuild(u);
+  let m = document.getElementById('peModal'); if (!m) { m = document.createElement('div'); m.id = 'peModal'; m.className = 'pe-modal'; document.body.appendChild(m); }
+  m.classList.add('open'); document.body.classList.add('pe-on'); peRender(); }
+function peClose() { const m = document.getElementById('peModal'); if (m) m.classList.remove('open'); document.body.classList.remove('pe-on'); _pst = null; }
+function peSet(k, v) { const p = _pst.pages[_pst.cur]; if (!p) return; p[k] = v; peRender(k === 'title' || k === 'sub' || k === 'tagText' || k === 'priceText'); }
+function peGo(i) { _pst.cur = i; peRender(); }
+function peToggle(i) { const p = _pst.pages[i]; p.on = !p.on; peRender(); }
+function peMove(i, d) { const j = i + d, P = _pst.pages; if (j < 0 || j >= P.length) return; [P[i], P[j]] = [P[j], P[i]]; _pst.cur = j; peRender(); }
+function peAdd() { const u = peU(); const L = peSrcList(u); _pst.pages.push({ kind: 'photo', on: true, src: L[0] ? L[0][0] : '', layout: 'full', title: u.item, sub: '', logo: true, tag: false, dots: false, price: false, pos: 'bottom', tc: 'dark', tagText: '', priceText: qlAuto(u).base || '' }); _pst.cur = _pst.pages.length - 1; peRender(); }
+function peDel(i) { _pst.pages.splice(i, 1); _pst.cur = Math.max(0, Math.min(_pst.cur, _pst.pages.length - 1)); peRender(); }
+function peFmtSet(f) { if (!PE_FMT[f]) return; const u = peU(); _pst.fmt = f; try { localStorage.setItem('peFmt', f); } catch (e) {} // 컬러 장은 격자 칸 수가 바뀌니 다시
+  const keep = _pst.pages.filter(p => p.kind !== 'colors'), per = PE_FMT[f].g[0] * PE_FMT[f].g[1], gs = peGroups(u), first = _pst.pages.find(p => p.kind === 'colors'), at = _pst.pages.findIndex(p => p.kind === 'colors');
+  const cp = []; for (let i = 0; i < gs.length; i += per) cp.push({ ...(first || {}), kind: 'colors', on: first ? first.on : true, start: i, title: (first && first.title) || u.item, sub: (first && first.sub) || `${gs.length}컬러` });
+  keep.splice(at < 0 ? keep.length : Math.min(at, keep.length), 0, ...cp); _pst.pages = keep; _pst.cur = Math.min(_pst.cur, _pst.pages.length - 1); peRender(); }
+function peCover(x, im, dx, dy, dw, dh) { if (!im) { x.fillStyle = '#ece8e1'; x.fillRect(dx, dy, dw, dh); return; } const s = Math.max(dw / im.width, dh / im.height), w = im.width * s, h = im.height * s; x.save(); x.beginPath(); x.rect(dx, dy, dw, dh); x.clip(); x.drawImage(im, dx + (dw - w) / 2, dy + (dh - h) / 2, w, h); x.restore(); }
+function peFit(x, text, max, w, px) { let s = px; x.font = peFont(w, s); while (s > 14 && x.measureText(text).width > max) { s -= 2; x.font = peFont(w, s); } return s; }
+async function peDraw(p, fmtK, cv) { const F = PE_FMT[fmtK], W = F.W, H = F.H, u = peU(); cv.width = W; cv.height = H; const x = cv.getContext && cv.getContext('2d'); if (!x) return; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
+  const k = W / 1080, pad = Math.round(64 * k), dark = p.tc !== 'light';
+  const gs = peGroups(u), dotIms = p.dots ? await Promise.all(gs.slice(0, 12).map(g => peLoad(g.src))) : [];
+  const txt = async (bx, by, bw, bh, onPhoto, pos, dk) => { // 글씨 칸: 품번 · 설명 · 컬러 점 (bx..: 칸 위치)
+    const ink = dk ? '#1d1d1d' : '#ffffff', sub = dk ? '#5d5d5d' : 'rgba(255,255,255,.9)';
+    const tSize = peFit(x, p.title || '', bw, 800, Math.round((onPhoto ? 96 : 84) * k)), sSize = Math.round(30 * k), lines = [];
+    const subT = [p.sub, p.price && p.priceText ? p.priceText : ''].filter(Boolean).join('  ');
+    let h = tSize; if (subT) h += sSize * 1.7; if (p.dots && dotIms.some(Boolean)) h += 56 * k;
+    let y = pos === 'top' ? by + tSize : pos === 'center' ? by + (bh - h) / 2 + tSize : by + bh - h + tSize;
+    if (onPhoto && !dk) { x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 18 * k; }
+    x.fillStyle = ink; x.font = peFont(800, tSize); x.fillText(p.title || '', bx, y);
+    if (subT) { y += sSize * 1.7; x.fillStyle = sub; peFit(x, subT, bw, 500, sSize); x.fillText(subT, bx, y); }
+    x.shadowBlur = 0;
+    if (p.dots) { let dx = bx; const r = 20 * k, fit = Math.max(1, Math.floor((bw + 12 * k) / (r * 2 + 12 * k))); y += 24 * k + r; dotIms.filter(Boolean).slice(0, fit).forEach(im => { if (!im) return; x.save(); x.beginPath(); x.arc(dx + r, y, r, 0, Math.PI * 2); x.clip(); peCover(x, im, dx, y - r, r * 2, r * 2); x.restore(); x.strokeStyle = 'rgba(0,0,0,.12)'; x.lineWidth = 2; x.beginPath(); x.arc(dx + r, y, r, 0, Math.PI * 2); x.stroke(); dx += r * 2 + 12 * k; }); }
+    lines.length = 0; };
+  const chrome = (onPhotoTop) => { const c = onPhotoTop ? '#fff' : '#1d1d1d';
+    if (p.logo) { x.font = peFont(900, Math.round(34 * k)); x.fillStyle = c; if (onPhotoTop) { x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 14 * k; } const t = String(shopDisplayName() || '').toUpperCase().split('').join(String.fromCharCode(8202)); x.fillText(t, pad, pad + 26 * k); x.shadowBlur = 0; }
+    if (p.tag && p.tagText) { x.font = peFont(800, Math.round(26 * k)); const tw = x.measureText(p.tagText).width + 36 * k, th = 50 * k, tx = W - pad - tw, ty = pad - 12 * k; x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.roundRect ? x.roundRect(tx, ty, tw, th, th / 2) : x.rect(tx, ty, tw, th); x.fill(); x.fillStyle = '#1d1d1d'; x.fillText(p.tagText, tx + 18 * k, ty + th / 2 + 9 * k); } };
+  if (p.kind === 'colors') { const [cols, rows] = F.g, top = Math.round((p.logo ? 230 : 190) * k), gap = Math.round(18 * k), lab = Math.round(54 * k), cw = (W - pad * 2 - gap * (cols - 1)) / cols, ch = (H - top - pad - gap * (rows - 1)) / rows - lab;
+    if (p.logo) { x.font = peFont(900, Math.round(26 * k)); x.fillStyle = '#1d1d1d'; x.fillText(String(shopDisplayName() || '').toUpperCase(), pad, pad + 10 * k); }
+    x.fillStyle = '#1d1d1d'; peFit(x, p.title || '', W - pad * 2 - 200 * k, 800, Math.round(64 * k)); x.fillText(p.title || '', pad, top - 70 * k); x.font = peFont(500, Math.round(28 * k)); x.fillStyle = '#777'; const st = p.sub || ''; x.fillText(st, W - pad - x.measureText(st).width, top - 72 * k);
+    const part = gs.slice(p.start || 0, (p.start || 0) + cols * rows), ims = await Promise.all(part.map(g => peLoad(g.src)));
+    part.forEach((g, i) => { const cx = pad + (i % cols) * (cw + gap), cy = top + Math.floor(i / cols) * (ch + lab + gap); peCover(x, ims[i], cx, cy, cw, ch); x.fillStyle = '#1d1d1d'; peFit(x, g.label, cw, 600, Math.round(28 * k)); x.fillText(g.label, cx, cy + ch + 38 * k); });
+    return; }
+  const im = await peLoad(peSrc(u, p.src)), im2 = p.layout === 'split' ? await peLoad(peSrc(u, p.src2 || '')) : null;
+  if (p.layout === 'side') { const pw = Math.round(W * 0.58); peCover(x, im, 0, 0, pw, H); x.fillStyle = '#fff'; x.fillRect(pw, 0, W - pw, H); const sk = k; const ox = pw + pad * 0.8, bw = W - ox - pad * 0.6; await txt(ox, pad * 2, bw, H - pad * 3, false, p.pos, true); void sk; chrome(true); return; }
+  if (p.layout === 'full') { peCover(x, im, 0, 0, W, H); if (p.title || p.sub) { if (!dark) { const gr = x.createLinearGradient(0, p.pos === 'top' ? 0 : H, 0, p.pos === 'top' ? H * 0.45 : H * 0.55); gr.addColorStop(0, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H); } await txt(pad, pad * 2, W - pad * 2, H - pad * 3, true, p.pos, dark); } chrome(true); return; }
+  const bandH = Math.round(H * (H > W * 1.4 ? 0.2 : 0.25)), top = p.pos === 'top';
+  const py = top ? bandH : 0, ph = H - bandH;
+  if (p.layout === 'split') { const hw = (W - 8 * k) / 2; peCover(x, im, 0, py, hw, ph); peCover(x, im2, hw + 8 * k, py, hw, ph); } else peCover(x, im, 0, py, W, ph);
+  x.fillStyle = '#fff'; x.fillRect(0, top ? 0 : ph, W, bandH);
+  await txt(pad, top ? 0 : ph, W - pad * 2, bandH, false, 'center', true);
+  chrome(!top); }
+let _peSeq = 0;
+async function peDrawCur() { const p = _pst && _pst.pages[_pst.cur], box = document.getElementById('pe-stage'); if (!p || !box) return; const my = ++_peSeq;
+  if (p.kind === 'video') { const v = vidOf(_pst.item); box.innerHTML = v ? `<div class="pe-vid" style="aspect-ratio:${PE_FMT[_pst.fmt].W}/${PE_FMT[_pst.fmt].H}"><video src="${escH(v.u)}" poster="${escH(v.p || '')}" muted loop playsinline autoplay></video><span>소재 영상 ${v.sec || ''}초 · 이미지와 같이 저장</span></div>` : '<div class="rx-empty">소재 영상이 없습니다</div>'; return; }
+  const cv = document.createElement('canvas'); await peDraw(p, _pst.fmt, cv); if (my !== _peSeq) return; cv.className = 'pe-cv'; box.innerHTML = ''; box.appendChild(cv); }
+function peRender(textOnly) { const m = document.getElementById('peModal'); if (!m || !_pst) return; const u = peU(); if (!u) return;
+  if (textOnly) { peDrawCur(); peCountUpdate(); return; }
+  const P = _pst.pages, p = P[_pst.cur] || null, L = peSrcList(u), jq = x2 => JSON.stringify(x2).replace(/"/g, '&quot;');
+  const thumb = q => { if (q.kind === 'video') { const v = vidOf(_pst.item); return v && v.p ? `<img src="${escH(v.p)}" alt="">` : '<i class="pe-vt">▶</i>'; } if (q.kind === 'colors') { const g = peGroups(u)[q.start || 0]; return g && g.src ? `<img src="${g.src}" alt="">` : '<i></i>'; } const s = peSrc(u, q.src); return s ? `<img src="${s}" alt="">` : '<i></i>'; };
+  const subOf = q => q.kind === 'video' ? `${(vidOf(_pst.item) || {}).sec || ''}초` : q.kind === 'colors' ? `${(q.start || 0) + 1}-${Math.min(peGroups(u).length, (q.start || 0) + PE_FMT[_pst.fmt].g[0] * PE_FMT[_pst.fmt].g[1])}번째 컬러` : ((L.find(s => s[0] === q.src) || [])[1] || '');
+  const list = P.map((q, i) => `<div class="pe-pg${i === _pst.cur ? ' on' : ''}${q.on ? '' : ' off'}" onclick="peGo(${i})">${thumb(q)}<div class="t"><b>${i + 1} ${PE_KIND[q.kind]}</b><small>${esc(subOf(q))}</small></div><span class="pe-pa"><button type="button" onclick="event.stopPropagation(); peMove(${i}, -1)" aria-label="위로">▲</button><button type="button" onclick="event.stopPropagation(); peMove(${i}, 1)" aria-label="아래로">▼</button></span><button type="button" class="pe-ck${q.on ? ' on' : ''}" onclick="event.stopPropagation(); peToggle(${i})" aria-label="넣기">${q.on ? '✓' : ''}</button></div>`).join('');
+  const chip = (k, v, t, cur) => `<button type="button" class="${String(cur) === String(v) ? 'on' : ''}" onclick="peSet('${k}', ${jq(v)})">${t}</button>`;
+  let panel = '<div class="rx-empty">장을 골라 주세요</div>';
+  if (p && p.kind === 'video') panel = `<div class="pe-sec"><div class="pe-lb">영상</div><div class="pe-note">사진 · 정보에 올린 소재 영상이 게시물에 같이 들어갑니다. 바꾸려면 원단 탭 「영상」에서.</div></div>`;
+  else if (p) { const phs = L.map(s => `<button type="button" class="pe-ph${p.src === s[0] ? ' on' : ''}" onclick="peSet('src', '${s[0]}')"><img src="${s[2]}" alt=""><small>${esc(s[1])}</small></button>`).join('');
+    const phs2 = L.map(s => `<button type="button" class="pe-ph${p.src2 === s[0] ? ' on' : ''}" onclick="peSet('src2', '${s[0]}')"><img src="${s[2]}" alt=""><small>${esc(s[1])}</small></button>`).join('');
+    panel = `${p.kind !== 'colors' ? `<div class="pe-sec"><div class="pe-lb">레이아웃</div><div class="pe-chips">${PE_LAY.map(([k2, t]) => chip('layout', k2, t, p.layout)).join('')}</div>
+      <div class="pe-lb">사진${p.layout === 'split' ? ' (왼쪽)' : ''}</div><div class="pe-phs">${phs || '<small>사진이 없습니다 · 원단 탭에서 넣어 주세요</small>'}</div>
+      ${p.layout === 'split' ? `<div class="pe-lb">사진 (오른쪽)</div><div class="pe-phs">${phs2}</div>` : ''}</div>` : ''}
+      <div class="pe-sec"><div class="pe-lb">글씨</div><input class="rx-in pe-in" value="${esc(p.title || '')}" placeholder="품번" oninput="peSet('title', this.value)"><input class="rx-in pe-in" value="${esc(p.sub || '')}" placeholder="설명" oninput="peSet('sub', this.value)">
+      <div class="pe-chips">${[['logo', '로고'], ...(p.kind !== 'colors' ? [['tag', '시즌 태그'], ['dots', '컬러 점'], ['price', '단가']] : [])].map(([k2, t]) => `<button type="button" class="${p[k2] ? 'on' : ''}" onclick="peSet('${k2}', ${!p[k2]})">${t}</button>`).join('')}</div>
+      ${p.tag && p.kind !== 'colors' ? `<input class="rx-in pe-in" value="${esc(p.tagText || '')}" placeholder="태그 (S/S Item)" oninput="peSet('tagText', this.value)">` : ''}${p.price && p.kind !== 'colors' ? `<input class="rx-in pe-in" value="${esc(p.priceText || '')}" placeholder="@1,500" oninput="peSet('priceText', this.value)">` : ''}
+      ${p.kind !== 'colors' ? `<div class="pe-lb">글씨 위치 · 색</div><div class="pe-chips">${chip('pos', 'bottom', '아래', p.pos)}${chip('pos', 'top', '위', p.pos)}${p.layout === 'full' || p.layout === 'side' ? chip('pos', 'center', '가운데', p.pos) : ''}${p.layout === 'full' ? `<i class="pe-sp"></i>${chip('tc', 'dark', '검정', p.tc)}${chip('tc', 'light', '흰색', p.tc)}` : ''}</div>` : ''}</div>
+      ${p.kind === 'photo' ? `<button type="button" class="pe-del" onclick="peDel(${_pst.cur})">이 장 빼기</button>` : ''}`; }
+  m.innerHTML = `<div class="pe-top"><b>${esc(u.item)} · 게시물</b><span class="pe-fmts">${Object.entries(PE_FMT).map(([k2, f]) => `<button type="button" class="${_pst.fmt === k2 ? 'on' : ''}" onclick="peFmtSet('${k2}')">${f.t}</button>`).join('')}</span><button type="button" class="pe-x" onclick="peClose()" aria-label="닫기">✕</button></div>
+    <div class="pe-body"><div class="pe-pages">${list}<button type="button" class="pe-add" onclick="peAdd()">+ 장 추가</button></div>
+    <div class="pe-mid"><div id="pe-stage" class="pe-stage"></div><div class="pe-nav">${P.map((q, i) => `<i class="${i === _pst.cur ? 'on' : ''}${q.on ? '' : ' off'}"></i>`).join('')}</div></div>
+    <div class="pe-panel"><div class="pe-ph-h">${p ? `${_pst.cur + 1} ${PE_KIND[p.kind]}` : ''}</div>${panel}<button type="button" class="ui-btn ui-btn-main pe-go" id="pe-go" onclick="peExport()"></button></div></div>`;
+  peDrawCur(); peCountUpdate(); }
+function peCountUpdate() { const b = document.getElementById('pe-go'); if (!b || !_pst) return; const on = _pst.pages.filter(q => q.on), ni = on.filter(q => q.kind !== 'video').length, nv = on.some(q => q.kind === 'video'); b.textContent = `이미지 ${ni}장${nv ? ' + 영상' : ''} 저장`; b.disabled = !on.length; }
+async function peExport() { if (!_pst) return; const b = document.getElementById('pe-go'); if (b) { b.disabled = true; b.textContent = '만드는 중…'; }
+  try { const files = [], on = _pst.pages.filter(q => q.on), base = String(_pst.item).replace(/[\\/:*?"<>|\s]+/g, '_'); let n = 0, vidFail = false;
+    for (const q of on) { n++; const nn = String(n).padStart(2, '0');
+      if (q.kind === 'video') { const v = vidOf(_pst.item); if (!v) continue; try { const r = await fetch(v.u); if (!r.ok) throw new Error(r.status); files.push(new File([await r.blob()], `${base}_${nn}.mp4`, { type: 'video/mp4' })); } catch (e) { vidFail = v.u; } continue; }
+      const cv = document.createElement('canvas'); await peDraw(q, _pst.fmt, cv); const bl = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); if (bl) files.push(new File([bl], `${base}_${nn}.jpg`, { type: 'image/jpeg' })); }
+    if (!files.length) { showToast('저장할 장이 없습니다'); return; }
+    if (isMobileDevice() && navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); } catch (e) { if (e && e.name === 'AbortError') return; throw e; } }
+    else for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000); await new Promise(r => setTimeout(r, 300)); }
+    if (vidFail) { showToast('영상은 따로 저장해 주세요 · 새 창에서 열었습니다'); window.open(vidFail, '_blank', 'noopener'); } else showToast(`${files.length}개 파일을 저장했습니다`);
+  } catch (e) { console.warn('게시물 저장', e); showToast('저장하지 못했습니다'); }
+  finally { peCountUpdate(); } }
 // 상세컷 (2026-12-24): 품번마다 「원단 소재 상세컷」 · 「원단 바지컷」 한 장씩 — 지금은 앱 안에만 (고객 사이트·이미지·재고 작은 사진엔 안 씀)
 // 저장: data/catphoto_<해시(품번키@dt|@pt)> kind 'catDetail' (소재 사진 'catPhoto'와 따로라 작은 사진·사이트 반영에 섞이지 않음)
 const DT_SLOTS = [['dt', '원단 소재 상세컷'], ['pt', '원단 바지컷']];
@@ -7929,7 +8065,7 @@ function promoRenderPhotos() {
     const tog = G.hasL ? `<label class="pm-site-tog" title="사이트에 올리기"><span class="so-tog"><input type="checkbox" ${G.on.has(ik(u)) ? 'checked' : ''} onchange="siteOnToggle(${jq(u.item)}, this.checked)" aria-label="${esc(u.item)} 사이트에 올리기"><i></i></span><small>사이트</small></label>` : '';
     return `<div class="pm-ph-row"><div class="pm-seas">${slot(v2, 'S/S', 's-ss', k2)}${mv}${slot(v, 'F/W', 's-fw', k)}</div>
       <div class="pm-ph-txt"><b>${esc(u.item)}</b><small>소재 ${st} · 컬러 사진 <span class="${cHave >= cTot && cTot ? 'fi-ok' : 'fi-no'}">${cHave}/${cTot}</span>${isPremium() && vidOf(u.item) ? ` · <span class="ok">영상 ${vidOf(u.item).sec || ''}초</span>` : ''}</small><small>정보 ${fi ? `<span class="fi-ok">${fi}/9</span>` : '<span class="fi-no">없음</span>'}${sw ? ' · 스왓치 ' + esc(sw) : ''}</small></div>
-      <div class="pm-ph-btns"><button type="button" class="cat-mini gray" onclick="openColorPhotoModal(); cpPickItem(${idxOf(u)})">컬러 사진</button><button type="button" class="cat-mini${_pmDtOpen === u.item ? ' vid-on' : ''}" onclick="dtToggle(${jq(u.item)})">상세컷${(() => { const n = DT_SLOTS.filter(([x]) => _catDt[dtKey(u.item, x)]).length; return n ? ' ' + n : ''; })()}</button><button type="button" class="cat-mini" onclick="openFabricInfo(${jq(u.item)})">정보</button>${isPremium() ? `<button type="button" class="cat-mini${vidOf(u.item) ? ' vid-on' : ''}" onclick="vidOpen(${jq(u.item)})">${vidOf(u.item) ? '▶ 영상' : '영상'}</button>` : ''}${tog}</div>${_pmDtOpen === u.item ? dtBoxHtml(u.item) : ''}</div>`;
+      <div class="pm-ph-btns"><button type="button" class="cat-mini gray" onclick="openColorPhotoModal(); cpPickItem(${idxOf(u)})">컬러 사진</button><button type="button" class="cat-mini pm-post" onclick="peOpen(${jq(u.item)})">게시물</button><button type="button" class="cat-mini${_pmDtOpen === u.item ? ' vid-on' : ''}" onclick="dtToggle(${jq(u.item)})">상세컷${(() => { const n = DT_SLOTS.filter(([x]) => _catDt[dtKey(u.item, x)]).length; return n ? ' ' + n : ''; })()}</button><button type="button" class="cat-mini" onclick="openFabricInfo(${jq(u.item)})">정보</button>${isPremium() ? `<button type="button" class="cat-mini${vidOf(u.item) ? ' vid-on' : ''}" onclick="vidOpen(${jq(u.item)})">${vidOf(u.item) ? '▶ 영상' : '영상'}</button>` : ''}${tog}</div>${_pmDtOpen === u.item ? dtBoxHtml(u.item) : ''}</div>`;
   };
   const nOn = G.hasL ? U.filter(u => G.on.has(ik(u))).length : 0;
   htmlKeepInput(box, `<div class="pm-goods-h"><b>원단 ${U.length}품번</b>${G.hasL ? `<small>사이트에 ${nOn}품번 올림 · 스위치를 켠 품번만 사이트에 올라가요 (소재 사진이 없으면 「사진 준비 중」)</small>` : ''}</div>
@@ -7985,7 +8121,7 @@ async function shLoad(force) {
     _sh.views = v; _sh.sends = sd; _sh.err = false; _sh.loadedAt = Date.now();
   } catch (e) { console.warn('shLoad', e); _sh.err = true; }
   _sh.loading = false;
-  if (currentTab === 'promo' && (_promoSeg === 'img' || _promoSeg === 'cust')) shRender();
+  if (currentTab === 'promo' && _promoSeg === 'cust') shRender();
   if (currentTab === 'promo' && _promoSeg === 'cust') stRender();
   if (currentTab === 'promo' && promoSiteSeg()) siteTabRender();
 }
@@ -8085,7 +8221,7 @@ function shRender() {
   };
   const grpChips = Object.keys(G).map(n => `<button type="button" class="${_sh.grp === n ? 'on' : ''}" onclick="shGrp(${JSON.stringify(n).replace(/"/g, '&quot;')})">${esc(n)} ${G[n].length}</button>`).join('');
   const sendCard = `<div class="sh-card">
-    <h4>거래처에 링크 보내기 <small>거래처마다 다른 링크 · 누가 봤는지는 「손님」 탭</small></h4>
+    <h4>거래처에 링크 보내기 <small>거래처마다 다른 링크</small></h4>
     <div class="sh-what"><button type="button" class="${_sh.what === 'new' ? 'on' : ''}" onclick="shWhat('new')">신상 페이지</button><button type="button" class="${_sh.what === 'stock' ? 'on' : ''}" onclick="shWhat('stock')">재고 페이지</button></div>
     <div class="sh-msg">${esc(shText(_sh.what, '', true))}</div>
     <button type="button" class="rx-link" onclick="shEditMsg()">문구 고치기</button>
@@ -8130,7 +8266,7 @@ function shRender() {
   if (qFocus) { const inp = box.querySelector('input.rx-in'); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
 }
 let _shT = null; function shRenderSoon() { clearTimeout(_shT); _shT = setTimeout(shRender, 200); }
-function shFind(c) { _sh.q = c; _sh.grp = ''; if (_promoSeg !== 'img') promoSeg('img'); shRender(); const cd = document.querySelector('#pm-share .sh-card'); if (cd) cd.scrollIntoView({ block: 'start', behavior: 'smooth' }); } // 본 기록 줄 → 위 「보내기」에서 그 거래처 (다시 복사)
+function shFind(c) { _sh.q = c; _sh.grp = ''; if (_promoSeg !== 'cust') promoSeg('cust'); shRender(); const cd = document.querySelector('#pm-share .sh-card'); if (cd) cd.scrollIntoView({ block: 'start', behavior: 'smooth' }); } // 본 기록 줄 → 위 「보내기」에서 그 거래처 (다시 복사)
 function shWhat(w) { _sh.what = w; _sh.copied.clear(); shRender(); }
 function shGrp(n) { _sh.grp = n; shRender(); }
 async function shMeCopy() { let u = 'customer.html?shop=' + SHOP_ID + '&me=1'; try { u = new URL(u, location.href).href; } catch (e) {} if (await shCopyText(`야드북 방문 기록에서 내 폰 빼기 (한 번만 누르기)\n${u}`)) showToast('복사 완료 - 나와의 채팅에 붙여넣고 그 폰에서 한 번 눌러 주세요'); }
@@ -18458,7 +18594,7 @@ function pubNowLoad(force) {
   if (_pubNowLoading || (!force && _pubIdx && Date.now() - _pubNowAt < 60000)) { pubNowRender(); return; }
   if (typeof db === 'undefined' || !db) { pubNowRender(); return; }
   _pubNowLoading = true; pubNowRender();
-  pubLoadIndex().then(ix => { _pubIdx = ix; _pubNowAt = Date.now(); }).catch(() => {}).finally(() => { _pubNowLoading = false; pubNowRender(); renderCatalogScope(); if (currentTab === 'promo' && _promoSeg === 'img') { catSrcApply(); oneRender(); } if (currentTab === 'promo' && promoSiteSeg()) siteTabRender(); if (currentTab === 'promo') renderPromoSummary(); });
+  pubLoadIndex().then(ix => { _pubIdx = ix; _pubNowAt = Date.now(); }).catch(() => {}).finally(() => { _pubNowLoading = false; pubNowRender(); renderCatalogScope(); if (currentTab === 'promo' && _promoSeg === 'photo') { catSrcApply(); } if (currentTab === 'promo' && promoSiteSeg()) siteTabRender(); if (currentTab === 'promo') renderPromoSummary(); });
 }
 function pubSecsOf(item) { const nk = normalizeNameForMatch(item); return _pubIdx ? PUB_ORDER.filter(sec => _pubIdx.entries.some(e => e.sec === sec && normalizeNameForMatch(e.item) === nk)) : []; }
 const PUB_SHORT = { new: '신상', best_fw: 'Best F/W', best_ss: 'Best S/S' };
