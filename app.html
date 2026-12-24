@@ -1957,7 +1957,7 @@
   .pe-phs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; } .pe-ph { border: 2px solid transparent; background: none; padding: 0; border-radius: 8px; cursor: pointer; font-family: inherit; } .pe-ph img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; background: #f4f1ec; } .pe-ph small { display: block; font-size: 10.5px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pe-ph.on { border-color: #2c4f6b; }
   .pe-in { width: 100%; margin-bottom: 6px; } .pe-note { font-size: 12.5px; color: #777; line-height: 1.5; } .pe-del { width: 100%; border: 0; background: none; color: #c0392b; font-size: 13px; padding: 8px; cursor: pointer; font-family: inherit; } .pe-go { width: 100%; margin-top: 4px; position: sticky; bottom: 0; }
   @media (max-width: 860px) { .pe-top b { flex: 1; } .pe-x { order: 2; } .pe-fmts { order: 3; width: 100%; margin: 0; flex-wrap: nowrap; overflow-x: auto; } .pe-fmts button { flex: none; } .pe-pg .t b { white-space: nowrap; } .pe-pg { width: 176px !important; } .pe-body { display: flex; flex-direction: column; overflow-y: auto; padding: 10px; } .pe-pages { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; flex: none; } .pe-pg { flex: none; width: 150px; margin: 0; } .pe-add { flex: none; width: 90px; } .pe-mid { flex: none; } .pe-stage { height: 56vh; } .pe-panel { overflow: visible; } }
-  .pm-dt { flex: 1 0 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 150px)); gap: 10px; padding: 8px 0 4px; } .pm-dt-s { display: flex; flex-direction: column; gap: 5px; } .pm-dt-s small { font-weight: 700; color: #555; font-size: 12.5px; }
+  .pm-dt { flex: 1 0 100%; display: flex; flex-direction: column; gap: 10px; padding: 8px 0 4px; } .pm-dt-s { display: flex; flex-direction: column; gap: 5px; } .pm-dt-g { display: grid; grid-template-columns: repeat(auto-fill, 84px); gap: 8px; } .pm-dt-e.add.sm { aspect-ratio: auto; height: 30px; align-self: end; font-size: 12px; } .pm-dt-s small { font-weight: 700; color: #555; font-size: 12.5px; }
   .pm-dt-i { position: relative; } .pm-ph-row .pm-dt-i img { width: 100%; height: auto; max-height: none; aspect-ratio: 1; object-fit: contain; background: #f4f1ec; border-radius: 8px; display: block; cursor: zoom-in; } .pm-dt-i .pm-del { position: absolute; top: 4px; right: 4px; }
   .pm-dt-e { width: 100%; aspect-ratio: 1; border-radius: 8px; background: #f4f1ec; border: 1.5px dashed #d8d0c4; display: flex; align-items: center; justify-content: center; color: #9a8f80; font-size: 13px; font-family: inherit; } .pm-dt-e.add { cursor: pointer; font-weight: 700; color: #6d6255; }
   .pm-dt-n { grid-column: 1 / -1; font-size: 11.5px; color: #999; }
@@ -3427,7 +3427,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-24-i"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-24-j"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -7922,9 +7922,9 @@ function pmGoodsFilters() { // [키, 이름, 거르기]
 // ===== 게시물 만들기 (2026-12-24): 원단 탭 품번 줄 「게시물」 → 지금 올리던 이미지(표지 · 컬러 장) 그대로 만들고, 장 켜기 · 순서 · 표지 사진 · 제목 · 컬러 · 규격 · 디자인을 바꿈 + 같은 디자인의 바지컷 · 소재 상세 장 + 소재 영상 =====
 const PE_FMT = { ig45: '인스타 4:5', ig34: '인스타 3:4', promo: '채널 4:3' };
 const PE_TABS = [['new', 'NEW ARRIVAL'], ['best_ss', 'Best S/S'], ['best_fw', 'Best F/W']];
-let _pst = null, _pstSeq = 0;
+let _pst = null, _pstSeq = 0, _peVid = null;
 function pstU() { return _pst ? oneU(_pst.item) : null; }
-function pstSrc(u, k) { return k === 'fw' ? _catPhotos[catPhotoKey(u)] : k === 'ss' ? _catPhotos[catPhotoKeySS(u)] : k === 'dt' ? _catDt[dtKey(u.item, 'dt')] : k === 'pt' ? _catDt[dtKey(u.item, 'pt')] : ''; }
+function pstSrc(u, k) { return k === 'fw' ? _catPhotos[catPhotoKey(u)] : k === 'ss' ? _catPhotos[catPhotoKeySS(u)] : DT_ALL.includes(k) ? _catDt[dtKey(u.item, k)] || '' : ''; }
 async function pstHtml(cover, over) { // 지금 「보내기」와 같은 만들기(buildCatalogPages)로 · cover: 표지에 쓸 사진(없으면 원래대로)
   const u = pstU(), keep = { item: _one.item, sel: _one.sel, fmt: _one.fmt, title: _one.title, tab: _one.tab }, fk = catPhotoKey(u), sk = catPhotoKeySS(u), f0 = _catPhotos[fk], s0 = _catPhotos[sk];
   const { photoOnly, ...ov } = over || {};
@@ -7936,10 +7936,12 @@ function pstSplit(html) { const d = document.createElement('div'); d.innerHTML =
 async function pstBuild() { const u = pstU(); if (!u) return; const my = ++_pstSeq;
   const base = pstSplit(await pstHtml(_pst.cover !== 'auto' ? pstSrc(u, _pst.cover) : '')); if (my !== _pstSeq) return;
   const hasCover = !!(_pst.cover !== 'auto' ? pstSrc(u, _pst.cover) : catItemPhoto(u)), extra = {};
-  for (const [k, t] of [['pt', _pst.ptTitle || 'FIT'], ['dt', _pst.dtTitle || 'DETAIL']]) { const s = pstSrc(u, k); if (!s) continue; const h = pstSplit(await pstHtml(s, { tab: catSeason() === 'ss' ? 'best_ss' : 'best_fw', title: t, photoOnly: true })); if (h[0]) extra[k] = h[0]; } // 사진만 한 장 (설명 · 태그 · QR 없이, 바지 전체가 보이게)
+  const ptK = dtPts(u.item);
+  for (const [k, t] of [...ptK.map(k => [k, _pst.ptTitle || 'FIT']), ['dt', _pst.dtTitle || 'DETAIL']]) { const s = pstSrc(u, k); if (!s) continue; const h = pstSplit(await pstHtml(s, { tab: catSeason() === 'ss' ? 'best_ss' : 'best_fw', title: t, photoOnly: true })); if (h[0]) extra[k] = h[0]; } // 사진만 한 장 (설명 · 태그 · QR 없이, 바지 전체가 보이게)
   if (my !== _pstSeq) return;
   const pages = base.map((h, i) => ({ k: i === 0 && hasCover ? 'cover' : 'c' + i, kind: i === 0 && hasCover ? 'cover' : 'colors', html: h }));
-  if (extra.pt) pages.splice(hasCover ? 1 : 0, 0, { k: 'pt', kind: 'pt', html: extra.pt }); if (extra.dt) pages.splice((hasCover ? 1 : 0) + (extra.pt ? 1 : 0), 0, { k: 'dt', kind: 'dt', html: extra.dt });
+  const ex = [...ptK.filter(k => extra[k]).map((k, i, a) => ({ k, kind: 'pt', n: a.length > 1 ? i + 1 : 0, html: extra[k] })), ...(extra.dt ? [{ k: 'dt', kind: 'dt', html: extra.dt }] : [])];
+  pages.splice(hasCover ? 1 : 0, 0, ...ex); // 표지 다음: 바지컷들 → 소재 상세
   if (isPremium() && vidOf(u.item)) pages.splice(pages.findIndex(p => p.kind === 'colors') < 0 ? pages.length : pages.findIndex(p => p.kind === 'colors'), 0, { k: 'video', kind: 'video', html: '' });
   if (_pst.order) pages.sort((a, b) => { const ia = _pst.order.indexOf(a.k), ib = _pst.order.indexOf(b.k); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib); });
   pages.forEach(p => { p.on = !_pst.off.has(p.k); }); _pst.pages = pages; _pst.cur = Math.min(_pst.cur, Math.max(0, pages.length - 1)); peRender(); }
@@ -7962,10 +7964,10 @@ function pstPageBox(p, w) { const W = CAT_FMT[_pst.fmt].W, H = CAT_FMT[_pst.fmt]
 const PE_KN = { cover: '표지', colors: '컬러', pt: '바지컷', dt: '소재 상세', video: '영상' };
 function peRender() { const m = document.getElementById('peModal'); if (!m || !_pst) return; const u = pstU(); if (!u) return;
   const P = _pst.pages, jq = x => JSON.stringify(x).replace(/"/g, '&quot;'), nC = P.filter(p => p.kind === 'colors');
-  const lab = p => p.kind === 'colors' ? `컬러 ${nC.indexOf(p) + 1}/${nC.length}` : PE_KN[p.kind];
+  const lab = p => p.kind === 'colors' ? `컬러 ${nC.indexOf(p) + 1}/${nC.length}` : PE_KN[p.kind] + (p.n ? ' ' + p.n : '');
   const list = P.map((p, i) => `<div class="pe-pg${i === _pst.cur ? ' on' : ''}${p.on ? '' : ' off'}" onclick="peGo(${i})">${pstPageBox(p, 44)}<div class="t"><b>${i + 1} ${lab(p)}</b></div><span class="pe-pa"><button type="button" onclick="event.stopPropagation(); peMove(${i}, -1)" aria-label="위로">▲</button><button type="button" onclick="event.stopPropagation(); peMove(${i}, 1)" aria-label="아래로">▼</button></span><button type="button" class="pe-ck${p.on ? ' on' : ''}" onclick="event.stopPropagation(); peToggle(${i})" aria-label="넣기">${p.on ? '✓' : ''}</button></div>`).join('');
   const gs = catGroupsOf(u), S = new Set(_pst.sel), onG = g => catGroupMembers(g).some(x => S.has(x.item + '|' + x.color));
-  const covers = [['auto', '원래대로', catItemPhoto(u)], ['fw', 'F/W', pstSrc(u, 'fw')], ['ss', 'S/S', pstSrc(u, 'ss')], ['dt', '소재 상세', pstSrc(u, 'dt')], ['pt', '바지컷', pstSrc(u, 'pt')]].filter(c => c[2]);
+  const covers = [['auto', '원래대로', catItemPhoto(u)], ['fw', 'F/W', pstSrc(u, 'fw')], ['ss', 'S/S', pstSrc(u, 'ss')], ['dt', '소재 상세', pstSrc(u, 'dt')], ...dtPts(u.item).map((k, i, a) => [k, '바지컷' + (a.length > 1 ? ' ' + (i + 1) : ''), pstSrc(u, k)])].filter(c => c[2]);
   const chip = (k, v, t, cur) => `<button type="button" class="${String(cur) === String(v) ? 'on' : ''}" onclick="pstSet('${k}', ${jq(v)})">${t}</button>`;
   m.innerHTML = `<div class="pe-top"><b>${esc(u.item)} · 게시물</b><span class="pe-fmts">${Object.entries(PE_FMT).map(([k, t]) => `<button type="button" class="${_pst.fmt === k ? 'on' : ''}" onclick="pstSet('fmt', '${k}')">${t}</button>`).join('')}</span><button type="button" class="pe-x" onclick="peClose()" aria-label="닫기">✕</button></div>
     <div class="pe-body"><div class="pe-pages">${list || '<div class="rx-empty">넣을 컬러를 골라 주세요</div>'}</div>
@@ -7975,7 +7977,7 @@ function peRender() { const m = document.getElementById('peModal'); if (!m || !_
       ${covers.length > 1 ? `<div class="pe-sec"><div class="pe-lb">표지 사진</div><div class="pe-phs">${covers.map(c => `<button type="button" class="pe-ph${_pst.cover === c[0] ? ' on' : ''}" onclick="pstSet('cover', '${c[0]}')"><img src="${c[2]}" alt=""><small>${c[1]}</small></button>`).join('')}</div></div>` : ''}
       <div class="pe-sec"><div class="pe-lb">넣을 컬러 <span class="r"><button type="button" class="cat-mini" onclick="pstColAll(true)">모두</button><button type="button" class="cat-mini gray" onclick="pstColAll(false)">처음대로</button></span></div><div class="cs one-cs">${gs.map((g, gi) => `<button type="button" class="${onG(g) ? 'on' : ''}" onclick="pstCol(${gi})">${esc(custColorLabel(g))}</button>`).join('')}</div></div>
       <div class="pe-sec"><div class="pe-lb">표지 아래</div><div class="pe-chips">${chip('noFoot', false, 'QR · 주소 넣기', _pst.noFoot)}${chip('noFoot', true, '빼기', _pst.noFoot)}</div>
-        ${pstSrc(u, 'pt') || pstSrc(u, 'dt') ? `<div class="pe-lb">바지컷 · 소재 상세 장 위 글씨</div>${pstSrc(u, 'pt') ? `<input class="rx-in pe-in" value="${esc(_pst.ptTitle)}" placeholder="FIT" onchange="pstSet('ptTitle', this.value)">` : ''}${pstSrc(u, 'dt') ? `<input class="rx-in pe-in" value="${esc(_pst.dtTitle)}" placeholder="DETAIL" onchange="pstSet('dtTitle', this.value)">` : ''}` : ''}</div>
+        ${dtPts(u.item).length || pstSrc(u, 'dt') ? `<div class="pe-lb">바지컷 · 소재 상세 장 위 글씨</div>${dtPts(u.item).length ? `<input class="rx-in pe-in" value="${esc(_pst.ptTitle)}" placeholder="FIT" onchange="pstSet('ptTitle', this.value)">` : ''}${pstSrc(u, 'dt') ? `<input class="rx-in pe-in" value="${esc(_pst.dtTitle)}" placeholder="DETAIL" onchange="pstSet('dtTitle', this.value)">` : ''}` : ''}</div>
       <div class="pe-sec" id="pe-design"></div>
       <button type="button" class="ui-btn ui-btn-main pe-go" id="pe-go" onclick="peExport()"></button></div></div>`;
   const db = document.getElementById('pe-design'); if (db) { catDesignRenderTo(db); db.querySelectorAll('button, input').forEach(el => { const f = el.getAttribute('onclick') || ''; if (/catDesignSet/.test(f)) el.addEventListener('click', () => setTimeout(pstBuild, 30)); if (el.tagName === 'INPUT') el.addEventListener('change', () => setTimeout(pstBuild, 30)); }); }
@@ -7985,9 +7987,10 @@ function peStage() { const box = document.getElementById('pe-stage'), p = _pst &
 function peCountUpdate() { const b = document.getElementById('pe-go'); if (!b || !_pst) return; const on = _pst.pages.filter(q => q.on), ni = on.filter(q => q.kind !== 'video').length, nv = on.some(q => q.kind === 'video'); b.textContent = `이미지 ${ni}장${nv ? ' + 영상' : ''} 만들기`; b.disabled = !on.length; }
 async function peExport() { if (!_pst) return; const b = document.getElementById('pe-go'); if (b) { b.disabled = true; b.textContent = '만드는 중…'; }
   try { const on = _pst.pages.filter(q => q.on), F = CAT_FMT[_pst.fmt], kind = (F.kind || '인스타') + '신상입고', html = on.filter(q => q.kind !== 'video').map(q => q.html).join('');
-    let files = html ? await renderStatementImages(html, _pst.item, kind, F.W, { scale: F.scale, maxBytes: 4500000, jpgOnPhone: true }) : [];
-    const v = on.some(q => q.kind === 'video') ? vidOf(_pst.item) : null; let vf = null;
-    if (v) { try { const r = await fetch(v.u); if (!r.ok) throw new Error(r.status); vf = new File([await r.blob()], `${String(_pst.item).replace(/[\\/:*?"<>|\s]+/g, '_')}_영상.mp4`, { type: 'video/mp4' }); } catch (e) { vf = null; } }
+    const v = on.some(q => q.kind === 'video') ? vidOf(_pst.item) : null, item = _pst.item;
+    const vP = v ? (_peVid && _peVid.u === v.u ? Promise.resolve(_peVid.f) : fetch(v.u).then(async r => { if (!r.ok) throw new Error(r.status); const f = new File([await r.blob()], `${String(item).replace(/[\\/:*?"<>|\s]+/g, '_')}_영상.mp4`, { type: 'video/mp4' }); _peVid = { u: v.u, f }; return f; }).catch(() => null)) : Promise.resolve(null); // 영상은 이미지 만드는 동안 같이 받음 (한 번 받으면 다시 안 받음)
+    let files = html ? await renderStatementImages(html, item, kind, F.W, { scale: F.scale, maxBytes: 4500000, jpgOnPhone: true, iframe: true }) : [];
+    const vf = await vP; if (!_pst) return;
     if (vf) { const vi = on.filter(q => q.kind !== 'video').length ? on.findIndex(q => q.kind === 'video') - on.slice(0, on.findIndex(q => q.kind === 'video')).filter(q => q.kind === 'video').length : 0; files.splice(Math.max(0, vi), 0, vf); }
     if (!files.length) { showToast('만들 장이 없습니다'); return; }
     if (isMobileDevice() && navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); } catch (e) { if (!(e && e.name === 'AbortError')) showToast('공유하지 못했습니다'); } return; }
@@ -8000,25 +8003,36 @@ window.addEventListener('resize', () => { if (_pst) peStage(); });
 // 상세컷 (2026-12-24): 품번마다 「원단 소재 상세컷」 · 「원단 바지컷」 한 장씩 — 지금은 앱 안에만 (고객 사이트·이미지·재고 작은 사진엔 안 씀)
 // 저장: data/catphoto_<해시(품번키@dt|@pt)> kind 'catDetail' (소재 사진 'catPhoto'와 따로라 작은 사진·사이트 반영에 섞이지 않음)
 const DT_SLOTS = [['dt', '원단 소재 상세컷'], ['pt', '원단 바지컷']];
+const DT_PT = ['pt', 'pt2', 'pt3', 'pt4', 'pt5'], DT_ALL = ['dt', ...DT_PT]; // 바지컷은 5장까지 (pt · pt2 …)
+function dtLbl(s) { return s === 'dt' ? '원단 소재 상세컷' : '원단 바지컷'; }
+function dtPts(item) { return DT_PT.filter(s => _catDt[dtKey(item, s)]); } // 사진 있는 바지컷 칸
 let _catDt = {}, _pmDtOpen = '', _dtPick = null;
 function dtKey(item, s) { return normalizeNameForMatch(item) + '@' + s; }
-async function dtLoad(item) { if (typeof db === 'undefined' || !db) return; const ks = DT_SLOTS.map(([s]) => dtKey(item, s)).filter(k => !(k in _catDt)); if (!ks.length) return;
+async function dtLoad(item) { if (typeof db === 'undefined' || !db) return; const ks = DT_ALL.map(s => dtKey(item, s)).filter(k => !(k in _catDt)); if (!ks.length) return;
   await Promise.all(ks.map(async k => { try { const d = await shopCol('data').doc(catPhotoDocId(k)).get(); const o = d.exists ? d.data() : null; _catDt[k] = o && o.key === k && o.kind === 'catDetail' ? (o.dataUrl || '') : ''; } catch (e) { /* 다음에 다시 */ } })); }
 function dtToggle(item) { _pmDtOpen = _pmDtOpen === item ? '' : item; promoRenderPhotos(); if (_pmDtOpen) dtLoad(item).then(() => { if (currentTab === 'promo' && _promoSeg === 'photo') promoRenderPhotos(); }); }
-function dtPickFile(item, s) { _dtPick = { item, s }; let f = document.getElementById('dt-photo-input'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = 'dt-photo-input'; f.style.display = 'none'; f.onchange = () => dtChosen(f); document.body.appendChild(f); } f.value = ''; f.click(); }
-async function dtChosen(inp) { const file = inp.files && inp.files[0], p = _dtPick; if (!file || !p) return; const k = dtKey(p.item, p.s), lbl = (DT_SLOTS.find(x => x[0] === p.s) || [])[1] || '상세컷';
-  try { const data = await catPhotoCompress(file, 0, true); if (typeof db === 'undefined' || !db) throw new Error('nodb');
-    await catPhotoPut(catPhotoDocId(k), { kind: 'catDetail', key: k, item: p.item, slot: p.s, dataUrl: data, updatedAt: new Date().toISOString(), stamp: SCHEMA_STAMP });
-    _catDt[k] = data; dtSiteMark(k); showToast(`${p.item} ${lbl}을 저장했습니다`); } catch (e) { showToast(catPhotoErrMsg(e)); }
+function dtPickFile(item, s) { _dtPick = { item, s }; let f = document.getElementById('dt-photo-input'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = 'dt-photo-input'; f.style.display = 'none'; f.onchange = () => dtChosen(f); document.body.appendChild(f); } f.multiple = s === 'pt+'; f.value = ''; f.click(); } // pt+: 빈 바지컷 칸에 여러 장 한 번에
+async function dtChosen(inp) { const p = _dtPick, fl = [...(inp.files || [])]; if (!fl.length || !p) return;
+  const slots = p.s === 'pt+' ? DT_PT.filter(s => !_catDt[dtKey(p.item, s)]) : [p.s], lbl = dtLbl(p.s === 'pt+' ? 'pt' : p.s);
+  if (fl.length > slots.length) showToast(`바지컷은 ${DT_PT.length}장까지라 ${slots.length}장만 넣습니다`);
+  let n = 0;
+  for (let i = 0; i < Math.min(fl.length, slots.length); i++) { const k = dtKey(p.item, slots[i]);
+    try { const data = await catPhotoCompress(fl[i], 0, true); if (typeof db === 'undefined' || !db) throw new Error('nodb');
+      await catPhotoPut(catPhotoDocId(k), { kind: 'catDetail', key: k, item: p.item, slot: slots[i], dataUrl: data, updatedAt: new Date().toISOString(), stamp: SCHEMA_STAMP });
+      _catDt[k] = data; dtSiteMark(k); n++; } catch (e) { showToast(catPhotoErrMsg(e)); break; }
+    if (currentTab === 'promo' && _promoSeg === 'photo') promoRenderPhotos(); }
+  if (n) showToast(`${p.item} ${lbl}${n > 1 ? ` ${n}장` : ''}을 저장했습니다`);
   if (currentTab === 'promo' && _promoSeg === 'photo') promoRenderPhotos(); }
 function dtSiteMark(k) { try { catPhotoBump(k); _siteDirty.add(k); siteSchedule(); } catch (e) { /* 사이트 안 쓰는 가게 */ } } // 고객 사이트 품번 화면에도 (바뀐 것만 다시)
-async function dtDel(item, s) { const k = dtKey(item, s), lbl = (DT_SLOTS.find(x => x[0] === s) || [])[1] || '상세컷';
+async function dtDel(item, s) { const k = dtKey(item, s), lbl = dtLbl(s);
   if (!(await uiConfirm(`${item} ${lbl}을 지우시겠습니까?`, { ok: '삭제', cancel: '취소', danger: true }))) return;
   try { await shopCol('data').doc(catPhotoDocId(k)).delete(); _catDt[k] = ''; dtSiteMark(k); showToast('사진 삭제 완료'); } catch (e) { showToast('사진을 지우지 못했습니다 (인터넷 연결을 확인해 주세요)'); }
   if (currentTab === 'promo' && _promoSeg === 'photo') promoRenderPhotos(); }
 function dtBoxHtml(item) { const jq = x => JSON.stringify(x).replace(/"/g, '&quot;');
-  return `<div class="pm-dt">${DT_SLOTS.map(([s, lbl]) => { const k = dtKey(item, s), v = _catDt[k];
-    return `<div class="pm-dt-s"><small>${lbl}</small>${v === undefined ? '<div class="pm-dt-e">확인 중…</div>' : v ? `<div class="pm-dt-i"><img src="${v}" alt="" onclick="whqPhotoView(this.src)"><button type="button" class="pm-del" aria-label="${lbl} 지우기" onclick="dtDel(${jq(item)}, '${s}')">✕</button></div><button type="button" class="cat-mini gray" onclick="dtPickFile(${jq(item)}, '${s}')">바꾸기</button>` : `<button type="button" class="pm-dt-e add" onclick="dtPickFile(${jq(item)}, '${s}')">+ 사진 넣기</button>`}</div>`; }).join('')}</div>`; }
+  const one = (s, cap) => { const k = dtKey(item, s), v = _catDt[k]; return v === undefined ? '<div class="pm-dt-e">확인 중…</div>' : v ? `<div class="pm-dt-i"><img src="${v}" alt="" onclick="whqPhotoView(this.src)"><button type="button" class="pm-del" aria-label="${cap} 지우기" onclick="dtDel(${jq(item)}, '${s}')">✕</button></div>` : ''; };
+  const dv = _catDt[dtKey(item, 'dt')], pts = DT_PT.filter(s => _catDt[dtKey(item, s)]), loading = _catDt[dtKey(item, 'pt')] === undefined;
+  return `<div class="pm-dt"><div class="pm-dt-s"><small>원단 소재 상세컷</small><div class="pm-dt-g">${dv === undefined ? one('dt', '') : dv ? one('dt', '소재 상세컷') + `<button type="button" class="pm-dt-e add sm" onclick="dtPickFile(${jq(item)}, 'dt')">바꾸기</button>` : `<button type="button" class="pm-dt-e add" onclick="dtPickFile(${jq(item)}, 'dt')">+ 사진 넣기</button>`}</div></div>
+    <div class="pm-dt-s"><small>원단 바지컷${pts.length ? ` ${pts.length}/${DT_PT.length}` : ''}</small><div class="pm-dt-g">${loading ? '<div class="pm-dt-e">확인 중…</div>' : pts.map(s => one(s, '바지컷')).join('') + (pts.length < DT_PT.length ? `<button type="button" class="pm-dt-e add" onclick="dtPickFile(${jq(item)}, 'pt+')">+ ${pts.length ? '더 넣기' : '사진 넣기'}</button>` : '')}</div></div></div>`; }
 function promoRenderPhotos() {
   const box = document.getElementById('pm-photo'); if (!box) return;
   if (!_catUniverse.length) _catUniverse = catalogUniverse();
@@ -8043,7 +8057,7 @@ function promoRenderPhotos() {
     const tog = G.hasL ? `<label class="pm-site-tog" title="사이트에 올리기"><span class="so-tog"><input type="checkbox" ${G.on.has(ik(u)) ? 'checked' : ''} onchange="siteOnToggle(${jq(u.item)}, this.checked)" aria-label="${esc(u.item)} 사이트에 올리기"><i></i></span><small>사이트</small></label>` : '';
     return `<div class="pm-ph-row"><div class="pm-seas">${slot(v2, 'S/S', 's-ss', k2)}${mv}${slot(v, 'F/W', 's-fw', k)}</div>
       <div class="pm-ph-txt"><b>${esc(u.item)}</b><small>소재 ${st} · 컬러 사진 <span class="${cHave >= cTot && cTot ? 'fi-ok' : 'fi-no'}">${cHave}/${cTot}</span>${isPremium() && vidOf(u.item) ? ` · <span class="ok">영상 ${vidOf(u.item).sec || ''}초</span>` : ''}</small><small>정보 ${fi ? `<span class="fi-ok">${fi}/9</span>` : '<span class="fi-no">없음</span>'}${sw ? ' · 스왓치 ' + esc(sw) : ''}</small></div>
-      <div class="pm-ph-btns"><button type="button" class="cat-mini gray" onclick="openColorPhotoModal(); cpPickItem(${idxOf(u)})">컬러 사진</button><button type="button" class="cat-mini pm-post" onclick="peOpen(${jq(u.item)})">게시물</button><button type="button" class="cat-mini${_pmDtOpen === u.item ? ' vid-on' : ''}" onclick="dtToggle(${jq(u.item)})">상세컷${(() => { const n = DT_SLOTS.filter(([x]) => _catDt[dtKey(u.item, x)]).length; return n ? ' ' + n : ''; })()}</button><button type="button" class="cat-mini" onclick="openFabricInfo(${jq(u.item)})">정보</button>${isPremium() ? `<button type="button" class="cat-mini${vidOf(u.item) ? ' vid-on' : ''}" onclick="vidOpen(${jq(u.item)})">${vidOf(u.item) ? '▶ 영상' : '영상'}</button>` : ''}${tog}</div>${_pmDtOpen === u.item ? dtBoxHtml(u.item) : ''}</div>`;
+      <div class="pm-ph-btns"><button type="button" class="cat-mini gray" onclick="openColorPhotoModal(); cpPickItem(${idxOf(u)})">컬러 사진</button><button type="button" class="cat-mini pm-post" onclick="peOpen(${jq(u.item)})">게시물</button><button type="button" class="cat-mini${_pmDtOpen === u.item ? ' vid-on' : ''}" onclick="dtToggle(${jq(u.item)})">상세컷${(() => { const n = DT_ALL.filter(x => _catDt[dtKey(u.item, x)]).length; return n ? ' ' + n : ''; })()}</button><button type="button" class="cat-mini" onclick="openFabricInfo(${jq(u.item)})">정보</button>${isPremium() ? `<button type="button" class="cat-mini${vidOf(u.item) ? ' vid-on' : ''}" onclick="vidOpen(${jq(u.item)})">${vidOf(u.item) ? '▶ 영상' : '영상'}</button>` : ''}${tog}</div>${_pmDtOpen === u.item ? dtBoxHtml(u.item) : ''}</div>`;
   };
   const nOn = G.hasL ? U.filter(u => G.on.has(ik(u))).length : 0;
   htmlKeepInput(box, `<div class="pm-goods-h"><b>원단 ${U.length}품번</b>${G.hasL ? `<small>사이트에 ${nOn}품번 올림 · 스위치를 켠 품번만 사이트에 올라가요 (소재 사진이 없으면 「사진 준비 중」)</small>` : ''}</div>
@@ -15174,11 +15188,16 @@ async function renderStatementImages(html, customer, kind, width, opts) {
   kind = kind || '내역서';
   width = width || 794;
   const h2c = await loadHtml2Canvas();
-  const root = document.createElement('div');
+  // opts.iframe: 빈 창(iframe) 안에서 그림 — html2canvas가 장마다 문서 전체를 복제하는데, 앱 화면(수천 칸)이 아니라 이 장만 복제하니 폰에서 훨씬 빠름
+  let frame = null, doc = document;
+  if (opts && opts.iframe) { try { frame = document.createElement('iframe'); frame.setAttribute('aria-hidden', 'true'); frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${width}px;height:10px;border:0;visibility:hidden;`; document.body.appendChild(frame);
+    doc = frame.contentDocument; doc.open(); doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0"></body></html>'); doc.close(); } catch (e) { if (frame) frame.remove(); frame = null; doc = document; } }
+  const root = doc.createElement('div');
   root.id = 'shotRoot';
-  root.style.cssText = `position:fixed;left:-10000px;top:0;width:${width}px;background:#fff;color:#000;font-family:-apple-system,"Malgun Gothic",sans-serif;`;
+  root.style.cssText = `position:${frame ? 'absolute' : 'fixed'};left:${frame ? 0 : -10000}px;top:0;width:${width}px;background:#fff;color:#000;font-family:-apple-system,"Malgun Gothic",sans-serif;`;
   root.innerHTML = `<style>${SHOT_CSS}</style>${html}`;
-  document.body.appendChild(root);
+  doc.body.appendChild(root);
+  if (frame) await Promise.all([...root.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 4000); })));
   const files = [];
   try {
     const pageEls = Array.from(root.querySelectorAll('.stm-img-page'));
@@ -15192,7 +15211,7 @@ async function renderStatementImages(html, customer, kind, width, opts) {
       const mob = mobAny && !!(opts && opts.fast);
       // 글자만 있는 내역서(fast): 폰에서는 그림 크기를 2배까지만 + JPG로 저장 (큰 PNG를 만드는 게 폰에서 제일 오래 걸림). 원단 사진이 들어가는 카톡용 재고표/신상 이미지는 예전 그대로(이 줄임을 안 씀)
       const scale = opts && opts.scale ? opts.scale : (mob ? Math.max(1, Math.min(2, Math.sqrt(5000000 / (width * h)))) : Math.max(1, Math.min(width < 700 ? 3 : 2.5, Math.sqrt(12000000 / (width * h))))); // 아주 긴 내역서도 폰 브라우저의 그림 크기 한도를 안 넘게
-      const canvas = await h2c(el, { scale, backgroundColor: '#ffffff', useCORS: true, logging: false, width, windowWidth: width, onclone: mobAny ? (d) => { try { Array.from(d.body.children).forEach(c => { if (c.id !== 'shotRoot') c.remove(); }); } catch (e) { /* 실패해도 그냥 진행 */ } } : undefined }); // 폰: 이미지에 안 쓰는 앱 화면은 복제에서 빼서 조금 더 빠르게
+      const canvas = await h2c(el, { scale, backgroundColor: '#ffffff', useCORS: true, logging: false, width, windowWidth: width, onclone: mobAny && !frame ? (d) => { try { Array.from(d.body.children).forEach(c => { if (c.id !== 'shotRoot') c.remove(); }); } catch (e) { /* 실패해도 그냥 진행 */ } } : undefined }); // 폰: 이미지에 안 쓰는 앱 화면은 복제에서 빼서 조금 더 빠르게
       let blob, ext = 'png', mime = 'image/png';
       if (mob || (mobAny && opts && opts.jpgOnPhone)) { blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.95)); ext = 'jpg'; mime = 'image/jpeg'; }
       if (!blob) { blob = await new Promise(res => canvas.toBlob(res, 'image/png')); ext = 'png'; mime = 'image/png'; }
@@ -15200,7 +15219,7 @@ async function renderStatementImages(html, customer, kind, width, opts) {
       if (!blob) throw new Error('blob');
       files.push(new File([blob], `${safeName ? safeName + '_' : ''}${kind}_${stamp}${targets.length > 1 ? '_' + (i + 1) : ''}.${ext}`, { type: mime }));
     }
-  } finally { root.remove(); }
+  } finally { root.remove(); if (frame) frame.remove(); }
   return files;
 }
 function openShotModal(files, customer, kind) {
@@ -16634,7 +16653,7 @@ async function generateCatalog(mode) {
   catSavePrefs(cfg);
   const kind = (FM ? FM.kind : '') + (cfg.mode === 'new' ? '신상입고' : '재고표');
   let files;
-  try { files = wide ? await renderStatementImages(await buildCatalogPages(cfg, items), '', kind, FM.W, { scale: FM.scale, maxBytes: 4500000, jpgOnPhone: true }) : await renderStatementImages(await buildCatalogPages(cfg, items), '', kind, CAT_IMG_W, { jpgOnPhone: true }); }
+  try { files = wide ? await renderStatementImages(await buildCatalogPages(cfg, items), '', kind, FM.W, { scale: FM.scale, maxBytes: 4500000, jpgOnPhone: true, iframe: true }) : await renderStatementImages(await buildCatalogPages(cfg, items), '', kind, CAT_IMG_W, { jpgOnPhone: true, iframe: true }); }
   catch (e) { showToast('이미지를 만들지 못했습니다 (인터넷 연결을 확인해 주세요)'); return; }
   openShotModal(files, '', kind);
   if (mode === 'share' && isMobileDevice()) await shareShotFiles(); // PC는 창에서 이미지마다 "복사"로 카톡에 붙여넣음
@@ -16752,7 +16771,7 @@ async function publishCatalogRun(opt) { // opt: { sec, keys } = 「사이트」 
     for (const it of items) {
       btn.textContent = `${done + 1}/${items.length} 올리는 중`;
       const id = pubId(sec, it.item);
-      const files = opt && opt.noPages ? [] : await renderStatementImages(await buildCatalogPages(cfg, [it]), '', '고객페이지', CAT_IMG_W, { scale: 2.5, jpgOnPhone: true }); // 사이트가 있는 가게는 손님이 사이트만 봐서 예전 페이지용 그림은 안 만듦 (바로 끝남)
+      const files = opt && opt.noPages ? [] : await renderStatementImages(await buildCatalogPages(cfg, [it]), '', '고객페이지', CAT_IMG_W, { scale: 2.5, jpgOnPhone: true, iframe: true }); // 사이트가 있는 가게는 손님이 사이트만 봐서 예전 페이지용 그림은 안 만듦 (바로 끝남)
       const pages = [];
       for (const f of files) pages.push(await pubFileToJpeg(f, 1500, 1750000)); // 고객 페이지는 폰/PC 화면에서 크게 보이는 이미지라 1500px - 문서 1MB를 넘으면 조각으로 나눠 저장
       const thumb = await pubThumb(it);
@@ -19257,7 +19276,7 @@ async function siteSync(manual) {
         cols.push(col);
       }
       const dtU = {}; // 바지컷 · 소재 상세컷 (2026-12-24): 처음 한 번은 다 확인, 그다음은 바뀐 것만
-      for (const s of ['pt', 'dt']) { const k = dtKey(a.it.item, s); dtLive.add(k);
+      for (const s of DT_ALL) { const k = dtKey(a.it.item, s); dtLive.add(k);
         if (dtFirst || dirty.has(k) || (ver(k) && (!map[k] || map[k].ver !== ver(k)))) {
           if (!window.__DEMO) { delete _catDt[k]; await dtLoad(a.it.item); }
           const v = _catDt[k] || ''; if (!v) { delete map[k]; continue; }

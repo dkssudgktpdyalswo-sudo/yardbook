@@ -626,7 +626,7 @@ async function stDetail(P, x) {
   if (!o) { box.innerHTML = '<div class="empty">불러오지 못했어요</div>'; return; }
   if (rqItemId !== x.id) { rqSel.clear(); rqItemId = x.id; } rqItemName = o.item;
   const sea = stSea(), imgs = [];
-  const ord = sea === 'ss' ? ['ss', 'fw'] : ['fw', 'ss']; for (const k of ord) if (o.ph && o.ph[k]) imgs.push({ u: o.ph[k], l: k === 'ss' ? 'S/S' : 'F/W' }); if (imgs.length === 1) imgs[0].l = ''; if (o.dt) for (const [k, l] of [['pt', '바지컷'], ['dt', '소재 상세']]) if (o.dt[k]) imgs.push({ u: o.dt[k], l, fit: 1 }); // 바지컷 · 소재 상세: 자르지 않고 전체 // 사진이 한 장이면 시즌 글씨 안 붙임 (기본 칸이 F/W라 헷갈림)
+  const ord = sea === 'ss' ? ['ss', 'fw'] : ['fw', 'ss']; for (const k of ord) if (o.ph && o.ph[k]) imgs.push({ u: o.ph[k], l: k === 'ss' ? 'S/S' : 'F/W' }); if (imgs.length === 1) imgs[0].l = ''; if (o.dt) { const pk = ['pt', 'pt2', 'pt3', 'pt4', 'pt5'].filter(k => o.dt[k]); pk.forEach((k, i) => imgs.push({ u: o.dt[k], l: '바지컷' + (pk.length > 1 ? ' ' + (i + 1) : ''), fit: 1 })); if (o.dt.dt) imgs.push({ u: o.dt.dt, l: '소재 상세', fit: 1 }); } // 바지컷 · 소재 상세: 자르지 않고 전체 // 사진이 한 장이면 시즌 글씨 안 붙임 (기본 칸이 F/W라 헷갈림)
   if (stImg >= imgs.length) stImg = 0;
   const zOn = o.cols.some(c => c.z || c.l); let cSea = zOn ? sea : ''; // S/S · F/W 컬러가 다른 품번: 시즌을 골라서 그 시즌 컬러만 (번호도 그 시즌 스왓치 번호)
   const nm = c => (cSea && c.l && c.l[cSea]) || c.d;
