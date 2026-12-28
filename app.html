@@ -3427,7 +3427,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-24-k"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-28-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -6735,7 +6735,18 @@ function waitForFlag(getFlagFn, timeoutMs) {
     }, 200);
   });
 }
-async function persistGuarded(docId, key, dataArray) {
+// 같은 기기 · 같은 화면에서 저장한 게 서버에 마지막으로 남아 있으면 내 화면이 이미 그 내용을 다 갖고 있음 → 충돌 아님
+// (폰에서 연결이 잠깐 끊기면 서버엔 저장됐는데 응답만 못 받고 다시 시도하는 일이 있음 → 예전엔 이걸 「다른 사람이 먼저 저장」으로 잘못 막았음)
+const MY_SES = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const _pgQ = {}; // 같은 자료 저장은 한 번에 하나씩 (앞 저장이 끝난 뒤 다음 저장)
+function pgMeta() { return { ses: MY_SES, by: (typeof ME !== 'undefined' && ME && ME.name) || '', at: Date.now() }; }
+function pgStale(sd, docId) { // 진짜 다른 사람(다른 기기)이 먼저 저장한 경우: 누가 언제인지 같이 알림
+  const by = sd && sd.by ? String(sd.by) : '', ago = sd && sd.at ? Math.max(0, Math.round((Date.now() - sd.at) / 1000)) : null;
+  const when = ago == null ? '' : ago < 60 ? `${ago}초 전` : ago < 3600 ? `${Math.round(ago / 60)}분 전` : `${Math.round(ago / 3600)}시간 전`;
+  try { errReport(`충돌 · ${docId} · ${by || '이름 없음(예전 버전)'} · ${when || '시간 모름'}`, 'stale'); } catch (e) { /* 무시 */ }
+  const e = new Error('STALE_WRITE'); e.who = by ? `${by}${when ? ` (${when})` : ''}` : (when ? `다른 기기 (${when})` : ''); return e; }
+function persistGuarded(docId, key, dataArray) { const run = () => persistGuardedRun(docId, key, dataArray); const p = (_pgQ[key] || Promise.resolve()).then(run, run); _pgQ[key] = p.catch(() => {}); return p; }
+async function persistGuardedRun(docId, key, dataArray) {
   if (_saveHalt) return false; // 앞 저장이 실패해 새로고침을 기다리는 중
   if (useFirebase && billLockedNotice()) return false; // 이용 기간 끝 + 유예 지남: 보기 전용 (서버도 막음)
   // 여러 명이 동시에 쓸 때, 내가 마지막으로 본 이후 다른 사람이 먼저 저장한 게 있으면
@@ -6763,17 +6774,21 @@ async function persistGuarded(docId, key, dataArray) {
   try {
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(ref);
-      const currentJSON = (snap.exists && snap.data() && snap.data().data) ? snap.data().data : null;
-      const known = lastSnapshotJSON[key];
-      if (known === CONFIRMED_EMPTY) {
-        // 마지막으로 확인했을 때 서버에 확실히 문서가 없었는데, 지금 보니 생겼으면(다른 사람이 그 사이 먼저 만든 거니) 충돌
-        if (currentJSON !== null) throw new Error('STALE_WRITE');
-      } else if (known != null && currentJSON !== known) {
-        throw new Error('STALE_WRITE');
+      const sd = snap.exists ? snap.data() : null;
+      const currentJSON = (sd && sd.data) ? sd.data : null;
+      if (currentJSON === newJSON) return; // 서버가 이미 이 내용 (앞 시도가 실제로는 저장됐던 경우) → 그대로 성공
+      const known = lastSnapshotJSON[key], mine = !!(sd && sd.ses === MY_SES); // 마지막 저장이 이 화면 것이면 충돌 아님
+      if (!mine) {
+        if (known === CONFIRMED_EMPTY) {
+          // 마지막으로 확인했을 때 서버에 확실히 문서가 없었는데, 지금 보니 생겼으면(다른 사람이 그 사이 먼저 만든 거니) 충돌
+          if (currentJSON !== null) throw pgStale(sd, docId);
+        } else if (known != null && currentJSON !== known) {
+          throw pgStale(sd, docId);
+        }
       }
-      const currentRev = (snap.exists && snap.data() && typeof snap.data().rev === 'number') ? snap.data().rev : 0;
+      const currentRev = (sd && typeof sd.rev === 'number') ? sd.rev : 0;
       await backupIfNeededInTx(tx, key, currentJSON);
-      tx.set(ref, { data: newJSON, rev: currentRev + 1, stamp: SCHEMA_STAMP });
+      tx.set(ref, { data: newJSON, rev: currentRev + 1, stamp: SCHEMA_STAMP, ...pgMeta() });
     });
     lastSnapshotJSON[key] = newJSON; _syncPlain[key] = syncPlain; // 서버와 같아진 값
     clQueue(docId, clPrev, newJSON, dataArray);
@@ -6781,7 +6796,7 @@ async function persistGuarded(docId, key, dataArray) {
   } catch (e) {
     markSaveFailed(); _saveHalt = true; // 한 번 실패하면 같은 작업의 다음 저장(출고 기록 등)도 막음 → 재고만 빠지거나 기록만 남는 일 방지
     if (e && e.message === 'STALE_WRITE') {
-      (await uiAlert('⚠️ 다른 사람이 방금 같은 자료를 먼저 저장했습니다.\n지금 하신 작업은 저장되지 않았습니다 - 화면을 새로고침한 뒤 다시 시도해 주세요.'));
+      (await uiAlert(`⚠️ ${e.who ? e.who + '이(가)' : '다른 사람이'} 같은 자료를 먼저 저장했습니다.\n지금 하신 작업은 저장되지 않았습니다 - 화면을 새로고침한 뒤 다시 시도해 주세요.`));
       location.reload();
     } else {
       errReport(`저장 실패 · ${typeof docId !== 'undefined' ? docId : 'settings'} · ${(e && (e.code || e.message)) || e}`, 'persist');
@@ -6838,16 +6853,20 @@ async function persistSettings() {
   try {
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(ref);
-      const currentJSON = (snap.exists && snap.data() && snap.data().data) ? snap.data().data : null;
+      const sd = snap.exists ? snap.data() : null;
+      const currentJSON = (sd && sd.data) ? sd.data : null;
+      if (currentJSON === newJSON) return; // 이미 같은 내용 (앞 시도가 실제로는 저장됐던 경우)
       const known = lastSnapshotJSON.settings;
-      if (known === CONFIRMED_EMPTY) {
-        if (currentJSON !== null) throw new Error('STALE_WRITE');
-      } else if (known != null && currentJSON !== known) {
-        throw new Error('STALE_WRITE');
+      if (!(sd && sd.ses === MY_SES)) { // 마지막 저장이 이 화면 것이면 충돌 아님
+        if (known === CONFIRMED_EMPTY) {
+          if (currentJSON !== null) throw pgStale(sd, 'settings');
+        } else if (known != null && currentJSON !== known) {
+          throw pgStale(sd, 'settings');
+        }
       }
-      const currentRev = (snap.exists && snap.data() && typeof snap.data().rev === 'number') ? snap.data().rev : 0;
+      const currentRev = (sd && typeof sd.rev === 'number') ? sd.rev : 0;
       await backupIfNeededInTx(tx, 'settings', currentJSON);
-      tx.set(ref, { data: newJSON, rev: currentRev + 1, stamp: SCHEMA_STAMP });
+      tx.set(ref, { data: newJSON, rev: currentRev + 1, stamp: SCHEMA_STAMP, ...pgMeta() });
     });
     lastSnapshotJSON.settings = newJSON;
     clQueue('settings', clPrev, newJSON);
@@ -6855,7 +6874,7 @@ async function persistSettings() {
   } catch (e) {
     markSaveFailed(); _saveHalt = true; // 한 번 실패하면 같은 작업의 다음 저장(출고 기록 등)도 막음 → 재고만 빠지거나 기록만 남는 일 방지
     if (e && e.message === 'STALE_WRITE') {
-      (await uiAlert('⚠️ 다른 사람이 방금 같은 설정을 먼저 저장했습니다.\n지금 하신 작업은 저장되지 않았습니다 - 화면을 새로고침한 뒤 다시 시도해 주세요.'));
+      (await uiAlert(`⚠️ ${e.who ? e.who + '이(가)' : '다른 사람이'} 같은 설정을 먼저 저장했습니다.\n지금 하신 작업은 저장되지 않았습니다 - 화면을 새로고침한 뒤 다시 시도해 주세요.`));
       location.reload();
     } else {
       errReport(`저장 실패 · ${typeof docId !== 'undefined' ? docId : 'settings'} · ${(e && (e.code || e.message)) || e}`, 'persist');
@@ -13834,13 +13853,11 @@ async function cancelShipmentLogEntry(logId) {
     await persistRolls();
   }
 
-  if (alreadyPaidOnCancel > 0 && custForCredit) {
-    await memoAppendDepositCredit(custForCredit, alreadyPaidOnCancel, todayStr());
-  }
+  const movedOnCancel = custForCredit ? paysToPrepay(entry, paysWhy(entry, '취소한')) : 0; // 받은 돈은 선수금으로 (입금 내역 · 원장 · 잔액 그대로)
   await persistShipmentLog();
   const priceRevert = await revertPriceMemoryAfterRemoval(entry);
   render();
-  showToast(`출고 기록을 취소하고 되돌렸습니다${alreadyPaidOnCancel > 0 ? ` · 이미 받은 돈 ${alreadyPaidOnCancel.toLocaleString()}원은 선수금으로 기록했습니다` : ''}${priceRevert ? ` · 기억된 단가는 이전 기록의 ${priceRevert.to.toLocaleString()}원으로 되돌렸습니다` : ''}`);
+  showToast(`출고 기록을 취소하고 되돌렸습니다${movedOnCancel ? ` · 이미 받은 돈 ${movedOnCancel.toLocaleString()}원은 선수금으로 남겼습니다 (입금 내역 · 원장 그대로)` : ''}${priceRevert ? ` · 기억된 단가는 이전 기록의 ${priceRevert.to.toLocaleString()}원으로 되돌렸습니다` : ''}`);
 }
 
 function getPaidAmount(e) {
@@ -14439,10 +14456,7 @@ async function markSampleAndClose() {
   if (entries.length === 0) return;
   if (!(await uiConfirm(`선택한 ${entries.length}건을 샘플 제공으로 처리하시겠습니까?\n매출·미수금에서 빠지고, 재고는 그대로 유지됩니다.`))) return;
   for (const entry of entries) {
-    const alreadyPaid = getPaidAmount(entry);
-    if (alreadyPaid > 0 && entry.customer) {
-      await memoAppendDepositCredit(entry.customer, alreadyPaid, todayStr());
-    }
+    paysToPrepay(entry, paysWhy(entry, '샘플로 바꾼')); // 받은 돈은 선수금으로
     entry.isSample = true;
     entry.saleAmount = 0;
     entry.supplyAmount = 0;
@@ -21021,7 +21035,7 @@ function renderDuplicateCheckView() {
   // 0) "이월 미수금" 항목이 거래처당 여러 개 중복으로 있는지 (설정 초기화 등으로 재반영된 경우)
   const carryoverGroups = new Map();
   for (const e of shipmentLog) {
-    if (e.item !== '이월 미수금') continue;
+    if (e.item !== '이월 미수금' || e.isPrepay) continue; // 선수금은 같은 이름을 쓰지만 이월 미수금이 아님 (여러 개 있어도 정상)
     const key = String(e.customer || '').trim();
     if (!carryoverGroups.has(key)) carryoverGroups.set(key, []);
     carryoverGroups.get(key).push(e);
@@ -21073,10 +21087,16 @@ function renderDuplicateCheckView() {
   }
   list.appendChild(wrap);
 }
+function dupTwinPays(target) { // 같은 내용의 다른 줄(중복 짝)에 이미 있는 입금 — 진짜 중복이라 옮기지 않을 것
+  const k = e => [String(e.customer || '').trim(), e.date, e.item, e.color || '', e.amount, e.saleAmount].join('|');
+  return shipmentLog.filter(e => e !== target && k(e) === k(target)).flatMap(e => e.payments || []); }
+function dupPayNote(target) { const tw = dupTwinPays(target), all = (target.payments || []).reduce((a, p) => a + (p.amount || 0), 0), dup = Math.min(all, tw.reduce((a, p) => a + (p.amount || 0), 0));
+  const mv = Math.round((all - dup) * 100) / 100; return mv > 0 ? `\n이 줄에 붙은 입금 ${mv.toLocaleString()}원은 지우지 않고 선수금으로 남깁니다.` : ''; }
 async function deleteDuplicateShipmentEntryById(id) {
   const target = shipmentLog.find(e => e.id === id);
   if (!target) { showToast('이 건을 찾을 수 없습니다 (오래돼서 정리(보관함)됐거나, 이미 삭제된 건일 수 있습니다)'); return; }
-  if (!(await uiConfirm(`이 매출 기록(${target.date} · ${target.item} ${target.color || ''})을 삭제하시겠습니까?\n재고나 다른 계산에는 손대지 않고, 이 기록 한 줄만 지웁니다.`))) return;
+  if (!(await uiConfirm(`이 매출 기록(${target.date} · ${target.item} ${target.color || ''})을 삭제하시겠습니까?\n재고나 다른 계산에는 손대지 않고, 이 기록 한 줄만 지웁니다.${dupPayNote(target)}`))) return;
+  paysToPrepay(target, paysWhy(target, '중복으로 지운'), dupTwinPays(target)); // 짝에 똑같이 있는 입금만 빼고 나머지는 선수금으로
   shipmentLog = shipmentLog.filter(e => e.id !== id);
   await persistShipmentLog();
   render();
@@ -21089,7 +21109,8 @@ async function deleteDuplicateShipmentEntry(id, indexAmongDupes) {
   if (!(await uiConfirm(`이 매출 기록(${target.date} · ${target.item} ${target.color || ''})을 삭제하시겠습니까?\n재고나 다른 계산에는 손대지 않고, 이 중복된 기록 한 줄만 지웁니다.`))) return;
   const idxInFull = shipmentLog.indexOf(target);
   if (idxInFull === -1) return;
-  shipmentLog.splice(idxInFull, 1);
+  paysToPrepay(target, paysWhy(target, '중복으로 지운'), matches.filter(e => e !== target).flatMap(e => e.payments || [])); // 짝에 없는 입금은 선수금으로
+  shipmentLog.splice(shipmentLog.indexOf(target), 1);
   await persistShipmentLog();
   render();
   showToast('삭제 완료');
@@ -23411,6 +23432,26 @@ async function creditOverpaymentIfAny(entry) {
   }
   return 0;
 }
+// 매출 기록을 지우거나 샘플로 바꿀 때, 그 줄에 붙어 있던 입금은 지우지 않고 「선수금」 기록으로 옮김 (2026-12-28)
+// 동대문은 건별이 아니라 전체 잔금으로 입금하는 경우가 많아서, 매출 한 줄을 지운다고 받은 돈이 장부(입금 내역 · 원장 · 잔액)에서 빠지면 안 됨
+// 입금 한 번에 선수금 한 줄 (날짜 · 금액 · 현금/온라인 그대로) → 입금 내역 · 원장에 그대로 보이고, 잔액은 마이너스(받아 둔 돈)로 잡혀 다음 매출에서 자동으로 빠짐
+// skip: 이미 다른 줄에 똑같이 있는 입금(진짜 중복)은 옮기지 않음 → 돈이 두 번 잡히지 않게
+function paysToPrepay(entry, why, skip) {
+  if (!entry) return 0; migrateLegacyPaid(entry);
+  const cust = String(entry.customer || '').trim(); if (!cust) return 0;
+  const left = (skip || []).map(p => `${p.date}|${Math.round(p.amount * 100)}|${p.method || 'cash'}`);
+  let sum = 0;
+  for (const p of (entry.payments || [])) {
+    if (!p || !p.amount) continue;
+    const k = `${p.date}|${Math.round(p.amount * 100)}|${p.method || 'cash'}`, i = left.indexOf(k); if (i >= 0) { left.splice(i, 1); continue; }
+    const d = p.date || entry.date || todayStr();
+    shipmentLog.push({ id: genUniqueId(), date: d, orderId: null, customer: cust, factory: '', item: '이월 미수금', color: '', amount: 1, unit: 'y', yardsShipped: 0, remainAfter: 0, isFullCompletion: true,
+      unitPrice: 0, supplyAmount: 0, taxAmount: 0, saleAmount: 0, isPrepay: true, note: why, movedFrom: entry.id, payments: [{ date: d, amount: p.amount, method: p.method || 'cash' }] });
+    sum += p.amount;
+  }
+  return Math.round(sum * 100) / 100;
+}
+function paysWhy(entry, what) { return `${what} 매출(${entry.date || ''} ${[entry.item, entry.color].filter(Boolean).join(' ')})의 입금`.slice(0, 60); }
 async function memoAppendDepositCredit(customer, amount, date) {
   depositMemos.push({ id: nextMemoId++, customer, date: date || todayStr(), text: `선수금 ${Math.round(amount).toLocaleString()}원 (입금 초과분 자동기록)` });
   await persistDepositMemos();
@@ -23600,15 +23641,12 @@ async function editCarryoverBalance(customer, entryId) {
 
   if (amount === 0) {
     if (current) {
-      const alreadyPaid = getPaidAmount(current);
-      if (alreadyPaid > 0) {
-        await memoAppendDepositCredit(customer, alreadyPaid, todayStr());
-      }
+      const alreadyPaid = paysToPrepay(current, `지운 이월 미수금의 입금`); // 받은 돈은 선수금으로
       shipmentLog = shipmentLog.filter(e => e.id !== current.id);
       await persistShipmentLog();
       render();
       if (salesSpecialView === 'unpaidSummary') renderUnpaidSummaryList();
-      showToast(`이월 미수금을 삭제했습니다${alreadyPaid > 0 ? ` · 이미 받은 돈 ${alreadyPaid.toLocaleString()}원은 선수금으로 기록했습니다` : ''}`);
+      showToast(`이월 미수금을 삭제했습니다${alreadyPaid ? ` · 이미 받은 돈 ${alreadyPaid.toLocaleString()}원은 선수금으로 남겼습니다` : ''}`);
     }
     return;
   }
@@ -24737,7 +24775,7 @@ function renderSales() {
           <div class="order-btns">
             ${remaining > 0 ? `<button class="btn-key" onclick="recordPayment(${e.id})" style="border:none;background:var(--b-ok);color:#2f6b46;border-radius:6px;padding:4px 8px;font-size:11px;">입금 처리</button>` : ''}
             ${paidAmt > 0 ? `<button onclick="resetPayment(${e.id})" style="border:none;background:var(--b-sub);color:var(--muted);border-radius:6px;padding:4px 8px;font-size:11px;">입금 취소</button>` : ''}
-            <button onclick="${e.item === '이월 미수금' ? `editCarryoverBalance('${escAttr(e.customer || '')}', ${e.id})` : `openSaleEditModal(${e.id})`}" style="border:none;background:var(--b-info);color:var(--primary-dark);border-radius:6px;padding:4px 8px;font-size:11px;">${e.item === '이월 미수금' ? '이월 미수금 수정' : '매출 수정'}</button>
+            <button onclick="${e.isPrepay ? `prepayOpen('${escAttr(e.customer || '')}', ${e.id})` : e.item === '이월 미수금' ? `editCarryoverBalance('${escAttr(e.customer || '')}', ${e.id})` : `openSaleEditModal(${e.id})`}" style="border:none;background:var(--b-info);color:var(--primary-dark);border-radius:6px;padding:4px 8px;font-size:11px;">${e.item === '이월 미수금' ? '이월 미수금 수정' : '매출 수정'}</button>
           </div>
         `;
         inner.appendChild(row);
@@ -28495,10 +28533,7 @@ async function deleteOrder(id) {
   }
   orders = orders.filter(x => x.id !== id);
   if (deleteLinkedFee && linkedFeeEntry) {
-    const alreadyPaidFee = getPaidAmount(linkedFeeEntry);
-    if (alreadyPaidFee > 0 && linkedFeeEntry.customer) {
-      await memoAppendDepositCredit(linkedFeeEntry.customer, alreadyPaidFee, todayStr());
-    }
+    paysToPrepay(linkedFeeEntry, paysWhy(linkedFeeEntry, '지운')); // 받은 돈은 선수금으로
     shipmentLog = shipmentLog.filter(e => e.id !== linkedFeeEntry.id);
     await persistShipmentLog();
   }
@@ -29968,7 +30003,7 @@ const CARRYOVER_UNPAID = []; // [새 시스템] 백야의 2026-08-06 기준 이�
 async function cleanupDuplicateCarryoverUnpaid() {
   const groups = new Map();
   for (const e of shipmentLog) {
-    if (e.item !== '이월 미수금') continue;
+    if (e.item !== '이월 미수금' || e.isPrepay) continue; // 선수금은 정리 대상 아님 (지우면 받은 돈이 사라짐)
     const key = String(e.customer).trim();
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(e);
@@ -29986,7 +30021,10 @@ async function cleanupDuplicateCarryoverUnpaid() {
     lines.push(`${customer}: ${list.length}건 중 1건만 남기고 ${list.length - 1}건 정리`);
   }
   if (toRemoveIds.size === 0) { showToast('중복된 이월 미수금이 없습니다'); return; }
-  if (!(await uiConfirm(`중복된 이월 미수금을 정리하겠습니다:\n\n${lines.join('\n')}\n\n계속하시겠습니까?`))) return;
+  if (!(await uiConfirm(`중복된 이월 미수금을 정리하겠습니다:\n\n${lines.join('\n')}\n\n계속하시겠습니까?\n(지우는 줄에만 있는 입금은 선수금으로 남깁니다)`))) return;
+  for (const e of shipmentLog.filter(x => toRemoveIds.has(x.id))) { // 남기는 줄에 똑같이 있는 입금(진짜 중복)만 빼고, 나머지 입금은 선수금으로
+    const keep = shipmentLog.find(x => !toRemoveIds.has(x.id) && x.item === '이월 미수금' && !x.isPrepay && String(x.customer).trim() === String(e.customer).trim());
+    paysToPrepay(e, '중복 정리한 이월 미수금의 입금', keep ? keep.payments || [] : []); }
   shipmentLog = shipmentLog.filter(e => !toRemoveIds.has(e.id));
   await persistShipmentLog();
   render();
