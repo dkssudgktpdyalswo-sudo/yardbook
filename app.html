@@ -3427,7 +3427,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-28-b"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-28-c"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -4317,16 +4317,17 @@ function radarRender() {
   // 흐름: 「앞으로 뜰 흐름」(메인) · 「지금 잘 팔리는 것」(확인용). 손님층 칸으로 4050 미시(기본) · 2040 · 기본 원단 · 전체를 골라 봄
   const SEGS = [['4050', '4050 미시'], ['2040', '2040'], ['기본', '기본 원단']], segOf = t => SEGS.some(x => x[0] === t.seg) ? t.seg : '4050';
   const stageOf = t => t.stage === '앞으로' || t.stage === '지금' ? t.stage : (t.src && t.src !== '플랫폼' ? '앞으로' : '지금'); // 예전 리포트: 브랜드 흐름은 앞으로, 나머지는 지금
-  const segHas = SEGS.filter(x => tr.some(t => segOf(t) === x[0])), multiSeg = segHas.length > 1;
+  const isReq = t => t.src === '사장님 요청' || /^요청 /.test(t.title || ''), reqI = tr.map((t, i) => i).filter(i => isReq(tr[i])); // 사장님 요청은 손님층·신호와 상관없이 맨 위
+  const segHas = SEGS.filter(x => tr.some(t => !isReq(t) && segOf(t) === x[0])), multiSeg = segHas.length > 1;
   const seg = multiSeg ? (_radar.seg === 'all' ? 'all' : segHas.some(x => x[0] === _radar.seg) ? _radar.seg : segHas[0][0]) : 'all';
-  const sigHas = RADAR_SIGS.filter(x => tr.some(t => radarSigCat(t) === x[0])), sig = sigHas.length > 1 && sigHas.some(x => x[0] === _radar.sig) ? _radar.sig : '';
-  const inSeg = t => (seg === 'all' || segOf(t) === seg) && (!sig || radarSigCat(t) === sig);
+  const sigHas = RADAR_SIGS.filter(x => tr.some(t => !isReq(t) && radarSigCat(t) === x[0])), sig = sigHas.length > 1 && sigHas.some(x => x[0] === _radar.sig) ? _radar.sig : '';
+  const inSeg = t => !isReq(t) && (seg === 'all' || segOf(t) === seg) && (!sig || radarSigCat(t) === sig);
   const futI = tr.map((t, i) => i).filter(i => inSeg(tr[i]) && stageOf(tr[i]) === '앞으로'), nowI = tr.map((t, i) => i).filter(i => inSeg(tr[i]) && stageOf(tr[i]) === '지금');
   const segChips = multiSeg ? `<span class="rd-segs">${[...segHas, ['all', '전체']].map(x => `<button type="button" class="${seg === x[0] ? 'on' : ''}" onclick="_radar.seg='${x[0]}'; _radar.more=false; _radar.moreNow=false; _radar.open=-1; radarRender()">${x[1]}</button>`).join('')}</span>` : '';
   const sigChips = sigHas.length > 1 ? `<div class="rd-sigs">${[['', '전체 신호'], ...sigHas].map(x => `<button type="button" class="${sig === x[0] ? 'on' : ''}" onclick="_radar.sig='${x[0]}'; _radar.more=false; _radar.moreNow=false; radarRender()">${x[1]}</button>`).join('')}</div>` : '';
-  const gcard = (i, sm) => { const t = tr[i], ps = radarProducts(t), img = (ps.find(p => p.img) || {}).img, n = radarTrendIdx(r, t).length, rev = ps.reduce((a, p) => a + (Number(p.reviews) || 0), 0); // 룩북 카드 (누르면 흐름 상세)
+  const gcard = (i, sm, rq) => { const t = tr[i], ps = radarProducts(t), img = (ps.find(p => p.img) || {}).img, n = radarTrendIdx(r, t).length, rev = ps.reduce((a, p) => a + (Number(p.reviews) || 0), 0); // 룩북 카드 (누르면 흐름 상세)
     const tag = t.metric || t.sig || (t.src && t.src !== '플랫폼' ? t.src : '');
-    const meta = [seg === 'all' && multiSeg ? (SEGS.find(x => x[0] === segOf(t)) || [])[1] : '', ps.length ? `대표 상품 ${ps.length}` : '', rev ? `후기 ${rev.toLocaleString()}` : '', n ? `품번 ${n}` : ''].filter(Boolean).join(' · ');
+    const meta = [(seg === 'all' && multiSeg) || rq ? (SEGS.find(x => x[0] === segOf(t)) || [])[1] : '', ps.length ? `대표 상품 ${ps.length}` : '', rev ? `후기 ${rev.toLocaleString()}` : '', n ? `품번 ${n}` : ''].filter(Boolean).join(' · ');
     if (!img) return `<div class="rd-g tx" onclick="radarGo('t', ${i})"><div class="rd-gb">${tag || radarIsNew(t, prev) ? `<div class="rd-gt">${tag ? `<em>${esc(tag)}</em>` : ''}${radarIsNew(t, prev) ? '<span class="rd-new">새 흐름</span>' : ''}</div>` : ''}<b>${esc(t.title)}</b>${meta ? `<small>${esc(meta)}</small>` : ''}${radarColorDots(t.colors)}${t.baekya ? `<span>→ ${esc(t.baekya)}</span>` : ''}</div><i class="rd-gx">›</i></div>`; // 사진이 없으면 똑같은 그림 대신 글 카드
     return `<div class="rd-g${sm ? ' sm' : ''}" onclick="radarGo('t', ${i})"><div class="rd-gi"><img src="${escH(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=radarPh()">${tag && !sm ? `<em>${esc(tag)}</em>` : ''}${radarIsNew(t, prev) ? '<span class="rd-new">새 흐름</span>' : ''}</div><div class="rd-gb"><b>${esc(t.title)}</b>${meta ? `<small>${esc(meta)}</small>` : ''}${sm ? '' : radarColorDots(t.colors)}${t.baekya && !sm ? `<span>→ ${esc(t.baekya)}</span>` : ''}</div></div>`; };
   // 품번: 처음엔 리포트가 고른 것 + 내가 체크한 것만 (체크를 풀어도 그 자리에 남음), 「후보 더 보기」로 전부
@@ -4364,7 +4365,9 @@ function radarRender() {
     ${tr.length ? (() => { const sec = (title, sub, idx, n, key, chips, sm) => idx.length ? `<div class="rd-h rd-hs"><span>${title}${sub ? ` <small>${sub}</small>` : ''}</span>${chips}</div>${!sm ? sigChips : ''}<div class="rd-grid${idx.some(i => radarProducts(tr[i]).some(p => p.img)) ? '' : ' tx'}">${(_radar[key] ? idx : idx.slice(0, n)).map(i => gcard(i, sm)).join('')}</div>${idx.length > n ? `<button type="button" class="rd-more" onclick="_radar.${key}=!_radar.${key}; radarRender()">${_radar[key] ? '접기' : `흐름 ${idx.length - n}개 더 보기`}</button>` : ''}` : '';
       const fut = sec('앞으로 뜰 흐름', '2-3달 뒤', futI, 4, 'more', segChips);
       const now = sec(futI.length || tr.some(t => t.stage) ? '지금 잘 팔리는 것' : '이번 주 흐름', futI.length ? '확인용' : '', nowI, futI.length ? 2 : 4, futI.length ? 'moreNow' : 'more', futI.length ? '' : segChips, !!futI.length);
-      return fut + now || `<div class="rd-h rd-hs"><span>흐름</span>${segChips}</div>${sigChips}<div class="rd-note">${sig ? '이 신호의 흐름이 없습니다' : '이 손님층 흐름이 없습니다'}</div>`; })() : ''}
+      const req = reqI.length ? `<div class="rd-h">사장님 요청 <small>${reqI.length}개</small></div><div class="rd-grid${reqI.some(i => radarProducts(tr[i]).some(p => p.img)) ? '' : ' tx'}">${reqI.map(i => gcard(i, false, true)).join('')}</div>` : '';
+      const body = fut + now || (tr.some(t => !isReq(t)) ? `<div class="rd-h rd-hs"><span>흐름</span>${segChips}</div>${sigChips}<div class="rd-note">${sig ? '이 신호의 흐름이 없습니다' : '이 손님층 흐름이 없습니다'}</div>` : '');
+      return req + body; })() : ''}
     ${its.length ? `<div class="rd-isec"><div class="rd-h">컬러북 요청할 중국 품번 <small>${nChk ? `${nChk}개 담음 · ` : ''}${its.filter(radarSent).length ? `요청함 ${its.filter(radarSent).length} · ` : ''}전체 ${its.length}개</small></div>
     <div class="rd-segb"><button type="button" class="${_radar.box ? '' : 'on'}" onclick="_radar.box=false; radarRender()">전체 품번 ${its.length - nHid}</button><button type="button" class="${_radar.box === true ? 'on' : ''}" onclick="_radar.box=true; radarRender()">담은 품번 <b>${nChk + radarBoxOld(reps, _radar.idx).length}</b></button><button type="button" class="${_radar.box === 'done' ? 'on' : ''}" onclick="_radar.box='done'; radarRender()">완료 ${Object.keys((_rdp && _rdp.done) || {}).length}</button></div>
     <div class="rd-pbn">담은 품번 · 요청 기록은 가게 모두에게 같이 보여요</div>
