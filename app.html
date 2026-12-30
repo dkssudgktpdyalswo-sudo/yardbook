@@ -646,6 +646,7 @@
   .rx-seg button { flex: 1; border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 8px 0; font-size: 13px; font-weight: 700; color: #666; cursor: pointer; }
   .rx-seg button.on { border-color: var(--primary); color: var(--primary); background: #eef5fa; }
   .rx-tabs button.on { background: #fff; color: var(--primary-dark); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  body.pay-busy :is(#paymentModal, #paymentEditModal, #prepayModal, #refundModal) button { opacity: .55; pointer-events: none; }
   .rx-help { font-size: 12.5px; color: var(--muted); margin: 8px 2px 0; line-height: 1.5; }
   .rf-cr { margin-top: 10px; background: #f3f7fa; border-radius: 10px; padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; } .rf-cr b { color: var(--primary); }
   .rf-after { font-size: 12.5px; color: var(--muted); margin-top: 10px; min-height: 1em; } .rf-after b { color: var(--text); }
@@ -3431,7 +3432,7 @@
 <script>
 // [새 시스템] 코드 안의 비밀번호(입장 3059 / 매출 9503 / 리포트 7080)는 없앰 - 로그인 계정의 역할로 대신함
 const DATA_VERSION = "2026-08-03-v4"; // 재고/이월장부 씨앗 데이터를 바꿀 때마다 이 값을 새로 바꿔주세요
-const APP_CODE_VERSION = "2026-12-28-d"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
+const APP_CODE_VERSION = "2026-12-30-a"; // 이 앱 코드 자체의 버전. 새 파일을 배포할 때마다 이 값을 반드시 새로 바꿔주세요 - 그러면 예전 화면이 자동으로 새로고침됨
 const SCHEMA_STAMP = 2; // 서버 저장규칙이 확인하는 "최신 앱 도장" - 절대 자주 바꾸지 않음(이 값을 아는 코드만 저장 가능하게 서버에서 막을 때 씀)
 const CONFIRMED_EMPTY = '__CONFIRMED_EMPTY__'; // "서버가 확실하게 문서가 없다고 확인해줬다"는 걸 표시하는 특수값
                                                  // (한번도 확인 안 한 null과 구분해서, 그 사이 다른 사람이 첫 데이터를 만들었으면 충돌로 감지하기 위함)
@@ -23879,6 +23880,12 @@ for (const fn of ['confirmOrderReceiveInner', 'confirmSaleEditInner', 'markOrder
     del: ['bulkDeleteSelectedRolls', 'deleteRoll', 'deleteAllRollsForColor', 'deleteAllRollsForItem', 'deleteSaleEntry', 'deleteReturnDefectFromModal', 'deleteReturnDefectEntry', 'deleteChinaOrder', 'deleteOrder', 'deleteRegisteredCustomer'],
     link: ['openLedgerLinkModal', 'ledgerCopyMsg', 'ledgerCopyPin', 'ledgerPinReset', 'ledgerCopy', 'ledgerOff'] };
   for (const [area, fns] of Object.entries(G)) for (const fn of fns) { const orig = window[fn]; if (typeof orig !== 'function') continue; window[fn] = function () { if (!can(area)) { permDeny(area); return area === 'del' ? undefined : undefined; } return orig.apply(this, arguments); }; } }
+{ // 돈 저장은 한 번에 하나만: 저장(네트워크) 기다리는 동안 버튼을 또 누르면 같은 입금이 두 번 잡히던 문제 막음 (200만원 → 400만원)
+  const MONEY = ['confirmPaymentModal', 'prepaySave', 'prepayDelete', 'refundSave', 'refundDelete', 'savePaymentEdit', 'resetGroupPayment', 'resetPayment'];
+  let busy = 0, t = null; const off = () => { busy = 0; clearTimeout(t); document.body.classList.remove('pay-busy'); };
+  for (const fn of MONEY) { const orig = window[fn]; if (typeof orig !== 'function') continue;
+    window[fn] = async function () { if (busy) { showToast('저장 중입니다. 잠시만요'); return; } busy = 1; document.body.classList.add('pay-busy'); t = setTimeout(off, 30000);
+      try { return await orig.apply(this, arguments); } finally { off(); } }; } }
 function getCustomerTrueUnpaidAll(asOfDate) {
   // 모든 거래처의 미수금을 매출 기록을 딱 한 번만 훑어서 한꺼번에 계산함 (거래처마다 getCustomerTrueUnpaid를 따로 부르면 거래처 수 x 기록 수만큼 훑어서 폰에서 렉이 걸렸음)
   // 결과는 거래처마다 getCustomerTrueUnpaid를 따로 부른 것과 똑같음
